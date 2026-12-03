@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]
+        os: [ubuntu-latest, windows-latest]  # macOS dropped: no hosted runner for days (DECISIONS #28)
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:

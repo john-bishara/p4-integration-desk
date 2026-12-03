@@ -40,12 +40,12 @@ def test_deploy_has_the_one_command():
     assert "STRIPE_WEBHOOK_SECRET" in text and "GITHUB_WEBHOOK_SECRET" in text
 
 
-def test_ci_runs_all_tests_recorded_evals_and_install_check_on_three_os():
+def test_ci_runs_all_tests_recorded_evals_and_install_check_on_linux_and_windows():
     text = read(".github/workflows/ci.yml")
     assert "python start.py pytest -q" in text and "not handwritten" not in text
     assert "python start.py evals" in text and "--live" not in text
     assert "scripts/check_install.py" in text
-    for os_name in ["ubuntu-latest", "windows-latest", "macos-15"]:
+    for os_name in ["ubuntu-latest", "windows-latest"]:
         assert os_name in text
 
 
