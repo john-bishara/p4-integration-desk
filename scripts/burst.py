@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT))
 from desk.signatures import sign_stripe  # noqa: E402
 
 SECRET = "whsec_burst_test_only"
+DRAIN_DEADLINE_S = 120  # fail instead of waiting forever if the worker stops
 
 
 def free_port() -> int:
@@ -41,9 +42,10 @@ def event(i: int) -> bytes:
                            "currency": "eur", "status": "succeeded"}}}).encode()
 
 
-async def send_all(base: str, n: int, concurrency: int) -> list[float]:
+async def send_all(base: str, n: int, concurrency: int) -> tuple[list[float], list[str]]:
     gate = asyncio.Semaphore(concurrency)
     times: list[float] = []
+    statuses: list[str] = []
 
     async def one(client: httpx.AsyncClient, i: int) -> None:
         body = event(i)
@@ -53,10 +55,11 @@ async def send_all(base: str, n: int, concurrency: int) -> list[float]:
             r = await client.post(f"{base}/webhooks/stripe", content=body, headers=headers)
             times.append((time.perf_counter() - started) * 1000)
             r.raise_for_status()
+            statuses.append(r.json()["status"])
 
     async with httpx.AsyncClient(timeout=30) as client:
         await asyncio.gather(*[one(client, i) for i in range(n)])
-    return times
+    return times, statuses
 
 
 def main() -> int:
@@ -77,12 +80,15 @@ def main() -> int:
                 except httpx.HTTPError:
                     time.sleep(0.1)
             started = time.perf_counter()
-            acks = asyncio.run(send_all(base, n, concurrency))
+            acks, first = asyncio.run(send_all(base, n, concurrency))
             sent_s = time.perf_counter() - started
-            asyncio.run(send_all(base, n, concurrency))  # every event again: all must be duplicates
+            _, resent = asyncio.run(send_all(base, n, concurrency))  # every event again: all must be duplicates
             db = sqlite3.connect(db_path)
             try:
                 while db.execute("SELECT COUNT(*) FROM events WHERE state != 'done'").fetchone()[0]:
+                    if time.perf_counter() - started > DRAIN_DEADLINE_S:
+                        print(f"FAIL: jobs not done after {DRAIN_DEADLINE_S} s")
+                        return 1
                     time.sleep(0.1)
                 drained_s = time.perf_counter() - started
                 orders = db.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
@@ -94,8 +100,10 @@ def main() -> int:
     q = statistics.quantiles(acks, n=100)
     print(f"{n} events, {concurrency} in flight: ack p50 {q[49]:.0f} ms, p95 {q[94]:.0f} ms, max {max(acks):.0f} ms")
     print(f"all {n} sent in {sent_s:.1f} s; every job done after {drained_s:.1f} s (includes the resend of all {n})")
+    duplicates = resent.count("duplicate_ignored")
+    print(f"first send: {first.count('queued')} queued; resend: {duplicates} of {n} duplicate_ignored")
     print(f"orders: {orders} (expected {n}: the resent copies were duplicates)")
-    return 0 if orders == n else 1
+    return 0 if orders == n and duplicates == n and first.count("queued") == n else 1
 
 
 if __name__ == "__main__":

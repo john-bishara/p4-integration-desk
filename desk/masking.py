@@ -49,7 +49,7 @@ _PATTERNS: list[tuple[re.Pattern, str]] = [
 # stay visible while "x-api-key", "accessToken" and "client_secret" are redacted.
 _NAME_WORD = re.compile(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])")
 _SENSITIVE_WORDS = {"key", "apikey", "token", "secret", "password", "passwd", "pass", "auth", "authorization",
-                    "cookie", "session", "sessionid", "sid", "credential", "credentials", "oauth"}
+                    "cookie", "session", "sessionid", "sid", "credential", "credentials", "oauth", "cvc", "cvv"}
 # run-together names: "clientsecret", "accesstoken", "jsessionid"
 _SENSITIVE_ENDINGS = ("token", "secret", "password", "passwd", "apikey", "accesskey", "secretkey", "privatekey",
                       "sessionid", "sessid", "cookie")

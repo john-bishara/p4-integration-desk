@@ -27,21 +27,25 @@ CREATE TABLE IF NOT EXISTS deliveries (
     note TEXT
 );
 -- The job queue: one row per event. The receiver acknowledges (200) once the row exists; a worker processes it.
--- queued -> processing (with a lease) -> done | failed. A crashed worker's lease expires and the job is retried.
+-- queued -> processing (with a lease) -> done, or failed -> retried with backoff -> dead after the last attempt.
+-- A crashed worker's lease expires and the job is taken again.
 CREATE TABLE IF NOT EXISTS events (
     provider TEXT NOT NULL,
     event_id TEXT NOT NULL,
     delivery_id INTEGER,             -- the delivery that queued it (latest, if a failed event was re-sent)
     event_type TEXT,
     payload TEXT NOT NULL,
-    state TEXT NOT NULL,             -- queued | processing | done | failed
-    attempts INTEGER NOT NULL DEFAULT 0,
+    state TEXT NOT NULL,             -- queued | processing | done | failed (retry due at not_before) | dead
+    attempts INTEGER NOT NULL DEFAULT 0,  -- every claim ever: fences late results, never reset
+    tries INTEGER NOT NULL DEFAULT 0,     -- claims since it was last (re)queued: drives the backoff and "dead"
     lease_until REAL,
+    not_before REAL,
     last_error TEXT,
     updated_at TEXT NOT NULL,
     PRIMARY KEY (provider, event_id)
 );
 CREATE INDEX IF NOT EXISTS events_by_state ON events (state, updated_at);
+CREATE INDEX IF NOT EXISTS events_by_delivery ON events (delivery_id);
 -- The handler's one real side effect, so "processed exactly once" can be checked.
 CREATE TABLE IF NOT EXISTS orders (
     event_id TEXT PRIMARY KEY,
@@ -145,21 +149,21 @@ class Db:
 
     # --- job queue -------------------------------------------------------
     def enqueue(self, provider: str, event_id: str, event_type: str | None, payload: str) -> str:
-        """Returns 'queued' (new), 'requeued' (it had failed; a provider retry gives it another go) or 'duplicate'."""
+        """Returns 'queued' (new), 'requeued' (it had failed: a re-send or replay gives it a fresh go) or
+        'duplicate' (already queued, running or done)."""
         with self.lock:
             try:
-                row = self.conn.execute("SELECT state FROM events WHERE provider=? AND event_id=?",
-                                        (provider, event_id)).fetchone()
-                if row is None:
-                    self.conn.execute("INSERT INTO events (provider, event_id, event_type, payload, state, updated_at) "
-                                      "VALUES (?,?,?,?, 'queued', ?)", (provider, event_id, event_type, payload, now_iso()))
+                cur = self.conn.execute(
+                    "INSERT OR IGNORE INTO events (provider, event_id, event_type, payload, state, updated_at) "
+                    "VALUES (?,?,?,?, 'queued', ?)", (provider, event_id, event_type, payload, now_iso()))
+                if cur.rowcount:
                     outcome = "queued"
-                elif row["state"] == "failed":
-                    self.conn.execute("UPDATE events SET state='queued', payload=?, updated_at=? WHERE provider=? "
-                                      "AND event_id=?", (payload, now_iso(), provider, event_id))
-                    outcome = "requeued"
-                else:
-                    outcome = "duplicate"
+                else:  # guarded: only a failed or dead job is put back, never one another worker is running
+                    cur = self.conn.execute(
+                        "UPDATE events SET state='queued', payload=?, last_error=NULL, not_before=NULL, tries=0, updated_at=? "
+                        "WHERE provider=? AND event_id=? AND state IN ('failed', 'dead')",
+                        (payload, now_iso(), provider, event_id))
+                    outcome = "requeued" if cur.rowcount else "duplicate"
                 self.conn.commit()
                 return outcome
             except Exception:
@@ -167,34 +171,36 @@ class Db:
                 raise
 
     def claim_next(self, lease_s: float, now: float | None = None) -> dict | None:
-        """Atomically take the oldest queued job, or one whose worker's lease ran out (the worker crashed)."""
+        """Take the oldest job that is queued, due for a retry, or whose worker's lease ran out (it crashed).
+        One UPDATE ... RETURNING statement, so two workers (even in two processes) cannot claim the same job."""
         now = time.time() if now is None else now
         with self.lock:
             try:
                 row = self.conn.execute(
-                    "SELECT * FROM events WHERE state='queued' OR (state='processing' AND lease_until < ?) "
-                    "ORDER BY updated_at LIMIT 1", (now,)).fetchone()
-                if row is None:
-                    return None
-                self.conn.execute("UPDATE events SET state='processing', attempts=attempts+1, lease_until=?, "
-                                  "updated_at=? WHERE provider=? AND event_id=?",
-                                  (now + lease_s, now_iso(), row["provider"], row["event_id"]))
+                    "UPDATE events SET state='processing', attempts=attempts+1, tries=tries+1, lease_until=?, updated_at=? "
+                    "WHERE rowid = (SELECT rowid FROM events WHERE state='queued' "
+                    "OR (state='failed' AND not_before <= ?) OR (state='processing' AND lease_until < ?) "
+                    "ORDER BY updated_at LIMIT 1) RETURNING *", (now + lease_s, now_iso(), now, now)).fetchone()
                 self.conn.commit()
             except Exception:
                 self.conn.rollback()
                 raise
-        job = dict(row)
-        job["attempts"] += 1
-        return job
+        return dict(row) if row else None
 
-    def finish_job(self, provider: str, event_id: str, state: str, error: str | None = None) -> None:
-        self.execute("UPDATE events SET state=?, last_error=?, lease_until=NULL, updated_at=? "
-                     "WHERE provider=? AND event_id=?", (state, error, now_iso(), provider, event_id))
+    def finish_job(self, job: dict, state: str, error: str | None = None, not_before: float | None = None) -> bool:
+        """Record the result of one attempt. Fenced by the attempt number: a worker whose lease ran out and whose
+        job was taken over cannot overwrite the newer attempt's result. Returns False if it was fenced off."""
+        cur = self.execute(
+            "UPDATE events SET state=?, last_error=?, not_before=?, lease_until=NULL, updated_at=? "
+            "WHERE provider=? AND event_id=? AND attempts=? AND state='processing'",
+            (state, error, not_before, now_iso(), job["provider"], job["event_id"], job["attempts"]))
+        return bool(cur.rowcount)
 
     def job(self, provider: str, event_id: str | None) -> dict | None:
         if not event_id:
             return None
-        return self.one("SELECT state, attempts, last_error, delivery_id FROM events WHERE provider=? AND event_id=?",
+        return self.one("SELECT state, attempts, tries, last_error, not_before, delivery_id FROM events "
+                        "WHERE provider=? AND event_id=?",
                         (provider, event_id))
 
     def is_processed(self, provider: str, event_id: str) -> bool:

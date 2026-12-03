@@ -39,7 +39,7 @@ def error_code_for(incident: Incident, db) -> str | None:
             return None
         code = response.get("error") or response.get("status")
         job = db.job(d["provider"], d["event_id"]) if d["kind"] == "webhook" else None
-        if code == "queued" and job and job["state"] == "failed":  # the error the worker recorded after the 200
+        if code == "queued" and job and job["state"] in ("failed", "dead"):  # the error the worker recorded after the 200
             return "job_timeout" if (job["last_error"] or "").startswith("TimeoutError") else "job_exception"
         return code
     text = (incident.pasted_text or "").lower()

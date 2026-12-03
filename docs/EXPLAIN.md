@@ -68,7 +68,7 @@
    Honour `Retry-After`, back off exponentially with jitter, and cut request volume by batching or caching. Retrying immediately makes it worse.
 
 8. **What is idempotency here and how is it built?**
-   Processing the same event twice must have the same effect as once. The receiver puts `(provider, event_id)` into the `events` queue; the primary key makes a repeat a no-op, so a duplicate is acknowledged with 200 and skipped. A failed job is queued again when the provider re-sends it. The handler itself is idempotent too (`INSERT OR IGNORE` keyed by event id), so even a job that runs twice after a crash makes one order.
+   Processing the same event twice must have the same effect as once. The receiver puts `(provider, event_id)` into the `events` queue; the primary key makes a repeat a no-op, so a duplicate is acknowledged with 200 and skipped. The provider already got its 200, so it will not send a failed event again: the desk retries the job itself, waiting longer each time (10 s, 1 min, 5 min, 30 min). After 5 tries it gives up, marks the job `dead` and shows it as a problem until someone fixes the bug and replays it. The handler itself is idempotent too (`INSERT OR IGNORE` keyed by event id), so even a job that runs twice after a crash makes one order.
 
 9. **Why answer 200 to a duplicate instead of an error?**
    An error makes the provider retry again and again. The duplicate was handled correctly, so the honest answer is "received".
