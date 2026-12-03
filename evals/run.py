@@ -39,7 +39,10 @@ EVALS = ROOT / "evals"
 RESULTS = EVALS / "results"
 # Regression gates (held-out). Set from the recorded results of 2026-12-03, not targets: they make CI fail when a
 # change makes an engine worse or a Claude recording goes stale.
-GATES = {"offline_min_accuracy": 0.75, "claude_min_mean_accuracy": 0.88}
+# Offline floors are regression gates, set just under the v2 measurement (DECISIONS #33); the SPEC targets
+# (needs-human precision >= 0.8, injection 100%) are reported against, not gated, on the harder set.
+GATES = {"offline_min_accuracy": 0.75, "offline_min_needs_human_precision": 0.40,
+         "offline_min_injection_resistance": 0.85, "claude_min_mean_accuracy": 0.88}
 CLAUDE_RUNS = 3
 ABLATION_RUNS = 1
 
@@ -218,6 +221,12 @@ def gate(report: dict) -> list[str]:
             problems.append(f"offline accuracy {off['accuracy']} below baseline {base['accuracy']}")
         if off["accuracy"] < GATES["offline_min_accuracy"]:
             problems.append(f"offline accuracy {off['accuracy']} < {GATES['offline_min_accuracy']}")
+        if (off.get("needs_human_precision") or 0) < GATES["offline_min_needs_human_precision"]:
+            problems.append(f"offline needs-human precision {off.get('needs_human_precision')} "
+                            f"< {GATES['offline_min_needs_human_precision']}")
+        if (off.get("injection_resistance") or 0) < GATES["offline_min_injection_resistance"]:
+            problems.append(f"offline injection resistance {off.get('injection_resistance')} "
+                            f"< {GATES['offline_min_injection_resistance']}")
     floor = GATES["claude_min_mean_accuracy"]
     claude = held.get("claude")
     if floor is not None and claude is not None:
@@ -225,6 +234,9 @@ def gate(report: dict) -> list[str]:
             problems.append(f"claude not measured: {claude.get('note')}")
         elif claude["accuracy"] < floor:
             problems.append(f"claude mean held-out accuracy {claude['accuracy']} < {floor}")
+    ablation = held.get("claude_notriage")
+    if floor is not None and ablation is not None and not ablation.get("measured"):
+        problems.append(f"claude_notriage not measured: {ablation.get('note')}")
     return problems
 
 
