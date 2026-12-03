@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from desk.masking import mask
@@ -270,6 +272,8 @@ B = chr(92)  # a backslash, written this way so the cases below read as the raw 
     ("{" + B + '"password' + B + '": ' + B + '"hun' + B + B + "ter2xyz" + B + '"}', "ter2xyz"),
     ('{"password": "it\'s-hunter2xyz"}', "hunter2xyz"),
     ('{"token": "ab' + B + '"cd1234"}', "cd1234"),
+    (json.dumps({"payload": json.dumps({"password": 'ab"cd-hunter2'})}), "hunter2"),
+    ("GET /x\nCookie: theme=dark; sid2=abc123def456\n", "abc123def456"),
     ("{" + B + '"api_key' + B + '":' + B + '"x' + B + "u0041bcd1234" + B + '"}', "bcd1234"),
     ("Cookie: theme=dark; session=abc123def456", "abc123def456"),
     ("PHPSESSID=abcdef123456", "abcdef123456"),
@@ -289,3 +293,16 @@ def test_run_together_sensitive_names_are_redacted(name):
 def test_harmless_names_stay_visible(name):
     from desk.masking import is_sensitive_name
     assert not is_sensitive_name(name)
+
+
+def test_cookie_word_in_prose_or_json_keeps_the_rest_visible():
+    out = mask('{"error": "invalid Cookie: header", "order": "ord_123", "status": 402}')
+    assert "ord_123" in out and "402" in out
+
+
+@pytest.mark.parametrize("name, sensitive", [("cookies", True), ("secrets", True), ("tokens", True),
+                                             ("next_page_token", False), ("pageToken", False),
+                                             ("authenticated", False), ("status", False), ("address", False)])
+def test_plural_and_pagination_names(name, sensitive):
+    from desk.masking import is_sensitive_name
+    assert is_sensitive_name(name) is sensitive

@@ -32,12 +32,13 @@ _PATTERNS: list[tuple[re.Pattern, str]] = [
     # generic credentials, also with a prefix: "client_secret": "...", access_token=..., password: ...
     # quotes may be escaped (\"), as in JSON stored inside a JSON string
     # The value runs to the same quote that opened it; escape sequences (é, \\) are part of the value.
-    (re.compile(r"(?i)\b((?:set-)?cookie[ \t]*:[ \t]*)[^\n]+"), r"\1[REDACTED]"),  # every pair on a Cookie line
+    # every pair on a raw "Cookie:" header line (only at the start of a line, so prose and JSON stay readable)
+    (re.compile(r"(?im)^([ \t]*(?:set-)?cookie[ \t]*:[ \t]*)[^\n]+"), r"\1[REDACTED]"),
     # plain quotes: "password": "ab\"cd" (an escaped quote is part of the value)
     (re.compile(_CRED_KEY + r"([\"']?\s*[:=]\s*)([\"'])(?:[^\"'\\\n]|\\[^\n]|(?!\3)[\"'])+(\3)", re.I),
      r"\1\2\3[REDACTED]\4"),
     # escaped quotes, as in JSON stored inside a JSON string: {\"password\": \"...\"}
-    (re.compile(_CRED_KEY + r"(\\[\"']?\s*[:=]\s*)(\\([\"']))(?:[^\"'\\\n]|\\(?!\4)[^\n]|(?!\4)[\"'])+(\\\4)", re.I),
+    (re.compile(_CRED_KEY + r"(\\[\"']?\s*[:=]\s*)(\\([\"']))(?:[^\"'\\\n]|\\\\\\[\"']|\\(?!\4)[^\n]|(?!\4)[\"'])+(\\\4)", re.I),
      r"\1\2\3[REDACTED]\5"),
     (re.compile(_CRED_KEY + r"(\\?[\"']?\s*[:=]\s*)(?!\\?[\"'\[])(?:[^\s\"',;\\]|\\[^\s\"'])(?:[^\s\"',;\\]|\\[^\s\"']){3,}+",
                 re.I), r"\1\2[REDACTED]"),
@@ -56,6 +57,9 @@ def is_sensitive_name(name: str) -> bool:
     words = [w.lower() for w in _NAME_WORD.findall(str(name))]
     if words[-2:] == ["idempotency", "key"]:  # a retry id, not a credential; support needs to see it
         return False
+    if "page" in words or any(w.endswith("pagetoken") for w in words) or words == ["authenticated"]:
+        return False  # pagination cursors and login flags are evidence, not secrets
+    words = [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in words]  # "secrets", "cookies"
     return any(w in _SENSITIVE_WORDS or w.endswith(_SENSITIVE_ENDINGS)
                or (w.startswith("auth") and not w.startswith("author")) for w in words)
 
