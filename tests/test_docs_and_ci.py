@@ -45,7 +45,7 @@ def test_ci_runs_all_tests_recorded_evals_and_install_check_on_three_os():
     assert "python start.py pytest -q" in text and "not handwritten" not in text
     assert "python start.py evals" in text and "--live" not in text
     assert "scripts/check_install.py" in text
-    for os_name in ["ubuntu-latest", "windows-latest", "macos-latest"]:
+    for os_name in ["ubuntu-latest", "windows-latest", "macos-15"]:
         assert os_name in text
 
 
