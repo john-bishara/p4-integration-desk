@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Integration desk{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/deliveries"><span class="wire"></span>Integration desk</a>
+  <nav>
+    {% set here = request.url.path %}
+    <a href="/deliveries" {% if here.startswith('/deliveries') %}aria-current="page"{% endif %}>Deliveries</a>
+    <a href="/incidents" {% if here.startswith('/incidents') %}aria-current="page"{% endif %}>Incidents</a>
+    <a href="/break-it" {% if here.startswith('/break-it') %}aria-current="page"{% endif %}>Break it</a>
+    <a href="/metrics" {% if here.startswith('/metrics') %}aria-current="page"{% endif %}>Metrics</a>
+    <a href="/audit" {% if here.startswith('/audit') %}aria-current="page"{% endif %}>Audit log</a>
+  </nav>
+  <div class="who">
+    {% if settings.read_only %}<span class="pill">Read-only demo</span>{% endif %}
+    {% if reviewer %}
+      <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Log out</button></form>
+    {% else %}<a href="/login">Reviewer login</a>{% endif %}
+  </div>
+</header>
+<main>
+  {% if flash %}<p class="flash" role="status">{{ flash }}</p>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

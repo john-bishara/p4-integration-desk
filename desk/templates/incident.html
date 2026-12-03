@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Incident {{ inc.id }} · Integration desk{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/incidents">Incidents</a> / {{ inc.id }}</p>
+{% if not dx %}<p>No diagnosis yet.</p>{% else %}
+<div class="verdict {{ 'human' if dx.root_cause == 'needs_human' else '' }}">
+  <p class="by">{{ dx.engine }} engine · {{ dx.tool_calls|length }} of 5 tool calls · {{ '%.0f' % dx.latency_ms }} ms{% if dx.usage.cost_usd %} · ${{ '%.4f' % dx.usage.cost_usd }}{% endif %}</p>
+  <h1>{{ causes[dx.root_cause].label }}</h1>
+  <p class="conf">Confidence: <b>{{ dx.confidence }}</b>{% if inc.delivery_id %} · from <a href="/deliveries/{{ inc.delivery_id }}">delivery {{ inc.delivery_id }}</a>{% endif %}</p>
+  {% if dx.error %}<p class="bad">Engine note: {{ dx.error }}</p>{% endif %}
+</div>
+<div class="two wide-left">
+  <div>
+    <section><h2>Evidence</h2>
+      {% if dx.evidence %}<ul class="evidence">{% for e in dx.evidence %}<li><span class="src">{{ e.tool }}</span>{{ e.fact }}</li>{% endfor %}</ul>
+      {% else %}<p class="muted">No evidence was strong enough.</p>{% endif %}
+      {% if dx.missing_info %}<h3>Missing information</h3><ul>{% for m in dx.missing_info %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+    </section>
+    <section><h2>Reply to the customer</h2>
+      {% if inc.status == 'sent' %}
+        <p class="sent">Approved by {{ inc.approved_by }} at {{ inc.approved_at }} UTC and marked sent. Nothing left this app.</p>
+        <blockquote>{{ inc.reply_final | mask }}</blockquote>
+      {% elif settings.read_only %}
+        <blockquote>{{ dx.customer_reply }}</blockquote>
+      {% else %}
+      <form method="post" action="/incidents/{{ inc.id }}/approve" class="form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <textarea name="reply" rows="6" aria-label="Customer reply">{{ dx.customer_reply }}</textarea>
+        <div class="row"><button class="primary" {% if not reviewer %}disabled title="Log in as reviewer first"{% endif %}>Approve and mark sent</button>
+        {% if not reviewer %}<span class="muted"><a href="/login">Log in</a> to approve. Nothing is ever actually sent.</span>{% else %}<span class="muted">Edit if needed. Nothing is ever actually sent.</span>{% endif %}</div>
+      </form>
+      {% endif %}
+    </section>
+    <section><h2>Escalation note for engineering</h2><pre class="note">{{ dx.escalation_note }}</pre></section>
+  </div>
+  <aside>
+    <h2>Tool trail</h2>
+    <ol class="trail">
+      {% for c in dx.tool_calls %}<li><span class="mono">{{ c.name }}</span><span class="muted small">{{ c.args | tojson }}</span></li>{% endfor %}
+    </ol>
+    <div class="budget" aria-label="{{ dx.tool_calls|length }} of 5 tool calls used">{% for i in range(5) %}<span class="{{ 'used' if i < dx.tool_calls|length else '' }}"></span>{% endfor %}</div>
+    <h2>Audit for this incident</h2>
+    <ul class="audit-mini">{% for a in trail %}<li><span class="muted">{{ a.ts[11:19] }}</span> {{ a.actor }}: {{ a.action }}</li>{% endfor %}</ul>
+    {% if inc.customer_message or inc.pasted_text %}<h2>Input</h2>
+      {% if inc.customer_message %}<blockquote>{{ inc.customer_message | mask }}</blockquote>{% endif %}
+      {% if inc.pasted_text %}<pre class="code-block">{{ inc.pasted_text | mask }}</pre>{% endif %}{% endif %}
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

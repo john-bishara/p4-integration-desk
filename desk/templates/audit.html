@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Audit log · Integration desk{% endblock %}
+{% block content %}
+<div class="head"><h1>Audit log</h1><p class="lede">Every model call, tool call, fault injection and approval, newest first.</p></div>
+<table class="log audit">
+<thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Input</th><th>Detail</th><th>Result</th></tr></thead>
+<tbody>{% for a in rows %}<tr>
+  <td class="muted">{{ a.ts[:19].replace('T',' ') }}</td><td><span class="tag">{{ a.actor }}</span></td><td class="mono small">{{ a.action }}</td>
+  <td>{{ a.input_id or '' }}</td><td class="mono small clip">{{ (a.detail or '') | mask }}</td><td class="mono small clip">{{ (a.result or '') | mask }}</td>
+</tr>{% else %}<tr><td colspan="6" class="muted">Nothing logged yet.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

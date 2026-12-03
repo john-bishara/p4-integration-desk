@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Deliveries · Integration desk{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Deliveries</h1>
+  <p class="lede">Every webhook and API call that reached the desk, newest first. Failures stay in the log so you can trace them.</p>
+</div>
+<form class="filters" method="get">
+  <label>Provider
+    <select name="provider" onchange="this.form.submit()">
+      <option value="">All</option>
+      {% for p in ['stripe','github','demo_api','unknown'] %}<option value="{{p}}" {% if provider==p %}selected{% endif %}>{{p}}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" name="failed" value="1" {% if failed %}checked{% endif %} onchange="this.form.submit()"> Only problems</label>
+</form>
+{% if not rows %}
+  <div class="empty"><p>No deliveries yet. Send a healthy one or break something on the <a href="/break-it">Break it</a> page.</p></div>
+{% else %}
+<table class="log">
+  <thead><tr><th>Status</th><th>#</th><th>Received (UTC)</th><th>Provider</th><th>Request</th><th>Event</th><th>Result</th><th class="num">ms</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><a class="code {{ status_class(r.status_code) }}" href="/deliveries/{{ r.id }}">{{ r.status_code }}</a></td>
+      <td><a href="/deliveries/{{ r.id }}">{{ r.id }}</a></td>
+      <td class="muted">{{ r.received_at[:19].replace('T',' ') }}</td>
+      <td>{{ r.provider }}</td>
+      <td class="mono">{{ r.method }} {{ r.path }}</td>
+      <td class="mono small">{{ r.event_type or '' }}</td>
+      <td>{% if r.note == 'duplicate' %}<span class="tag">duplicate</span>{% elif r.sig_ok == 0 %}<span class="tag bad">signature {{ r.sig_reason.replace('_',' ') }}</span>{% endif %}{% if r.replay_of %}<span class="tag">replay of #{{ r.replay_of }}</span>{% endif %}</td>
+      <td class="num">{{ '%.0f' % r.latency_ms }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
