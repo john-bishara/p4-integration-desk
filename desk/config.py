@@ -36,7 +36,7 @@ class Settings:
     github_secret: str = OFFLINE_DEMO_GITHUB_SECRET
     reviewer_password: str = ""          # empty = login disabled (fail closed)
     session_secret: str = field(default_factory=lambda: secrets.token_hex(32))
-    demo_faults: bool = True             # honour X-Desk-Demo-Fault header
+    demo_faults: bool = False            # honour X-Desk-Demo-Fault (off unless set; start.py turns it on locally)
     read_only: bool = False              # hosted demo: block every write
     rate_limit_per_minute: int = 60      # per IP, applied in read-only mode
     open_actions: bool = True            # False: break-it and diagnosing need the reviewer login
@@ -62,7 +62,7 @@ def load_settings(env_file: Path | None = ROOT / ".env") -> Settings:
     s.github_secret = e("GITHUB_WEBHOOK_SECRET") or s.github_secret
     s.reviewer_password = e("REVIEWER_PASSWORD", "")
     s.session_secret = e("SESSION_SECRET") or s.session_secret
-    s.demo_faults = _flag("DEMO_FAULTS", "1")
+    s.demo_faults = _flag("DEMO_FAULTS", "0")
     s.read_only = _flag("DEMO_READ_ONLY", "0")
     s.rate_limit_per_minute = int(e("RATE_LIMIT_PER_MINUTE", "60"))
     s.open_actions = _flag("OPEN_ACTIONS", "1")

@@ -16,7 +16,8 @@ GITHUB_SECRET = "unit-test-github-secret"
 @pytest.fixture
 def settings(tmp_path):
     return Settings(db_path=str(tmp_path / "desk.db"), stripe_secret=STRIPE_SECRET, github_secret=GITHUB_SECRET,
-                    reviewer_password="pw-for-tests", session_secret="s" * 32, handler_timeout_s=0.2)
+                    reviewer_password="pw-for-tests", session_secret="s" * 32, handler_timeout_s=0.2,
+                    demo_faults=True)
 
 
 @pytest.fixture

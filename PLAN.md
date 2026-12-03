@@ -103,7 +103,7 @@ missing_info, tool_calls, usage, latency_ms, engine); `diagnose(incident, toolbo
 ## Upgrade round 2 (2026-12-03), one PR each (SPEC §10)
 - [x] **R2-1 Leak removal + lookup baseline (AC K, L).** Fault registry by event id, header not stored, neutral
   tokens with fingerprints, realistic crash, `desk/diagnose/lookup.py`, `tests/test_no_leaks.py`, old run archived.
-- [ ] **R2-2 Reliability (AC P, Q, R, S).** Ack-then-queue worker with leases, crash/restart and burst tests,
+- [x] **R2-2 Reliability (AC P, Q, R, S).** Ack-then-queue worker with leases, crash/restart and burst tests,
   background diagnosis jobs, allowlist redaction, `DEMO_FAULTS` off by default, CI green.
 - [ ] **R2-3 Harder benchmark + 3 live runs (AC M, N, O).** New generator and cases, scenario split committed
   before the first live call, run index in the cassette key, spend stop, Claude gate in CI, README numbers, demo re-record.

@@ -91,7 +91,7 @@ async def build(app, setup: list[dict]) -> int | None:
 def eval_settings(base: Settings, db_path: str, cassette_mode: str) -> Settings:
     # Fixed fake secrets so every run (and every recorded cassette) sees identical deliveries.
     return Settings(db_path=db_path, stripe_secret="whsec_eval_fixture_secret", github_secret="eval-fixture-secret",
-                    reviewer_password="", session_secret="eval", handler_timeout_s=0.3, engine="offline",
+                    reviewer_password="", session_secret="eval", handler_timeout_s=0.3, engine="offline", demo_faults=True,
                     triage_model=base.triage_model, diagnose_model=base.diagnose_model,
                     cassette_dir=base.cassette_dir, cassette_mode=cassette_mode)
 

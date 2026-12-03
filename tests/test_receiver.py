@@ -14,7 +14,9 @@ def last_delivery(app):
 
 def test_valid_stripe_delivery_is_processed_and_stored(client, app):
     r = post_stripe(client, stripe_event("evt_ok1"))
-    assert r.status_code == 200 and r.json() == {"status": "processed"}
+    assert r.status_code == 200 and r.json() == {"status": "queued"}
+    assert app.state.db.job("stripe", "evt_ok1")["state"] == "done"  # the worker ran right after the 200
+    assert app.state.db.one("SELECT COUNT(*) n FROM orders WHERE event_id='evt_ok1'")["n"] == 1
     d = last_delivery(app)
     assert d["sig_ok"] == 1 and d["event_id"] == "evt_ok1" and d["status_code"] == 200
     assert d["latency_ms"] >= 0 and json.loads(d["headers_json"])["stripe-signature"].startswith("t=")
@@ -39,22 +41,28 @@ def test_old_stripe_timestamp_is_rejected(client):
 
 
 def test_duplicate_event_is_processed_once(client, app):
-    assert post_stripe(client, stripe_event("evt_dup")).json()["status"] == "processed"
+    assert post_stripe(client, stripe_event("evt_dup")).json()["status"] == "queued"
     r = post_stripe(client, stripe_event("evt_dup"))
     assert r.status_code == 200 and r.json()["status"] == "duplicate_ignored"
-    assert app.state.db.one("SELECT COUNT(*) AS n FROM processed_events WHERE event_id='evt_dup'")["n"] == 1
+    assert app.state.db.one("SELECT attempts FROM events WHERE event_id='evt_dup'")["attempts"] == 1
+    assert app.state.db.one("SELECT COUNT(*) AS n FROM orders WHERE event_id='evt_dup'")["n"] == 1
 
 
 def test_demo_faults_slow_and_crash(client, app):
-    assert post_stripe(client, stripe_event("evt_s"), headers={"X-Desk-Demo-Fault": "slow"}).status_code == 504
-    r = post_stripe(client, stripe_event("evt_c"), headers={"X-Desk-Demo-Fault": "crash"})
-    assert r.status_code == 500 and r.json()["error"] == "handler_error"
-    assert "demo" not in r.json()["detail"].lower()  # a realistic error, not a label
+    db = app.state.db
+    # The provider always gets a quick 200: the slow or crashing handler runs later, in the worker.
+    assert post_stripe(client, stripe_event("evt_s"), headers={"X-Desk-Demo-Fault": "slow"}).status_code == 200
+    assert db.job("stripe", "evt_s")["last_error"].startswith("TimeoutError")
+    assert post_stripe(client, stripe_event("evt_c"), headers={"X-Desk-Demo-Fault": "crash"}).status_code == 200
+    job = db.job("stripe", "evt_c")
+    assert job["state"] == "failed" and job["last_error"] == "KeyError: 'shipping_address'"  # realistic, no label
     # The fault is remembered by event id, so the provider's retry hits the same bug (like a real one) ...
-    assert post_stripe(client, stripe_event("evt_c")).status_code == 500
-    # ... and the failed event is not marked processed, so a retry after the fix succeeds.
-    app.state.db.execute("DELETE FROM injected_faults")
-    assert post_stripe(client, stripe_event("evt_c")).json()["status"] == "processed"
+    assert post_stripe(client, stripe_event("evt_c")).json()["status"] == "queued"
+    assert db.job("stripe", "evt_c")["state"] == "failed" and db.job("stripe", "evt_c")["attempts"] == 2
+    # ... and a failed event can be re-sent, so a retry after the fix succeeds.
+    db.execute("DELETE FROM injected_faults")
+    post_stripe(client, stripe_event("evt_c"))
+    assert db.job("stripe", "evt_c")["state"] == "done"
 
 
 def test_fault_header_is_never_stored(client, app):
@@ -65,7 +73,8 @@ def test_fault_header_is_never_stored(client, app):
 
 def test_demo_faults_ignored_when_disabled(client, app):
     app.state.settings.demo_faults = False
-    assert post_stripe(client, stripe_event(), headers={"X-Desk-Demo-Fault": "crash"}).status_code == 200
+    post_stripe(client, stripe_event("evt_off"), headers={"X-Desk-Demo-Fault": "crash"})
+    assert app.state.db.job("stripe", "evt_off")["state"] == "done"
 
 
 def test_changed_payload_field_returns_422_with_missing_fields(client):

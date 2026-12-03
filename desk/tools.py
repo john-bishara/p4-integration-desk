@@ -12,6 +12,7 @@ from fastapi import FastAPI
 
 from desk.masking import is_sensitive_name, mask, mask_cut
 from desk.payload_schema import missing_fields, required_fields, unexpected_top_fields
+from desk.redact import redact_body
 from desk.signatures import sign_github, sign_stripe, verify_github, verify_stripe
 
 DOCS_DIR = Path(__file__).parent / "provider_docs"
@@ -23,7 +24,8 @@ _REPLAYS_IN_FLIGHT: dict[tuple[int, int], int] = {}  # (db, delivery) -> replays
 
 TOOL_SPECS = [
     {"name": "get_delivery", "description": "Full record of one stored delivery or API call: path, headers, "
-     "body (masked), signature result, our status code, response and latency.",
+     "body (masked), signature result, our status code, response, latency, and what the queue worker did with "
+     "the event afterwards (processing: state, attempts, last error).",
      "input_schema": {"type": "object", "properties": {"delivery_id": {"type": "integer"}},
                       "required": ["delivery_id"], "additionalProperties": False}},
     {"name": "list_recent_deliveries", "description": "The 10 most recent deliveries for an endpoint path "
@@ -95,7 +97,8 @@ class Toolbox:
         d = self.db.get_delivery(int(delivery_id))
         if not d:
             return {"error": f"delivery {delivery_id} not found"}
-        body = mask(bytes(d["body"]).decode("utf-8", errors="replace"))  # mask before cutting: no half secrets
+        # allowlist redaction (unknown fields hidden), before cutting: no half secrets
+        body = redact_body(bytes(d["body"]).decode("utf-8", errors="replace"))
         return {
             "id": d["id"], "received_at": d["received_at"], "provider": d["provider"], "kind": d["kind"],
             "method": d["method"], "path": d["path"], "headers": json.loads(d["headers_json"]),
@@ -104,14 +107,18 @@ class Toolbox:
             "signature_reason": d["sig_reason"], "status_code": d["status_code"],
             "response_body": d["response_body"], "latency_ms": d["latency_ms"], "note": d["note"],
             "replay_of": d["replay_of"],
+            # what happened after the 200: the worker's job for this event (state, attempts, last error)
+            "processing": self.db.job(d["provider"], d["event_id"]) if d["kind"] == "webhook" else None,
         }
 
     async def list_recent_deliveries(self, endpoint: str, limit: int = 10) -> dict:
         limit = max(1, min(int(limit), 20))
         column = "path" if endpoint.startswith("/") else "provider"
         rows = self.db.all(
-            f"SELECT id, received_at, path, provider, event_id, event_type, status_code, sig_reason, latency_ms, "
-            f"note, replay_of FROM deliveries WHERE {column} = ? ORDER BY id DESC LIMIT ?", (endpoint, limit))
+            f"SELECT d.id, d.received_at, d.path, d.provider, d.event_id, d.event_type, d.status_code, d.sig_reason, "
+            f"d.latency_ms, d.note, d.replay_of, e.state AS job_state, e.last_error AS job_error FROM deliveries d "
+            f"LEFT JOIN events e ON e.provider = d.provider AND e.event_id = d.event_id "
+            f"WHERE d.{column} = ? ORDER BY d.id DESC LIMIT ?", (endpoint, limit))
         return {"endpoint": endpoint, "count": len(rows), "deliveries": rows}
 
     async def verify_signature(self, delivery_id: int) -> dict:
@@ -178,7 +185,8 @@ class Toolbox:
                         (d["id"], new_id))
         return {"replayed_delivery_id": d["id"], "new_delivery_id": new_id, "sent_to": target,
                 "original_path": d["path"], "status_code": response.status_code, "response": response.json(),
-                "note": "re-signed with the current secret and a fresh timestamp"}
+                "processing": self.db.job(d["provider"], d["event_id"]),
+                "note": "re-signed with the current secret and a fresh timestamp; processing is the job after it"}
 
     async def get_provider_error_doc(self, provider: str, code: str) -> dict:
         provider = provider.strip().lower()

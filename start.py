@@ -57,6 +57,8 @@ def main(argv: list[str]) -> int:
         return 2
     host = os.environ.get("DESK_HOST", "127.0.0.1")
     port = os.environ.get("PORT", "8000")
+    if host in {"127.0.0.1", "localhost"}:  # the break-it panel's slow/crash faults: local only, unless set
+        os.environ.setdefault("DEMO_FAULTS", "1")
     if "--seed" in rest:
         subprocess.run([python, "-m", "desk.seed"], cwd=ROOT, check=True)
     print(f"Integration desk on http://{host}:{port}  (Ctrl+C to stop)")

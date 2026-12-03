@@ -35,29 +35,14 @@ def test_chunked_post_to_unknown_path_is_capped(client, app):
     assert len(bytes(d["body"])) <= receiver.MAX_BODY_BYTES
 
 
-def test_cancelled_handler_releases_the_idempotency_claim(app, monkeypatch):
-    async def cancelled(*_args, **_kwargs):
-        raise asyncio.CancelledError()
-
-    monkeypatch.setattr(receiver, "handle_event", cancelled)
-    import httpx
-
-    async def send():
-        body = json.dumps(stripe_event("evt_cancel")).encode()
-        headers = {"Stripe-Signature": sign_stripe(body, STRIPE_SECRET, int(time.time()))}
-        transport = httpx.ASGITransport(app=app)
-        async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
-            with pytest.raises(BaseException):
-                await c.post("/webhooks/stripe", content=body, headers=headers)
-
-    asyncio.run(send())
-    assert not app.state.db.is_processed("stripe", "evt_cancel")
+# (The old "cancelled handler releases the claim" test is replaced by the crash/restart tests in test_queue.py:
+# the handler no longer runs inside the request.)
 
 
 def test_failed_insert_does_not_leave_a_transaction_open(tmp_path):
     db = Db(str(tmp_path / "d.db"))
-    assert db.mark_processed("stripe", "evt_1", 1)
-    assert not db.mark_processed("stripe", "evt_1", 1)
+    assert db.enqueue("stripe", "evt_1", "t", "{}") == "queued"
+    assert db.enqueue("stripe", "evt_1", "t", "{}") == "duplicate"
     assert not db.conn.in_transaction
     other = sqlite3.connect(str(tmp_path / "d.db"), timeout=0.2)
     other.execute("INSERT INTO audit (ts, actor, action) VALUES ('t', 'x', 'y')")

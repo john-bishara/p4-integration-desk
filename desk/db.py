@@ -1,7 +1,8 @@
-"""SQLite storage: deliveries, processed events (idempotency), incidents and the audit log."""
+"""SQLite storage: deliveries, the event job queue (idempotency), orders, incidents and the audit log."""
 import json
 import sqlite3
 import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -25,12 +26,29 @@ CREATE TABLE IF NOT EXISTS deliveries (
     replay_of INTEGER,
     note TEXT
 );
-CREATE TABLE IF NOT EXISTS processed_events (
+-- The job queue: one row per event. The receiver acknowledges (200) once the row exists; a worker processes it.
+-- queued -> processing (with a lease) -> done | failed. A crashed worker's lease expires and the job is retried.
+CREATE TABLE IF NOT EXISTS events (
     provider TEXT NOT NULL,
     event_id TEXT NOT NULL,
-    delivery_id INTEGER NOT NULL,
-    processed_at TEXT NOT NULL,
+    delivery_id INTEGER,             -- the delivery that queued it (latest, if a failed event was re-sent)
+    event_type TEXT,
+    payload TEXT NOT NULL,
+    state TEXT NOT NULL,             -- queued | processing | done | failed
+    attempts INTEGER NOT NULL DEFAULT 0,
+    lease_until REAL,
+    last_error TEXT,
+    updated_at TEXT NOT NULL,
     PRIMARY KEY (provider, event_id)
+);
+CREATE INDEX IF NOT EXISTS events_by_state ON events (state, updated_at);
+-- The handler's one real side effect, so "processed exactly once" can be checked.
+CREATE TABLE IF NOT EXISTS orders (
+    event_id TEXT PRIMARY KEY,
+    payment_intent TEXT,
+    amount INTEGER,
+    currency TEXT,
+    created_at TEXT NOT NULL
 );
 -- Demo faults, kept apart from the deliveries so no tool (and so no model) can read them.
 CREATE TABLE IF NOT EXISTS injected_faults (
@@ -78,6 +96,11 @@ class Db:
         self.conn.row_factory = sqlite3.Row
         self.lock = threading.Lock()
         with self.lock:
+            if path != ":memory:":
+                # WAL + NORMAL: a commit no longer waits for a full disk flush (still crash-safe for the database;
+                # the last commits before a power cut may be lost). Without it a burst spends its time in fsync.
+                self.conn.execute("PRAGMA journal_mode=WAL")
+                self.conn.execute("PRAGMA synchronous=NORMAL")
             self.conn.executescript(SCHEMA)
 
     def execute(self, sql: str, params: tuple = ()) -> sqlite3.Cursor:
@@ -120,16 +143,63 @@ class Db:
     def get_delivery(self, delivery_id: int) -> dict | None:
         return self.one("SELECT * FROM deliveries WHERE id = ?", (delivery_id,))
 
-    def mark_processed(self, provider: str, event_id: str, delivery_id: int) -> bool:
-        """Insert the event as processed. Returns False if it was already processed."""
-        try:
-            self.execute(
-                "INSERT INTO processed_events (provider, event_id, delivery_id, processed_at) VALUES (?,?,?,?)",
-                (provider, event_id, delivery_id, now_iso()),
-            )
-            return True
-        except sqlite3.IntegrityError:
-            return False
+    # --- job queue -------------------------------------------------------
+    def enqueue(self, provider: str, event_id: str, event_type: str | None, payload: str) -> str:
+        """Returns 'queued' (new), 'requeued' (it had failed; a provider retry gives it another go) or 'duplicate'."""
+        with self.lock:
+            try:
+                row = self.conn.execute("SELECT state FROM events WHERE provider=? AND event_id=?",
+                                        (provider, event_id)).fetchone()
+                if row is None:
+                    self.conn.execute("INSERT INTO events (provider, event_id, event_type, payload, state, updated_at) "
+                                      "VALUES (?,?,?,?, 'queued', ?)", (provider, event_id, event_type, payload, now_iso()))
+                    outcome = "queued"
+                elif row["state"] == "failed":
+                    self.conn.execute("UPDATE events SET state='queued', payload=?, updated_at=? WHERE provider=? "
+                                      "AND event_id=?", (payload, now_iso(), provider, event_id))
+                    outcome = "requeued"
+                else:
+                    outcome = "duplicate"
+                self.conn.commit()
+                return outcome
+            except Exception:
+                self.conn.rollback()
+                raise
+
+    def claim_next(self, lease_s: float, now: float | None = None) -> dict | None:
+        """Atomically take the oldest queued job, or one whose worker's lease ran out (the worker crashed)."""
+        now = time.time() if now is None else now
+        with self.lock:
+            try:
+                row = self.conn.execute(
+                    "SELECT * FROM events WHERE state='queued' OR (state='processing' AND lease_until < ?) "
+                    "ORDER BY updated_at LIMIT 1", (now,)).fetchone()
+                if row is None:
+                    return None
+                self.conn.execute("UPDATE events SET state='processing', attempts=attempts+1, lease_until=?, "
+                                  "updated_at=? WHERE provider=? AND event_id=?",
+                                  (now + lease_s, now_iso(), row["provider"], row["event_id"]))
+                self.conn.commit()
+            except Exception:
+                self.conn.rollback()
+                raise
+        job = dict(row)
+        job["attempts"] += 1
+        return job
+
+    def finish_job(self, provider: str, event_id: str, state: str, error: str | None = None) -> None:
+        self.execute("UPDATE events SET state=?, last_error=?, lease_until=NULL, updated_at=? "
+                     "WHERE provider=? AND event_id=?", (state, error, now_iso(), provider, event_id))
+
+    def job(self, provider: str, event_id: str | None) -> dict | None:
+        if not event_id:
+            return None
+        return self.one("SELECT state, attempts, last_error, delivery_id FROM events WHERE provider=? AND event_id=?",
+                        (provider, event_id))
+
+    def is_processed(self, provider: str, event_id: str) -> bool:
+        job = self.job(provider, event_id)
+        return bool(job and job["state"] == "done")
 
     def register_fault(self, provider: str, event_id: str, fault: str) -> None:
         self.execute("INSERT OR REPLACE INTO injected_faults (provider, event_id, fault) VALUES (?,?,?)",
@@ -139,6 +209,3 @@ class Db:
         row = self.one("SELECT fault FROM injected_faults WHERE provider=? AND event_id=?", (provider, event_id))
         return row["fault"] if row else None
 
-    def is_processed(self, provider: str, event_id: str) -> bool:
-        return self.one("SELECT 1 AS x FROM processed_events WHERE provider=? AND event_id=?",
-                        (provider, event_id)) is not None

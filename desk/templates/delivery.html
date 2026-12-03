@@ -29,6 +29,6 @@
 <div class="two">
   <section><h2>Headers</h2><pre class="code-block">{% for k, v in headers.items() %}{{ k }}: {{ v | mask }}
 {% endfor %}</pre></section>
-  <section><h2>Body <span class="muted small">(secrets and personal data masked)</span></h2><pre class="code-block">{{ body | mask }}</pre></section>
+  <section><h2>Body <span class="muted small">(unknown fields hidden, secrets and personal data masked)</span></h2><pre class="code-block">{{ body | mask }}</pre></section>
 </div>
 {% endblock %}
