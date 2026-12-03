@@ -234,3 +234,27 @@ def test_collapsing_token_cannot_pull_unmasked_text_into_the_cut(app, client):
 def test_short_pass_key_is_masked():
     assert "hunter2" not in mask("db pass=hunter2 ok")
     assert mask("all tests passed") == "all tests passed"
+
+
+@pytest.mark.parametrize("text, leaked", [
+    ('{\\"password\\": \\"hunter2xyz\\"}', "hunter2xyz"),
+    ('"payload": "{\\"api_key\\":\\"abcd1234efgh\\"}"', "abcd1234efgh"),
+    ("Cookie: session=abc123def456", "abc123def456"),
+    ("set-cookie: sid=abcdefgh12345", "abcdefgh12345"),
+])
+def test_escaped_json_and_cookie_credentials_are_masked(text, leaked):
+    assert leaked not in mask(text)
+
+
+@pytest.mark.parametrize("text", ["invoice period ending 2024", "error xx-1234 from upstream"])
+def test_dates_and_codes_are_not_taken_for_card_fragments(text):
+    assert mask(text) == text
+
+
+def test_only_sensitive_name_segments_are_redacted():
+    from desk.tools import mask_obj
+    out = mask_obj({"author_association": "OWNER", "keyboard_layout": "us", "idempotency-key": "idem_1",
+                    "x-api-key": "AKIAEXAMPLE", "client_secret": "abc", "x-auth-token": "t1"})
+    assert out["author_association"] == "OWNER" and out["keyboard_layout"] == "us"
+    assert out["idempotency-key"] == "idem_1"
+    assert out["x-api-key"] == out["client_secret"] == out["x-auth-token"] == "[REDACTED]"

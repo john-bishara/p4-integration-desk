@@ -6,7 +6,7 @@ import base64
 import binascii
 import re
 
-_CRED_KEY = r"(?<![A-Za-z0-9_\-])((?:[A-Za-z0-9]{1,30}[_\-]){0,4}(?:token|api[_\-]?key|access[_\-]?key|password|passwd|pass|secret))"
+_CRED_KEY = r"(?<![A-Za-z0-9_\-])((?:[A-Za-z0-9]{1,30}[_\-]){0,4}(?:token|api[_\-]?key|access[_\-]?key|password|passwd|pass|secret|cookie|session[_\-]?id|sid))"
 
 _PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\b(?:sk|pk|rk)_(?:test|live)_[A-Za-z0-9]{6,}"), "[REDACTED_API_KEY]"),
@@ -24,15 +24,28 @@ _PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r'(?i)("last[_\-]?4"\s*:\s*")\d{4}(")'), r"\1[CARD_LAST4]\2"),
     # card fragments in free text: "ending in 4242", "ending 4242", "last 4 digits: 4242", "**** 4242"
     (re.compile(r"(?i)\b(ending(?: in)?|ends(?: in| with)?|last[ _\-]?4(?: digits)?|last four(?: digits)?)([ \t]{0,3}[:=]?[ \t]{0,3})"
-                r"\d{4}\b"), r"\1\2[CARD_LAST4]"),
+                r"(?!(?:19|20)\d\d\b)\d{4}\b"), r"\1\2[CARD_LAST4]"),  # "period ending 2024" is a year
     # written so it cannot backtrack exponentially on long runs of "*" or "x"
     # (possessive quantifiers and a start-of-chain lookbehind keep it linear; needs Python 3.11+)
-    (re.compile(r"(?<![*•xX])(?<![*•xX]{2}[ \-])[*•xX]{2,}+(?:[ \-][*•xX]{2,}+)*+[ \-]?\d{4}\b"), "[CARD_LAST4]"),
+    # at least 3 mask characters, so codes like "xx-1234" stay readable
+    (re.compile(r"(?<![*•xX])(?<![*•xX]{2}[ \-])[*•xX]{3,}+(?:[ \-][*•xX]{2,}+)*+[ \-]?\d{4}\b"), "[CARD_LAST4]"),
     # generic credentials, also with a prefix: "client_secret": "...", access_token=..., password: ...
-    (re.compile(_CRED_KEY + r"([\"']?\s*[:=]\s*)([\"'])[^\"'\n]+([\"'])", re.I), r"\1\2\3[REDACTED]\4"),
-    (re.compile(_CRED_KEY + r"([\"']?\s*[:=]\s*)(?![\"'\[])[^\s\"',;]{4,}", re.I), r"\1\2[REDACTED]"),
+    # quotes may be escaped (\"), as in JSON stored inside a JSON string
+    (re.compile(_CRED_KEY + r"(\\?[\"']?\s*[:=]\s*)(\\?[\"'])[^\"'\\\n]+(\\?[\"'])", re.I), r"\1\2\3[REDACTED]\4"),
+    (re.compile(_CRED_KEY + r"(\\?[\"']?\s*[:=]\s*)(?!\\?[\"'\[])[^\s\"',;\\]{4,}", re.I), r"\1\2[REDACTED]"),
 ]
-SENSITIVE_NAME = re.compile(r"(?i)(key|token|secret|password|passwd|auth|cookie|session)")
+# Field and header names are split into words (snake, kebab and camelCase), so "author" or "keyboard"
+# stay visible while "x-api-key", "accessToken" and "client_secret" are redacted.
+_NAME_WORD = re.compile(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])")
+_SENSITIVE_WORDS = {"key", "apikey", "token", "secret", "password", "passwd", "pass", "auth", "authorization",
+                    "cookie", "session", "sessionid", "sid", "credential", "credentials"}
+
+
+def is_sensitive_name(name: str) -> bool:
+    words = [w.lower() for w in _NAME_WORD.findall(str(name))]
+    if words[-2:] == ["idempotency", "key"]:  # a retry id, not a credential; support needs to see it
+        return False
+    return any(w in _SENSITIVE_WORDS for w in words)
 _CARD = re.compile(r"(?<![+\d])\b(?:\d[ \-]?){12,18}\d\b")
 
 

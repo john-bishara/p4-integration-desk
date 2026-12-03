@@ -11,7 +11,7 @@ import time
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
-from desk.masking import SENSITIVE_NAME, mask_cut
+from desk.masking import is_sensitive_name, mask_cut
 from desk.payload_schema import missing_fields
 from desk.signatures import verify_github, verify_stripe
 
@@ -22,7 +22,7 @@ router = APIRouter()
 def headers_for_storage(request: Request) -> dict:
     keep = {}
     for key, value in request.headers.items():
-        if SENSITIVE_NAME.search(key) and not key.lower().startswith(("stripe-signature", "x-hub-signature")):
+        if is_sensitive_name(key):
             value = "[REDACTED]"
         keep[key.lower()] = value
     return keep

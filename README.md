@@ -92,7 +92,7 @@ How to read this honestly:
 - The Claude numbers come from one live run; they have not been re-measured across several runs.
 - The eval set is small (46 cases) and synthetic, built from the same fault types as the break-it panel.
 - One reviewer login, a single process and SQLite: this is a demo desk, not a multi-user product.
-- Every page is readable without a login (only actions need it). Masking covers secrets, emails and card data, but not names, addresses or amounts, so do not point real customer traffic at a public instance.
+- Every page is readable without a login (only actions need it). Masking is pattern-based: it covers common secret formats, emails and card data, but not names, addresses, phone numbers or amounts (DECISIONS #25 lists the known gaps), so do not point real customer traffic at a public instance.
 - Provider "docs" are short summaries written for this project, not the full documentation.
 
 ## More

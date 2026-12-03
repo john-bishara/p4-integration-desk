@@ -10,7 +10,7 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI
 
-from desk.masking import SENSITIVE_NAME, mask, mask_cut
+from desk.masking import is_sensitive_name, mask, mask_cut
 from desk.payload_schema import missing_fields, required_fields, unexpected_top_fields
 from desk.signatures import sign_github, sign_stripe, verify_github, verify_stripe
 
@@ -57,7 +57,7 @@ def mask_obj(value):
     if isinstance(value, str):
         return mask(value)
     if isinstance(value, dict):
-        return {k: "[REDACTED]" if isinstance(v, str) and v and SENSITIVE_NAME.search(str(k))
+        return {k: "[REDACTED]" if isinstance(v, str) and v and is_sensitive_name(k)
                 and not k.endswith(("_ok", "_reason")) else mask_obj(v) for k, v in value.items()}
     if isinstance(value, list):
         return [mask_obj(v) for v in value]
