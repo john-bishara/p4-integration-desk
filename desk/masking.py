@@ -4,23 +4,28 @@ Order matters: specific token formats first, then generic patterns.
 """
 import re
 
+_CRED_KEY = r"(?<![A-Za-z0-9])((?:[A-Za-z0-9]+[_\-])*(?:token|api[_\-]?key|access[_\-]?key|password|passwd|secret))"
+
 _PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\b(?:sk|pk|rk)_(?:test|live)_[A-Za-z0-9]{6,}"), "[REDACTED_API_KEY]"),
     (re.compile(r"\bwhsec_[A-Za-z0-9_]{6,}"), "[REDACTED_WEBHOOK_SECRET]"),
     (re.compile(r"\bsk-ant-[A-Za-z0-9_\-]{6,}"), "[REDACTED_API_KEY]"),
     (re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,})"), "[REDACTED_TOKEN]"),
-    (re.compile(r"(?i)\b(bearer|token)\s+[A-Za-z0-9._\-~+/=]{6,}"), r"\1 [REDACTED_TOKEN]"),
+    (re.compile(r"\beyJ[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]{5,}"), "[REDACTED_TOKEN]"),
+    # "Bearer <token>", "token <token>", "Basic <base64>" (but not challenges like Bearer realm="x")
+    (re.compile(r"(?i)\b(bearer|token|basic)\s+(?![A-Za-z_]+=\")[A-Za-z0-9._\-~+/=]{6,}"), r"\1 [REDACTED_TOKEN]"),
     (re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"), "[EMAIL]"),
-    (re.compile(r'("last4"\s*:\s*")\d{4}(")'), r"\1[CARD_LAST4]\2"),
-    # card fragments in free text: "ending in 4242", "last4 4242", "**** 4242"
-    (re.compile(r"(?i)\b(ending in|ends in|ends with|last ?4|last four(?: digits)?)(\s*:?\s*)\d{4}\b"),
-     r"\1\2[CARD_LAST4]"),
+    (re.compile(r'(?i)("last_?4"\s*:\s*")\d{4}(")'), r"\1[CARD_LAST4]\2"),
+    # card fragments in free text: "ending in 4242", "ending 4242", "last 4 digits: 4242", "**** 4242"
+    (re.compile(r"(?i)\b(ending(?: in)?|ends(?: in| with)?|last ?4(?: digits)?|last four(?: digits)?)(\s*:?\s*)"
+                r"\d{4}\b"), r"\1\2[CARD_LAST4]"),
     (re.compile(r"(?:[*•xX]{2,}[ \-]?)+\d{4}\b"), "[CARD_LAST4]"),
-    # generic credentials: "token: abc", "api_key=...", "password = ...", "secret: ..."
-    (re.compile(r"(?i)\b(token|api[_\-]?key|access[_\-]?key|password|passwd|secret)(\"?\s*[:=]\s*\"?)"
-                r"(?!\[REDACTED)[^\s\"',;]{4,}"), r"\1\2[REDACTED]"),
+    # generic credentials, also with a prefix: "client_secret": "...", access_token=..., password: ...
+    (re.compile(_CRED_KEY + r'("\s*:\s*")[^"]+(")', re.I), r"\1\2[REDACTED]\3"),
+    (re.compile(_CRED_KEY + r"(\s*[:=]\s*)(?!\[REDACTED)[^\s\"',;]{4,}", re.I), r"\1\2[REDACTED]"),
 ]
-_CARD = re.compile(r"\b(?:\d[ \-]?){12,18}\d\b")
+SENSITIVE_NAME = re.compile(r"(?i)(key|token|secret|password|passwd|auth|cookie|session)")
+_CARD = re.compile(r"(?<![+\d])\b(?:\d[ \-]?){12,18}\d\b")
 
 
 def _luhn_ok(digits: str) -> bool:

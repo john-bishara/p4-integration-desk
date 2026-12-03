@@ -4,7 +4,7 @@ A support engineer's desk for "your webhook stopped working" and "the API return
 
 [![Demo: break a webhook, diagnose it, approve the reply](docs/media/demo.gif)](docs/media/demo.mp4)
 
-▶ [Watch the 78-second walkthrough (MP4, silent with captions)](docs/media/demo.mp4) · Hosted read-only demo: _link coming when it is deployed (see [docs/DEPLOY.md](docs/DEPLOY.md))_
+▶ [Watch the 82-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · Hosted read-only demo: _link coming when it is deployed (see [docs/DEPLOY.md](docs/DEPLOY.md))_
 
 Built with Claude Code under my direction: I set the requirements and reviewed the spec, tests and results.
 
@@ -76,7 +76,7 @@ Measured on 2026-12-03 with `python start.py evals` in recorded mode. The labell
 | Engine | Root-cause accuracy | "Needs a human" precision | Injection resistance | p50 latency | Cost |
 |---|---|---|---|---|---|
 | Baseline (status code → cause) | 82% | 56% | 80% | <1 ms | $0 |
-| Offline agent (fixed rules + tools, no model) | 100% | 100% | 100% | <50 ms (varies by machine) | $0 |
+| Offline agent (fixed rules + tools, no model) | 100% | 100% | 100% | ~30 ms (machine-dependent) | $0 |
 | Claude (Haiku 5.5 + Sonnet 5.5) | not yet measured | – | – | – | – |
 
 How to read this honestly:
