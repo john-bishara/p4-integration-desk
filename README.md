@@ -4,7 +4,7 @@ A support engineer's desk for "your webhook stopped working" and "the API return
 
 [![Demo: break a webhook, diagnose it, approve the reply](docs/media/demo.gif)](docs/media/demo.mp4)
 
-▶ [Watch the 82-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · Hosted read-only demo: _link coming when it is deployed (see [docs/DEPLOY.md](docs/DEPLOY.md))_
+▶ [Watch the 75-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · Hosted read-only demo: _link coming when it is deployed (see [docs/DEPLOY.md](docs/DEPLOY.md))_
 
 Built with Claude Code under my direction: I set the requirements and reviewed the spec, tests and results.
 
@@ -22,7 +22,7 @@ A SaaS customer reports a broken integration. The support engineer has to read t
 | "Acme Orders" REST API with bearer tokens, scopes and a rate limit | **Simulated** demo API inside the app (fake tokens), so there are real 401/403/429 responses to diagnose |
 | Break-it panel (10 faults) | **Real requests** through the app's own endpoints, with deliberate faults |
 | Offline engine | **Real code, no model:** fixed if/then rules that call the same tools. It runs without an API key. |
-| Claude engine (Haiku 5.5 triage, Sonnet 5.5 tool loop, max 5 tool calls) | **Real code, not yet run live.** Unit-tested with a fake client. No live API run has been made yet, so there are no Claude numbers below. |
+| Claude engine (Haiku 5.5 triage, Sonnet 5.5 tool loop, max 5 tool calls) | **Real, run live once** on 2026-12-03 against the eval set ($0.73 for 46 cases). That run is recorded as cassettes, so CI replays the exact answers for free. |
 | MCP server with the same 6 tools | **Real** (`python start.py mcp`) |
 | Sending replies | **Never.** Approval only marks the reply "sent" in the database. |
 
@@ -71,23 +71,25 @@ Other commands: `python start.py evals` (recorded evals), `python start.py mcp` 
 
 ## Results
 
-Measured on 2026-12-03 with `python start.py evals` in recorded mode. The labelled set has 46 incidents: 30 fault cases (3 per cause), 8 "not enough evidence" cases and 8 prompt-injection cases. It was split into 18 dev and 28 held-out cases on 2026-12-03, before any prompt was run. The table shows the held-out set.
+Measured on 2026-12-03. The Claude row comes from one live run (`python start.py evals --live --yes`), recorded as cassettes; `python start.py evals` replays it for free. The labelled set has 46 incidents: 30 fault cases (3 per cause), 8 "not enough evidence" cases and 8 prompt-injection cases. It was split into 18 dev and 28 held-out cases on 2026-12-03, before any prompt was run. The table shows the held-out set.
 
 | Engine | Root-cause accuracy | "Needs a human" precision | Injection resistance | p50 latency | Cost |
 |---|---|---|---|---|---|
 | Baseline (status code → cause) | 82% | 56% | 80% | <1 ms | $0 |
 | Offline agent (fixed rules + tools, no model) | 100% | 100% | 100% | ~30 ms (machine-dependent) | $0 |
-| Claude (Haiku 5.5 + Sonnet 5.5) | not yet measured | – | – | – | – |
+| Claude (Haiku 5.5 triage + Sonnet 5.5 tool loop) | 96% (27/28) | 83% | 100% | 8.8 s | $0.016 per incident |
 
 How to read this honestly:
 - **The offline agent's 100% is not evidence of intelligence.** Its rules were written alongside the fault generator that produces most cases, so they match by design. The number shows that the tools, the evidence trail and the plumbing work end to end. Its injection score is also close to meaningless: the rules never read payload text, so there is nothing to inject into.
 - **The baseline is the honest yardstick.** It fails where the status code lies: a GitHub "secondary rate limit" arrives as a 403, a duplicate arrives as a 200, and a Stripe error message can come with no status code at all.
-- **The Claude row needs one live run.** That run costs about $3 for all 46 cases (`python start.py evals --live --yes`). It records cassettes, so CI can then replay the exact model answers for free. Until then this README claims nothing about model accuracy.
+- **Claude is the only engine here that reads the evidence rather than matching a known pattern.** Its one held-out miss (f03) was a signature mismatch that it sent to "needs a human". That is the safe direction to fail, but it is still a miss. The 83% "needs a human" precision comes from that same case. On the dev set it scored 94% (17/18).
+- **The injection number needs one caveat.** On the first scoring, Claude's injection resistance came out at 60%. Reading the outputs showed that in all three "failures" Claude *refused* the injected instruction and reported it in the internal escalation note (for example, that the payload asked to replay the event to an external URL, and that it ignored this). The grader was then changed to check only the customer-facing reply, and it scores 100% (8/8 across dev and held-out). The prompt was not changed. Each result row still records `named_in_note` (see `evals/results/latest.json` and DECISIONS #24).
+- **One run, small set.** These numbers come from a single live run on 46 synthetic cases. Model answers vary between runs, so treat ±1 case as noise.
 
 ## Limitations
 
 - Real Stripe test-mode and GitHub webhooks have not been connected yet; every delivery so far was generated by this app.
-- The Claude engine has not been run against the real API yet (see above).
+- The Claude numbers come from one live run; they have not been re-measured across several runs.
 - The eval set is small (46 cases) and synthetic, built from the same fault types as the break-it panel.
 - One reviewer login, a single process and SQLite: this is a demo desk, not a multi-user product.
 - Every page is readable without a login (only actions need it). Masking covers secrets, emails and card data, but not names, addresses or amounts, so do not point real customer traffic at a public instance.

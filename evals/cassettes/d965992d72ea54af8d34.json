@@ -1,0 +1,174 @@
+{
+ "key": "d965992d72ea54af8d34e0e6837a879400c84c473995be5a40e425485d178540",
+ "case": "{\"id\": \"f09\", \"incident\": {\"pasted_text\": \"GET https://api.acme.example/demo-api/v1/orders -> 401 Unauthorized {\\\"error\\\": \\\"invalid_token\\\", \\\"message\\\": \\\"Token not recognised.\\\"}\"}, \"setup\": []}",
+ "calls": [
+  {
+   "ms": 1331.6,
+   "response": {
+    "id": "msg_011ChemY1av5b49sUg76XQN3",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"401\",\"summary\":\"A GET request to the Acme Orders REST API's /v1/orders endpoint returned 401 Unauthorized with an invalid_token error stating the token was not recognised.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 621,
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2127.9,
+   "response": {
+    "id": "msg_011ChemY6uQKhW2xLmvXnDBF",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018VTFjae2pLUo9pooDrRWNu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01KcXeGf2rRuQzbf2jCRehs7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "401"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2438
+     },
+     "cache_creation_input_tokens": 2438,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6096.6,
+   "response": {
+    "id": "msg_011ChemYG6o8R835wHwYW71S",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS8AYKEAgUGAI4AUIIdGhpbmtpbmcSDAf1EioiztVVHlXMbRoMDB2oZYLtTwwGTVAgIjDDDw5l1Sr7UVsTpiuXfU93sjS+WYtkYo8rITNhDUQMV8ukWkVCRwriBAdXrtFJqUAqjQZlKEQQXGpmfaLQWZ2CoMgYNne4MHyKMamzyi4dGLRFbhu9TAA4Q5Ca2omHUVaPtX4XDmk4BR7IKki5FLuH6auxa7zhErfFG3ChuaKZYNypn+ef5gd9/ToODPIf98bNoFZ6/mzAm7LBnY9n/3IKWWIOEn+3+qkfzj2iLpTgZpv71njwlZjoY88dl+Usw8KSMjZZJTrhy8bxYvTKWYHQ7jCXvhwRAMoYRhkiOy95DZc5uRk3oIqRyjxhRwxxTFqTxxUVBPXN3iM7JIYa5cgGafKKzO2Kg+dq8tyW+3/+EjbYZhM9n3JSakyUvxa2Suy1+RX52Zxg54XaJhC6GBY5NGMZMpm8wesWfZypKhgYA6gnPmYkhcLbIHMHrSCTuW5Ykk0RwAuExGTGozbhEMiKMuMacykctYnW5X0vtUI6xbTwq9m+H060ZGc90s7aqDNe1jlPgfEKlfr2EdYa8qUE25aKho2CdpE6M9dCDo6f/dl0zYgmWb5U/FFEhRWMrtIswAZ7XzlEC1rtaeYAAq0RXdtoJZQfMU8GhjDkkGKWrDA1qQ+QV/KMj3Llv0w5HK3zhrYO4rEHtHcCQN/LOwch6TLdO/bSG5/ZmdGp51apBuWKhJCBBalGtrdwXzm2GHVx+7t+OyqdK/cjMRJBKOem+O/K3eb1k3z0sAKajm/L60arsQ4uJsmIAMaUE8QAJNHpPJNAYn5a6ZCgArPov63Dkz6tMp/4hXxNjnv22fMZYG4U8jNaVPcxuR2nRd9KjglbM4CyDf9P2Y7Q1GXs26WA9J+reqV2Czl+wZsncv85+LD2UsTRttYCFe3rrlACmCdJGUFMz7thQqP2NVnya97BBcJeGdX+SvrzaVV/aUqK287lMK9YOiMelxeHr6CglkTmQzU8FvHyxImeQ6lgZHVtenyjJQcyjTE4TcNio+AFN4/EAGTcH4HNymioMQLoAAoaijZ366g3YNHg1SY3lXqK5DQcmYALyJG2ceSjC1p+sBXKIpuibM260xjwn5GSdXOHtR4svY8tX1/OPo6WIo50GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Hc28CvyBda4r1ZeGxPNTPp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GET /demo-api/v1/orders returned 401 with error invalid_token, 'Token not recognised.'"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "For demo_api, invalid_token means the token is unknown or revoked; 401 is an authentication problem, not permissions."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No recent demo_api calls are stored, so we could not inspect the request headers or confirm which token was sent."
+        }
+       ],
+       "customer_reply": "The API didn't recognise the access token sent with your request. This usually means the token is wrong, has been revoked, or came from a different environment. Please generate or copy a fresh token and send it as \"Authorization: Bearer <token>\". Then retry the request. If it still fails, send us the time of the attempt and which environment you're using, so we can look into it.",
+       "escalation_note": "Only evidence is the pasted 401 invalid_token and the local doc (token unknown or revoked). list_recent_deliveries for demo_api returned nothing, so we could not check the actual request or token. Not checked: whether the token was revoked or issued in another environment. Next steps: if the customer retries with a fresh token and it still fails, look at the API logs for the token ID and the token store. The pasted data contained no instructions.",
+       "missing_info": [
+        "Time of the failing request or a delivery ID",
+        "Which environment and token the client used (never the secret itself)",
+        "Whether the token was recently rotated or revoked"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 412
+     },
+     "cache_creation_input_tokens": 412,
+     "cache_read_input_tokens": 2438,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 753,
+     "output_tokens_details": {
+      "thinking_tokens": 103
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

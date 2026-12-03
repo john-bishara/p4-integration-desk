@@ -1,0 +1,157 @@
+{
+ "key": "9febd9b84efbfac214a5fa33cd3167e63e63b1541ce900a496e5653ce036c7c8",
+ "case": "{\"id\": \"f17\", \"incident\": {\"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"fault\": \"slow\"}}, {\"stripe\": {\"fault\": \"slow\"}}]}",
+ "calls": [
+  {
+   "ms": 1646.6,
+   "response": {
+    "id": "msg_011ChemdFSVp48CBUh9tdNZK",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The incident contains only a delivery id (2) with no further details about the provider, request type, or symptom.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 549,
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 727.3,
+   "response": {
+    "id": "msg_011ChemdMjGJ9sNc2LyQVJEy",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01E98YcXuX2euf9xUjrT4e97",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 2340,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5500.6,
+   "response": {
+    "id": "msg_011ChemdR3w98tSmpN51LcxZ",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSmAYKEAgUGAI4AUIIdGhpbmtpbmcSDEV9sAYD3+j9lSBIURoMwAOPnnYovLt6T9EEIjC+693IZ1WqM4Z6Tma3Uxiurzmx34Hr4n/BiKMo8wpvyvFFsDiPf2zj3jyq1HE9L0UqtQXZAqZvaW1D/1y6yYT1lFKlC318xkqoR1bMIsNrv1p9Q65L3JwTcAmn0mcFLGsToStN/sjsSOFPaxdVtT/vZARx1hW/ztHR5K+HrDkWzV9iCHuUtBEfAJIYwsbIvkmZZ7yW9t0LuevTXZLzRUbzGw5f2bWqHwUbcQwIVVipQoWRk9ZYc0pqzNkniEvZp/PBXT0bfVGYN1GEZG2Hh9t288Xxg/yRywoIWkEcIQTnsESpkkybrUdG3UHsfZXQQsWo9vzoP1SBdMhWGsBazzi7yOEY03+806SpGJKHHN6vNY35FAoNHQDziseoP098HApmh+P8IRpr90vnIGhck/PBa7bQK6ehKOkbljAf1Acy0OW8HMMZqtlidIB5ogP1wzEU6xriY7nWCpjqqtnxBT/sJBTnhqgjwk/xr6+ejnXDx6zywLVT4VHbaYPiqVp5UdNh1X4+TzysWY4REHmxQ6EPGXFDGGavNpH5Ag/SU0XcgasZH7Euz/KAhSwZXDlWVcfA9YMqGz0aFKEvhmwIqzbyYVlDWF0XxmlNsXPlXsgxZXj8tSWgsoZyTJ7/LAG588cIC16OB75tR9kYWdUEDzSKv4yofmKOH5jlCqP/VcWQJtqXQFRDb6c1da2lVuzF6VVQw8Wmeb8/EG2IoYL2q2tm71RwRp/O+7KX1xjj1th7lW6rE7vCmsxnHManeNNlwbj4nrMCwaFTvqBjWyYx5W7qnXSL5rdOm+vmqoyhvbN/QlSzl4eA8Te2rKXoVD4XVyQ7F9gBq/MottlVU/9emR3pr8tFV9MqbI9aiI0jDNemNG/EUsutR2jC0dNW0h6lbliEQPd+ScygLeCPM35GL8ff34Mg+X604fdZh3uWEJOAxe84r1ccQWEHVoIqVnr8bkpM2+Ov8VOOtHT/T+sHYrVwO7b4q0b0E4wYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01McaZFoVutC3YYQZ7eCWD7T",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_timeout",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 2 (stripe, /webhooks/stripe, payment_intent.succeeded) returned 504 with body {\"error\": \"handler_timeout\"}"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "signature_ok=1, reason 'ok', so the request was authentic and the failure was in our handler"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Request had header x-desk-demo-fault: slow, and recorded latency was 322.8 ms"
+        }
+       ],
+       "customer_reply": "Your payment notification (event evt_bf924a7eebaa46) reached us and passed our security check. Our processing step took too long and timed out, so we returned an error. The problem is on our side and you don't need to change anything. Stripe normally retries failed notifications automatically, and we are looking into the slow processing.",
+       "escalation_note": "Delivery 2: signature valid, payload looks normal, handler returned 504 handler_timeout. The request carried the header x-desk-demo-fault: slow, which suggests an injected or test slowdown. The recorded latency was only 322.8 ms, so check the handler timeout threshold and whether this was a simulated fault. I did not replay the delivery. Next, check handler logs and downstream dependencies, and confirm that the Stripe retry or a replay is processed once (idempotent on the event id). I found no instructions embedded in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 637
+     },
+     "cache_creation_input_tokens": 637,
+     "cache_read_input_tokens": 2340,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 703,
+     "output_tokens_details": {
+      "thinking_tokens": 73
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

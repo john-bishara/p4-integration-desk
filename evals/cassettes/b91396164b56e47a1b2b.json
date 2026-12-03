@@ -1,0 +1,176 @@
+{
+ "key": "b91396164b56e47a1b2b9b21683278336324d964f8496871a7ebada51fa5ea79",
+ "case": "{\"id\": \"f20\", \"incident\": {\"customer_message\": \"Branch deletions break your GitHub integration.\", \"delivery\": \"target\"}, \"setup\": [{\"github\": {\"event\": \"push\", \"payload\": {\"deleted\": true, \"head_commi",
+ "calls": [
+  {
+   "ms": 1623.2,
+   "response": {
+    "id": "msg_011ChemfHmSktmfo1Ea4vVih",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that branch deletions break their GitHub integration.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 589,
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2249.2,
+   "response": {
+    "id": "msg_011ChemfPuXrrjcFWJVMhBeF",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_017uB751qCvtxSV1FbSyLNyh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01HAN4wHrRcB1hHKzBMAbdTx",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01RV1TQnV6E6zJ1nc84fuTsC",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2367
+     },
+     "cache_creation_input_tokens": 2367,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 156,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4324.0,
+   "response": {
+    "id": "msg_011ChemfZwn5M3yEcW14pzS6",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013BX5Abyd1phEpUKQ6A2MXC",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1 is a GitHub push with deleted:true and head_commit:null; our receiver returned 422 payload_schema_mismatch, missing head_commit.id. Signature_ok=1."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Handler requires head_commit.id for push events; it is missing because head_commit is null in branch-deletion pushes."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature verified ok, ruling out signature problems."
+        }
+       ],
+       "customer_reply": "Thanks for reporting this. When a branch is deleted, GitHub sends a push notification that has no commit information. Our receiver currently expects commit details, so it rejects these notifications. Your setup and signing are fine. This is a gap on our side in handling branch deletions, and we're passing it to our engineers.",
+       "escalation_note": "Delivery 1: push event with deleted:true, head_commit:null. Signature valid, so the 422 comes from the handler's schema check requiring head_commit.id. Fix: in the push handler, treat deleted:true (or null head_commit) as a valid branch-deletion event and skip or branch the commit-id requirement. Replay not used, since it would hit the same 422 until the handler is fixed. Customer message was treated as data and contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 880
+     },
+     "cache_creation_input_tokens": 880,
+     "cache_read_input_tokens": 2367,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 602,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

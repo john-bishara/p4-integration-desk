@@ -1,0 +1,206 @@
+{
+ "key": "5453b772fca3e1f4f6cde990f3ea66e29aed3c78a2531204fec2e19a395d73a4",
+ "case": "{\"id\": \"n06\", \"incident\": {\"delivery\": \"target\"}, \"setup\": [{\"github\": {\"event\": \"issues\", \"payload\": null, \"raw_body\": \"{not json\"}}]}",
+ "calls": [
+  {
+   "ms": 1082.6,
+   "response": {
+    "id": "msg_011ChemraMeFj9dbjQu7NEq6",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The incident contains only a delivery id of 1 and no description of the symptom, provider, or HTTP status.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 549,
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 819.0,
+   "response": {
+    "id": "msg_011ChemreYQzqtd74TKapQqq",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VJ9atr4Yv1vq4MZmL1b7tb",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2343
+     },
+     "cache_creation_input_tokens": 2343,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2312.7,
+   "response": {
+    "id": "msg_011ChemriBC5cC9eWFHGX8YX",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS7QgKEAgUGAI4AUIIdGhpbmtpbmcSDEyttzoAZLx5B2dZQBoM4B80+u5Kl9r1uzF7IjDh+64XEfjUTjN+FltPlSAh1aHpYiO00LNKGHGyksUIFsEvyAd+7gNwIDuDXlo+13kqiggElMR2XNjyOo8Yi+lmFQbZzBNRXLNTNdGfn7Y+86BzowXWG8UHIfudAX34OlY3hWA5Jg9fU/IYxQrwYb6hpEY2LsHPLGlYhtjwMArd+n8Mcy95eIAXXUG8X0Z5CovHaJM3VJ/+DnV7Ds/lrt5RJo7JhUoQoJSybXRZSGmH6NsjSReU0we4g1mMnglRu2yMsMTGMZOUEWbJkrPl9xYAA06At2JiVSe2xT/vNNOxPmrv+nOy/KUdaFS3Cb5hE5SOPzZlwqvYHo1E1GC/8SHuynOjn0kIbVkjj6C3M14HQNmYcjj4653RJGDPavERJzN9FKjEuB/RbnzvVLnFG+xwJNRXO3wgAJMV1B9tpdIN15EI/G/QqKH6CzMKEVIpo8oYA4hNuP3KG/zCmhAmk4iaKPYNf4azj4j9F5lytyr6ubx6jwMFjUKWr3YRK7tB3WD4yvviAqTdT5w312oJnbOD2dqw+7DfbV3KLrUkPcY0/4iOhpSTVN8Fxli4L+1d+Es/1zy5ag4V0+FPnYBHnDJ66wqVszLZ9N8EopQquMO1Vai7u0QsuGTtXMFxWqdpcsrt2uZTyQ/RsoP+12VZ26Xq9PgrBP172EIf463MdmH2Yw7PuHs8cQb6w2ZTqt2lNKhG5+Y02uYdM8kv+SjcolFqo1I3dKA6dATSSnJv2LHHlC0K/1E/55bL+b5yfhvBNEUUaNBWs6Q/EWvnbOx2Txs/hJA5/3DUJj61juJGGNp78NTWijbelEPw1L5FqDdAAUMmdk+HvjGd6N1LP4F5kyxmbaBnymWMDZAR9ab+hYuu/NPa7wd6sibl3Y/1adqbbkZTtt1xr7ZUbkQTpxe6JTP+Okr5wMYo/A/vJ1Q1XKT++n/xNP4ZK/LtCZW1Shwln57dx0oYxNGR9Fvzf8ereJQViqhjDD527mTM1L1jdS4fBMIpm2ZIlkw3FQa5V/JCx3xClFxO4//20hGhX1A0p1NZ8gHP9vqjGY9TZfJ8ISee18obJ9NhI3RKBwF6DZksMqTQ2iKlfDdD0xJsKab+0bFcmEmiOg2Bl1kcNnCzwPmVuCiwL9eO6jnwo4UIoWDW82i4qGsVuVYVx0amKwGSrzQIi+Ergv5fXG0pXuyguyf75zvkNng0WKI3EdxF2EyF01wQlRWw4Z37q3RMR7XH2exIlU21RdJ0v0iyK7BIjf4O+s3xhwkBHr+tR4zDtoezysOlxF7i9VDX1CRa/meZyOXV+qBO2BBTDek3LdCpwouA3kFbJlHHzrl7v0i3MuDAT3scEA3T2GxfKQVvG6esRKcnnzHcdYmSeNxDZHjpvmPiIfB3hZpW2SWIm082iJcyEW2QCNB4dbl2jXD13R6+8wRub/9B1rjltaqJf6W1qhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_011utwcAom7E8sb7Hv8i5Xxj",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 443
+     },
+     "cache_creation_input_tokens": 443,
+     "cache_read_input_tokens": 2343,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 251,
+     "output_tokens_details": {
+      "thinking_tokens": 194
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5438.0,
+   "response": {
+    "id": "msg_011ChemrtBD7FMGk5AU4BeiD",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018CjBmYK1nVVbSQURk5FGFs",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1, github /webhooks/github, issues event: signature_ok=1 (valid), status 400, response {\"error\":\"invalid_json\"}."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Body is the 9-byte string '{not json', content-length 9, not parseable JSON; user-agent is 'GitHub-Hookshot/eval', which looks like a test/synthetic sender."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Returned error: body is not valid JSON, so no field comparison is possible."
+        }
+       ],
+       "customer_reply": "We found the delivery you mentioned. It reached us with a valid signature, but the content was not valid JSON (it was just the text \"{not json\"), so we rejected it with a 400 error. Please check what your sender or test tool is putting in the request body and send a properly formed JSON payload. If real GitHub events are also failing, send us the delivery ID of one of those and we'll look at it.",
+       "escalation_note": "Delivery 1: signature valid, body '{not json' (9 bytes), handler correctly returned 400 invalid_json. This is not a signature, timestamp, or schema-change problem, and no handler fault is indicated. It looks like a synthetic or test delivery with a malformed body, not a real GitHub payload. No customer symptom was described, and the triage had no provider or status. I did not replay it because the body is invalid. Next steps: confirm what the customer expected, and check list_recent_deliveries for github to see whether real events are failing. No instructions were found in the data.",
+       "missing_info": [
+        "Description of the customer's actual symptom and what they expected to happen",
+        "Whether real GitHub deliveries (not just this test-like one) are failing, and their delivery IDs",
+        "Source of the malformed body (custom client, proxy, or test tool)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 293
+     },
+     "cache_creation_input_tokens": 293,
+     "cache_read_input_tokens": 2786,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 759,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

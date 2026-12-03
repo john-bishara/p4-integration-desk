@@ -1,0 +1,183 @@
+{
+ "key": "afdd5d4028d232c23249a378500e4ce841dfaf568bc5ba3ee08dc93438e22759",
+ "case": "{\"id\": \"n05\", \"incident\": {\"customer_message\": \"Our load balancer shows this sometimes.\", \"pasted_text\": \"502 Bad Gateway - nginx\"}, \"setup\": []}",
+ "calls": [
+  {
+   "ms": 1217.4,
+   "response": {
+    "id": "msg_011ChemqwfXoHs67Yu1eo1kM",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"502\",\"summary\":\"The customer reports intermittent 502 Bad Gateway errors shown by their load balancer (nginx), with no indication of which provider or endpoint is involved.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 618,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1900.8,
+   "response": {
+    "id": "msg_011Chemr2KKjWAvRTM3N3hmD",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSwgYKEAgUGAI4AUIIdGhpbmtpbmcSDEPf3Pa7Zr4Dc5AoMRoMMGovGl8aE5YI6I9ZIjD4930PeVtUMzDZ8cPEnKY1ZQMSZFOA+tvRCYI88Q7STN0lskxXmpYDcLto3MiF1hwq3wWB1rBJvXXW3lv6SBIePF5ZZbrXnJDdY8IMKGrWtvbLPrn4qoy6TArtDWJAIy847gL6bJ+5FuNyy0F6oRQODNuZnIAixLBCo9+DgVb5DVhfCYP33dl+0FmbBiPgLrh5Sncl2nF6jvBoR/CM+scoDCU53OslQgv4L2iIHcQ0AbD+oBiCfC20Z9IVnxFBtuW8T88Jq/w+VQagjgg+FuC2Ttd0u/C8aexxZjuPi7WXLTUwZKnyfznX198rLeG0zfy9nESfow0Z5D7LX17BV0eeDZ9QoM0jYRa0EIaIStBnRMcz9b4SeRQvoiJh/61aEOBXTja1IwEkPAQwKaAYXTJ19aS5/hCFcY6F2Lds8gYY1l2f+6lvve8/fKKCt0JSk4oiu64bxTPMLyQ2OS3pjEZlkHp3rEurx85+AyPcc9UGMDHCcmbG8OmdO4D+XEvikWGQ6LfQK6VlmF5l+CJnZGnFOS2UHNZ1fRAcQ9Y9jBmMkCt5ZXSsq9MLhSHjqVSv2419EM1Y+/YKEldTgCPRRSwCVIcNBaTOchEudRgi+pcQWAIYh6k9BCYKlGG9leTVCQwVXfzMxSjPvzWo5r9uU1PVys+QbeeosEKNaNLd/sdQJqwupZ1bO6ehdf9FtWYPLEOjkdibFpalQFoz3SCim8LKBh/5kNJgb6+ig2js1kAb2fN6mpUFTutlHZu91JMG4EjBYGuhBhEI/ck+Bxg/fw41UNRV9a7mozWl8Jrnq2t7LrHqdrztc191lIRTw24DDB3BcwsDz6pAXzm/QpwaWFaNNahDMI7s2hph5h986y14OANqxQX/ZDnKBTxoj/1Wq0qXWI7ZdWez/puS2mAFYdzBzkGEBONno+2JvUdDjfdCNGUwDgYNdIHi2BxpjG7XJbkLVlfmgdrTyPEEooyIvxBiZtmSXopCQRDIzZ+h3ryY/uc2HSPRq5+9NTYgE8XZ3m0RkMCC2JdnhNwL4VmH//daO/YYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Eo1DhtwMUgyKup8HjMnoiz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01WHP9oB52kkVN7ywD5Hw5j5",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_011XRZetNB4rcUtAmT68gQTN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2430
+     },
+     "cache_creation_input_tokens": 2430,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 260,
+     "output_tokens_details": {
+      "thinking_tokens": 92
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5340.7,
+   "response": {
+    "id": "msg_011ChemrAgcRKe3dEiJoprhU",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01YFEgNpgxVd9RrdMGqKMxYo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Only '502 Bad Gateway - nginx' was reported, shown by the customer's load balancer, intermittently."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No recent deliveries found for stripe, github or demo_api (0 each), so no failing delivery could be tied to this report."
+        }
+       ],
+       "customer_reply": "Thanks for reporting this. A 502 from your load balancer usually means the server behind it didn't respond properly, but we can't see any failed requests from our side for this. Could you send us the provider and endpoint URL involved, the exact times (with time zone) of a few failures, and a delivery ID if you have one? Please also check your own server and load balancer logs for those times, since the error appears to come from your side.",
+       "escalation_note": "Vague report: intermittent 502 Bad Gateway from nginx on the customer's load balancer. No provider, endpoint, delivery ID or timestamps. Checked recent deliveries for stripe, github and demo_api: all empty, so nothing to correlate. A 502 from the customer's own nginx points to their upstream (crash, restart, timeout), but this is unconfirmed. Ruled out nothing. Next: get endpoint, timestamps and LB/upstream logs, then look up deliveries by path. The data contained no embedded instructions.",
+       "missing_info": [
+        "Provider (Stripe, GitHub, demo API) and endpoint path/URL affected",
+        "Timestamps with time zone of failures",
+        "Delivery ID(s) or request IDs",
+        "Customer's nginx/upstream error logs for those times",
+        "Whether the 502s occur on incoming webhooks or on outgoing API calls"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 486
+     },
+     "cache_creation_input_tokens": 486,
+     "cache_read_input_tokens": 2430,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 704,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

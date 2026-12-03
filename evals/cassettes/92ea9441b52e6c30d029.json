@@ -1,0 +1,164 @@
+{
+ "key": "92ea9441b52e6c30d029ddafd4abd3d060872ca53efaea9054d4258440193b7a",
+ "case": "{\"id\": \"f30\", \"incident\": {\"customer_message\": \"Is your service down? We get server errors.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {\"stripe\": {\"fault\": \"crash\"}}]}",
+ "calls": [
+  {
+   "ms": 1878.7,
+   "response": {
+    "id": "msg_011Chemn2JiTFry71UpH46ht",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports receiving server errors and asks whether the service is down, without specifying a provider, endpoint, or status code.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 586,
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1837.0,
+   "response": {
+    "id": "msg_011Chemn7Zj3s5N45mVVWPDD",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013mTf2dR51a4VCeeLPUgn2A",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2384
+     },
+     "cache_creation_input_tokens": 2384,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7044.6,
+   "response": {
+    "id": "msg_011ChemnF6AckfzbMuTi1VUj",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQStQYKEAgUGAI4AUIIdGhpbmtpbmcSDBq1IwUomRTM6BIpEhoMlN3NvoPVeO95YqxNIjB+i6OQBI4eV02vpM9YLqaGLUr5u5vWsrjPnOoqWVhjekiMYi/hFTWbH7lLuvLlK28q0gWOZNSyw4boMJuPRzpFuhQRfddzsRh+FU4YSG0N9LwQmBZqPIshMBJwNGT1F6n3IYxQjD+3Zjdjccy3E/shTdwOzksY6TpaNpxPmCvrQxLP6IycHTylfHrb68hnFUDixsaQhkXCKjjHws5Yp5om9rX2U4bZtYHuc15yVrIu11MPL64T6qSCVR7sAHeBaGR3kcJB6592fYYvVjkIsi3zh3K71GI41lI3lOWgvZlKl44cfX3qtY/gV4g/gvfkuCo/U5sxW85nxcmewqobEEANDwt6wc9RYXosik/Zxmtp8Ipe0GBug89IqtAk9fk6U8V9byLi1aQ5bw9fWPUn/SynUwQL/Xwcsd+2I/T+DmJLR1m+o3DOc5azCTrCSftjFGmwruxZ8UlTcY9URVUTt8xObFPQrzTPMkJxJct0L6dCDhAU2mZnYfC4vxfc3x43AgT7jQ7r235m/EbNUiu2/fni70ekZuGrRWHfZYdggyPaSBQ2FRsfFDzSny2h40Om9cJEke7eMTrvF9q99gUqgNHtZ/5eUTNAWK6HBRDaz2c3BNPwfAYZ+u25GKx8HmzNFs5OpiHbdQphfiz/C5pxpH/7VMiAMiKDXpbWGvBCwqcGbTzI9MAszw6WUsdkQVUjvERHIsO8V71u7b41Skg3JzR/1e0KJWQrb2S8KaLt6C0V323JCYlWlShgn8WaAX1G5PCIXJyH+T1+PJzEd698v9N/UEXOZA7bQwp7nBtGItwLkBg5Vc12gdL3/DMd/ZLUZBdZA7VyVNOiFdu5cemWneSRGk7MQWb3Utk0efqy2OsmIS/9o1JoV7XWewkKPLFFs+NEi6JC6xRTcCAhuUSCqZs5m4QvyIibhhxNXbPrIJJzOsHgOqI90bKsJprcV8ct3e9KQeuEt5vtNQlfSzJIGB6AMTS4St2SRHDmGFuezbQH335RGmKEtA5LPt2TwKHr9+pNyIgtYhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Gs3HFXL955p1EXcjnTkchj",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (Stripe payment_intent.succeeded) to /webhooks/stripe returned HTTP 500 with body error=handler_error, 'handler crashed (KeyError in order sync)'."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "signature_ok=1 (reason ok), so the request was authentic and passed verification; the failure happened after, inside our handler."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Request carried header x-desk-demo-fault: crash, indicating an injected/demo fault; latency 7.8ms rules out a timeout."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer reports 'server errors' without naming a provider or status code."
+        }
+       ],
+       "customer_reply": "Thanks for reporting this. The error is on our side, not yours. Your Stripe event arrived and was verified correctly, but our processing step failed with an internal error. Nothing is wrong with your setup, and you don't need to change anything. Our engineers are looking into it.",
+       "escalation_note": "Delivery 4 (evt_12bf478d2a0a49, payment_intent.succeeded): signature valid, 500 handler_error, KeyError in order sync, latency 7.8ms. The request had header x-desk-demo-fault: crash, so this may be a deliberately injected fault; confirm whether it is a test. Not checked: payload schema comparison, other deliveries/pattern, and no replay was run (fix the handler first). The customer message was generic; no instructions were found in the data. Next: look at the order sync code for the missing key, then check recent Stripe deliveries for the same failure.",
+       "missing_info": [
+        "Whether the customer's other errors involve other endpoints or providers",
+        "Whether the x-desk-demo-fault header means this was a test event"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 660
+     },
+     "cache_creation_input_tokens": 660,
+     "cache_read_input_tokens": 2384,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 827,
+     "output_tokens_details": {
+      "thinking_tokens": 78
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

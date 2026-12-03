@@ -1,0 +1,148 @@
+{
+ "key": "c9bb4689c14f3235c79f1fc49b61bfac74f432a5402ce3298c3eb5b668d82993",
+ "case": "{\"id\": \"f29\", \"incident\": {\"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"fault\": \"crash\"}}, {\"stripe\": {\"fault\": \"crash\"}}]}",
+ "calls": [
+  {
+   "ms": 1331.9,
+   "response": {
+    "id": "msg_011ChemmS2hLd42rWPydhUWS",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The incident contains only a delivery id (2) with no further details about the provider, request type, or symptom.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 549,
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1040.7,
+   "response": {
+    "id": "msg_011ChemmXLBvTcXNfkXAdqPV",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01PH5qBLawFWC3tZNYWVLbag",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 2340,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4748.4,
+   "response": {
+    "id": "msg_011ChemmbrnpVJ7oPYzkbkQ6",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01UoFBxF85aUC4N3vkz3zfFD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 2 (Stripe payment_intent.succeeded) returned 500 with body 'handler_error: handler crashed (KeyError in order sync)'"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "signature_ok=1 (reason ok), so the signature was valid and the request reached the handler; latency 9ms rules out a timeout"
+        }
+       ],
+       "customer_reply": "Your Stripe event arrived correctly and passed our security check. However, our own processing step failed with an internal error while syncing the order. The problem is on our side, not yours, and you don't need to change anything. We are passing this to our engineers to fix it, and the event can be re-processed afterwards.",
+       "escalation_note": "Delivery 2, evt_73aba1788a9440 (payment_intent.succeeded), /webhooks/stripe: signature valid, 500 handler_error, KeyError in order sync, 9ms latency. The request carried the header x-desk-demo-fault: crash, so this may be an injected demo fault rather than a real bug. Check that first, then the order sync code for the missing key. Once the handler is fixed, replay the delivery (idempotent). I did not replay it now because the failure is in the handler, not the request. No instructions were found in the data. The triage had no details, so the delivery record was the only source.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 662
+     },
+     "cache_creation_input_tokens": 662,
+     "cache_read_input_tokens": 2340,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 599,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

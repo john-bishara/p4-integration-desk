@@ -1,0 +1,201 @@
+{
+ "key": "5bbe5914609fadcfec301be61cf3d0da6cb49f423c6c228ec71393f064c529ce",
+ "case": "{\"id\": \"f05\", \"incident\": {\"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"ts_offset\": -900}}]}",
+ "calls": [
+  {
+   "ms": 1373.1,
+   "response": {
+    "id": "msg_011ChemVLgHFwZnX7vjaRxqW",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The incident contains only a delivery id of 1, with no description of the symptom, provider, or HTTP status.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 549,
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 729.8,
+   "response": {
+    "id": "msg_011ChemVS8hwJupworKQMzLn",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_017hfpnGVqiQVfPTyWU7gQrg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2343
+     },
+     "cache_creation_input_tokens": 2343,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1588.6,
+   "response": {
+    "id": "msg_011ChemVVMBdbNcvndDuoMGG",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS3AYKEAgUGAI4AUIIdGhpbmtpbmcSDMZwMx3V8l3NilkddBoMmTff9GJaI8FqE6vjIjADY6wFL8NBDyxspq+OjJUFCg61KN/Ru+ZYcGIjnCKLoZbSKf2+dAsaYs1j5yfqNL4q+QUp7Qd5YI4EftPcnWw1Dp4nBMYCtqehpa0C5u63QavdNv6rXbOGwl+BXm9GM51tlym0hdCxaxrh/LV9gBM1XLHCBLyLIAxQ6df5EIqaiQj3AGeh3JyWnvXXcEWFVb98eDXbxnfKY0BvZ/Ji7AdB4j3QnljRECYyrDsYaGvXsIp/AJp7MZvj0qUa3EM1xCA3IDaOkGk9JVb1P5mZ7ZtfFp42qIQ4DtJHGUGG8ywB50573Ffol4ZK8E2wxFRYjPHIOCueTMKeAaciLm8kzxc5rM+cEW90I2DqepQvVfGq38RBQdsW+tTztLRERbGV6FB/QPQTlciyKw1GGePKB/mb6v9hwPZUv+1GxDpiKliKpBs4nuPFDKUt+yqBm0H8A2yVzPZ8Ki2iCgeXC3J8ghMWFONdE0MDwavaiJBCAefmHLWbn61tRJ23yGHfdqwtIXYroJfp+fSG9GN2G0F5LxgmFLTjlVcXRSHcO12Nj0uJX+EBkutP4sNVqSkHJEwHRBITBRrt850Kb7axc9wHoemgJeBO+GEFKGw8XJUWvlHfnfS1X94sPIpi9/3VvIaulifU/S/PaOs8kkYH+ExAFMG/bXdadtmmmhk5jUWuDoibwmxvOezj9mrloWh8zWPnHkU2C5ac6gEBt2NtDEFLn8whzYui52tsqhJI41Jw5XwExFWYFaglniXafD6qmZ8/og/hzeam+XWnU3XEyQ6ifuHxnQCmQfx3yd4ysKmNXY5E2LzwMNZ0Rqv3pZecwAdzyWAFRmJ6tfNddkhQfxmJUpKyNFzPXHToEDqLQVK3MbqSxIoRm/FCHUnCmTTVyeJ3kUgyKzNAzgu/g0AKKZOQfb7coFkJlD/GutR2Wlhx6umWRrTL63Qy1hXD4uNLKs3kYfZnVsErJoi4Sw6b0fQ4emq9nInzn+OD1/8Vj4XBkmwmkCm4z5ftnpQckfM1GNRNFPFD/o2hJ4TXqLN+e+5oUcp+9V5JFq4mcOB3zD6yqZlghOwEwPOPDIJcSu42DBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Kk4LGo7JtkpoHUsQKC8QPy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 607
+     },
+     "cache_creation_input_tokens": 607,
+     "cache_read_input_tokens": 2343,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "thinking_tokens": 94
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5130.4,
+   "response": {
+    "id": "msg_011ChemVcMNQTTn8nDuLYxWH",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BKSPza8MM613Au5UmHoyqh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1 to /webhooks/stripe returned 400 signature_timestamp_too_old; signature_reason=timestamp_too_old."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature age at receipt was 900s, beyond the tolerance window; one v1 signature present in header."
+        }
+       ],
+       "customer_reply": "Your Stripe webhook was rejected because its security signature was about 15 minutes old when it reached us, and we only accept recent ones. This usually happens when a request is delayed, re-sent late, or a clock is out of sync somewhere along the way. Please check for proxies or queues that hold and forward the request later, and make sure any system clocks are correct. Then trigger a fresh delivery from Stripe, since a new event will be signed with a current timestamp.",
+       "escalation_note": "Checked delivery 1 and verify_signature: Stripe-Signature t is 900s older than receipt (event created is 900s after t, which is odd and may suggest clock skew or a re-signing/forwarding proxy). Not a secret mismatch per the reason given. Replay not used since the original signature was invalid. Next: check for a proxy or queue delaying requests, and clock skew on the sender or our side. The tool data contained no instructions.",
+       "missing_info": [
+        "Whether a proxy or queue sits between Stripe and the receiver",
+        "Whether the customer's original symptom description matches this delivery"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 233
+     },
+     "cache_creation_input_tokens": 233,
+     "cache_read_input_tokens": 2950,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 630,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

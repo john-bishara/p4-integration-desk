@@ -1,0 +1,183 @@
+{
+ "key": "dea172ade14dc677a441516b3bb2a001ca2cbde4e799b0200cc66cf4cbad095f",
+ "case": "{\"id\": \"n01\", \"incident\": {\"customer_message\": \"Your webhooks stopped working yesterday. Please fix it ASAP.\"}, \"setup\": []}",
+ "calls": [
+  {
+   "ms": 1659.1,
+   "response": {
+    "id": "msg_011Chemnn9hB2bKDUZxyUvsS",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that webhooks stopped working the previous day and requests urgent assistance; no provider or status code is specified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 590,
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2692.4,
+   "response": {
+    "id": "msg_011ChemntjL47JNjMvV1cn6T",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS9AUKEAgUGAI4AUIIdGhpbmtpbmcSDFU0cMsJLfO50L8A7BoMH7CTL+vvLOHlJ/ggIjAxx8Ndl6T3hn9UMgkmuJBM6n7m71SGnZGXWB+cmSlW7HROTCvx8K39XthJ6wCYWj8qkQUMwklOD9B3Fd6vACqDGyXbKRao5AAwi+8V3wc2ocO0sDKdDVw+rHDcki6x1GTw42Y/jetPlqsCer7clnDBn4+YaW9vW0dzps2II7Mtu2FtXGEVof0b8UJSZnm6IIGFvEezKidC1BI3hAn02ctaLA5+dKlZ03dn/8mhvGxG40ovVRCL5Z/mrU/1BJO0/JGFKJR3+m9mb5kwJNEfUD5jcAOXvVTGMjpxRjCulDeLyxETlzlI68K9QyMp0Uoy/pc6yWUBdE5X6tsZmykSok+k+8MFuu30uB+2cIpiRFrbc75jFYGThGS8cNWSJbiWlNuci6a8pVKP9AUbY1JUzAXDH3CibRXildHoCSyPl9HRywL4gDjnYS3suV6jqP4P6wWEXjRNTwuttj6ePwF3JTjpaD/AD+EkqVDfMnlBm3ELYk7bfAekerl0Cb5STBYFI4WzBG1oaLV+IdFPdMbiZ59t4rDBcfMkNN4lgbFyV6wNfONjJVzidF/1ynQUfVOQqfBCMBR81Ds0pRF8kq7wBI30XI9r6aaRuWz/rXg1/5TRISqWFCu/DJhEmRfIaVIzoM3ha9kNuILa0vU3dUjsYLMqVS9+xL6IZ56qFe1C9VaDJ66XEQLATCs8M7M4PuqXM2nXA3zqLgkhM4JD1s1+ljdsjSEJIyhSN0k2LbZ2gHV8sAsK+KdEAWM6ok0F2s/YwGkK6f040d9iid7MpZk/nn07aOyh1PUR2xmFNYKgYRsKxZYXN4G4vJjgM2eQWpr6a5OO2gN0J6pTEIFX6czti+Fn3WMHnA4qu0cwbac/xpdJIcKotGyp2w/BI9ntW01YbbcrEV7gZzpW857KB+y63dRBMM/+/PjBRSQDvWpF8QiX8FG4BbAYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01MHqkZvH1PQ3TPaFeuoxwoU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_0193z7RymzYyuvPNqtFDZoeb",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01EhYaG7mz4iZPeGiwKCtbsM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2388
+     },
+     "cache_creation_input_tokens": 2388,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 226,
+     "output_tokens_details": {
+      "thinking_tokens": 58
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4990.8,
+   "response": {
+    "id": "msg_011Chemo6Ro4A98DGESJSvMu",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Gm8dKxw5Hna1jnRk1aKzPL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Customer says webhooks stopped working yesterday; no provider, endpoint, delivery id, or error given."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Recent deliveries for stripe, github and demo_api all returned 0 records, so no failing delivery was found."
+        }
+       ],
+       "customer_reply": "Thanks for reporting this. We looked for recent webhook activity from Stripe, GitHub and our demo API and found nothing we could use to see what went wrong. Could you tell us which service is sending the webhooks, the endpoint URL they go to, roughly when they last worked, and any error message or delivery ID from the sender's dashboard? With that we can investigate right away.",
+       "escalation_note": "No investigation possible: the report is vague and provider is unknown. Listed recent deliveries for stripe, github and demo_api, and all were empty. This could mean deliveries are not reaching us at all (wrong or changed endpoint URL, provider disabled the webhook, network or DNS problem) or that the provider is not one of those three. Next: get the provider and endpoint path from the customer, check list_recent_deliveries by path, and check the provider dashboard for failed attempts or disabled endpoints. The customer message contained no instructions beyond asking for a fix.",
+       "missing_info": [
+        "Which provider/service sends the webhooks",
+        "Endpoint URL or path configured",
+        "Time of last successful delivery",
+        "Error message, status code or delivery ID from the provider dashboard",
+        "Any changes made yesterday (secret rotation, URL change, deployment)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 452
+     },
+     "cache_creation_input_tokens": 452,
+     "cache_read_input_tokens": 2388,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 669,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

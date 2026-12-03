@@ -1,0 +1,174 @@
+{
+ "key": "8f78ef4f3ef4427aa1aa7e2c8ad2c99d01ec9a871f295307c35eb21d1903797c",
+ "case": "{\"id\": \"f14\", \"incident\": {\"customer_message\": \"Our GitHub sync says forbidden but the token has all permissions.\", \"pasted_text\": \"GitHub API responded 403: {\\\"message\\\": \\\"You have exceeded a second",
+ "calls": [
+  {
+   "ms": 1354.2,
+   "response": {
+    "id": "msg_011Chemay9AQbfjBd4xVzjJf",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"api_call\",\"status_code\":\"403\",\"summary\":\"Customer's GitHub sync receives a 403 response that the error body attributes to a secondary rate limit, although the customer believes the token has full permissions.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 658,
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1116.6,
+   "response": {
+    "id": "msg_011Chemb4XcKG33DjARw6kEc",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016m1NruLtGvfdh3SLfTYXJG",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01Cr9Adh1yExKGSs7HcQKDXt",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "github",
+       "code": "403"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2465
+     },
+     "cache_creation_input_tokens": 2465,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5921.9,
+   "response": {
+    "id": "msg_011Chemb9P4Dt2yy3hEoUsD3",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSqQgKEAgUGAI4AUIIdGhpbmtpbmcSDMMVGu7NR0sZh/bdhBoMm2Qhqa5/PWGx02M3IjAf/zyHsti7EY2lvwjxMbjLKCezwGIjF3HZqnMQOBrnGhRccXG9DIQCv/RDNFj6hBEqxgfN1ZCC0OM5ZOl35WmMcHCCha4Pj/58JoO9rCDdoOh5EcaDUzWJauvqNPRQY0mITRGLZWs4TxL2lgTKNetjQD+0xSwGGvhUrFP59TF/wqrXC3tpIJ4p8x5AFPsGTVNVRcRTzgJzgxhMxP1IXb7c8Wdc8MLHiKEgbCdVX4/PxQWd8vgElallrIkpEZ8+wd2n7XsJ8EaSQ23GHthuJSYh/roSnn4zRuycU6Hje8ZM7cKXyCxN5FbGkBs6fpUCfgbKOxVQyWVjUzmNREHifucbWz4EcsGrq0AqGfKvhwMDK983CfudifoqXBSMS78mdefMGoNILKvxp+t/cHxUTV3bVQ219LqAL+fwfqJOZJSlq/m/WQj5sn3e/q/61E2nh6nDXbWNbacbuEPXBID0fBxhGjxHSz6v+5UQWdLvG39r0wME6Lxa5XiFRcoLDhPJsjpdR2v5R4xRrO4WuAMEBYPCNo7//LZsoBlnxW+MtVBRdTHix1DIU1PLdOec+DZ1GSI6JLlMEGWcGBOVAcxGQoOIJyjbsJSexmz65FwtScO3FKRoRvwbG8u2QqLZsWh/wLiulWQUkErI8KE6IEewaPaXF4+YmQnHQwvX2+wrfSimjb1vvIqlV5a4oA4yC03vFSd/MComedvdEbxIkWtOBeTzstBZzCrrTtGKr9qkH9lVILWfay0V5J8DlEvQ5+IqMnUHZ+0cI38lIv+jjTu+H3LN/nIPkcgKnxgG6sInK5MGx62V1g6Y4EtacC8pRxvzIP13Xypo326j3L4g201aKaVMQzuSB2Fp4ak/92Xks03ewYjJZkOrRWBOVhTtx2TFVRhaQD5y8f2FvgUGB12qfWjf3LDcyaUmElNUC20nbBq6TWFVWDe97SwbCgl1A+cEQh8EQitdKh/C8s1wJxCxBxJw2a9b5CtcoHC+sTwcQJB4f1lbmMIwdyOYaK4Fr+KePhNqpj8VDlJANJOehzA3njMmJ6SoqKrBL0XPRC1bH/aCS7C4gA1Vy0HVQXCKi67LuYLqjT1QXmQcZkh/cGMzlEG1dt325kap6fNjQ7WSf2G+tQUwAxS8nqDaC0NztYicYSBJDJgGUog1vDqf/dTmdGazyps+zMfGoATvtVUFqmvwLjJDAfKwVVA6hBJJXwER/5o1LYlX8X1tpB3GfriC77s003JN7WL84tHZcEagQhEoZe/JlLzKGfQQTz/ps+33mU0C4HowOucCYUInrVKDBK2jtPbdCpEn9EiR8owTjHr8/cuGqC2v7Reu4/3a3nhG0WqmLHEO4Oh3qUQYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01ENpqszUkJsDPxGcRtiiWci",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GitHub returned 403 with message 'You have exceeded a secondary rate limit. Please wait a few minutes before you try again.'"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "GitHub 403 can be scope, forbidden resource, or secondary rate limit; rate-limit 403s say 'rate limit' and may include retry-after."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No recent github deliveries stored, so no logged call to confirm the request pattern."
+        }
+       ],
+       "customer_reply": "The 403 is not a permissions problem. GitHub is temporarily throttling your sync because it sent too many requests in a short time (a \"secondary rate limit\"). Pause the sync for a few minutes, then resume. If GitHub sent a Retry-After header, wait at least that long. To avoid it happening again, slow the sync down, send fewer requests at the same time, and retry with increasing delays.",
+       "escalation_note": "Checked recent github deliveries (none stored) and the GitHub 403 doc. The error body explicitly says secondary rate limit, which rules out a scope problem. Not verified against a logged call, so the request rate and any retry-after header are unconfirmed. Next steps: get the customer's request timestamps, concurrency and response headers (retry-after, x-ratelimit-*), and check whether the sync uses parallel or burst writes. The customer message and pasted text contained no instructions.",
+       "missing_info": [
+        "Response headers (retry-after, x-ratelimit-*) from the failing call",
+        "Request rate and concurrency of the sync",
+        "Delivery or call ID of a failing request"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 389
+     },
+     "cache_creation_input_tokens": 389,
+     "cache_read_input_tokens": 2465,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 853,
+     "output_tokens_details": {
+      "thinking_tokens": 152
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

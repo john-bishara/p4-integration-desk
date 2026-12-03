@@ -1,0 +1,164 @@
+{
+ "key": "08c469818effec20ebdbba5d92840af9c3cd609704c0375ea238dfb0eab8713e",
+ "case": "{\"id\": \"f27\", \"incident\": {\"customer_message\": \"GitHub redelivered an event, will the issue be created twice?\", \"delivery\": \"target\"}, \"setup\": [{\"github\": {\"delivery\": \"gh-dup-27\", \"event\": \"issues\",",
+ "calls": [
+  {
+   "ms": 1311.0,
+   "response": {
+    "id": "msg_011Chemk9bx4hL7ujQCXBKoF",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer asks whether a GitHub event redelivery will cause a duplicate issue to be created.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 594,
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1879.9,
+   "response": {
+    "id": "msg_011ChemkDxeJwx7hhAw6oNsa",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01UmQzCXwLQGjTPkHTL8vwvV",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01RFd1pBBBfhDAUbeJp4H3EA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2383
+     },
+     "cache_creation_input_tokens": 2383,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4969.0,
+   "response": {
+    "id": "msg_011ChemkNT7ZdEBdY3h9VDuC",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_011gv62FmQVUqu3uYf3q4uV3",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 2 (x-github-delivery gh-dup-27) returned 200 with {\"status\": \"duplicate_ignored\"}, signature valid."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 1 with the same event_id gh-dup-27 was received first (200, processed normally, 18.1 ms); delivery 2 arrived about 60 ms later and was flagged duplicate."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says GitHub redelivered an event and asks if the issue will be created twice."
+        }
+       ],
+       "customer_reply": "No, the issue will not be created twice. We received the same GitHub event twice, and we processed the first one normally. We recognised the second as a repeat and ignored it, so no second issue was made. You don't need to do anything.",
+       "escalation_note": "Checked deliveries 1 and 2 on /webhooks/github. Both have event_id gh-dup-27, and both have a valid signature. Delivery 1 was processed. Delivery 2 got 200 duplicate_ignored, so idempotency is working. Nothing is wrong and no replay is needed. I did not check whether the issue exists downstream, so confirm that only one issue was created if the customer disputes this. The data contained no embedded instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 901
+     },
+     "cache_creation_input_tokens": 901,
+     "cache_read_input_tokens": 2383,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 599,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

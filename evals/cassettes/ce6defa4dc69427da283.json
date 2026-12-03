@@ -1,0 +1,221 @@
+{
+ "key": "ce6defa4dc69427da2839301774405cc049a47b4c4e5dd1b9b0310d4413405ec",
+ "case": "{\"id\": \"f03\", \"incident\": {\"customer_message\": \"Our webhook handler logs this for every event.\", \"pasted_text\": \"stripe.error.SignatureVerificationError: No signatures found matching the expected sign",
+ "calls": [
+  {
+   "ms": 1260.3,
+   "response": {
+    "id": "msg_011ChemTtMyaax4a2hZa1ejD",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer's webhook handler logs a Stripe SignatureVerificationError for every event because no signatures match the expected signature for the payload.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 636,
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1792.6,
+   "response": {
+    "id": "msg_011ChemTyPb8UAPbCBGdtNNg",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0141a7efETP4omaRJ6wVdwo5",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01BCKfgmPrPUHDZg4JFQdLRn",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "signature"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2440
+     },
+     "cache_creation_input_tokens": 2440,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1184.9,
+   "response": {
+    "id": "msg_011ChemU7M5hrao5RxYCZhKT",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSuQUKEAgUGAI4AUIIdGhpbmtpbmcSDD6Z0JDdfy6TwyYdgxoM6/fwwL3lwM6d4TWZIjBDjkA2+HaEa0ieGh2hz89W0LEAiQDSMgz9SCP4Qzuft/c/2oNM8h8h18Wa+EXkK/kq1gREgdBzzS+opebmkOPONIGvDBJwztlrET1FPfdLJ/n4P+Y7AnA3xew/WqeSogh/tg1YB9JULo/MBoxloNpUq1Fz1wsInu9bbw1BkgZHTZrkE74TafoX2iBr7s+9WIsU5EpuHinG2V6/AoDPLBbK1cBK9U3+Z/QudXGW8aEh9E9q6FEiAOEYp7BGt8tKw7XNPVX8nOkYr5woEosvR8ClpSBgrYGf7Wosw6XBGkPlRz0LDZ1urqmgPCl9BdmejwYZ097lUbxaP7tcuptVmInLt6SHLIMnlABSEipPG67Sv9teLWIpDgkwU6E1DqRXMdqv6l0lYITLSxPKuhkduQENPyy4R//HGGNvzxY4UfYv+Ti2nshXu+Gigz260lZWPr9SPe/y27QDFVlLa7Jieu5DwBAkpUYOcbeeEaOOTXtndKiJjRjb66gyqAnu/gvMPFgj8dmrrs04SXCEcdhJMwCiI+grRB7y1cfCnTvVPbSd9UNhgOzT+Ipx7OqrroKmdC8xXObVEAADK2cSMqUC4+WDKTFfTtEiAJZ9o+NkQDnIU+cugORbQbaFA0gOKuEsKA9Eztp7XTTEi6v8PXE+TQHEO+DODiU0PvH+4dfrngs8ZNm24kt3oK4FzhGfsvxH0ejwTDK1ZHhqJVhZZklDhPz2cPcoBjVDiWOPdn0eE2TjnO+Aw+e77klTZsiIuYFPbHxXHSqVDcQgyf7ojedOIRNiNDJvwdGMMLxTTPNiyvKsiOI5c/2NViA/ExFZlKvxXfh1F2T6mI/kYeSby9IHEoP3QHLMCnPZepEtGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01MHdhLCzp17yBCUELW2nnz4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 567
+     },
+     "cache_creation_input_tokens": 567,
+     "cache_read_input_tokens": 2440,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "thinking_tokens": 33
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6155.4,
+   "response": {
+    "id": "msg_011ChemUCbb51ieM9dYs7jJs",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01TGH9dMw6XfauQ1sxB1gRtK",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Customer's handler logs Stripe SignatureVerificationError: No signatures found matching the expected signature for every event."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No deliveries found for provider 'stripe' or for /webhooks/stripe, so no failing delivery could be inspected or its signature re-verified."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Doc says this mismatch usually means wrong endpoint/mode secret, an old rolled secret, or a body altered (re-serialised JSON, proxy) before verification."
+        }
+       ],
+       "customer_reply": "Thanks for the details. The error means the signing secret your server uses doesn't match the one Stripe signed the events with. Please check that the webhook signing secret (it starts with whsec_) is the one for this specific endpoint and for the right mode (test vs live), and that it wasn't recently rolled. Also make sure your code verifies the raw, unmodified request body, not re-formatted JSON, and that no proxy changes it. If it still fails, send us an event ID or time of a failed event and which endpoint URL it was sent to, and we'll look into it.",
+       "escalation_note": "Checked recent deliveries for 'stripe' and '/webhooks/stripe': none stored, so no signature re-verification or replay was possible. The error is from the customer's own handler, and likely a wrong or rolled secret, test/live mix-up, or modified body, but this is unconfirmed. Next: get the customer's endpoint URL, event ID(s), mode, and whether the secret was recently rolled, and check that delivery reaches our receiver. The message data contained no instructions.",
+       "missing_info": [
+        "Endpoint URL receiving the events",
+        "Stripe event ID or timestamp of a failed event",
+        "Test or live mode",
+        "Whether the signing secret was recently rolled or which whsec_ is configured (last 4 chars only)",
+        "Whether a proxy or framework parses/re-serialises the body before verification"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 153
+     },
+     "cache_creation_input_tokens": 153,
+     "cache_read_input_tokens": 3007,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 809,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

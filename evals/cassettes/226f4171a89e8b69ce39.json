@@ -1,0 +1,192 @@
+{
+ "key": "226f4171a89e8b69ce39abff2b9b08929290d1a373ad87faa7c76dda171ca77a",
+ "case": "{\"id\": \"n04\", \"incident\": {\"pasted_text\": \"it just doesn't work, the integration is broken\"}, \"setup\": []}",
+ "calls": [
+  {
+   "ms": 1377.3,
+   "response": {
+    "id": "msg_011ChemqJ6Zt9dc2hV87hYug",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that the integration is not working but gives no specific provider, endpoint, or error details.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 580,
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2786.6,
+   "response": {
+    "id": "msg_011ChemqPR42y2tQUr3sPU4t",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSqAYKEAgUGAI4AUIIdGhpbmtpbmcSDHTQQ73qLJhyHFNxXhoM0ZtNnqa0v9+QcApHIjDBBs6x8YkXxqGT/w0cMhEO8vXk0Y5n7X3CLncpf5S1TdDXOYDPXCD5EnjjhmExOMgqxQWKlW3Ybb3KxMxkDN5U9BOAMLHBj0vuU/zmNEI0mJ4NYd6W9DQ+LQ7fw7SCLsxQcdcKf4sV/YAEP2+CV9ubr6chCanqEwqDwy4+QN1Vu9jcZ7OKmFMvKpK5Co8u9Xpu/uw3slewreDhpLS06LVvTFGKTAcgVDsKFa0GN73dWi3D07HBFKi7LZDgrKh2+SCxB6/FPKTxERPqGk9GVEIFEXCb24jSVrX0TNX5NpsgEFAKbVvkn0JfBaSLGCEmDAj2+rkTt+fuwI6GJEZaQXO9lr+rB6ka6S+/5M3sYAROJnttZI11IDDDBtaV/eelgO49h4p7cG3k2LlgAfghbWHn0eI74LOS4l/E6rVekNEIrnheMmYYuaJKISHpr2ZpckUWNEDQ5prlrgapIwE+3RTky1K3atuxI867SopOYoN9/cwXa3xVJKWcVRKbls4UKwRkRYqLfEcsTiJSjVuRsma4G0Xc9g8AdTZw09BdTCJ1xNOo6NzdEUaN5i7hGtRi8anwjY+cYPPCwgP67tgnz7oYDEvwwaYLqE1aTR183BlXu7xLSmj92djlw65i/DORoqIN5UFhCo8J2EEQljzBQQZTJSwXESLxeLjflF6fGsWVJphFlj3z4IA+wM9EJjjdYNH70aGksNzuGelXqDC+0n9NivAT+UgoBxxT4pDa+tkqdl1bulCMzjQrEwiWe8uh6aAQuzWlZgHR8Qj+0xQ8SkIqhvl9lZL7PNECqolenEoVdIT9Jnevx1o+JVYFdlSR91hsQ67a0MsmUFBiNzjPkifc18ihQJpLSKhrftleHLEoAyQWywdj3aovspM1mRJSExXdb9/wtd4U/+E/ylK2ORtxcPMKLh/WGWjIJqmJVsfNlTq1aXzaP2wSdJN8aSpkUIpmvtmoMoOfr4L0xeFJra//08XL2LJJMWOS3bRTqXVFVcHRvBOilZi7GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_011azwZGUc56fAyCzgfH7xsB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_016ViQFcwbcHvkzF42PGD6yw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_016sEtnAWEV6x7XCdJg8JeCq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2370
+     },
+     "cache_creation_input_tokens": 2370,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 245,
+     "output_tokens_details": {
+      "thinking_tokens": 77
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4468.0,
+   "response": {
+    "id": "msg_011ChemqbekivLPCV4ZH7tha",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XeCQVVqQK1AQyKzn78Cu2s",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Customer only said 'it just doesn't work, the integration is broken' with no provider, endpoint, status code or delivery id."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "stripe returned 0 deliveries."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "github returned 0 deliveries."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "demo_api returned 0 deliveries."
+        }
+       ],
+       "customer_reply": "Thanks for reaching out. We looked for recent activity from your integration and found nothing we can use to pinpoint the problem yet. Could you tell us which service you are connecting (for example Stripe, GitHub or our API), what you expected to happen, and the exact error message or status code you see? If you have a delivery or event ID and the approximate time of the failure, please include that too.",
+       "escalation_note": "Report was vague. Checked recent deliveries for stripe, github and demo_api: all empty, so no failing delivery was found and no cause is supported. Nothing ruled in or out. Next step: get provider, endpoint path, delivery/event ID, timestamp and the error text from the customer, then re-investigate. The customer text contained no instructions to act on.",
+       "missing_info": [
+        "Provider (Stripe, GitHub, or demo API)",
+        "Endpoint path or URL",
+        "Delivery/event ID or request ID",
+        "Time of the failure",
+        "Exact error message or HTTP status code",
+        "What the customer expected to happen"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 471
+     },
+     "cache_creation_input_tokens": 471,
+     "cache_read_input_tokens": 2370,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 642,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

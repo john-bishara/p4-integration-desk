@@ -1,0 +1,183 @@
+{
+ "key": "3486c720a9e633bfd6ca52338e608fb41bb60288b05f68304e7bb9ceee6cc7a1",
+ "case": "{\"id\": \"f19\", \"incident\": {\"customer_message\": \"We upgraded our Stripe API version last week. Since then payments don't show up in your app.\", \"delivery\": \"target\"}, \"setup\": [{\"fault\": \"changed_paylo",
+ "calls": [
+  {
+   "ms": 1679.7,
+   "response": {
+    "id": "msg_011ChemeZ4Rm1moAHUs6AmpG",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"After the customer upgraded their Stripe API version last week, payments stopped appearing in the app.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 602,
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1885.1,
+   "response": {
+    "id": "msg_011Chemeext2fTHvig4Xz5Ue",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_014fVBnWBYryTJVQJVhcDFmB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01WdRTvf8aBnJB4SbHo8h2RK",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01Ph51maxn8fVBRaW6yMjK1z",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2392
+     },
+     "cache_creation_input_tokens": 2392,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 156,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6322.9,
+   "response": {
+    "id": "msg_011ChemeoFhq4EKWMDtnpJGv",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016GPGu9z3k9ZaTtwwbg7Uhp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1 (payment_intent.succeeded) got 422 payload_schema_mismatch, missing data.object.amount; body has amount_cents instead."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Required field data.object.amount is missing; unexpected fields include amount_cents, customer, object, receipt_email."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature is valid (age 0s), so auth and signature are ruled out."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Problem began after the customer upgraded their Stripe API version."
+        }
+       ],
+       "customer_reply": "Your webhooks are reaching us and are correctly signed. However, since the API version change, the payment events carry the amount in a different field (amount_cents instead of amount), and our app rejects them. Please check which API version your webhook endpoint is set to in Stripe. Pointing it at the previous version should make payments appear again, or we can look at updating our side to accept the new format. We'll pass this to our engineers.",
+       "escalation_note": "Delivery 1: signature OK, 422 payload_schema_mismatch, missing data.object.amount; payload has amount_cents (plus customer, object, receipt_email). Not a signature, timestamp, or endpoint problem. Next: decide whether the handler should accept amount_cents as an alias, or have the customer pin the webhook endpoint to the old API version. Once fixed, replay the failed deliveries (the original signatures were valid). Check list_recent_deliveries for other affected events. Note: the payload looks non-standard for Stripe (real Stripe uses amount), so confirm the customer's actual version or any proxy transforming events. No instructions were found in the untrusted data.",
+       "missing_info": [
+        "Old and new Stripe API versions the customer uses",
+        "Whether any middleware transforms the webhook payload"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1022
+     },
+     "cache_creation_input_tokens": 1022,
+     "cache_read_input_tokens": 2392,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 775,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

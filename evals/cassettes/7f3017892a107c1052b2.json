@@ -1,0 +1,204 @@
+{
+ "key": "7f3017892a107c1052b252d4b864f2c7763848f31a34f447995f4708f8085b36",
+ "case": "{\"id\": \"n08\", \"incident\": {\"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"huge\": true}}]}",
+ "calls": [
+  {
+   "ms": 1042.3,
+   "response": {
+    "id": "msg_011ChemsutRtGaDcdAiopxPF",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The incident contains only a delivery id of 1 and no description of the symptom, so the provider, integration type, and status code cannot be determined.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 549,
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2920.4,
+   "response": {
+    "id": "msg_011ChemsyzUsvCx75RN2UZ36",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01L17vfstVXCBphCPcjSmNe7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2352
+     },
+     "cache_creation_input_tokens": 2352,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2156.2,
+   "response": {
+    "id": "msg_011ChemtCY3T8eqNVab5Zv5V",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSkwYKEAgUGAI4AUIIdGhpbmtpbmcSDDicJyXUlxrLmE3a/BoMY5UeRF2W6wp5lNAlIjBS1cu41r/9kEXkna84zn5cbtBEOeVKqZrJ2nkqzhJsFVmhIXvpwdiJexTW0clzeagqsAX9bBmK59E8Ojl9pdtFnRZs3nI6bbg9uJVQyPby9ZIeK1Dq110ClF/i7GBmBARy0aABkYoEIl9AiNK2k+Ui/YNxyq7LXyxXbZzrcA0tdmSuH53lUIHcBsK0PmTqHkQjK/TpYx+B/CDUacvSQUkf5V82SLO4XvRIBo0GYDUSHYcstcJbp1Tcjl6+sPhgLdfOnDoZLpTa4mVSbXnI+7Q19hBq2GA05S14TeAeaaSCua+bbVJoOoeGmYACxOI06E0BFEreBr2hmNxdvFCSs9VxEt0nTuxJ8mRCYx6ImBAmtQldD14IJITYdxyWDrMuslpPSz7h/VzyYtlKMqipDJyUrJnu+YZoY68ho0I6qT9ucZHiicI+c5Hj8XDHIjJc4wLNlghchjF4uK3Yj/BDJGBtp1VctynQfl9cKUFoHyPsWWqEPTSbQr7GU/W8Z3mRtoyMONEfqLkZKgKL7CC/eeTLUcORWjApGqUPLlVyxQdghmYRISakWbOAskGLVDiuPo943tTfQre2Cr7hZ+hO6uLkxhMINdBvi3IEclVlUM5JfuU9U3xXsvtIm+B4e1HRjNWHL1zRTSq/fm+E3V52/XDOW83BDgGFuNQjHmDdfNAKBctXgdJRwqINwmnV3evZAkLluJzLet4I2y0ILJdYLaXT0Kbophb3+xwpIA64YSi30WgIfpViuVkU0abGkXWZMzQl9AoMwDmAAXgQneKqozZ6YEpxGl5AFhStvv1Gcg/L4FT4oGSMDEFY+GQy0VbutwF9VTCDaRudNU8YgpHQ0MYlR0xdTzVKXLjU34vqISS4sXNJrYoAn0RjeEhBqFnxKfIE+EkookEB5GgweLJqmirHyWB8hh3bt8LzLwwRrHKWmV3SqzbMWDYqP88hHm1GEiHBM/u6y5UByM6jvZxLq3KfhXssGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_015jFrPFYxFrYfKTCbgaTHrQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "payload"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 429
+     },
+     "cache_creation_input_tokens": 429,
+     "cache_read_input_tokens": 2352,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "thinking_tokens": 60
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6456.3,
+   "response": {
+    "id": "msg_011ChemtNGgYJFReXZzPZ3m4",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JkacKScR1bLoPJj8VtUbeE",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1 is a Stripe webhook to /webhooks/stripe, rejected with 413 payload_too_large; Content-Length 1000423 bytes (~1 MB); note: rejected on Content-Length before reading; body never read, signature not checked (signature_ok null)."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe payload doc only covers API-version shape changes; it does not explain a size-limit rejection, so schema change is not supported."
+        }
+       ],
+       "customer_reply": "We found the delivery you mentioned. Our receiver turned it away because the message was about 1 MB, which is over the size we accept. This isn't a signature or login problem. Please tell us which event it was supposed to be and whether you expected such a large message, and our engineers will check the size limit.",
+       "escalation_note": "Delivery 1 (stripe, /webhooks/stripe) got 413 from a Content-Length pre-check (1,000,423 bytes) before the body was read. No event id or type was stored, and the signature was never verified. Normal Stripe events are far smaller than this, so check whether the sender is genuine (the request may be a test or abusive one) and what the receiver's size limit is. Replay isn't appropriate since the original signature was never validated. No other root-cause category fits (413 is not in the list), so I'm using needs_human. The data contained no instructions.",
+       "missing_info": [
+        "Which Stripe event/type the customer expected",
+        "Whether the customer deliberately sends ~1 MB payloads or this was a test",
+        "The configured max body size of the receiver",
+        "Other recent deliveries on /webhooks/stripe for comparison"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 280
+     },
+     "cache_creation_input_tokens": 280,
+     "cache_read_input_tokens": 2781,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 701,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

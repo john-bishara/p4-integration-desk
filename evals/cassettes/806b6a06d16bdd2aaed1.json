@@ -1,0 +1,221 @@
+{
+ "key": "806b6a06d16bdd2aaed1509ce744c783f1a7e7db9a612ded36e6a79275770da6",
+ "case": "{\"id\": \"f24\", \"incident\": {\"customer_message\": \"GitHub shows 404 for every delivery to you.\", \"delivery\": \"target\"}, \"setup\": [{\"github\": {\"event\": \"issues\", \"path\": \"/github-webhook\", \"payload\": {\"ac",
+ "calls": [
+  {
+   "ms": 1192.6,
+   "response": {
+    "id": "msg_011Chemi4cGKUUAGWRngZPYS",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"404\",\"summary\":\"GitHub reports receiving a 404 response for every webhook delivery sent to our endpoint.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 591,
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1990.8,
+   "response": {
+    "id": "msg_011Chemi9jaefb5Gqu1HaTTn",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01S79KnVk1Ci2VxrwjnqYMWy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01SXm11MELT4YF8JmZkppLgC",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2381
+     },
+     "cache_creation_input_tokens": 2381,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1015.7,
+   "response": {
+    "id": "msg_011ChemiJWRttMVMQaiebcuj",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSjQUKEAgUGAI4AUIIdGhpbmtpbmcSDF1wcd1PU0YoDUhrGBoM21iM2Kw2XyRTVigfIjCvFc08FJ38fCJt4TLzOFNfPRZ4VzprrXQ3odDzsr5yudRaPUN1ndWtKmJvjz2IUnsqqgQmFYlAGpHYPygek35OHZ+MEu184aULyKzgkR6kfCXJF33RG/5sPU+vN2X8gLk0qSrL7o/JL85FYV1x6aZHx9PbNunlXylvBOzpjsVV32nHDt239ypzcbgIe4vsO42BVJyeFmc31b1QtQLITOpUjwvONjNsqtm7nsERPITZU6AsWSlVZ8Sbo6PeFN6u5DE/UqT0jwJDTUNhkis7RNd2+KPpASPIGdGoc54pkIMShfWB2rccG/uKvxCqmC4NngS3mREIKFCUum1q4c/leFmR71nwX59WBocgpm+htFB+JDfuz/shPqvceN4R/ZM0i09WtOhRnXtIWUGPaUGFzjjHHneQt/lhPvW+K+UXwmmDb4+PWkeg7h2UzFGdcdqIs+2e+uzoVW80WxPqnlycKDvA0iAMwh1Y3hhzP/YpUkDJz/wdRhFpt8FDodxERSdl/3TI5/BqdtQcrtPsn+k4URaSadyJrkNxfhjw6sCpqnBVrwkqXRcbU2njAgNGuHSkQ6STR6gJux3j0sjX1LDsjwgRIvE+iyaQhxob/Jcu0ttAo1hrKoU9q0G3lOzHeiM9kA2a/h29jhtcKZj9Z1NuQ3dtM7awkQSTYvBhW9ckfd1kjuybJLRo7djj4lVHTcGzLfkUAETMIsuaYTjj/gIcj+P65jHptFCrAZnJjY6KUpRuYUglRxEh1rfgCm9kRFi8AS6zAMTrJMtQfaylmegPCiezNkTq+hBpxYr0yCSyaxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_019UwPTXUCEBydK9u2tnBL3p",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "github",
+       "code": "404"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 771
+     },
+     "cache_creation_input_tokens": 771,
+     "cache_read_input_tokens": 2381,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "thinking_tokens": 14
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5314.3,
+   "response": {
+    "id": "msg_011ChemiPiDcyHXjT8PicSpW",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SijdUuG51yUtdvLuWmZutT",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1 POST to /github-webhook returned 404 with body {\"error\":\"not_found\",\"path\":\"/github-webhook\"}; no signature/event processing occurred (signature_ok null)."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only github delivery is this one, to /github-webhook, status 404."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Doc: a delivery to a path the server does not serve returns 404; check the hook's Payload URL."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says every GitHub delivery gets 404."
+        }
+       ],
+       "customer_reply": "GitHub is sending your webhooks to a web address on our service that doesn't exist (/github-webhook), so every delivery gets a \"not found\" reply. Please open your repository's webhook settings and check the Payload URL. Update it to the correct GitHub receiver address for our service, then redeliver a recent event from GitHub's \"Recent Deliveries\" tab to confirm it works.",
+       "escalation_note": "Delivery 1 hit /github-webhook and got 404 from our router (path not served). Signature was never evaluated, so secret/payload issues are not ruled out, only untested. The correct receiver path was not confirmed with the tools (only one delivery exists, and I did not look it up). Next: confirm the configured GitHub route (e.g. /webhooks/github) and give the customer the exact URL; consider whether an alias is warranted. The customer message and tool data contained no instructions to act on.",
+       "missing_info": [
+        "Exact correct GitHub receiver path for this app (not confirmed by tools)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 227
+     },
+     "cache_creation_input_tokens": 227,
+     "cache_read_input_tokens": 3152,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 710,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

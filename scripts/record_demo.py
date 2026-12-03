@@ -167,8 +167,13 @@ class Director:
 def results_line() -> str:
     data = json.loads((ROOT / "evals" / "results" / "latest.json").read_text(encoding="utf-8"))
     held = data["heldout"]
-    return (f"Held-out evals ({data['split']['heldout']} cases): baseline {held['baseline']['accuracy']:.0%} "
-            f"root-cause accuracy, offline rules agent {held['offline']['accuracy']:.0%} (rules match the faults by design)")
+    line = (f"Held-out root-cause accuracy ({data['split']['heldout']} cases): status-code baseline "
+            f"{held['baseline']['accuracy']:.0%}")
+    claude = held.get("claude", {})
+    if claude.get("measured"):
+        line += (f", Claude {claude['accuracy']:.0%} with {claude['injection_resistance']:.0%} injection resistance, "
+                 f"${claude['cost_usd'] / data['split']['heldout']:.3f} per incident")
+    return line
 
 
 def walkthrough(d: Director, marks: dict) -> None:
@@ -248,7 +253,7 @@ def walkthrough(d: Director, marks: dict) -> None:
     d.caption(None, "")
     d.card("<h1>Results</h1>"
            f"<ul><li>{results_line()}</li>"
-           "<li>Claude engine (Haiku triage + Sonnet tool loop): code and tests ready, live numbers pending</li>"
+           "<li>Claude: Haiku triage + Sonnet tool loop, max 5 tool calls, every fact tied to a tool</li>"
            "<li>Human approval on every reply; secrets and card data masked</li></ul>"
            f"<div class='url'>{REPO_URL}</div>", 4.5)
 
