@@ -24,6 +24,7 @@ HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 EVAL_RESULTS = HERE.parent / "evals" / "results" / "latest.json"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+MAX_SHOWN_CHARS = 50_000
 
 
 def status_class(code: int) -> str:
@@ -117,6 +118,8 @@ def install(app: FastAPI) -> None:
             body = json.dumps(json.loads(body), indent=2)
         except ValueError:
             pass
+        if len(body) > MAX_SHOWN_CHARS:  # keep masking and rendering fast on huge bodies
+            body = body[:MAX_SHOWN_CHARS] + "\n...[truncated for display]"
         incidents = db.all("SELECT id, status, diagnosis_json FROM incidents WHERE delivery_id=? ORDER BY id DESC",
                            (delivery_id,))
         return render(request, "delivery.html", d=d, headers=json.loads(d["headers_json"]), body=body,

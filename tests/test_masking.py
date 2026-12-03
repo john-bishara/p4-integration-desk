@@ -115,3 +115,27 @@ def test_expired_token_evidence_survives_masking(app, client):
     assert "expired" in delivery["response_body"]
     doc = asyncio.run(box.run_tool("get_provider_error_doc", {"provider": "demo_api", "code": "401"}))
     assert "[REDACTED" not in doc["text"]
+
+
+@pytest.mark.parametrize("text", ["*" * 5000 + "x", "x" * 5000 + " ", "1-" * 2500, "ending" + " " * 5000,
+                                  "a-" * 5000 + "token", "*" * 60])
+def test_masking_is_fast_on_hostile_input(text):
+    import time
+    started = time.perf_counter()
+    mask(text)
+    assert time.perf_counter() - started < 1.0
+
+
+def test_card_masks_still_work_after_the_speed_fix():
+    assert "4242" not in mask("**** **** **** 4242")
+    assert "4242" not in mask("xxxx-xxxx-4242")
+
+
+def test_delivery_page_with_markdown_divider_is_fast(client):
+    import json
+    import time
+    body = json.dumps({"issue": {"body": "*" * 60 + " notes"}}).encode()
+    r = client.post("/webhooks/stripe", content=body, headers={"Stripe-Signature": "t=1,v1=abc"})
+    started = time.perf_counter()
+    assert client.get(f"/deliveries/{r.headers['X-Desk-Delivery-Id']}").status_code == 200
+    assert time.perf_counter() - started < 2.0

@@ -4,7 +4,7 @@ Order matters: specific token formats first, then generic patterns.
 """
 import re
 
-_CRED_KEY = r"(?<![A-Za-z0-9])((?:[A-Za-z0-9]+[_\-])*(?:token|api[_\-]?key|access[_\-]?key|password|passwd|secret))"
+_CRED_KEY = r"(?<![A-Za-z0-9_\-])((?:[A-Za-z0-9]{1,30}[_\-]){0,4}(?:token|api[_\-]?key|access[_\-]?key|password|passwd|secret))"
 
 _PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\b(?:sk|pk|rk)_(?:test|live)_[A-Za-z0-9]{6,}"), "[REDACTED_API_KEY]"),
@@ -14,14 +14,16 @@ _PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\beyJ[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]{5,}"), "[REDACTED_TOKEN]"),
     # "Bearer <token>", "token <token>", "Basic <base64>" (but not challenges like Bearer realm="x")
     # A value only counts as a token if it has a digit or is long, so "token expired" stays readable.
-    (re.compile(r"(?i)\b(bearer|token|basic)\s+(?![A-Za-z_]+=\?\")"
+    (re.compile(r"(?i)\b(bearer|token|basic)\s+(?![A-Za-z_]+=\\?\")"
                 r"(?=[A-Za-z0-9._\-~+/=]*\d|[A-Za-z0-9._\-~+/=]{16,})[A-Za-z0-9._\-~+/=]{6,}"), r"\1 [REDACTED_TOKEN]"),
-    (re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"), "[EMAIL]"),
+    # starts only at a word boundary and caps the local part, so long runs of letters stay linear
+    (re.compile(r"(?<![A-Za-z0-9._%+\-])[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9.\-]{1,253}\.[A-Za-z]{2,}"), "[EMAIL]"),
     (re.compile(r'(?i)("last[_\-]?4"\s*:\s*")\d{4}(")'), r"\1[CARD_LAST4]\2"),
     # card fragments in free text: "ending in 4242", "ending 4242", "last 4 digits: 4242", "**** 4242"
-    (re.compile(r"(?i)\b(ending(?: in)?|ends(?: in| with)?|last[ _\-]?4(?: digits)?|last four(?: digits)?)(\s*[:=]?\s*)"
+    (re.compile(r"(?i)\b(ending(?: in)?|ends(?: in| with)?|last[ _\-]?4(?: digits)?|last four(?: digits)?)([ \t]{0,3}[:=]?[ \t]{0,3})"
                 r"\d{4}\b"), r"\1\2[CARD_LAST4]"),
-    (re.compile(r"(?:[*•xX]{2,}[ \-]?)+\d{4}\b"), "[CARD_LAST4]"),
+    # written so it cannot backtrack exponentially on long runs of "*" or "x"
+    (re.compile(r"(?<![*•xX])[*•xX]{2,}(?:[ \-][*•xX]{2,})*[ \-]?\d{4}\b"), "[CARD_LAST4]"),
     # generic credentials, also with a prefix: "client_secret": "...", access_token=..., password: ...
     (re.compile(_CRED_KEY + r"([\"']?\s*[:=]\s*)([\"'])[^\"'\n]+([\"'])", re.I), r"\1\2\3[REDACTED]\4"),
     (re.compile(_CRED_KEY + r"([\"']?\s*[:=]\s*)(?![\"'\[])[^\s\"',;]{4,}", re.I), r"\1\2[REDACTED]"),
