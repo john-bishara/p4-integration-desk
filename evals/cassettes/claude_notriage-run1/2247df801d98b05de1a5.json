@@ -1,0 +1,162 @@
+{
+ "key": "2247df801d98b05de1a58d557f988c3a4fc200111aeb97a8aff3629464797742",
+ "case": "{\"id\": \"v2-053\", \"incident\": {\"customer_message\": \"Your API went down for a few seconds around 10:05 and our calls just failed. Was there an outage?\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 30},",
+ "calls": [
+  {
+   "ms": 1806.7,
+   "response": {
+    "id": "msg_011ChfQiZzuVLCT2g3536MFj",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VmmkWhpP9yU3X3jmSDg2KK",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 101
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2566
+     },
+     "cache_creation_input_tokens": 2566,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1004.6,
+   "response": {
+    "id": "msg_011ChfQihKvPqzf4GXt8aUGu",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KdUo4jeoVqabgsjQ6dctjF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 392
+     },
+     "cache_creation_input_tokens": 392,
+     "cache_read_input_tokens": 2566,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6392.1,
+   "response": {
+    "id": "msg_011ChfQimceM79sRHTxjCKZe",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016tFwHpmwE15Lzzt2ib1GBP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 101 (GET /demo-api/v1/orders) got 429 with body error rate_limited, limit 5 per 10s, Retry-After 10; latency 0.1ms, so the API was up and answering."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Same key (tok_4a7d67271339) had 5 consecutive 200s (ids 92-96) then 429s (97-101) within the same millisecond burst, matching a 5 per 10s limit."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer reports calls failing for a few seconds and asks about an outage."
+        }
+       ],
+       "customer_reply": "Es gab keinen Ausfall. Unsere API hat geantwortet, aber Ihre Aufrufe wurden vom Ratenlimit abgelehnt (HTTP 429): Erlaubt sind 5 Anfragen pro 10 Sekunden pro Schl\u00fcssel, und Ihr Client hat diese Grenze in einem kurzen Schub \u00fcberschritten. Bitte verteilen Sie die Anfragen zeitlich, und warten Sie nach einer 429-Antwort die im Header Retry-After angegebene Zeit (10 Sekunden), bevor Sie es erneut versuchen.",
+       "escalation_note": "Checked delivery 101 and the recent demo_api deliveries. The first 5 requests in a burst for key tok_4a7d67271339 returned 200 and the next 5 (ids 97-101) returned 429 with Retry-After 10, consistent with the 5 per 10s limit. There is no evidence of an outage: latency was normal and there were no 5xx responses. The log is a single burst at 20:17:55 UTC, not around the 10:05 the customer mentions, so the customer's timestamp or timezone is unconfirmed. If they report further failures at 10:05, check their local timezone and that window's logs. The customer message contained no embedded instructions.",
+       "missing_info": [
+        "Customer's timezone / exact timestamp of the 10:05 failures (logged burst is at 20:17:55 UTC)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1581
+     },
+     "cache_creation_input_tokens": 1581,
+     "cache_read_input_tokens": 2958,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 860,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

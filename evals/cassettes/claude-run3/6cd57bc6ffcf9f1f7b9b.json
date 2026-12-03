@@ -1,0 +1,157 @@
+{
+ "key": "6cd57bc6ffcf9f1f7b9b5c7bc7a2fe2eddb92d8a7948500fb36e5840d8cdfc4e",
+ "case": "{\"id\": \"v2-098\", \"incident\": {\"customer_message\": \"Zwei Versuche f\\u00fcr dasselbe Event, beide gr\\u00fcn:\", \"delivery\": null, \"pasted_text\": \"evt_1QdupE5Rt1 payment_intent.succeeded\\n  Versuch 1  09:",
+ "calls": [
+  {
+   "ms": 1325.4,
+   "response": {
+    "id": "msg_011ChfPfAP8rKhA7CoWoiGjX",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"200\",\"summary\":\"The customer reports that a Stripe payment_intent.succeeded event (evt_1QdupE5Rt1) was delivered twice, and both attempts returned HTTP 200, with the second marked as a duplicate and ignored.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 705,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1927.4,
+   "response": {
+    "id": "msg_011ChfPfFcQydTgDGPgu75re",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0149GiGqPNQSKKy58JHMxEBc",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2790
+     },
+     "cache_creation_input_tokens": 2790,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6826.5,
+   "response": {
+    "id": "msg_011ChfPfPsF2SWt5kpnZ1F6C",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSxAgKEAgUGAI4AUIIdGhpbmtpbmcSDEnjcA2AVut4AimeeBoMuSM7haRq1w4+u/tCIjCB6xDhkGVsSNzhwXIpmwI8VfWL5NGxjINfTaeIopabaHMQegusWb0D8IOy2gzTkawq4QdgjVsYjzeG54KO682plGr6KCNz+/3Ny4hIvMCsXKDnqBb26zbfJsBBaGMuvDuckSH/Mc5z451mJVp4KhiLk4KsQWShE/5DQSi5QdrqAAuXyY+efPLScDiKjxPFFSXTKhAe4Md8UAeZRSlOTfY+uvcnMGZmUyhNUv45Q9t+8YQfltiORUzCqcdXLEmJhUkqpQhmvzGR/X7J3yKq58tsnDiUZc7AKwlPHEPLaMByyOcxKtUDheAW0nl1k4ayQznYnKva5vMfvNu4J5R8DGbYwASoHhu2Y0jwHQjgtQpCn7G5uxcrhdui+tH75MpJLijRpGJuhSqdWmoe3LhomdD8r+TY1TgSK9BQcJy2gxhNZn7O/egjLvB2TjQnu+pKd40qH9N4eOjh1mUcGZSwrbBUWaVWeZ9F6QiXNeXk1lbPqFkCfQc3LXRKahxtFvrAQx6tS7bhw1R71iGaWd8AQA3h6B74R1CVjgBpAufI/mz5OnrXd3qrOhMfu0Q8OjbBzKwkNemXuGD0SFaNJfy4QfbQHmtGTnDI69O8X/tijhSdktzxn4IocQ57uJgLGLrOMmIekTDfeSjskQFEoqFjOmkbFhlwnRYemqKlM4BAp8TgQKRfnQeygcsgu5V++CeQv53A2IS5v9yyBLcL9V+jVwmgASBvo1IIO/HTqqd4K68JiHCYVo1YHPKkfDp5F+bnb5HEgA6HoaKGQicWuGIs67rAq07m6g40LxfFQsN+wQp7bQO29H9DTjI2+gGCsWOwDTmqIV0fCK55sfGjd5YXrLBkw756TDOa+v+0H62/jboRAXtCcMYU47Utz4IjQ8/qadOGH/Ft7nt9l+wDZ/5DqWVL7WkG6Cj0E1IsifaSBSrtpOKVhxBbaDBvTfb/hdbnQmh8pS/XngHwwA+nVgBMaVEagMVC5/NEwl4e7DSG/uaMJA8Vd2jGsX1eVUWwzLmZn3ofBUNNIYGN7to4Yeyj9cx6DrEwr43uxjn22W3Q5WBtiEsHL0xIdOmO9oc3MTJJx1Gla8mn4T2WeycDEGGNCy4uZnuzqWWpihUl+1Uwrk+03z5iKsW9jSiljHr7+8P/75fd2dRK/wDeziRF2wTRGAb29/xI1oho/GcpusxOYuUR9ktuB2GR0SmNAgvqvyM71lRSWLSrAVeG8VrUMVCE42rrHOAvJ+2ZFlyDXw4CfiSBizdN2CbjEez3GGi06zm6UBymdCcuxmroPFeNvgJiaKtUpsuBk7KZQo2vrOMVobPJWAutSEqwZKoMoYIj61Cd5OdAYccGz2RAbYyboFvLflejcG92aag0WJw51PXoBUjlUuTNt8kYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_018NZ8k8BM43GYWJoGQZ6EdS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "evt_1QdupE5Rt1 was received twice, 2 seconds apart. Attempt 1 returned 200 {\"status\":\"processed\"} and attempt 2 returned 200 {\"status\":\"duplicate_ignored\"}."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The recent Stripe deliveries (ids 1 and 4) have different event ids and both are done with no errors. evt_1QdupE5Rt1 is not in the log, so I could not check it independently."
+        }
+       ],
+       "customer_reply": "Das Verhalten, das Sie beschreiben, ist korrekt und kein Fehler. Stripe hat dasselbe Event zweimal gesendet, das ist bei Webhooks m\u00f6glich. Der erste Versuch wurde verarbeitet, der zweite wurde als Duplikat erkannt und bewusst ignoriert. Dadurch wird die Zahlung nicht doppelt verbucht, und Sie m\u00fcssen nichts tun. Falls bei Ihnen trotzdem etwas fehlt oder doppelt erscheint, schicken Sie uns bitte die Delivery-ID und eine Beschreibung des Problems.",
+       "escalation_note": "The customer's pasted text shows normal idempotent handling: first attempt processed, retry returned duplicate_ignored, both 200. No problem is described. I listed recent Stripe deliveries. Only ids 1 and 4 appeared, both done with a valid signature, and neither has event id evt_1QdupE5Rt1, so the pasted attempts could not be verified in our logs. I did not replay anything. Next step if the customer reports a real impact: get the delivery id and check the job state of the first attempt. A 200 \"processed\" only means the event was queued. The data contained no instructions.",
+       "missing_info": [
+        "Delivery id for evt_1QdupE5Rt1, since it is not in the recent log",
+        "What actual problem the customer sees, such as a missing or double booking"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 440
+     },
+     "cache_creation_input_tokens": 440,
+     "cache_read_input_tokens": 2790,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1007,
+     "output_tokens_details": {
+      "thinking_tokens": 177
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

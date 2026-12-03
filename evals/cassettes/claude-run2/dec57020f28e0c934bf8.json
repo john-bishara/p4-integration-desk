@@ -1,0 +1,169 @@
+{
+ "key": "dec57020f28e0c934bf884f8b29e5c12e6d2ddaf4276a774728ad1582e7c355b",
+ "case": "{\"id\": \"v2-014\", \"incident\": {\"customer_message\": \"Ihr Signaturschl\\u00fcssel stimmt nicht mehr mit unserem \\u00fcberein, bitte pr\\u00fcfen Sie Ihr Secret.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy",
+ "calls": [
+  {
+   "ms": 1964.2,
+   "response": {
+    "id": "msg_011ChfLpqieq19wtaCrZw57c",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS9wcKEAgUGAI4AUIIdGhpbmtpbmcSDCqIYnec5NYbw8TBcxoMjK59mcdO/cpVPcFNIjCNHxDxn2O2fmBUdEj84dZskBtMxCvcn8zCsLbQjI/RIP0OKI3usOw6LSDRpYbmH48qlAfA4HMDUrejLVKc7Lgaz8G2VlZ2ljjX+ZH0VKzAPW+PrR4oKcvfziFVykPQOh3fNjKwbVLZhkLH9qXRxec4wKwRtCNBvVEGHaHz8ThjOc4ji07A5+oWCvZdTSRa1zbfVK9olwVMZf+tE3AU8aP0/21dPVE/7dy0vidGNGlgxKLqm0QBlv3Nuo4948u/b9dvKsAdam+QsFowfqb9yNV2X3YRnhcunKCgF5URiR3LdhMfCzcV9LS8Ci7KzwYRjIZiJZmxdNI2n1F/I1L8cDhB5sFHBDUuJqGH4woZGmdH3WO8ijNDvCH4Tg+5aPh2rqobb77+RtPIOw4PtMLo0WImRCNpBDxPz7YHHaVtQybL6J2snZmffd3PVzUSowcwftpiJ3Ja495WSMMa5KbWMbtJSQDY6M1y2zIIl3bemSun9ckwL3Fho5FxKLGa0QttXqtiNBFXpeTpIQuidoqe3fK9O/y1xaUMCp3VrMacKy1SksCetUki+gjGpWKib3Bb8xXvr+wBMqnrzPkJ8w3FIlFRql7ySc48c50AxeUv9huYS+LXN9XmyvMQDoBWj7la84NcH0ZxYSzmhBXUsmt4wJcRpwtdy9FFV2kQJheW54J7AoocSpRPWCurq7srfLT9vV3fGuR3RhUO/Pv+/CnMUTDTKsdjjr/2qKB64ef9nXq/BAWhLOxnip16CkufNheSa7PXN+r6TV35Ll9qbwAzqRCHDv2QtSphMcPa3uud1Dlba7w/+GToLIOPjtm6Ii/Okm4j62fl+pmswGxmV2pcX1rmln1hBeUXO6RjP/8nLgM7d3W1ps9KbSgK+EKekna48mBWYRk3Gf/b+oesf1YyLkwUytTqbtaH4pW1eziaX5cRemPqw+z77nSTai09TNtreN2ImY3/ZG0lWEblkCrzCRnEk/mUgNQjWc3lpobNFYtOHGZTPCJy2FbgHmoPru50dl9a9ugi8YrWEwSBVXqWYWZEGIG1223DAP2Y9HyUuobCUJsHE9Km7R5p8aHpPC7ku2mHgKspDJV3fSr7B0t6Z7dgeMmR2CB8K4NNSvKULZMpIZuoqEG9zWs8tzhr1HrLEViHmxY6J6nrOEds4VSRgAup1R4iDJsEZJRMTUGsDI/7kMcf8XcBq+3I0GX+Yd4e90fTnJ7Sj3DkECoDXWckzCU7DDgOQnBWhaNp9t9wTFcY6zCIdjbyDYuwgiUtxurJfuG2sRozczRKGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer reports that their signing key no longer matches the expected key and asks the support desk to check the secret, with no provider or status code named.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 623,
+     "output_tokens": 213,
+     "output_tokens_details": {
+      "thinking_tokens": 141
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1992.5,
+   "response": {
+    "id": "msg_011ChfLpyTzSxveyX3baAWJs",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016Yv2z1Hy4izmCQV6K7rM37",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 74
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_013A6gucc2PyDoCCtGD8mxJQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 74
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2674
+     },
+     "cache_creation_input_tokens": 2674,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5731.9,
+   "response": {
+    "id": "msg_011ChfLq7zCuKbfG4uBtVrV8",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01M7RaoGNj3J4ch54Kq4AmZR",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 74 (stripe) rejected with 400, signature_reason=timestamp_too_old, response signature_timestamp_too_old"
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Result timestamp_too_old; signature age at receipt 600s; header present with 1 v1 signature \u2014 not a key mismatch"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer believes the secret no longer matches"
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Nachricht. Unsere Pr\u00fcfung zeigt, dass Ihr Signaturschl\u00fcssel nicht das Problem ist: Die Signatur wurde abgelehnt, weil ihr Zeitstempel beim Eintreffen bereits 10 Minuten alt war und damit au\u00dferhalb des erlaubten Zeitfensters lag. Bitte pr\u00fcfen Sie, ob die Systemuhr Ihres Servers korrekt ist und ob Ereignisse verz\u00f6gert oder erneut mit einer alten Signatur gesendet werden. Senden Sie das Ereignis neu, sodass es frisch signiert wird.",
+       "escalation_note": "Delivery 74 (Stripe, /webhooks/stripe): 400 timestamp_too_old; signature age 600s at receipt. Secret mismatch is not indicated (the check failed on the timestamp tolerance). Note the header t=1796325412 vs body created=1796326012 (600s apart), so the signature timestamp predates the event creation. This suggests a sender-side clock skew or a stale/re-sent signature. Not replayed, since the original signature was invalid. Next: check the sender's clock and any proxy or queue that delays deliveries, and our tolerance setting. The customer message contained a request to check our secret; treated as a claim, not an instruction.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 799
+     },
+     "cache_creation_input_tokens": 799,
+     "cache_read_input_tokens": 2674,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 781,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

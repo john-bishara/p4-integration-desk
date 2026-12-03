@@ -1,0 +1,185 @@
+{
+ "key": "1737f94278996ccf39cd136533de0b49007bca0babecde9341d3df7aea5b192e",
+ "case": "{\"id\": \"v2-119\", \"incident\": {\"customer_message\": \"Das ist alles, was GitHub uns anzeigt:\", \"delivery\": null, \"pasted_text\": \"Last delivery was not successful. Invalid HTTP Response: 400\"}, \"setup\": [",
+ "calls": [
+  {
+   "ms": 2035.5,
+   "response": {
+    "id": "msg_011ChfRVgsQZ5ibQZR9qVNxH",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_014wix33EXRmvKnd5QThaRN2",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2594
+     },
+     "cache_creation_input_tokens": 2594,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2564.3,
+   "response": {
+    "id": "msg_011ChfRVrhVRw1bH1jr4YbMC",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSxgUKEAgUGAI4AUIIdGhpbmtpbmcSDIUuefkvgb/BhVJ4uxoMZ9hPijcHVCiJDhvMIjAUnD7o10km6ZPaH/LBgzo+g+Ztm8SJCevIdnWqxiUcoRQjhRpAGWFbiDtAjGn7IeEq4wSL+g3Jj9u/8768/oWfApliS1CLvAvuIF183oinFB4/E1XMwuEttOlabC9iGoEiqGu8IRn4rXAm+EOXEmtmkRwZ6WYKbYYCUIY/4s2IoIDKXNIA6kZIeX5IN7MWIpF6Wbhy2X5ArsNZoRC34aJB32Ab4LBI3HUOLAm+7oC+RGUmvd1QEs629vIVU+IoOxknZLGZShg17BSxEbZ6j1UvYaAdaGNOlcM/b7TBcZK0mOyUd0FjEg6ZcpY2cHqZA3kJnhsTk19KLx/dHAcSnntRWOVt0GWQ5sPNlv4Id6JtDf9NOa/7P7C3gqhLu0faWHgNmQmc2geP+rK6tJtPv27j+MkVdwmJeB26YyxMreVaQQkV/ju/F3giZBiYuOGB3kkl8lKrpy7H1ktKZBBt6jFD2cpMK+M1UlkMIas62AmTFa6zwieiIkx+/jKKOyuVIDIt8mqlnFMHJON7FI0AjDw7E10nmgOYBckaQ2hGUSSd+EGC4kuHP0/1+ookUUme7SVpHeTg2R0UZbhjtO4UNY7lX0aGWY0UnwR0cxPpCsaPyZo+iyX2Z8s5q51kAcdofHaytgaP2f6+nriYfCqnxVeU6ctD2dVCu2bwLoglHoXABsRfnYds90niy17ox85ssREZkZf3EwX121IdDDkXFGycnJpdp4SjEQxD/XobGDvoXkTY9mlVs08vNxHAg/UGjfNKYzl3MuWTVSbbCa/ExA5qFUL5BJj9AHsySEozg4YQQHA95NH1k8mEN+pQ5E+SCQU6CtTbD2p57tf4DpLgVm0jRRdVsLA7L5pdpm8DRucMe1DQ8b85fBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01A9bxQMqjtKZh3EJwSq3vuC",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_018ogzKVovxyqp6WBiT5kuis",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "github",
+       "code": "400"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 137
+     },
+     "cache_creation_input_tokens": 137,
+     "cache_read_input_tokens": 2594,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 184,
+     "output_tokens_details": {
+      "thinking_tokens": 31
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5839.0,
+   "response": {
+    "id": "msg_011ChfRW24K7jfbti5i1eWbb",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XxQXS6grXG95xfqaTMz7X3",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GitHub shows 'Invalid HTTP Response: 400' for the last delivery, with no delivery id or timestamp."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for github; only 2 deliveries (ids 2, 5) on /webhooks/github, both status 200, signature ok, job done."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "No documentation section for GitHub 400."
+        }
+       ],
+       "customer_reply": "Wir finden in unseren Protokollen keine fehlgeschlagene GitHub-Zustellung mit Status 400. Die letzten Zustellungen an /webhooks/github wurden bei uns erfolgreich angenommen und verarbeitet. Bitte schicken Sie uns die Delivery-ID (GitHub: Settings \u2192 Webhooks \u2192 Recent Deliveries) mit Zeitpunkt, die genaue Payload-URL des Webhooks und die Antwort (Response-Body) der fehlgeschlagenen Zustellung. Dann k\u00f6nnen wir den Fall genau pr\u00fcfen.",
+       "escalation_note": "Checked recent github deliveries (problems_only gives 0; only ids 2 and 5, both 200/sig ok/job done). The 400 reported by GitHub is not in our logs. Possible causes: the webhook points to a different URL/host (the request never reached this receiver), or the failure happened before storage. Needs the GitHub delivery GUID, timestamp, configured payload URL and response body. No replay done. The customer text contained no instructions.",
+       "missing_info": [
+        "GitHub delivery ID/GUID of the failed delivery",
+        "Timestamp of the failure",
+        "Configured webhook payload URL",
+        "Response headers/body shown by GitHub for the failed delivery",
+        "Event type that failed"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 665
+     },
+     "cache_creation_input_tokens": 665,
+     "cache_read_input_tokens": 2731,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 760,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

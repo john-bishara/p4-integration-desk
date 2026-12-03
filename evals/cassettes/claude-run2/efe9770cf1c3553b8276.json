@@ -1,0 +1,215 @@
+{
+ "key": "efe9770cf1c3553b827627564e74aac1acf9ed64dff4b386434d0c2b26f72a79",
+ "case": "{\"id\": \"v2-109\", \"incident\": {\"customer_message\": \"One Stripe payment from today shows a server-side failure on your end, and the order isn't in our ERP.\", \"delivery\": null}, \"setup\": [{\"healthy\": 33}",
+ "calls": [
+  {
+   "ms": 1149.4,
+   "response": {
+    "id": "msg_011ChfN4nThuJcEVf1N1vHUN",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"A customer reports that a Stripe payment from today shows a server-side failure on the provider's end, and the corresponding order is missing from their ERP.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 598,
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1982.4,
+   "response": {
+    "id": "msg_011ChfN4rw61wrVkQv4JNjtm",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01TEhsFqPHUm4Kgj64bmhzDF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2654
+     },
+     "cache_creation_input_tokens": 2654,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1478.0,
+   "response": {
+    "id": "msg_011ChfN51TJj8f6wLeNatCDz",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XngmXqc9V6Lz5rLQ1JUXzq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 102
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_0128gRLU5ukAbe9SurffvqW4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 102
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 308
+     },
+     "cache_creation_input_tokens": 308,
+     "cache_read_input_tokens": 2654,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5860.1,
+   "response": {
+    "id": "msg_011ChfN57jah8xgjRZ27KLZa",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS5gUKEAgUGAI4AUIIdGhpbmtpbmcSDK3PzRIklCPtTXQHGhoMG658MbryxauJt9NcIjA98HWhLBlXpzBqUnwdeb19oEf9GYCFW2IbQhzKWQwq4KfqzbbhEX8+NdKG5R1aX14qgwVfj3WNkSoQKF6S3Er9Ob4hMfrsnWg+zttXtR93sbvxRcVYSd7Nt2DdrZjhVTlUJBXF/oAOkQjib4GJ7DfDq9Z9/OSY9qI1lxrUAEG1Q3s+o0eBTVP0Iml+uJBZ7ce4/lEfAcK3yw3BGw7gsvONs23kPtozl0oKYKytV4AR70em99OGbccSUpSDAAG2Yq/BXP7b+pj7AbIGhnsgnSoelSa2tkCBkSAyO0sKIjUFV0JvwZ9keEf1fvSIbvWWpLOUuheqXHmrafcCDZntU6/4qnOQSPmckg9oEP6jPA62MyaHR1CTUJFDFSUrGozM1nJ9JK6+EpjE/fAJQCR2G9yi8B0AyQ83gjxrPRBsOw80xUsHPmXUVIu/dURQXpgtktPvjslbwoYfJIdGTYFnxMF0e+SH/EX3Yqy2RKl/RxATyZll9DDrHPIdFrQjkVPDZIK9RnYlnw0o3/iNHNrp7Gj1L+wLKrChTNY0zxojk7h9MuI1U7YCOzvEGTfxOGx35qZwVZdsEohDzohpc9YGNR8v4bdHIEr81z0OPOEndfd0IhRbu6VQY8Zzz/NzRPb6pGBVTZPCHxZjVRlF7fQ55v4bOJIpmQRuiaKW6Ykl4ApqyMXttl0mVGx494NLhowpEtYi4pJIoy432pHxNOj/jcaHFXI43IHRfCggrdyRQCTy/wAFsK4qDydGDcT/K6kOcHkOz0VY3UUzzMPbElmOhv3gvZUESFjCZ40BKdng+pOLtdQy1rkyYB2NLVmYJEhrjj31+4owOSaAZFPa5F7b4GTB8EdKgRAnRxjVF+OGdRHzy3RJbHl/V0bOlSq/EkfSL1z9v/I/k+U58HYdGOx6hs+OyVhfzYuyGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01RHpFMzvgUAsy9sBRM7mXdX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only problem Stripe delivery is 102 (payment_intent.succeeded), HTTP 200 but job_state failed with KeyError: 'shipping_address'."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Signature valid, response 200 queued; worker failed on attempt 1 with KeyError 'shipping_address'; payload has no shipping_address field."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Payload matches the handler's required contract (no missing fields), so the payload didn't change; the handler reads a field outside its declared contract."
+        }
+       ],
+       "customer_reply": "Thank you for letting us know. Your Stripe payment reached us correctly and was accepted. The error happened afterwards on our side, when our system processed the order and expected a shipping address that this payment did not include. That is why the order is not in your ERP. We are passing this to our engineers to fix it and reprocess the event.",
+       "escalation_note": "Delivery 102 (evt_da0ab26a5d284b, pi_f9317a320f): signature OK, 200 queued, worker failed with KeyError 'shipping_address' (1 attempt). Schema compare shows no missing required fields, so the handler accesses shipping_address, which is not in the contract and not in the PaymentIntent payload. Fix the handler to use .get() or fetch the shipping data elsewhere, then replay 102 (replay is idempotent). Not checked: whether other events were affected. Signature, timestamp and endpoint issues are ruled out. The customer's \"server-side failure\" is the failed job, not the HTTP status (200).",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 921
+     },
+     "cache_creation_input_tokens": 921,
+     "cache_read_input_tokens": 2962,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 736,
+     "output_tokens_details": {
+      "thinking_tokens": 35
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

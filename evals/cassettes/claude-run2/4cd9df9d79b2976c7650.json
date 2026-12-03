@@ -1,0 +1,161 @@
+{
+ "key": "4cd9df9d79b2976c765089ba4f1c4a30865d25397e60b95ed8b3b3a39d33cc39",
+ "case": "{\"id\": \"v2-045\", \"incident\": {\"customer_message\": \"When we run the backfill script, the first handful of order requests work and then it starts failing.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": ",
+ "calls": [
+  {
+   "ms": 1511.7,
+   "response": {
+    "id": "msg_011ChfMEKMhcd8LpcgSuiQSg",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\": \"demo_api\", \"kind\": \"api_call\", \"status_code\": \"\", \"summary\": \"Customer reports that a backfill script's order requests succeed initially, then begin failing after a few requests, with no status code mentioned.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 600,
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2070.0,
+   "response": {
+    "id": "msg_011ChfMER9DVzMhLkb5ukeju",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018kRkGTyAYKdcN29siKtdaY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 9
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01SwRavGdwbpFwe5zwhVGwLL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2652
+     },
+     "cache_creation_input_tokens": 2652,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4325.1,
+   "response": {
+    "id": "msg_011ChfMEa5z8oYqSJ2pAv6sx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01W1rFCYLUCNVzYgZz13SH1F",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 9 GET /demo-api/v1/orders returned 429 rate_limited, limit '5 per 10s', Retry-After 10"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Same key (tok_4a7d67271339) had 5 consecutive 200s (ids 4-8) within about 3 ms, then the 429 on id 9 in the same millisecond window"
+        }
+       ],
+       "customer_reply": "Your backfill script is sending requests faster than the API allows. The limit is 5 requests per 10 seconds, and your first 5 requests succeeded before the next one was rejected with a \"rate limited\" (429) response. Please slow the script down, for example by pausing between requests or batching them. When you get a 429, wait the number of seconds in the Retry-After header (10 seconds) before retrying.",
+       "escalation_note": "Checked delivery 9 and recent demo_api deliveries. Ids 4-8 returned 200 and id 9 returned 429 (limit 5 per 10s, Retry-After 10), all on one key within a few ms. This matches client-side burst traffic, and nothing on our side looks wrong. Ruled out auth and scope, since the earlier calls with the same key succeeded. If the customer needs a higher throughput limit, that is a product decision. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1588
+     },
+     "cache_creation_input_tokens": 1588,
+     "cache_read_input_tokens": 2652,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 610,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

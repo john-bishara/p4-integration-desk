@@ -1,0 +1,165 @@
+{
+ "key": "fb1cf6402dbb090916a86516f43549848718d86a2d629f53c71c601eca53bb77",
+ "case": "{\"id\": \"v2-046\", \"incident\": {\"customer_message\": \"Ihr Token-Service ist kaputt: unser Token wird mitten im Lauf ung\\u00fcltig.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 25}, {\"stripe\": {\"fault\":",
+ "calls": [
+  {
+   "ms": 1839.4,
+   "response": {
+    "id": "msg_011ChfQeXZgqojp2YnGxCH9G",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_014mMqMWqQj6chfx72gGkBQ6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 82
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2569
+     },
+     "cache_creation_input_tokens": 2569,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1294.4,
+   "response": {
+    "id": "msg_011ChfQeeuxsXDU1cNuAwvjD",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS8wUKEAgUGAI4AUIIdGhpbmtpbmcSDE4j6oV4ouYXQuEP+xoM4cFeagHtD0p3CnZsIjAGDwYe+cHM0t6ALxu+TB1knh15929mmS9MyRHbhJb7D8+EyIcvUj7RIhzVBtQbSjAqkAVWOdhPbZzGneRPXNDLxEWWUGFWuLzgIQp7adNskq4PY/gW/ZMNOqykF4kMhUWTLZPQiffS9C6lLsH6p/q4G/efbeKQ/rKTneNkUN2sXHIk2AF++AfepGQGq9u3ejUWwb4yPr8ED8qDR6i+9TZZAvXklQnTkeuIGltTABgJZezGlBD1oWvlhsbZxCL3tbNazTzvU+6haQVyMdOq8R5r9jih2INue9ve5pJDoc8cXRndkMZeLwLU3vZ9GRCVM5KxJTPok3Mveh92HG53lERjf5In8KAgt/nRrEsekw1GUJceVsVvuaoukWr6HmXPVFaJGedleDKpj83jlFCcy4tSdvbxi09vlxu7TZTiL9nRaQ3Z0WFVKpktHnRIOCmAdB1xLPwHNNAvu6Anw4EtRAQbZQJFpBlCkXJVMNL3orJ7oLAiyB4B07zsFxekNqljLt9f4j1y2UAPaezKkrQughqQcaHLPZEHvOyf160NSEwffZm0nYrEv9ALsMz5/xq0bm5GMSqk8fq87+QKaIb/e7lDIVjCm4CL4mMPZajz9fd16kAmmFgRbdpxt1NuQytxcv2RYR31q99bQBDWWJJOK2UyRAK4230Qz7JGfaB4IDafQZh2Or5+n/QEA8hvTgdSXbmZHxUfTnzDayWfTQFNr85nss1jxC1rx8TfgXoBzpv1ejLZ2e26vW+ssuKiPSgFaufIWK5ApuOjn8IV688vgbmK4GdChKomAi1NGDxTT8rHVXBD45o9V5kogu8qy397Y18XnB2RJkndmLfiDy/WG1Og07/UoeVnMMLiy/9qWDk69h8wfdmtd5tuHnYz6KTAbe8Ru2OnWnHRufu7eLO6naDDIV9aMmOqbFp+8GFBAK0kv1UuXxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01UqWbGgAMTkRGdVjv3U5WmW",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 392
+     },
+     "cache_creation_input_tokens": 392,
+     "cache_read_input_tokens": 2569,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "thinking_tokens": 50
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4730.0,
+   "response": {
+    "id": "msg_011ChfQekMt9SpMoNJ9C9gCR",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01UdRJs5todZhXEL2aGbJhjA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 82 (GET /demo-api/v1/orders) returned 429 with error rate_limited, limit 5 per 10s, Retry-After 10. The token was accepted; there was no 401."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only problem delivery for demo_api is 82 (429). No 401 or 403 token errors appear."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says the token becomes invalid mid-run. The records show rate limiting instead."
+        }
+       ],
+       "customer_reply": "Ihr Token ist nicht ung\u00fcltig geworden und der Token-Service funktioniert. Ihre Anfragen wurden mit dem Fehler 429 (Rate Limit) abgelehnt, weil mehr als 5 Anfragen pro 10 Sekunden eingegangen sind. Bitte drosseln Sie die Anfragerate und warten Sie bei einer 429-Antwort die im Header \"Retry-After\" genannte Zeit (hier 10 Sekunden), bevor Sie es erneut versuchen.",
+       "escalation_note": "Delivery 82 is a 429 rate_limited response (5 per 10s, Retry-After 10) for key_fp tok_4a7d67271339. The token was accepted. The recent demo_api problem list has no 401/403 entries, so an expiring token is ruled out from the logs. Next step: ask the customer for the actual error they see mid-run, which is probably the 429. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 336
+     },
+     "cache_creation_input_tokens": 336,
+     "cache_read_input_tokens": 2961,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 673,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

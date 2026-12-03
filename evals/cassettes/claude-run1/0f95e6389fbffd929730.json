@@ -1,0 +1,160 @@
+{
+ "key": "0f95e6389fbffd92973046f294794cd665b4357bfca9bcf497850cc438d9389c",
+ "case": "{\"id\": \"v2-067\", \"incident\": {\"customer_message\": \"After Stripe moved our account to the new API version on Tuesday, payments are no longer marked as paid in our shop.\", \"delivery\": \"target\"}, \"setup\"",
+ "calls": [
+  {
+   "ms": 1166.7,
+   "response": {
+    "id": "msg_011ChfKoYi4o1yzC7uWt1ev9",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"After Stripe moved the account to a new API version, payments are no longer being marked as paid in the customer's shop.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 611,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2035.4,
+   "response": {
+    "id": "msg_011ChfKodCC9T3zHFCSKxprT",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012AczFmgCAJHz6B9XvxiazP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01DrFEfrjUvHEDdH2WE6DuE2",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2656
+     },
+     "cache_creation_input_tokens": 2656,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4833.7,
+   "response": {
+    "id": "msg_011ChfKomrMHg9JVBa7TR63g",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012BTYuVMmJuXCo2ntc1qe9F",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 (payment_intent.succeeded) had a valid signature but we returned 422 payload_schema_mismatch, missing data.object.amount."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Required data.object.amount is missing; the body has unexpected amount_cents instead (plus customer, object, receipt_email). This does not match the handler contract."
+        }
+       ],
+       "customer_reply": "Danke f\u00fcr Ihre Meldung. Nach der Umstellung auf die neue Stripe-API-Version sendet Stripe den Betrag in einem anderen Feld (amount_cents statt amount). Unser System lehnt diese Ereignisse deshalb ab, und die Zahlungen werden nicht als bezahlt markiert. Die Signatur ist in Ordnung, Sie m\u00fcssen bei sich nichts \u00e4ndern. Wir m\u00fcssen die Verarbeitung auf unserer Seite anpassen, und das Engineering-Team wurde informiert.",
+       "escalation_note": "Delivery 7: signature valid, 422 payload_schema_mismatch, missing data.object.amount; payload has amount_cents instead (also customer, object, receipt_email). Matches the timing of the Stripe API version upgrade. Fix: update the handler/schema to accept amount_cents (or pin the webhook endpoint API version), then replay the failed events (replay is only possible for valid-signature deliveries). Not checked: other failed deliveries, as the cause is clear. Message data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 888
+     },
+     "cache_creation_input_tokens": 888,
+     "cache_read_input_tokens": 2656,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 677,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

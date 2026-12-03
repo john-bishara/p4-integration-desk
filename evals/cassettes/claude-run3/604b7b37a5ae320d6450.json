@@ -1,0 +1,220 @@
+{
+ "key": "604b7b37a5ae320d6450d3b409aee06ae904b46e58fe3e5396f7d658544d5611",
+ "case": "{\"id\": \"v2-047\", \"incident\": {\"delivery\": null, \"pasted_text\": \"WARNING urllib3.connectionpool: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken b",
+ "calls": [
+  {
+   "ms": 1078.5,
+   "response": {
+    "id": "msg_011ChfNziuPWoVKihtVUdHRa",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"429\",\"summary\":\"Customer's client received an HTTP 429 Too Many Requests response when calling the Acme Orders API orders endpoint, with a Retry-After header of 6 seconds.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 707,
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2206.5,
+   "response": {
+    "id": "msg_011ChfNznvyo49qPjz4RVypi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01WKKgW8eeGknzDxCsheg81w",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_014jNYgHwzat6KDqvAdzSt4r",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2775
+     },
+     "cache_creation_input_tokens": 2775,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2043.7,
+   "response": {
+    "id": "msg_011ChfNzxNktj4o9Qh1qTAn7",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS+QcKEAgUGAI4AUIIdGhpbmtpbmcSDMXquY6DwdgIFQyGlRoMIuVYy0+fhIrsptgEIjAHE/V39A2MAD4SHLAnmZuG2EuRlt+QQK1Q0yWmqT5nAwsG9hTC1Fk3PHXginMTRLEqlgfcmDgxv4sFEogx6vgZXrHmD1bAHbnvIFtkBfPaqdCmGRfWKQiqjGH2TzhAqNgNUcEOIhUBiu6/CrizCshM42+MuJg8Xel/UB9Ld2kuqoH1Etp9RcSaQTmF1bBbaHHx12hkGEkDlrVjiDS7LiHwscAPn5J2vXdewjaFbC3czaOBLRJ/6bWg25KCb18iqe9MJLaLCRJ5vVyx1oCzpGJ1lj8Hmafw9f7hPclUP2iPmLn/uHFYq5JvlMvznTE0Q6KsZg6fB/QAAvK49EISp3EdqDqdLatq878ALXeI2ByfKySPMOpp3RowzQ50pR7Omu7MTFrWAqep+Qvb7qh3VYS5s9O9u3/KrQ22jiu+FhL4Ye+FgjqP1pp6CNyJ658TKKJL4svGBO1VtAH84na6c4oZOhEn5R6uTCckG8LBZCS7EhHnQJ+kP3gVg2t6NYC6Yq0D/31ig+g1u14szQwEz7TSnY02fZYRFNWJQCRLJyP4H2zCh5C9bR6Z/ANvOJTlyTCypdl1XgfsQHJjtG2J9q7Y5J+qzH1H2YZDgoYAeh7d9MFc7l6hm3zwtS844R0UM7hX8ct+kkhj3z1jtGZZzC8bK6TJKwZFayzeRYIL7Q2uh1xgWLVG7CKJr7PWuboaUxSRSvw849bwAncKopf+Hzixt3vZIsSXC3x1aazpS1IHioUn/Ct3kMXUxKEDLpHnMpdq6k4DrMoaH4Ly/Jfei37s68ioEOF7bBTmxxlVaFPw8vXVT/i4Pa2wB6ed8pXps0CJVbu9FGeIzZRQDqTjerGtdDPH4zluQlmfi6CF9x57iXD2KtnO3mfoob7UW220LA2cRjskCN13/66ZsGBP7FYXr0kooGW2DAl37BOHNQLnI7OtKoLKlDT8uHJhGlyDyxfn0GLX0YX8yvfG60q9EU2FbbHRnfUiSR+XJPGXWHSOSnH/HhjNfTCiWEIlKjPG9SlMRAsE2pBb/FHqb4iRcBdLYDYrLytcl4WZNfPCkoGK/m9Zs8n915kxSsI5Zu+I6UQnewNcjwdUVVZym4j9WTZNMdvWMALw+pC7HW712AVsPGNHOrMxgla6JGQ87lTUEOXRxCdS8aESwYHHK11hXES/bdP2Dk3a87Yz+XN4bus26C3RK2UoIiizk03Bl8zxHcq55rAbVfEQt8c6zh6LCWMBX//53/6xqCsbxWCaX59xebbcbVfDe1fQa0P4fwHnZmwVS6krewDyxkoYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_014S3fYjvr3MX7wgw8qmCoTg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 412
+     },
+     "cache_creation_input_tokens": 412,
+     "cache_read_input_tokens": 2775,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 231,
+     "output_tokens_details": {
+      "thinking_tokens": 147
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4837.6,
+   "response": {
+    "id": "msg_011ChfP177dbBvkze4d6UAog",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JwUpXTfhWjXDfzepG4LuJJ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "HTTP 429 Too Many Requests for /v1/orders?page=7 with Retry-After: 6"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "demo_api 429 = rate_limited: more than 5 requests per 10 seconds per token; honour Retry-After and back off"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries stored for demo_api; only two 200 responses, so the 429 itself is not in our log"
+        }
+       ],
+       "customer_reply": "Your requests are being limited because too many calls were sent in a short time. The Orders API allows at most 5 requests per 10 seconds per token. When you receive a 429, wait for the number of seconds in the Retry-After header (6 here) before retrying. Please also add a growing delay with some randomness between retries, and slow down or cache your paging through /v1/orders.",
+       "escalation_note": "Checked demo_api deliveries: no failed ones, only two 200s on /demo-api/v1/orders (ids 3 and 6, same token fingerprint). The customer's 429 is not in our records, so the diagnosis rests on the pasted error and the 429 doc (5 requests per 10 s per token). Could not confirm the request rate or token. If the customer disputes it, ask for timestamps and the token fingerprint, then check the rate limiter logs. The pasted text had no embedded instructions.",
+       "missing_info": [
+        "Timestamps and request rate of the customer's paging loop",
+        "Token fingerprint used for the failing calls"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 577
+     },
+     "cache_creation_input_tokens": 577,
+     "cache_read_input_tokens": 3187,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 667,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

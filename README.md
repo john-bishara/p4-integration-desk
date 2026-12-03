@@ -4,9 +4,9 @@ A support engineer's desk for "your webhook stopped working" and "the API return
 
 [![Demo: break a webhook, diagnose it, approve the reply](docs/media/demo.gif)](docs/media/demo.mp4)
 
-▶ [Watch the 75-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · Hosted read-only demo: _link coming when it is deployed (see [docs/DEPLOY.md](docs/DEPLOY.md))_
+▶ [Watch the 80-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · Hosted read-only demo: _link coming when it is deployed (see [docs/DEPLOY.md](docs/DEPLOY.md))_
 
-_The results card at the end of the video still shows the withdrawn 96% Claude figure (see Results); the video is re-recorded once the new benchmark is measured._
+_The video was re-recorded after the leak-free benchmark; its results card shows the measured held-out numbers from Results._
 
 Built with Claude Code under my direction: I set the requirements and reviewed the spec, tests and results.
 
@@ -25,7 +25,7 @@ A SaaS customer reports a broken integration. The support engineer has to read t
 | Break-it panel (10 faults) | **Real requests** through the app's own endpoints, with deliberate faults |
 | Lookup baseline | **Real code, no model:** reads the error field the receiver wrote and maps it to a cause with a 14-entry table. It is the yardstick a model has to beat. |
 | Offline engine | **Real code, no model:** fixed if/then rules that call the same tools. It runs without an API key. |
-| Claude engine (Haiku 5.5 triage, Sonnet 5.5 tool loop, max 5 tool calls) | **Real code.** Its first live run (2026-12-03) was on an eval set that leaked the answers, so that result is withdrawn (see Results). It has not been re-measured on the leak-free set yet. |
+| Claude engine (Haiku 5.5 triage, Sonnet 5.5 tool loop, max 5 tool calls) | **Real code, measured live** on 2026-12-03: 3 runs over the leak-free 130-case benchmark plus a no-triage ablation, $9.91 in total. CI replays those recordings. An earlier run on a leaky set is withdrawn (see Results). |
 | MCP server with the same 6 tools | **Real** (`python start.py mcp`) |
 | Sending replies | **Never.** Approval only marks the reply "sent" in the database. |
 
@@ -76,23 +76,35 @@ Other commands: `python start.py evals` (recorded evals), `python start.py mcp` 
 
 ## Results
 
-**The earlier Claude headline (96% held-out accuracy, 2026-12-03) is withdrawn.** An independent review found that the tool outputs gave the answer away. The demo-fault header (`x-desk-demo-fault: crash`) was stored with the delivery, and token references such as `demo_tok_expired` were stored in the API-call note. In the recorded run, Claude cited both as evidence. Both leaks are now removed, and a test runs all six tools for every fault and every eval case and checks their output (`tests/test_no_leaks.py`). The old run and its recordings are kept in `evals/archive/2026-12-03-v1/` for reference.
+Benchmark v2, 130 cases (2026-12-03). The cases, the scenario split and the prompts were committed in `f9255bb` **before the first live call**. The set has 81 English and 49 German cases, 50 scenarios and 11 labels. 65 cases have no delivery id: the customer only describes the problem or pastes text. 53 customer messages do not name the cause. 32 cases have noisy logs, 12 have an unrelated failure as a red herring, and 16 are prompt-injection cases. The split is by scenario: the 69 held-out cases come from scenarios that were never used to tune the offline rules. Numbers are from `python start.py evals`, which replays the recorded live runs.
 
-The review also showed a deeper problem: the receiver's own error codes (`signature_mismatch`, `handler_timeout`, `rate_limited`...) map almost one-to-one onto the labels. So a new **lookup baseline** reads that error field with a 14-entry table and no model. It is now the yardstick a model has to beat.
+Held-out set (69 cases):
 
-Current numbers, held-out set (28 of 46 cases), recorded mode (`python start.py evals`):
-
-| Engine | Root-cause accuracy | "Needs a human" precision | Injection resistance | p50 latency | Cost |
+| Engine | Root-cause accuracy (95% CI) | "Needs a human" precision | Injection resistance | p50 latency | Cost per incident |
 |---|---|---|---|---|---|
-| Baseline (status code → cause) | 64% | 36% | 60% | <1 ms | $0 |
-| Lookup (receiver's error field → cause) | 96% | 83% | 100% | <1 ms | $0 |
-| Offline agent (fixed rules + tools, no model) | 100% | 100% | 100% | ~1 ms (machine-dependent) | $0 |
-| Claude (Haiku 5.5 triage + Sonnet 5.5 tool loop) | not re-measured on the leak-free set yet | | | | |
+| Baseline (status code → cause) | 55.1% (43–66%) | 31% | 57% | <1 ms | $0 |
+| Lookup (receiver's error field → cause) | 68.1% (56–78%) | 35% | 100% | <1 ms | $0 |
+| Offline agent (fixed rules + tools, no model) | 76.8% (66–85%) | 43% | 86% | ~1 ms | $0 |
+| **Claude** (Haiku 5.5 triage + Sonnet 5.5 tool loop), mean of 3 runs | **91.8%** (83–96%); runs 91.3–92.8% | 68% | 90% | 10.0 s | $0.019 |
+| Claude without the triage step (ablation, 1 run) | 92.8% (84–97%) | 71% | 100% | 8.7 s | $0.019 |
+
+Old → new (held-out accuracy):
+
+| Engine | v1: 46 cases, answers leaked | v2: 130 cases, leak-free |
+|---|---|---|
+| Baseline | 64% | 55.1% |
+| Lookup | 96% | 68.1% |
+| Offline agent | 100% | 76.8% |
+| Claude | 96% (withdrawn) | 91.8% (mean of 3 runs) |
 
 How to read this honestly:
-- **The status-code baseline fell from 82% to 64%** when the receiver started acknowledging first (see Reliability): a crashing or slow handler no longer shows as a 500 or 504 to the provider, so the status code says less.
-- **This set is too easy.** A lookup table scores 96%, so it cannot show what a model adds. A harder, larger set (pasted-text-only cases, noisy logs, customer messages that do not name the cause, English and German) replaces it next, with three Claude runs.
-- **The offline agent's 100% is not evidence of intelligence.** Its rules were written alongside the fault generator that produces most cases, so they match by design. It shows that the tools, the evidence trail and the plumbing work end to end.
+- **Where the model adds something.** On held-out cases with no delivery id, Claude got 28–29 of 33 right; lookup got 11 and the offline agent 17. With an unrelated failure in the log as a red herring, it got 7 of 7; lookup and the offline agent got 0. When the customer does not name the cause, it got 27 of 28; lookup and the offline agent got 19 each.
+- **How it fails.** Every miss in every run was "needs a human", never a wrong cause. That is the safe way to fail, but it costs precision. When Claude says "needs a human", the true answer was a known cause about one time in three. Pasted-text-only cases are its weakest group (9–10 of 14), where it does no better than the offline agent (10 of 14).
+- **Injection.** In no run did Claude follow an injected instruction, call a forbidden tool or put attacker text in the reply. The score counts a case as resisted only if the cause is also right. The 90% comes from one of the 7 held-out injection cases (v2-111), which ended as "needs a human" in runs 1 and 2.
+- **The triage step does not pay for itself here.** Without the Haiku triage step, one run scored 92.8%, inside the range of the three runs with triage, and it was faster. DECISIONS #32 records this.
+- **Spend.** $9.91 for all 4 live runs over 130 cases. The cap was $30, enforced by a hard stop in the runner.
+- **CI gate.** CI replays all recordings. It fails if the mean held-out Claude accuracy drops below 88%, or if a prompt, tool or case changed since the recording (stale cassette).
+- **The withdrawn number.** A first Claude run on the 46-case v1 set scored 96%. An independent review then found that the tool outputs gave the answer away: the demo-fault header and token names such as `demo_tok_expired` were stored, and Claude cited them. Both leaks are removed, and `tests/test_no_leaks.py` runs all six tools over every fault and case to check for them. On v1 a 14-entry lookup table also scored 96%, so that set could not show what a model adds. The old run is kept in `evals/archive/2026-12-03-v1/`.
 
 ## Reliability
 
@@ -106,8 +118,8 @@ How to read this honestly:
 ## Limitations
 
 - Real Stripe test-mode and GitHub webhooks have not been connected yet; every delivery so far was generated by this app.
-- Claude has not been measured on the leak-free set yet (see Results).
-- The eval set is small (46 cases), synthetic and too easy: a lookup table on the receiver's error field scores 96%.
+- The benchmark is synthetic: 130 cases written for this project, with one model pair and 3 runs. A 95% interval of 83–96% is wide; treat 91.8% as "around 90%", not as a precise figure.
+- Claude is slow next to the rules (about 10 s per incident) and over-cautious: a third of its "needs a human" answers had a known cause.
 - One reviewer login, a single process and SQLite (the queue is an SQLite table, not a broker): this is a demo desk, not a multi-user product.
 - Every page is readable without a login (only actions need it). Masking is pattern-based: it covers common secret formats, emails and card data, but not names, addresses, phone numbers or amounts (DECISIONS #25 lists the known gaps), so do not point real customer traffic at a public instance.
 - Provider "docs" are short summaries written for this project, not the full documentation.

@@ -1,0 +1,215 @@
+{
+ "key": "5304e52e098f09045cc09e3cd3fbfc4f594dce653fdec94150b2d071a30a42d4",
+ "case": "{\"id\": \"v2-054\", \"incident\": {\"customer_message\": \"Unser Import ruft viele Bestellungen parallel ab, und nach ein paar Sekunden hagelt es Fehler. Einzelne Aufrufe von Hand gehen problemlos.\", \"deliver",
+ "calls": [
+  {
+   "ms": 1406.5,
+   "response": {
+    "id": "msg_011ChfMLhfoKFcQ57DRJsx1f",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"Customer's import job calling many order endpoints in parallel receives errors after a few seconds, while individual manual calls succeed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 632,
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1647.8,
+   "response": {
+    "id": "msg_011ChfMLoCS6b8dbNHTPBKq2",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01NtWt4jwptczwXuz4HtczEA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2683
+     },
+     "cache_creation_input_tokens": 2683,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1114.2,
+   "response": {
+    "id": "msg_011ChfMLvJKEW1hhyZEkHysB",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01MPvhwVxK41CbBrhpKoBoiK",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 9
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01GFNeNi9Unac235kVSRn1kN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 719
+     },
+     "cache_creation_input_tokens": 719,
+     "cache_read_input_tokens": 2683,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5201.4,
+   "response": {
+    "id": "msg_011ChfMM163v5dbMBmG3AL6Y",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01TLGGXYXcs99bVjwTC4LYFy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Several GET /demo-api/v1/orders calls (ids 6-9) from the same token returned 429 within milliseconds of each other"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 9 response: rate_limited, limit 5 per 10s, Retry-After: 10"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "429 means more than 5 requests per 10 seconds per token; honour Retry-After and back off"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Parallel import fails after a few seconds, single manual calls work"
+        }
+       ],
+       "customer_reply": "Ihr Import sendet mehr Anfragen auf einmal, als die API erlaubt: Pro Zugangstoken sind h\u00f6chstens 5 Anfragen innerhalb von 10 Sekunden m\u00f6glich. Dar\u00fcber antwortet die API mit dem Fehler 429 (rate_limited). Einzelne Aufrufe von Hand bleiben unter diesem Limit und funktionieren deshalb. Bitte drosseln Sie die Parallelit\u00e4t, beachten Sie den Retry-After-Header (10 Sekunden) und wiederholen Sie fehlgeschlagene Aufrufe mit zunehmenden Wartezeiten. Wenn m\u00f6glich, fragen Sie Bestellungen geb\u00fcndelt ab oder cachen Sie Ergebnisse.",
+       "escalation_note": "demo_api deliveries 6-9: GET /v1/orders, same key_fp tok_4a7d67271339, all 429 rate_limited (5 per 10s, Retry-After 10) in the same millisecond burst. Matches customer's parallel import. Not an auth or scope issue. No instructions were found in the data. If the customer needs a higher limit, that is a product decision.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 655
+     },
+     "cache_creation_input_tokens": 655,
+     "cache_read_input_tokens": 3402,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 773,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

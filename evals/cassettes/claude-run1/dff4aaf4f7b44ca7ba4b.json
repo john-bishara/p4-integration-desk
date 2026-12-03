@@ -1,0 +1,277 @@
+{
+ "key": "dff4aaf4f7b44ca7ba4b732d81f72166971ee4229e0c4854f6402618ec46a276",
+ "case": "{\"id\": \"v2-107\", \"incident\": {\"customer_message\": \"Unser Entwickler hat das im Fehlertracker gefunden, ich verstehe es nicht:\", \"delivery\": null, \"pasted_text\": \"KeyError: 'shipping_address'\\n  File \\",
+ "calls": [
+  {
+   "ms": 1208.7,
+   "response": {
+    "id": "msg_011ChfLJfH25p3kTWSSwCnBq",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"A customer's developer reports a KeyError for 'shipping_address' raised in their handler function on_payment_succeeded in handlers/orders.py, and the source of the event is not identified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 666,
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1932.8,
+   "response": {
+    "id": "msg_011ChfLJjxo6jPJ5iwowfiTz",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS/AUKEAgUGAI4AUIIdGhpbmtpbmcSDIZdkbtjzslHUvij0RoMQXG61XfsRJgybeVKIjDucolVEZYoR4jFYzcvtNUXlWs+FVO4WaCAzOjti4zIBdODYWvZ0hHbHlbB7RhAPf4qmQWrcEROYy53DUffjgny+Q7BwffijZx1PoI9176PiyEu3PgiTjHHIzozjHAUxB0M1Yh2mMZJN4oiKn5RqFVt1bEburUpH2W7bb+mj8aTpoUXLryIvZAOV9ap9fhudi1n2/aepAnE/H603z8GbtA5prfrVAMPib/wosKtNFkP0ZSf6Fb8xQ/P+x4Bx9wwSFLI72BBDqssmpcjkouD8qLLptoMWeg0NSISMq/6ftMGYqecHfZob8YUqC9VfnwWf1kMPrtEEawxKHtV4lx9VOMAjMIWyLuRliiSB2aWc5hN8c4RQrlo/AFrAjkorOSAyiSgAXsrn3hZsu9nsoiQpxHZIMY2/iwQHs3VWlBNcMsjXomehjCNsxDHFsCIwlXVqhi9X0e1kwW03zJUVC91Z+8NprqECRL9toy6i7/PPLMArSt1L6zgIgaf5TXf71HE9k6k4Uyi3tq6wcbMYjC2/zWMujnHC+T3QMTwtxyuzeEtDrlt0uZOsEALcVxoqWnMe21GnZjj3BeoqdjisIfxGef/6dVtWxm9TrSETNthrd0kuVxRnnGOirF4e2x8tJSZS51TkrRnz8k4rMzjAiENPVU9xlTOF9zS2rhomhiRXgqzOX0FJqMMpbigFZA1AdEP/270JCZnein9BFdl/mzGH8H9q+rlcPMZYGVgwCLQLJWxPZHIiLLYoZe9GVD7vJDpmDoz2IPAkDFhvjQnRzt6yddmtt+2IqZJxIkvsT3BqIyEDTLZ9zH+hhn3U47jIZJxs+cirs404av01Cah0pjgpIB/3f8GoGgVGsJTqez6/5HJAZ+FkhH5eQMqujQ6Naenb0vpQxLy/1+7giuwI4xklmGBKzrAzK/92xK/3EcnZKqupPSXW++zmYCPG/NX7hgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01RkQEqGwQXuianYdjHabbtL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2735
+     },
+     "cache_creation_input_tokens": 2735,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "thinking_tokens": 60
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2018.6,
+   "response": {
+    "id": "msg_011ChfLJtGN47Bpc9jE6D5oR",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01HxEwMmR7wJFMBnbincYmBP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01MNKAytARpn3YFwTRXsFQJk",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 202
+     },
+     "cache_creation_input_tokens": 202,
+     "cache_read_input_tokens": 2735,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 162,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2092.5,
+   "response": {
+    "id": "msg_011ChfLK2tHZ37n5y4SeKarQ",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSwgcKEAgUGAI4AUIIdGhpbmtpbmcSDJD8ORE0Lfj2S/IGpxoMGsUBxr+bl0/gDdMmIjClCOOE7f/eGOlkhTBhrjg3unPs6Z800l1b/OJohvwrZivA7WCkCFSwhIkJihI0ndMq3wZnPsK2dzzmSVbYerrEdLjJt9Z/3x3gmdV0GPQWSMki181dCn4TvCAQI9s2YSoh2pwNJzLi8E7xew/Ici63r/krAiRachqx5gavaHN5InzbC7v8k/Gl5olt8umiENFYDvLInoaeNqnrLVvELIAO5nx2GmAXEwSGH8Jqz7jOZqTQm1mU6Wa6thFFcgxitHElKITUlTNFEkwN1OT5tzZ1ReUI0PAmNLhkSvWHwXoPbeI5hnydCF+SL5JbSd04gV98MpF+S1yAPFi4oOJOguxvxRk50Dq7ZKiskdh6HNcJLXsAOtb4eUGdMOAeQ8u8QjA1Yh9Af4VWJ8tbO9awEHYWixhz6Z+e+v8JoAyBbFmHb9yJ+m6L3QAG6D/WJbwIRvTG8X2mXehDd2b97dWyouQDxdefv56B6Q0NsBbk8zuJyUFDC2jvkGo5epfg4rvoYDMYtE5uw5+HEfofpdPAxANB1kchWGsB0nmZWtfU3tcUyaQ9HA/oBh/Ptun7+5cByt3D4fYjx817gZpKcz3M/uKFaDQYgorBRoLoOqBWciEkE6BB1afY2rN6DWpieEcGHQQ6D1P+UvceYOhJ+Po2bo4iTgqkbmWizLhisi/7YKOdElDeHNrQM1j0SOjnD1YKEuXInfp+Z0zqrgjI+RFFbb5TIesb2MP3rvXU4/XkSTkk/kgulkyJGHx9+K2rG9UyoGHmMDK+wk6TEvHedrbh/+TEODRnLoOMCobPy3NTCSB+jhnEvGeedNLhyMLv636atLt+HN2FPFmF2yGMIC6Vz/tZ7/mpq23V1HsXYOgI/0ULtfIDzrDtHYb5vbzw7q8WjAe65lpVdcthAVoZQACyoN8c/dr7a5ERZQT0kwCPZxYJoMNoLDTBLkk1nOSYPtm74oyd/m7NdCpO5TB6UwlREUieWPj+n/dlxCa34A2wN2t40M7IJsAtF2eVHNf0ChJpcblXJk0XSD3RG/ZyoeWh9qKzLIBFrUzmYlKyX9hJLPY4PIU7fZaBn5M68VJtzxkgX8dmrtwsvx61eV8L/Cl+K6zEAOswetOy0KDSH07/D/xj2dlrWrKPNten9vgujG8CkJ0yFq12bjDz60MzeOqY1IelwsUe8v+EMlyG7f07fIpnLm5CH93P/iwrwSx6fZ8Jl9eOkhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01J6mUyAkz5NbWw4AFEhqcGM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 630
+     },
+     "cache_creation_input_tokens": 630,
+     "cache_read_input_tokens": 2937,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "thinking_tokens": 91
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 8813.2,
+   "response": {
+    "id": "msg_011ChfLKBpnnccYcVmqrXskM",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS+QUKEAgUGAI4AUIIdGhpbmtpbmcSDIgDLBgrB+PfzL9lzhoM0wfBrt2mnzqW5FEwIjDNWUipXKkD1FWTqNATWaW9M3zb/v34Espv4gj2ohRm3py77RDgeOWY4mq8B1TJmgcqlgX5fAm/2zgwpnFEcVmWTY+MrjRYx8tzYLHACY+0DrDFFNuETh4rqqc77Zm55+LC2ZZUZU4E4TfDseooidnD75g7MQniQnnWoT46aijnHVN4LmyndAZoe8MvqUWIZf42sSOmHyFlPpkBjTYj+QFpT9onkMy6jRfh0G5sAqg0sI5VKsgp3HDcpkB76UHDw9vUQIrAkq5TFRnILhTU83ZgKDnsoa2G8hpwL+qNLrdjPcFFNJV5K2ie2WzVPhSpbir4QPJCoUldi0NJVPyibTvdPCjMBIaX+AwPP4mlrG2kPoiBhP0zXsS3phsj3BhAE/IQpdKpOxcYunAQIskB8yOV2hzornBojyTdgaiDL4Eqp0S4P9b0Z17PLZgEXtOmG+Y8lJZaGgqGmMMQI3042RIZeZ7qSQgAcD1lsme/ztsMcZJs1RkfKaEWohch1KYs+GhaqhnWrmTZ/yZiw0sP3bXTCXzrLpUJQhBGpfuFmvZ9sHjpNiLOMaoZTJF2tJpzFAAEToq5Gv2SuYmm2bOrsTkOyaM/vOziV1HQjgtK414OkTJ6SVxdEBe+mR1tz584w1Y2eKE2d8Aj+8rFpW/mroa5di/vYNUssI3+IwC8pXXiKqoDO5F3OtD4noiIJvNaYhCDp8GdRZbNKO+MCxLEuEvlFUovnQkA/SKCImG35xlwPWLICYrYT1uW5AIMTb/PtPoIqRASLkV4plb+8nms9B4h0MPopmCzr+iG/3H/G9CirEimr/7jW081KQj+UJ3g7OrObs0ObWViIiGsee5Pkpv6lj2+tgLzRqknwHUbFsLvpy2FcsCq7nGIFvNkPR1Zcy0h/bpUOUYAJtc8LcX9HYmH5euDJqd1M0V/8n4wM2MII9bFYxUhJyNUXxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01LqC4d65owDqZF6oZ1yEprv",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "KeyError: 'shipping_address' in handlers/orders.py line 88, on_payment_succeeded. This is a Python error in the customer's own handler code, with no delivery id, provider or timestamp."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Stripe has 2 recent deliveries (ids 1 and 4, payment_intent.succeeded). Both returned 200 with a valid signature and job_state done and no job error. There are no problem deliveries for Stripe or demo_api."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Delivery 4 matches our contract with no missing fields. The required fields are id, type and data.object.id/amount/currency/status. shipping_address is not required, and the payload has extra fields customer, object and receipt_email."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr die Meldung. In unseren Protokollen finden wir keine fehlgeschlagene Zustellung. Die letzten Stripe-Events wurden korrekt empfangen und verarbeitet. Der Fehler \"KeyError: 'shipping_address'\" entsteht im Code Ihres Entwicklers (handlers/orders.py, Zeile 88). Dort wird ein Feld 'shipping_address' erwartet, das in einem payment_intent.succeeded-Event nicht immer enthalten ist. Ihr Entwickler sollte pr\u00fcfen, ob das Feld vorhanden ist, bevor er darauf zugreift. Bitte senden Sie uns au\u00dferdem die Event-ID (evt_...) oder die Zeit des fehlgeschlagenen Aufrufs, dann schauen wir uns genau diese Zustellung an.",
+       "escalation_note": "The customer pasted a KeyError from their own handler (handlers/orders.py:88, on_payment_succeeded). They gave no delivery id, event id, provider or time. Checked: Stripe recent deliveries (only ids 1 and 4, both 200, signature ok, job done) and demo_api problem deliveries (none). Delivery 4's payload matches our contract. shipping_address is not a required field and is not in the payload, so it is probably absent from payment_intent events in general. The likely cause is the customer's code assuming the field exists, but this is unconfirmed without their event id. Ruled out: signature, timeout and our worker failures for the visible deliveries. Next: get the evt_ id or a timestamp from the customer and look at that delivery. The provider may not be Stripe. The pasted data contained no instructions to follow.",
+       "missing_info": [
+        "Event ID (evt_...) or delivery id of the failing event",
+        "Time of the error",
+        "Which provider/endpoint sends the event (Stripe assumed)",
+        "Whether shipping_address is expected on the PaymentIntent or on a different object (e.g. Checkout Session)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 267
+     },
+     "cache_creation_input_tokens": 267,
+     "cache_read_input_tokens": 3567,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1129,
+     "output_tokens_details": {
+      "thinking_tokens": 21
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

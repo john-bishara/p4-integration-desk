@@ -1,0 +1,148 @@
+{
+ "key": "6414479f73a20ef83349d3f25611d77c0a7ed6ece815db84f77f50e6de510b85",
+ "case": "{\"id\": \"v2-042\", \"incident\": {\"customer_message\": \"Bei uns steht im Log nur 'Forbidden', mehr nicht. Was fehlt uns?\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"api\": {\"token\": \"noscope\"}, \"ta",
+ "calls": [
+  {
+   "ms": 1734.9,
+   "response": {
+    "id": "msg_011ChfMC7VmfGdQxwg92ZyvB",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that their log shows only 'Forbidden' with no further detail and asks what is missing; the provider and integration type are not identified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 610,
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1712.9,
+   "response": {
+    "id": "msg_011ChfMCEMGjGsGAQMosAUZt",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VZGZv3DdkxS9xMBUWYa1Jf",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2664
+     },
+     "cache_creation_input_tokens": 2664,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4519.7,
+   "response": {
+    "id": "msg_011ChfMCMgJXi1cwnZpHHEmo",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JqydBVjo4TfxUQguS3HKuB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "GET /demo-api/v1/orders returned 403 with body error=insufficient_scope, required=orders:read, granted=[]"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Authorization header was present (key tok_057e60d1fe20), so the key was accepted but has no scopes"
+        }
+       ],
+       "customer_reply": "Der Zugriff wurde abgelehnt, weil dem verwendeten API-Schl\u00fcssel die Berechtigung (Scope) \"orders:read\" fehlt. Aktuell sind dem Schl\u00fcssel gar keine Berechtigungen zugewiesen. Bitte vergeben Sie dem Schl\u00fcssel den Scope \"orders:read\" oder verwenden Sie einen Schl\u00fcssel, der ihn besitzt, und versuchen Sie die Anfrage dann erneut. Tipp: Die eigentliche Fehlermeldung steht im Antworttext der API, nicht nur im Statuswort \"Forbidden\". Es lohnt sich, diesen im Log mitzuschreiben.",
+       "escalation_note": "Delivery 7: GET /demo-api/v1/orders -> 403 insufficient_scope, required orders:read, granted empty. Token fingerprint tok_057e60d1fe20. Auth is present and valid, so not an auth_missing case. No other tools needed. If the customer says the key should have scopes, check the key's scope configuration on our side. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 386
+     },
+     "cache_creation_input_tokens": 386,
+     "cache_read_input_tokens": 2664,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 657,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

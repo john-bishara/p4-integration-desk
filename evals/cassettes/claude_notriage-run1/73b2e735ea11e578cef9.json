@@ -1,0 +1,170 @@
+{
+ "key": "73b2e735ea11e578cef92ed17cf2259a2c50f79d2d2a333cb7e230b8bbb01065",
+ "case": "{\"id\": \"v2-123\", \"incident\": {\"customer_message\": \"Dieser Aufruf ist mit einem 504 abgebrochen.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {\"api\": {\"token\": \"valid\"}, \"target\": true}]}",
+ "calls": [
+  {
+   "ms": 2243.7,
+   "response": {
+    "id": "msg_011ChfRYQ8Ab52GUED9rMKaY",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Hdq3u2fMF6JPCtSJKT9fju",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2559
+     },
+     "cache_creation_input_tokens": 2559,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1884.0,
+   "response": {
+    "id": "msg_011ChfRYZ4vqtdDjFzSyj2hW",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS3wUKEAgUGAI4AUIIdGhpbmtpbmcSDI94kpg2Oltn99jewRoMeu9LNO0ay6AKNnkIIjBgNs9Wds9VFhnmOlCLL9KQqZvsFGIOj04BBvv7/0T3qR0gE3keizOPpG1jfM+agyoq/ATcj4baB5b1X9t37PSu8RchRU9WKccuAp8DSvekjFXyzBuxWEIgZJM8BGsMvWWR0XRU4EXvlFjKuBhOI1JSnAHOnmXjpU31I+im8aEGFMNpnB2uxWhBCQC3Yn9oYDQ4TPC9tYiYkrv1Jujt6/OAKY/XdOa8wCNCirGNSlaoDqkSRZfG8aeMazZuheCXDAbg35jLpSXQ4g9Xg4+99Igp9ooObukxq270uE/BZ4WJbj2bX8XpDtKmU6REnuhrk9+hTbU9UTXFW7mDrHREw+SjHcIXKKwQZ2bT7u4QgGRJVyV0b9En6pDXrNT9To4y079BpYcWKEPW9QCf7p0DMZpL3seVUXeIe2MP8ACbF5GvwRdAmlkJQjVkuR7jdbcQT1FVlwzjypagcg3FZ5CrJdWC2k3FBDOw+1OJJMEtBc3cDFSvDHUc6Ad1OBH8ZBH+R8pyhwswLQHVDJF/TuW9JJ7lYEn58gqnQ7kYPnlnBOuUtnqsVRiJOEgbZGBGvPvA8wpYRgI6iDh6bUly8CL9u+S8KKNN+Nr1cRn8jiXenMciVNs41BiGVyUFf0jt4ZkPuVS+uY5FBIFrYHseu8GaxmFyfFnPRgEsrQ6ghlX3vej1pOY2A3tBkxaAnZYNZJYPzpZXUwozufYvPDcXad5vNmBJk4kyrdmVqmqo9CZJwNLT1DlwcM9p+6RIcBEMNBpIu7pLWckFJMHp57oenTxua9sjbul9BHbmWKkH9n22H8G3bM4fxNYd6ZYfIM56EGo4fj3Eo3kcBW8buu9jmBSDJcBQUyGxZITSeiKlcKds/hjcHt7eeDGqtvR6Pvw5NYps2jJEePzA8nd3+eMVJE4RHzUYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01T6t3bDFHUggaZwRhBCotZm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 411
+     },
+     "cache_creation_input_tokens": 411,
+     "cache_read_input_tokens": 2559,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "thinking_tokens": 49
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6222.8,
+   "response": {
+    "id": "msg_011ChfRYh7Nh5rFqNxy3ez7V",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018kV2KnkjXL8GNfWHcbMzr1",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (GET /demo-api/v1/orders) was answered with status 200 and a valid orders list, latency 0.1 ms; no 504."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries (no status >=400, failed jobs or duplicates) for demo_api."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer states the call was aborted with a 504."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Meldung. In unseren Protokollen wurde der Aufruf (ID 4, GET /demo-api/v1/orders) mit Status 200 erfolgreich beantwortet, und wir finden keinen 504-Fehler. Ein 504 k\u00f6nnte von einem Proxy, Load Balancer oder Netzwerk auf Ihrer Seite stammen, bevor die Anfrage uns erreicht. Bitte senden Sie uns den genauen Zeitpunkt (mit Zeitzone), die aufgerufene URL und die vollst\u00e4ndige Fehlermeldung bzw. Antwort-Header, damit wir weiter pr\u00fcfen k\u00f6nnen.",
+       "escalation_note": "Delivery 4 shows 200 with a valid body and no processing errors; recent demo_api deliveries have no problems. The customer's reported 504 is not in our records, so it may have occurred upstream (proxy/gateway/client timeout) and never reached our receiver, or it was a different call. Not ruled out: a different delivery id. Next: get the timestamp, URL, and the response headers from the customer, and check gateway logs for 504s.",
+       "missing_info": [
+        "Exact timestamp and timezone of the 504",
+        "Full URL/request called",
+        "Full error response and headers (which component returned the 504)",
+        "Confirmation that delivery id 4 is the right call"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 191
+     },
+     "cache_creation_input_tokens": 191,
+     "cache_read_input_tokens": 2970,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 764,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

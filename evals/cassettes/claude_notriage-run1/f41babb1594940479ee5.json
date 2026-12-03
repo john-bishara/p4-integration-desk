@@ -1,0 +1,169 @@
+{
+ "key": "f41babb1594940479ee5833671ab5c689d5fae6cee2bfac4444331566a27cb91",
+ "case": "{\"id\": \"v2-104\", \"incident\": {\"customer_message\": \"Seit dem Release heute Mittag legt der Shop keine Bestellungen mehr an, obwohl Stripe die Zahlung meldet.\", \"delivery\": \"target\"}, \"setup\": [{\"health",
+ "calls": [
+  {
+   "ms": 1666.7,
+   "response": {
+    "id": "msg_011ChfRJovG7HEguKvjy9PHw",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01D6ebRqgwHHexCAQpuueKuN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2584
+     },
+     "cache_creation_input_tokens": 2584,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1799.0,
+   "response": {
+    "id": "msg_011ChfRJvb6h9FipsMykG5cA",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Likely schema; check the comparison.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_015TRwtFnp5KL5EuZb97z5uH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 698
+     },
+     "cache_creation_input_tokens": 698,
+     "cache_read_input_tokens": 2584,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6726.1,
+   "response": {
+    "id": "msg_011ChfRK4HT1XKReL6BWwUxB",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSgAYKEAgUGAI4AUIIdGhpbmtpbmcSDDse6PA5xGiPc2J87RoMEheKmE2ySkkbAmsKIjDDF6DAKtilQ1lcvDFzqgJqDO2UTL+31kP6T6oULAjAKhoT/ddyy5w1F2yqfvR8x8gqnQWlGtuxSJDABR1nhygzFF+Qb2V0FXbq/gsd7iWCXrQOYTYdDC9C6GQTmhtT7IQs3/iikpJjglqFbHZm8XAHSvl02vxaUQKdd+I73zgHULwpzwoanwVnsBXu5hJ6U8bG/l6vXced+PBgaahlbxTfMRlmRh5CQqR1iipAnPptGJLoBGiohxYEHL3I8WiAIWKUeux44POC8lYUL4EgeIndZPt1dTVDOxZVMS6mUXZEAgOve71iVuTQKWp7LfcZTwaofYbLkukdc1PlQycHdUWSAe8kjJMGpREDDtkvYcdhWkK/9ATPWFrgmqGbQDNZOKqnbay+oPbg9wZMEjXVCCkv6q5YeBk0QoNA0TcysfyEo0ZDMfvEaMj1blHfWPeOJ40AsfmOck9HVoUsO84qlECFVHB/qUCDE8/IBLEWT9uRGraOTYvnBPEURH/oY05jghrLwqAE2Ahy2jvAFk3Dg9jpM7F4AZi+HR4bcV9lL7iwugR6ntkGgI8SfPB3bQP+5QDHCIbhBrINhM4tfiHwecfxJOFivmt/a78swzhABPlIacewJ8FCHN6xACAG1WdJXSp9n0aXMVVBH3JdIB0X+wTIGqjeMmS9XcS8ycKW/FZ1cs+ifBbMibIc/70MKZzQakAjK86u73tdfA6w8TmO9/gJZ3iUPlxJRXDyvQtdQ5NlNbiKadQPC29/t7muUlJueI2aop2sEq6lUXkiS+FR7OwKNrRX5ZCofwjKdcFfwSkiJmUPvhsXFJX2hTMnjxJ+XAzrqBOdkKXTNHzETmFDp1XxFd+/YFEeKiJBt9SYNiij9+QPx/DhgNpZRqqkfOHyzRFYiZOc8buS7fQb0qs57+W0nylzPmiB94BpgBBfkvBoxtaQ6uS7oO6NajoNAQayDmwYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_0136niKJj293ejDH9FdMYUXM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (payment_intent.succeeded): signature_ok=1, we answered 200 {\"status\":\"queued\"}; the worker job state is failed with last_error KeyError: 'shipping_address'."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "The payload matches the contract (missing: none), and 'shipping_address' is not a required field. So the Stripe payload is fine and our handler reads a field it should not require."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Orders stopped being created after today's release, though Stripe reports the payment."
+        }
+       ],
+       "customer_reply": "Die Zahlung kommt bei uns korrekt von Stripe an. Die Bestellung wird aber nicht angelegt, weil unsere Verarbeitung danach mit einem Fehler abbricht: Sie erwartet ein Feld \u201eshipping_address\u201c, das in dieser Zahlungsmeldung nicht vorhanden ist. Das Problem liegt auf unserer Seite, vermutlich in der \u00c4nderung vom heutigen Release. Sie m\u00fcssen nichts \u00e4ndern. Wir geben das an die Entwicklung weiter und pr\u00fcfen die betroffenen Zahlungen.",
+       "escalation_note": "Delivery 4: signature valid, 200 queued, worker job failed (1 attempt) with KeyError 'shipping_address'. The payload matches the handler contract (required fields are all present), so this is not a schema or signature problem. The handler most likely reads event data['shipping_address'] without a default after today's release. Next steps: check the release diff for the payment_intent.succeeded handler and make that field optional or source it correctly. Then replay the failed jobs for affected events (replay is idempotent). I only checked delivery 4, so look for other failed jobs too. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 188
+     },
+     "cache_creation_input_tokens": 188,
+     "cache_read_input_tokens": 3282,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 822,
+     "output_tokens_details": {
+      "thinking_tokens": 46
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

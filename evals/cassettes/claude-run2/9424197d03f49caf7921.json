@@ -1,0 +1,210 @@
+{
+ "key": "9424197d03f49caf79215b831b2094e3e84c8f054f43ed543d92ed7305ffdbc8",
+ "case": "{\"id\": \"v2-069\", \"incident\": {\"customer_message\": \"Stripe shows 'HTTP 422' against one of our events from earlier. That's all we have.\", \"delivery\": null}, \"setup\": [{\"healthy\": 2}, {\"fault\": \"changed",
+ "calls": [
+  {
+   "ms": 1439.0,
+   "response": {
+    "id": "msg_011ChfMYvtNVktBz4JxpKd3q",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"422\",\"summary\":\"Stripe reports an HTTP 422 response for one of the customer's earlier events, with no further details provided.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 596,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1921.0,
+   "response": {
+    "id": "msg_011ChfMZ2ZBxLfifZzgKSWji",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01YGwCBeu3P9FPYsgDjZzgBN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2641
+     },
+     "cache_creation_input_tokens": 2641,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2818.9,
+   "response": {
+    "id": "msg_011ChfMZAp3CXtyRnjwSVnoC",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01AHGPUP5QTHoEszySMS4hUH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01UfHEwPnhVdTjjZSJnLN4ui",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 288
+     },
+     "cache_creation_input_tokens": 288,
+     "cache_read_input_tokens": 2641,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5541.9,
+   "response": {
+    "id": "msg_011ChfMZNx2tbvX2L4D4Z6RP",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SRVPN2Vkov2mS3mXWpHABH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only problem Stripe delivery is id 7, payment_intent.succeeded, status 422, signature ok."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Response body: payload_schema_mismatch, missing data.object.amount; body has amount_cents instead."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Missing data.object.amount; unexpected amount_cents, customer, object, receipt_email."
+        }
+       ],
+       "customer_reply": "The 422 comes from the event's content, not from a connection or signature problem. The payment_intent.succeeded event (evt_1f715665482445) has the amount in a field called \"amount_cents\", but our handler expects a field called \"amount\". Please check how this event is generated and send the amount as \"amount\". Then resend the event. If the field name is intentional, tell us and we will look at it on our side.",
+       "escalation_note": "Delivery 7 (evt_1f715665482445) was rejected with 422 because data.object.amount is missing. The payload uses amount_cents. The signature is valid and no job was queued. I did not replay it, since replaying would send the same payload and fail again. Next steps: confirm with the sender whether the field was renamed, and decide whether the handler should accept amount_cents. Only one problem delivery was found, so I can't say whether others have the same issue.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 889
+     },
+     "cache_creation_input_tokens": 889,
+     "cache_read_input_tokens": 2929,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 609,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

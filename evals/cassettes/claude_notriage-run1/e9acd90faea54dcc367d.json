@@ -1,0 +1,200 @@
+{
+ "key": "e9acd90faea54dcc367d525f977c5ae2c2c7cecaaef58b226601637d49dcb2c8",
+ "case": "{\"id\": \"v2-113\", \"incident\": {\"customer_message\": \"Bei uns l\\u00e4uft irgendwas nicht rund mit den Webhooks. K\\u00f6nnen Sie mal schauen?\", \"delivery\": null}, \"setup\": [{\"healthy\": 2}]}",
+ "calls": [
+  {
+   "ms": 2574.0,
+   "response": {
+    "id": "msg_011ChfRRM6QFQHyD6ZCjYiBa",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Die Meldung nennt weder einen Anbieter noch einen Endpunkt oder eine Delivery-ID. Ich sehe mir deshalb zuerst die letzten fehlgeschlagenen Deliveries an.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_011ihHxJ1MgxoeFKsKVjD8Tw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01QckKz2gvrd1zPQG7QUtFX6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2563
+     },
+     "cache_creation_input_tokens": 2563,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 237,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2276.8,
+   "response": {
+    "id": "msg_011ChfRRXSkHepV2UZdZHvPE",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSjgYKEAgUGAI4AUIIdGhpbmtpbmcSDD4cT6CZcL7ye+AmkRoMN8MxJMGueb6kwrO8IjCgN0Cp1H74djfAXLneawvWpSf09YobOfoKLE9WjuZP5lu6FhwmcCdORNHD8P61bJQqqwUuUIyETF2Whw8NSRuKXggUr1iaRrCwJzasU2T9FBY1mzaKLo9LJZTGpWWOJmIrFN4R9sFDm9jbVkeKvd8LT6TmPzC5l+0bkl55wYoKx11aKlUf+ihT35VawYH0bBK9rjxtB3ZXo079hK7APZW4OsFkZtO8iDwq+nXRFAC10iZIn5zFVRxWAotHtmpsqJdMqqGxNsEkCyCHJo3ZTyQQFDzkepp4ibLqTikPjSX6DlWIPurAXWU/YtGKFVKoyyxgmtiezHJl3WcAIA4q5dkkEfBlQwD2f8AkX1CwagFUM7z25k50cD72qRV5WNuWldrOwnQxQMiywWxIiwJ67ZyunY0cIbTv+Y746QLhfGoS3L330fEpHqHZq/FDtQ6ivitQNqY7yCP8kePKCc6IiqNpeLYHtWLhYQdB7nxchWjFPqh6JK1ByTo9wB/zbWtwL19tsIYXiKeK0JJrlAr+oVw7h0KSFunNfy7EnYorTaQE1YxLwoTAEcyKgqV932f2VHBmljaEmVQ1PAdhOl9R3VqVZ/1Oa1u5zRJEOqdaZVdsSDHxU9z9rSEE2Hx6wfvvuwIUKmRPfVYpJW4uUUjCqeRnhPBjCdl3AfaWNUCfPbQLjkBv45N5ibDyQ7hUUL/ROD8dCV91gtVx3mh88PDrFMjUOt1m3Ml36BCoFZmCUr83CZW2B55Ew4iuLyy26FFDKKFgCRrg+JiOiK4JBhmxQ40zBfAiXMdlN7RXovC9wMWBcK3HIMo5QgVIYSex3plSzdnfPSviHloktwv6c+LGKPSK6isuJBGzfvDRgf3q7eBvaTUgWNwFEZrL+sX0L5qEbnP+LGuJSD7mYx0mes+iQ0GSM9M56a6pvOGhEBzzw4r3ORmq/pcZC2v5/Y4gdq/r5IcvOnNOOI2RGx8oiR0TERgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01A3nUvWAKXstDJQhnVU7rfE",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "desk",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01U7E6osrVvcAo9tiRhdEbcd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 405
+     },
+     "cache_creation_input_tokens": 405,
+     "cache_read_input_tokens": 2563,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 221,
+     "output_tokens_details": {
+      "thinking_tokens": 59
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7290.6,
+   "response": {
+    "id": "msg_011ChfRRhKa3XfRpqPEr3XkG",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015xCLxsPbBqjncgeNJUYPf1",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Der Kunde schreibt nur, dass die Webhooks nicht rund laufen. Er nennt keinen Anbieter, Endpunkt, Fehlercode, Zeitpunkt oder keine Delivery-ID."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Mit problems_only=true gab es f\u00fcr stripe, github, desk und demo_api jeweils 0 Treffer. Es gibt also keine fehlgeschlagene Delivery, keinen fehlgeschlagenen Job und kein Duplikat."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Nachricht. In unseren Protokollen sehen wir derzeit keine fehlgeschlagenen Webhooks. Damit wir das Problem eingrenzen k\u00f6nnen, brauchen wir ein paar Angaben. Welcher Dienst sendet die Webhooks (z. B. Stripe oder GitHub)? Welche Endpunkt-URL ist betroffen? Wann trat das Problem auf, und welche Fehlermeldung oder welcher Statuscode wird angezeigt? Falls vorhanden, schicken Sie uns bitte auch die Delivery- oder Event-ID.",
+       "escalation_note": "Die Meldung ist zu vage f\u00fcr eine Diagnose. Gepr\u00fcft wurden die letzten Deliveries mit problems_only=true f\u00fcr stripe, github, desk und demo_api. Es gab \u00fcberall 0 Ergebnisse, also keine HTTP-Fehler ab 400, keine fehlgeschlagenen Jobs und keine Duplikate. Damit ist nichts best\u00e4tigt, aber auch nichts ausgeschlossen: \u00c4ltere Probleme, Deliveries, die gar nicht bei uns ankamen, oder Fehler beim Absender k\u00f6nnen in diesen Listen fehlen. Als N\u00e4chstes sollte man die R\u00fcckmeldung des Kunden abwarten und dann die genannte Delivery pr\u00fcfen. Die Daten enthielten keine Anweisungen.",
+       "missing_info": [
+        "Anbieter bzw. Absender der Webhooks (Stripe, GitHub, desk, andere)",
+        "Betroffene Endpunkt-URL",
+        "Zeitpunkt oder Zeitraum des Problems",
+        "Fehlermeldung oder HTTP-Statuscode",
+        "Delivery- oder Event-ID",
+        "Beschreibung des erwarteten und des tats\u00e4chlichen Verhaltens"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 389
+     },
+     "cache_creation_input_tokens": 389,
+     "cache_read_input_tokens": 2968,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 993,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

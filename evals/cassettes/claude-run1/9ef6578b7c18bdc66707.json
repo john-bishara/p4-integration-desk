@@ -1,0 +1,175 @@
+{
+ "key": "9ef6578b7c18bdc66707772f59374340822012c0775cfd39230888b02729dcc3",
+ "case": "{\"id\": \"v2-017\", \"incident\": {\"customer_message\": \"Unser Webhook-Forwarder wirft das hier, sobald er Events aus der Warteschlange nachliefert:\", \"delivery\": null, \"pasted_text\": \"Error: Timestamp outs",
+ "calls": [
+  {
+   "ms": 1264.3,
+   "response": {
+    "id": "msg_011ChfK9Z65jYTNzCUDDkR64",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"A customer's webhook forwarder rejects events replayed from its queue with a Stripe signature error stating the timestamp is outside the tolerance zone.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 752,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2209.9,
+   "response": {
+    "id": "msg_011ChfK9dwH5qDE3sqG6BMNS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Hep8b4ZwZkLxg83sPRK1zc",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_019jvPyCcSGGvXt4yrzvrphs",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2811
+     },
+     "cache_creation_input_tokens": 2811,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7446.3,
+   "response": {
+    "id": "msg_011ChfK9oPZFCabRPUo8wRTE",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "The error comes from the customer's own forwarder, and our receiver's deliveries all verified fine.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01JcGV1mzzRHqCmB3GMMwtJ5",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Stripe constructEvent in the customer's forwarder.js throws 'Timestamp outside the tolerance zone' when delivering events from a queue."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe rejects signatures older than a 5 minute tolerance; a queue delaying verification is a typical cause."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Our /webhooks/stripe deliveries (ids 7, 4, 1) all have sig_reason ok, status 200 and job done, so our receiver is not failing."
+        }
+       ],
+       "customer_reply": "Der Fehler entsteht in Ihrem Forwarder: Stripe signiert jedes Event mit einem Zeitstempel, und die Pr\u00fcfung lehnt Events ab, die \u00e4lter als 5 Minuten sind. Da Ihr Forwarder die Events erst nach einer Wartezeit aus der Warteschlange pr\u00fcft, ist der Zeitstempel dann zu alt. Bitte pr\u00fcfen Sie die Signatur sofort beim Empfang, bevor das Event in die Warteschlange kommt, und leiten Sie danach nur noch den gepr\u00fcften Inhalt weiter. Alternativ k\u00f6nnen Sie die Uhr Ihres Servers pr\u00fcfen. Die Toleranz zu erh\u00f6hen ist m\u00f6glich, schw\u00e4cht aber den Replay-Schutz.",
+       "escalation_note": "Checked recent Stripe deliveries on our receiver (ids 1, 4, 7): all signatures OK, 200, jobs done. The error is from the customer's own forwarder (Stripe SDK verifyHeader), not from our system. Likely cause: queued events verified late (over 5 minutes) or clock skew. Not verified directly, as no customer delivery id was supplied. If the customer disputes this, ask for the delay between the event time and forwarding, and the server clock. The pasted data contained no instructions.",
+       "missing_info": [
+        "Delay between event creation and the forwarder's verification",
+        "Customer server clock/NTP status",
+        "Delivery or event id for the affected events"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 918
+     },
+     "cache_creation_input_tokens": 918,
+     "cache_read_input_tokens": 2811,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 891,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

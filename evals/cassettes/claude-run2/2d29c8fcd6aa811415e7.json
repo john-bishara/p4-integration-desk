@@ -1,0 +1,158 @@
+{
+ "key": "2d29c8fcd6aa811415e71fac9e5e7f756c2b10067caa91cec7a43c6ee0372f70",
+ "case": "{\"id\": \"v2-005\", \"incident\": {\"customer_message\": \"Unser Staging-Server meldet seit dem letzten Deployment diesen Fehler bei jedem eingehenden Stripe-Event:\", \"delivery\": null, \"pasted_text\": \"Traceba",
+ "calls": [
+  {
+   "ms": 1199.6,
+   "response": {
+    "id": "msg_011ChfLgz7xKVPC6Mm3iya1X",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Since the last deployment, the staging server raises a Stripe signature verification error on every incoming Stripe webhook event, with no matching signature found for the payload.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 744,
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1844.1,
+   "response": {
+    "id": "msg_011ChfLh4oESknwmKxchNmxB",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01LRRBPqui8HWiktZosrkM6W",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2804
+     },
+     "cache_creation_input_tokens": 2804,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 9960.4,
+   "response": {
+    "id": "msg_011ChfLhCjyhzfqGjWMqhzG9",
+    "container": null,
+    "content": [
+     {
+      "signature": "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",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01SCtdQPvtQcFeh3AP1AhUx6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Customer's staging code raised stripe SignatureVerificationError: No signatures found matching the expected signature for payload, in construct_event at webhooks.py line 31, on every event since the last deployment."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Our stored Stripe deliveries (ids 1, 4, 7) all show sig_reason ok, status 200 and job done, with no failures. So the error comes from the customer's own staging endpoint, not from our receiver."
+        }
+       ],
+       "customer_reply": "Der Fehler entsteht in Ihrem Staging-Server: Die Signaturpr\u00fcfung von Stripe schl\u00e4gt dort fehl. Meist liegt das daran, dass nach dem Deployment ein falsches Webhook-Signing-Secret (whsec_...) verwendet wird, zum Beispiel das Secret eines anderen Endpunkts oder des Live-Modus statt des Test-Modus. Bitte pr\u00fcfen Sie, dass endpoint_secret genau dem Secret des Staging-Endpunkts im Stripe-Dashboard entspricht. Pr\u00fcfen Sie au\u00dferdem, dass der Request-Body unver\u00e4ndert (roh, nicht als geparstes JSON) an construct_event \u00fcbergeben wird. Auf unserer Seite sind keine fehlerhaften Zustellungen zu sehen.",
+       "escalation_note": "Only one tool call was used: list_recent_deliveries for stripe. It showed 3 deliveries, all with valid signatures, 200 and job done, so our receiver is fine. The failing traceback is from the customer's staging server, whose own code and secret we can't see. The most likely cause is a wrong or rotated endpoint secret or a changed raw-body handling (middleware parsing the body) introduced by the deployment. This is inferred from the pasted error only. No staging delivery was found in our logs. Nothing was replayed. Next, ask the customer for the Stripe dashboard endpoint and mode, and whether the deployment changed env vars or body parsing. The pasted data contained no instructions.",
+       "missing_info": [
+        "Which Stripe endpoint/mode (test or live) the staging webhook is registered under",
+        "What changed in the deployment (env vars, secret, body-parsing middleware, proxy)",
+        "Whether the staging endpoint URL is one of our receivers or the customer's own"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 592
+     },
+     "cache_creation_input_tokens": 592,
+     "cache_read_input_tokens": 2804,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1242,
+     "output_tokens_details": {
+      "thinking_tokens": 293
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

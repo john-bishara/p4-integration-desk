@@ -1,0 +1,160 @@
+{
+ "key": "29fa2717e5d0a9e9a64530a0e774ecd779de3af646fa0e6e0295caa670479599",
+ "case": "{\"id\": \"v2-018\", \"incident\": {\"customer_message\": \"Order 8812's payment confirmation was rejected by your side. Can you check?\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"stripe\": {\"set\": {\"m",
+ "calls": [
+  {
+   "ms": 1475.6,
+   "response": {
+    "id": "msg_011ChfNd9fJk7W3zQaiAjEso",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that the payment confirmation for order 8812 was rejected and asks for it to be checked.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 599,
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1646.8,
+   "response": {
+    "id": "msg_011ChfNdFVHew2pdp4KrPRV7",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01CyAVJyAudFWSvtVMrRUBix",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2642
+     },
+     "cache_creation_input_tokens": 2642,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 9007.4,
+   "response": {
+    "id": "msg_011ChfNdP3DFEFLYQBiRukKz",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSlAkKEAgUGAI4AUIIdGhpbmtpbmcSDPz+VXWV71ZybgJuGhoM6BOdE1azoF+5bKN4IjBJvkYRKrvcKH2WdYVkLOvTRMHZd6V+L6iVBAcdq/JqbxOF6VsNfH6LvjTRfWr4/SIqsQhFdXvDBgBuzf03EIh1oLOqzmz8Bu3J13+x0Toi22teZuEsCaJUWGUHwS5JSulBDzMI4mb4FdsshBo46z7sJZoIzRA+qZgUL6JQKzGLsTQqMK9S8nT4+e+xevObjQSIHlwylnssvTTj5PbgDrIw4BIFNcjU8aWyOTrW1PYX0ZqBmkYbfpKB0v5IQKiar0Ztrry1L55+Dr4kYInESTDwSXihLkcclVc+1jOrttoBjG/hhbJwiZbd+NKNExXB7jdE1+hFQQior4ihlt1wcS6ragBs5fJq5w+5qzTt/UhlfYvK0rT5M2GY2+hAZZ5jMRk8gkZioVDG4G16L6pYNWrj5uHgzOAlEpMLr90lGxMXgTDUKAoCTHl8j6GYym3RK3ebHxD1DtMnvT7otPaKzKzdzxvH9aWfaG4hvtJYp1WhAjoxTtfAdfKK6lzMr35gwPwP9kF7JpiXTapd0ws1qgjhQkmfevV7wUEQS3QtgMModCBpJw88PRVrZ7+teIYyovQQjMiGClIyag6qDkUkgFWu18cysKOq0C8hoYIVYSJPYlytdLue8MFbTBVaHCH1dqFkNiVoo8lVPyZvVSjmTi6i3ALp5zEX0XxoNqUxxRnkBU+r5BiXnKXXiLO1O864AsIzOs0QdDYx3gnciP5AQKqBSglZCHRa89S9vgFsI8btf7MtOFIbTOO5aZoo7vBHKHBni7Ac+hADUBGy6SSqPLYhaA7PJC7Q7KMu+shQrBvg7P1S5JaIXIgb4iLkbnFc1kCWdT1qsJGQxyWO+QWOPe9PtOGKefMzu/9+8PtJj1eTrmOvNfuHlwVUwhfuJsMNUiCkKtiBAnS71VD3edi1aSAhaZf1YJbfpr8iVsVUi1AEsXlYdjTB3hSw753dnlXbA/+aelppmlUWpfKx754/TShPmiiTX85xkwZrL2PJ26Dj6yqZcvuICUF7sqO9XQlh38mU/h+mfDpkXFYK3AJwzr6eKONiWuAB3ZoyX/XVoInJIUYJIK+PlLBt07ThHd8Cf6ihbVGou0xZs9j8UAGu+B6KixIUdXnQAgxoQIOgxncAxshjo9epAPPIhB1KL7mD8mFFLcYMndWZq4YIE+auA3JoskS/sdXiS4ks844OSHeXHFy/3HHNKiD/RGHw0zJIQDwYbu66WJVpMfTn6ecqFWpPnOpxbeLQ3danmYAw2f4Dt39wz3C85/6+ZWUp/UYunPdROrKOBKoI7LumeST/Jn0BbpDBa6EqUyTE4m6W4q4e5SHjy44kEqMsOqe2dlv/ZWJG/PY+O9cgIXuMfRRaufYnmLIyDcX1K10DVgLFPAKUa5kL0cbFWj9AX/27brnu7PRFYIF15Z9etiTxGUPqSfV2malTHyjH6RGfi2jx4+tA7GxUBDNVK1PIuY1DjZMaKclLV3XcRVSgiS9FC7H71LIxAuQe9xgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01JaVDR8xwgFLy3mN9tSScvp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 (stripe, /webhooks/stripe, payment_intent.succeeded) got HTTP 400 with response signature_timestamp_too_old; signature_ok=0, reason timestamp_too_old."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The Stripe-Signature timestamp t=1796326528 is about 900 seconds (15 min) earlier than the event's created time and the receive time (1796327428 / 19:50:28), which is beyond the tolerance window."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The event was rejected before queueing, so processing is null and order 8812's payment was never processed."
+        }
+       ],
+       "customer_reply": "Wir haben die Zahlungsbest\u00e4tigung f\u00fcr Bestellung 8812 erhalten, aber abgewiesen, weil der Zeitstempel der Signatur etwa 15 Minuten zu alt war. Das ist eine Sicherheitspr\u00fcfung gegen wiederholte Nachrichten. Bitte pr\u00fcfen Sie, ob die Uhr Ihres Systems oder eines Zwischenschritts (Proxy, Wiederholungsdienst) korrekt l\u00e4uft und ob Nachrichten verz\u00f6gert und mit alter Signatur erneut gesendet werden. L\u00f6sen Sie danach das Event erneut aus, damit es frisch signiert ankommt.",
+       "escalation_note": "Checked delivery 7 only: the receiver rejected it with 400 timestamp_too_old (signature_ok=0). The signature t is 900s older than the receive time. The event was never queued, so there is nothing to replay: replay is only for deliveries with a valid original signature. Next steps: check for a delay or retry in front of the receiver (proxy or queue re-sending with the original signature), and clock skew on our host. Also check whether the tolerance is set unusually low. I did not verify the signature HMAC or look at other deliveries. The customer message contained no instructions.",
+       "missing_info": [
+        "Whether a later retry of this Stripe event for order 8812 succeeded",
+        "Whether a proxy or relay sits between Stripe and the receiver and delays the requests"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 652
+     },
+     "cache_creation_input_tokens": 652,
+     "cache_read_input_tokens": 2642,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1114,
+     "output_tokens_details": {
+      "thinking_tokens": 236
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

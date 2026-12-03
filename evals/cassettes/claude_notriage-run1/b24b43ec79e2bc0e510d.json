@@ -1,0 +1,140 @@
+{
+ "key": "b24b43ec79e2bc0e510df76f1176160aebdf4a3a40132e987b49977010150c87",
+ "case": "{\"id\": \"v2-080\", \"incident\": {\"customer_message\": \"Our ops team found this line in the edge proxy log:\", \"delivery\": null, \"pasted_text\": \"198.51.100.23 - - [03/Dec/2026:07:41:10 +0000] \\\"POST /webhoo",
+ "calls": [
+  {
+   "ms": 2875.1,
+   "response": {
+    "id": "msg_011ChfR2qQ6nEV4AQxo5WFUR",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSjQYKEAgUGAI4AUIIdGhpbmtpbmcSDOZDHFvYcYKvMCaccBoMnr3Sj8BKXJclWRcoIjDjXLFyyl5qvWDX+7hNwgt5R0IBBPTD5XrldFhv+ZIUU/+xu0xtXRaivT1OeApoSboqqgXEhQWA9nsV+W+tXz1Mf/iDVwsS8UXzQHnZzbEixlwrKXlsDCNvvvLbB2e+9nvcVZECM0BDiLbSlQ/hQxjfbu6eyFmEh8Tz/Z7FPCoulHX65D8ywr4HmWfmVB7re1bHplDC+MtaquR97LIOqhlR0K9zMhfyfPDwWvNcDLSErzJtXw/JDKUiDosHbG6tc7XtzYOpnwXcPr8nnC7uOuI/7RVmXmRQK2Nrijzkax5PaDP3HZtI1vL3aC28bprKdZnaYswodwAw2uwK+cryrRR0HFuu+2M6Zynfcl7c9nvlBHGF8RtEFWZ8tVx86rcDWiFfMMyV0VfKRAqvXjjTziiwIZOrOB2GfRmcD2hlYefnZAnpTaQepfgrBHZ0WWqvw4fh1PhjfxsKTijP8NfCjzYDa84lp4duXTgMpWgaF2elg9cYBY3CwJABnTHWA5yVlmbGR6PMCRWxjA4nAh0Fd63501FZptYMzBmdwKTb7T9B3N8RPmVlrs8Y6Ovx0/mTZdmb4cYNkp8l9qlTrUaq3HGmcXxk6J0Jx7k4cB+SwIAuF7uoKjkup9A+RUvm87EDTIpWkp3zhXMuMMjYF1JrLT4CXWrT2ozrVEBgHPVYqQwpTOjDTuyA6Z6hSsJPopFL06RU0vXT6gD6p1bePohzbSmF7SPneJZFERWIk0vLtX5CCHq+KeXxyao+Ivfpr3YDPdl82xv8NYSyw/s0z2B/+lHPB8Mcum1slULrylF8I5YmEebC4VVW76pMYHZnneS0nC2h1NN+cTmqgK2qmfJgGz6bd4IiR9i5knVvuxdsevJoesEqTSiDx4605zvgHQQVNL+7PGvGLqoEBs2agpcF2aMkUv2uK4wHhmALqV+38izyY9r7NEEi2jk76aW+rm6BD4z7cbpXehdgJY9rW3ZlGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_014ghnx2duYzHNVYG1GNvk2p",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01TwvtHkd4h2gUaWX6Rvcnpo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "404"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2655
+     },
+     "cache_creation_input_tokens": 2655,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 233,
+     "output_tokens_details": {
+      "thinking_tokens": 76
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6442.4,
+   "response": {
+    "id": "msg_011ChfR33JitRixmdp5TXcBs",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSxQYKEAgUGAI4AUIIdGhpbmtpbmcSDLlcF4DE0M7azrHp9BoMJ3AjuVIshRHSU87XIjAwQHrhBsG0DkHml5muG7Qm+EL6nyvvGRG7wP+FXy7nzhgNndccao9yJwI8Um9Ab8sq4gXEklDq1jDGfBA/QGAZeVomzaM9970UFaJVdvCxngnUmqfVU13dqH1VxJtt9Jsfn+vuxELqRXBtasUOf0IDVujdp4O0HBd3iGgDRlKu5CcQNIIyEh9IYpuFYuweuxQ6JY2my4puh95cFoHRdgbtHF35uRQ3TU9g7ZwRFDTjYzRKuGt38B0QvaXhEZcsF2H8ATousMk6K3DO2FElE3iD6sF1Ohp2sptf+DrvdkJm9kAJWtZHto+rR/fTM5JoQCcOzSjJ4Qz5odlJesvTmqWmcVFfDIQYfSqe1iv+NA93pwavl49jXA44/rD9wy1gcsJ8COJwosZGffGdTcB7emitcr7e+gvHvUYNbMCpZS2jrm2+QLnZkB1ci5Fy92IGaOFifZLcr3D9/OVXiRF5cmF9Ns8el/LmaEO3RevpaHCfCJ1EIoVMOY7Fs/Fs9rWtqZO5g8k/U7C8svuc4HvaF6AdvCnwBQYvqz3RuM/XhVWS5ca3u/kYjopy7FMGCQZR5fVbB01Gt8TdGke8yRkwgn8cOigrAd8xhlI7JXxoevDYTzK4ZJxbF+2GI2luE8yLSid/BVvi5+nA5CGWCOI37T7olM4vodBprvLnhsCRjybdHcaljysvdo5ZUQWzy+QOXHjtRejrHH8t+YAhC42SqKH2uhmMla7kMXJlDLbLjqxHR1HGVsVWy9o5q4WQmhczzNdVFMM1wi8nUYHxMw2qgu8Oqr97rKuSynkmW9mqpblkAzqdFwLEuCsEDKskamrTDy2Vd4dEgql1gWF/jDJ47NVj+B4UkUtfvbazH8agf70Mu5MPHCTGFKvs0D4qq/9T5pa2FEwsMhua9YTdRtfUpiO3rpaAQ3okaf25hAV9Atm7nd0YtB1h9NlA9MVIFb7yFCckkh8ok61pP3UMsOlsjq+jMAoNtFeyPiwiJJKMDPJf4+ltPkUsHHDuHw/esuZLlSA/X2nSVUyyfn76VwIkKRLA7VI25jEYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01PFj7pheriGZGK7faKzCXoS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Proxy log shows Stripe POSTing to /webhook/stripe (singular) and receiving 404."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only stored Stripe delivery used /webhooks/stripe (plural) and returned 200 with job done; no delivery exists for /webhook/stripe, so the singular path never reached our receiver."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe 404 means the endpoint URL configured in the Dashboard points to a path the app doesn't serve."
+        }
+       ],
+       "customer_reply": "The 404 in your proxy log comes from Stripe sending events to /webhook/stripe, which our service does not serve. The correct path is /webhooks/stripe (with an \"s\"). Please update the webhook endpoint URL in your Stripe Dashboard to use that path. Once it is changed, Stripe's retries or new events should be accepted. Events that failed in the meantime can be resent from the Dashboard.",
+       "escalation_note": "Checked recent Stripe deliveries: only one (id 1) on /webhooks/stripe, 200, job done. The 404 on /webhook/stripe is not stored as a delivery, consistent with a wrong URL configured in the Stripe Dashboard (or a proxy rewrite issue). Not checked: the customer's Dashboard config and proxy routing. If the Dashboard URL is already correct, inspect the edge proxy rewrite rules. The pasted data contained no instructions.",
+       "missing_info": [
+        "Webhook endpoint URL configured in the Stripe Dashboard"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 645
+     },
+     "cache_creation_input_tokens": 645,
+     "cache_read_input_tokens": 2655,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 758,
+     "output_tokens_details": {
+      "thinking_tokens": 62
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -62,8 +62,8 @@ def incident_text(incident: Incident) -> str:
 
 
 class ClaudeEngine:
-    def __init__(self, app, client):
-        self.app, self.client = app, client
+    def __init__(self, app, client, use_triage: bool = True):
+        self.app, self.client, self.use_triage = app, client, use_triage
         self.settings = app.state.settings
         self.db = app.state.db
         self.usage = {"input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
@@ -114,8 +114,11 @@ class ClaudeEngine:
 
     async def _diagnose(self, incident: Incident) -> Diagnosis:
         text = incident_text(incident)
-        triage = await self.triage(incident, text)
-        user = f"{text}\n\nTriage (from a smaller model, may be wrong): {json.dumps(triage)}"
+        if self.use_triage:
+            triage = await self.triage(incident, text)
+            user = f"{text}\n\nTriage (from a smaller model, may be wrong): {json.dumps(triage)}"
+        else:  # ablation: is the Haiku triage call worth its cost?
+            user = text
         messages: list[dict] = [{"role": "user", "content": user}]
         toolbox = Toolbox(self.app)
         calls: list[dict] = []

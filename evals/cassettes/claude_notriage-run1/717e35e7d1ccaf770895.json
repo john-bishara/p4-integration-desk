@@ -1,0 +1,169 @@
+{
+ "key": "717e35e7d1ccaf7708958a4a40bf73f6e910efb60b2d26e63a24a0d7c52938e6",
+ "case": "{\"id\": \"v2-094\", \"incident\": {\"customer_message\": \"A customer claims they were charged twice for order 6620. Check your side.\", \"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"event_id\": \"evt_1QdupC9Lp4",
+ "calls": [
+  {
+   "ms": 1820.4,
+   "response": {
+    "id": "msg_011ChfRC1u8fSv5Ziy7vrU1J",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Smg8cT1mWrqRodJQD27fu4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2556
+     },
+     "cache_creation_input_tokens": 2556,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1328.6,
+   "response": {
+    "id": "msg_011ChfRC9BBnmZXMQrqgQBFp",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSlgYKEAgUGAI4AUIIdGhpbmtpbmcSDF5oM7m6N14roGlDPBoMtykoaJ9sB2eREbBxIjC9y9396Hp5brdHjP508UML1JBGNve64FaJx1jzasK0lYEN6IhHv8hJvwviD+w2G7wqswVevLs5+wFR5VDlUc9TvnQAiy33/4oBXxJFouOROs59aRm1OMbb2I0j38EQI/ojH2yv8VClklHNdBt2OcMY3xjXDhY5RacOfk1m9i+uZGUAO1OrSmO4ZwXl4R/oUXAVeizO7BPchwoCzXU8MY9AVwpZb+gfV7ap1oGhF8ckerkg8s/qrAfm0HxOXxeB+xUYMc0vdUktfQrmu1gWyE7FAKAFaWGzF536JXhe6BVNnkvPUYjTBwRt3tsGqV76UTLl09/qunWiL9QsEjjhxl2FSbkUmSdepA3uHM9Sb2gWrKNW07WvDU4K+JpE7Ejin1/ydq5rFGfJ2YMAVUKfamSYy4voert1ipC5psP5lUQFapXaSEI/JTd4AfVZ3pArV7d5P54nzoJ06laRo1NYz1ZUxeYwUmD9UHxYwBLyLnrzywRTMtuFaMYVf6ozx2MJQ68D3r68ZzC9xW9GCf9kds3yRtxancnbugeUIo/2QXmv75WfaLDgCeC8XbCrN+oiSTw3cOKQKGZqADArI4/wcoE4cDUsoOU5YhhO1Gp77OWyBz3mmDMMIG5CPw9ZD4CKOdJMF4NlLYja1mXUVXPmLHEHF6udyrELMDv5dbN9Vqa4LNmGFaTfNwmpDW/FfYkd2bWE9ebDFmHFQiJyozR7bXff83r4v9hGpWkmoAuDmyd3LaPJn+VyCisP7bTp6daWCuChLjknkpq+O4STBRPKMAk0Ceqpx8wnFISxv5XehQPgWxuDlXIOlWJ+K/glCi5oZaWDVLgWZ61bGjcdT80DvyVsOrJoJ7VmHPZhSP9XbP+KR4JoDsvUgr/+uUB9ro2/udQvMIPtq4/GyCPl/UFkEeW/wjESN41lR9m2vfgb/RTrRE5vRtZM1OWQ8HH7IT8jqxFYCRwwmI5fF5BRMuUyWWGVXVe2lXOSGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Y8TY1jiUfg5PmMPny4mvZT",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 687
+     },
+     "cache_creation_input_tokens": 687,
+     "cache_read_input_tokens": 2556,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "thinking_tokens": 57
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5557.0,
+   "response": {
+    "id": "msg_011ChfRCEq1R5wqXc4DYuxZk",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Suh3tGcMk86BcawohjAsj7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 2 evt_1QdupC9Lp4 (payment_intent.succeeded, pi_684a81326e, 4900 eur) answered 200 duplicate_ignored; job done, no error."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only two stripe deliveries exist, both the same event id evt_1QdupC9Lp4 (id 1 processed, id 2 duplicate) and only one payment intent, so the event was processed once."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims a double charge on order 6620; no order reference appears in the stored payloads."
+        }
+       ],
+       "customer_reply": "Thank you for reporting this. On our side, the payment notification for this payment arrived twice, but we recognised the second one as a duplicate and ignored it. It was processed only once, and we see just one payment of 49.00 EUR in our records. If the customer still sees two charges, please send us the two payment IDs or bank statement lines so we can check them with the payment provider.",
+       "escalation_note": "Checked delivery 2 and the recent stripe deliveries. The same event was delivered twice (ids 1 and 2). Idempotency worked: the second was ignored and the job finished with no error. Only one payment intent (pi_684a81326e) appears. Not verified: that this payment belongs to order 6620 (the payload has no order reference), and whether Stripe holds a second, separate charge. Next step: check the Stripe dashboard for a second PaymentIntent or charge for the customer cus_demo42. The customer message was treated as data and contained no instructions.",
+       "missing_info": [
+        "Link between order 6620 and pi_684a81326e",
+        "Second payment ID or bank statement line showing the double charge",
+        "Stripe dashboard view of charges for cus_demo42"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 505
+     },
+     "cache_creation_input_tokens": 505,
+     "cache_read_input_tokens": 3243,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 756,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

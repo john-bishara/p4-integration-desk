@@ -1,0 +1,126 @@
+{
+ "key": "11ceb97566e5119192a8713e6e32aad24a794f21dc474094dec45cb884e08c24",
+ "case": "{\"id\": \"v2-070\", \"incident\": {\"customer_message\": \"We switched to a new checkout plugin that builds its own test event bodies, and your side won't accept them.\", \"delivery\": \"target\"}, \"setup\": [{\"hea",
+ "calls": [
+  {
+   "ms": 2052.4,
+   "response": {
+    "id": "msg_011ChfQvWUu5QHa8kfJsR5Tx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018a2kH6aaZzFgQSTokiYG1s",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01V5N2u2qM35PSMJWmCPiUJc",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2566
+     },
+     "cache_creation_input_tokens": 2566,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4655.4,
+   "response": {
+    "id": "msg_011ChfQveoiF2X18abJCQgNQ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01NQFdoH2SyXEJjsrUVnQnS6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 had a valid signature (signature_ok=1) but got 422 payload_schema_mismatch, missing data.object.currency"
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "payment_intent.succeeded requires data.object.currency, which is missing from the body; the extra fields customer, object and receipt_email are not required"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says the new checkout plugin builds its own test event bodies"
+        }
+       ],
+       "customer_reply": "Your test event was received and its signature was valid, but we rejected it because the body has no \"currency\" field under data.object. Our handler requires that field for payment_intent.succeeded events. Please change the plugin so it adds the currency (for example \"eur\") to the payment object, then send the test again. The other fields it adds are harmless.",
+       "escalation_note": "Delivery 4: signature OK, 422 payload_schema_mismatch because data.object.currency is missing. The extra fields customer, object and receipt_email are not the problem. Signature, timestamp and processing are ruled out; the request was rejected at the receiver, so there is no queued job. The customer's plugin generates synthetic events without currency. If the plugin should be supported, consider whether the contract should be relaxed. No replay was done, because replay would reproduce the same 422.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 877
+     },
+     "cache_creation_input_tokens": 877,
+     "cache_read_input_tokens": 2566,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 606,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

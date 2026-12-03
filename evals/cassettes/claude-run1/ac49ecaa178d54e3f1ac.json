@@ -1,0 +1,236 @@
+{
+ "key": "ac49ecaa178d54e3f1ac57b0ce617475958d88b3bdc0d56ee34f8c3200048bc5",
+ "case": "{\"id\": \"v2-126\", \"incident\": {\"customer_message\": \"Our order service crashes. Is it your webhook?\", \"delivery\": null, \"pasted_text\": \"TypeError: Cannot read properties of undefined (reading 'items')\\n",
+ "calls": [
+  {
+   "ms": 1130.7,
+   "response": {
+    "id": "msg_011ChfLZJFPgAcPcvhSk2nUD",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports their order service crashes with a TypeError when reading 'items' in their own buildInvoice function, and asks whether our webhook is the cause.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 684,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2840.6,
+   "response": {
+    "id": "msg_011ChfLZNab8KkYo1FnmSK5E",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSkQYKEAgUGAI4AUIIdGhpbmtpbmcSDNXecy8w1uvy3FmU4xoMZGQeuEfyXbqhlHX9IjDLW8MNZs3qKwMcLUVLX7FF+KCLTH+ruQz9JgABRvx7Qu+S1Uc8YLKgKz5kTDpQlzkqrgWN3rELJe78sIk4e1xKXsJAcF2ycPiC9xD4kKEaOFonnlDB1zZGWbIffPRr1cB47AKLr+njIfroJTfWve2PSeYO8cq9RGsTUZiJP1BKkMRxvUmck1uEyuLmSo0X/3x6Wlwz4PNK4e2rTaR3/I50YRwW7cw1aIkGmKKN4L0x8O/00pRcO6LQm7SwTVewQo9QjiXJPz3bBBGYRtEGp8o+UCCyNGPfUw754K98mPLBfjRrUSHxKaaPRzK8vpTRIpLwUDN5GhmlJa8VvJm3MTTIrRCuhR0c+hwlQLDaTfOQlsQcQbcnRjnTOrIz7iKZMs1OdZ/JL6Q7XbdSLluoE0JtjkEGZ7RdOlcqNBptqNRaG+2CwZi8MglWMlsDQZv4Sqp4W4AlrEuzlAJJbOFcuTwWLsnC0oMDax50e16kSDR2yuMgmApoOkI9i+N+DHoOKrO9dvGakTJR9C1t1c2kjB0Trj/r42Vjda8Xlc2l5dwcUOZ28joU3g0xPKFca/ccZOcbkYwCPIKJCaN+vR+oL84FVgOab4taFCT4CjAR9lVbYuPwWuB1wWtreNtN8ReIMjFXcKsrYNv99yxuOhPwA0PuZe7p1y8cXGLyy6/RT1Ll3kWCvNiRBsIXTAltcyHeDuBJB/kZU2lL7DMriNe460aTSTZROt0UQxSBRwl0QlMoA2lZC0soaycBYvbsAHtuZidJpVp2EzkMkgg4lJvatOJ0VN/KBhymwGTfFOetZsMSacdz01YlIaBLy/jT6abU6+Vi2Pb8m6d8kpPZAO9xTygTYFesRBeQLO04rumjxhKDKyufkZLc+GiC58+1aTl78lmBA9KZbk/L0JJuWgkcKc/G59HEuD8+5SxWJpDgA1WBD1FdbeZvnPM3o4t0QRyWDCFA2nB2bbYe9Xi9VhjYKSACtBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01FVikochUxGRPx5FW5fndvQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01ALCBRpeffA3CPGJH2Xx23A",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_019xexgFTzQ3mnFMMGGBW7SD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2743
+     },
+     "cache_creation_input_tokens": 2743,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 306,
+     "output_tokens_details": {
+      "thinking_tokens": 66
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1965.4,
+   "response": {
+    "id": "msg_011ChfLZag7tdKZWEzooNTDh",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSkAYKEAgUGAI4AUIIdGhpbmtpbmcSDB3a36PSzBioo/lHEBoMTw7MSdRvyLte4JUlIjBpqcXeenZxAVASkG+r5+D40BucJjFT2Jc3UwyzYXgZyzpjO9OMkD1OB5Y/lHT7bpcqrQWcQ0t4hFvfAKTJY0kxGT2usJDcXYjSAv+P4KskS8Tdi1KLP+oUarEq7z8hRjhiqWEm1xLhtDTZxNMvn297eLhUbUlRyAJSeEpW8xQIXgtj8fWxTSvsOPdgHqasfYwDp8ZUwytBu6S3LTN76qdUgML6uCb4bfSHiWUhc5Fr5MVzSsBfHYRtA+ojGkElzoZxon/ORM2EvvHaWb2oU55unhhMXyzBC+zjn610evfOpcWc9XC+XWx8XPEQwoDsnm9vQNQ4DB8QORWfpqdBsBq7908GxstBuwcpYJathAOZp639Olhf9CL8AgON0mXO1C8597PMGa+qOVF7Km+bTnqyGbfT74ceG3pU/ej3J2dlmfdqdulsm3nX8yFEEEMVxWMr22F92wiIPncgGGWfqUfo8dtGqJEJso1r+h/t5zxBVW7OyFHDywbpZoHnN1ZIaENhGSLCTRNHFCP+dkP12rRAtWf0WcegdylC2zZH90rqhCFqpylpcx0L5QKENQWylaqPFD6cF7FPL26YPDvtWWlyfXT+cVn7PjsL5EFlt8GeJUKsUn4OSlk8RwhajCyfJ3Q1+6Ubpnf18Q6E/ourAgBSxh9DHLgNhK8thkzFHzAFCUO1OlllCflUvzvWDWPFSh0/8tfTExHtUqSGvEVfonwBgzMhgerht9/uW72WYS0RZLX+HK8LP/Rpb2ghlqSTM4E5vRGlW1Wz8ehs4KHWZcO8BllRVDlJJr+tZPlo1EbyHjEunEenMi73W+KvRynMAt/aNS65ggWFl3xvBHvwjGwSh60EBdRfRurFbSR8XNiu2pNYl0vrS7ALdF2ywqu0IhsyJuhX7EO1iZYZITL3uZFy51vwc76YeWz1HLQXgEJG9mWxhEQKEbqCyAr853rb35MfHOaPGcF24vM4tDZ/OIp4GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Eq7wLXJnWjzn6ti59pyqDX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "desk",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 556
+     },
+     "cache_creation_input_tokens": 556,
+     "cache_read_input_tokens": 2743,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 120,
+     "output_tokens_details": {
+      "thinking_tokens": 38
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5374.8,
+   "response": {
+    "id": "msg_011ChfLZj8MtBuAYDogwkDEE",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_011B72qvpd36gEY3BdhXiiSs",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "TypeError reading 'items' of undefined in the customer's own buildInvoice (/app/src/invoice.js:41), which is code on their side; no provider, delivery id or HTTP status given."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "problems_only=true returned 0 deliveries for demo_api, stripe, github and desk, so there is no failing delivery to link to this crash."
+        }
+       ],
+       "customer_reply": "Thank you for your report. The error comes from your own code (buildInvoice), where an object that should contain \"items\" is missing. We found no failed deliveries on our side that explain it. Please tell us which webhook or API call feeds your order service and send us a delivery ID or timestamp. Please also send the payload your service received when it crashed. With that we can check whether the data we sent was missing the field.",
+       "escalation_note": "Checked recent problem deliveries for demo_api, stripe, github and desk: none found. The stack trace is from the customer's code, where an undefined object (likely an order or payload field) is accessed for .items. It could be a payload without the expected field, but we have no delivery to compare, so compare_payload_schema was not run. Next: get provider, endpoint, delivery id or time window from the customer, then check the payload schema and processing state. No instructions were embedded in the data.",
+       "missing_info": [
+        "Which provider/endpoint or API call feeds the order service",
+        "Delivery ID or timestamp of the failing event",
+        "The payload the service received when it crashed",
+        "Whether the crash began after a recent change"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 176
+     },
+     "cache_creation_input_tokens": 176,
+     "cache_read_input_tokens": 3299,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 658,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

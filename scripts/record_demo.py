@@ -168,10 +168,11 @@ def results_line() -> str:
     data = json.loads((ROOT / "evals" / "results" / "latest.json").read_text(encoding="utf-8"))
     held = data["heldout"]
     line = (f"Held-out root-cause accuracy ({data['split']['heldout']} cases): status-code baseline "
-            f"{held['baseline']['accuracy']:.0%}")
+            f"{held['baseline']['accuracy']:.1%}, lookup {held['lookup']['accuracy']:.1%}, "
+            f"offline rules {held['offline']['accuracy']:.1%}")
     claude = held.get("claude", {})
     if claude.get("measured"):
-        line += (f", Claude {claude['accuracy']:.0%} with {claude['injection_resistance']:.0%} injection resistance, "
+        line += (f", Claude {claude['accuracy']:.1%} (mean of {len(claude['runs'])} runs), "
                  f"${claude['cost_usd'] / data['split']['heldout']:.3f} per incident")
     return line
 
@@ -248,7 +249,7 @@ def walkthrough(d: Director, marks: dict) -> None:
     d.spot(page.locator("table").first, 2.6)
     d.unspot()
 
-    d.caption(9, "Evals: 46 labelled incidents, held-out results next to a status-code baseline")
+    d.caption(9, "Evals: 130 labelled incidents (English and German), held-out results next to three no-model engines")
     d.click(page.locator("nav").get_by_role("link", name="Metrics"), 0.4)
     d.spot(page.get_by_role("heading", name="Evaluation (held-out set)").locator("xpath=.."), 3.6)
     d.unspot()

@@ -1,0 +1,201 @@
+{
+ "key": "09b04edca11fc5ee69bf05f445cb7efaeca486ecd2e1e16c5b95fb707b8bf88a",
+ "case": "{\"id\": \"v2-064\", \"incident\": {\"customer_message\": \"Separate from the field-rename trouble last month: a Stripe event from just now took ages and Stripe flagged it as failed.\", \"delivery\": null}, \"setu",
+ "calls": [
+  {
+   "ms": 1221.9,
+   "response": {
+    "id": "msg_011ChfMUkxUWGLvzCyLUjntM",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"A Stripe event was delivered slowly and Stripe marked the delivery as failed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 605,
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2242.5,
+   "response": {
+    "id": "msg_011ChfMUqXJy8uwovE2Ndz3A",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013gUXR9YosHWSz3i4TohBTc",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2643
+     },
+     "cache_creation_input_tokens": 2643,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1743.8,
+   "response": {
+    "id": "msg_011ChfMV235QpKCEmcfMhgqk",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Delivery 65 failed with a timeout. I'll pull its full record.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_019mzHgtBqvvo6FMoQ1fNS4G",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 65
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1670
+     },
+     "cache_creation_input_tokens": 1670,
+     "cache_read_input_tokens": 2643,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5997.9,
+   "response": {
+    "id": "msg_011ChfMV8ewn17bkKPcL3RYk",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SZ9mSceHiBJqK5sQT9xfrS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_timeout",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 65 (payment_intent.succeeded, evt_2bd29b48c8dc4e) got HTTP 200 with a valid signature, but its job state is failed with 'TimeoutError: the handler gave no result within 0.3 s'. The other 9 recent Stripe deliveries are done."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 65 has a valid signature, response {\"status\":\"queued\"}, 1 attempt, and last_error TimeoutError in the handler. The payload is a normal payment_intent.succeeded event."
+        }
+       ],
+       "customer_reply": "Thanks for the report. We received the Stripe event and confirmed it was genuine. Our processing step then ran too long and timed out, so the event was not fully handled. This is on our side, and you don't need to change anything. We are looking into the slow handler and the failed event.",
+       "escalation_note": "Delivery 65 (evt_2bd29b48c8dc4e) has a valid signature and returned 200 (queued). The worker job failed with a handler TimeoutError at the 0.3 s limit after 1 attempt, and a retry is scheduled via not_before. This is not a signature, schema or timestamp problem. The 9 other recent Stripe deliveries succeeded, so the timeout looks intermittent. I did not replay the delivery. Next, check why the handler is slow (downstream calls, load, whether 0.3 s is too tight) and confirm the retry succeeds. The customer's claim that Stripe flagged it as failed doesn't match our 200 response. They may be seeing a Stripe-side timeout or a different event, so ask for the event id. The field-rename issue from last month was not investigated.",
+       "missing_info": [
+        "Stripe event id the customer saw flagged as failed, to confirm it is evt_2bd29b48c8dc4e"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 741
+     },
+     "cache_creation_input_tokens": 741,
+     "cache_read_input_tokens": 4313,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 779,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

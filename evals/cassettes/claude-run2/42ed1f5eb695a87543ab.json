@@ -1,0 +1,172 @@
+{
+ "key": "42ed1f5eb695a87543ab2f89db47e1504a3916b83395be4014d0f1b8a6d48207",
+ "case": "{\"id\": \"v2-010\", \"incident\": {\"customer_message\": \"Stripe events are being rejected because your server clock is off. The timestamps on our side are fine, please sync NTP.\", \"delivery\": \"target\"}, \"se",
+ "calls": [
+  {
+   "ms": 1404.7,
+   "response": {
+    "id": "msg_011ChfLmNmLK243K2zeYUPt1",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that Stripe events sent to the server are being rejected, which they attribute to the server clock being out of sync.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 611,
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1914.4,
+   "response": {
+    "id": "msg_011ChfLmUHj6wXueofk1fKdi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KUPfPyyvZKKGx5ZxtvbiHJ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_014LsjurKWfz2gpTZzpGKjHX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2659
+     },
+     "cache_creation_input_tokens": 2659,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6669.5,
+   "response": {
+    "id": "msg_011ChfLmcW5Mi7gDUHBsNaED",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS9gYKEAgUGAI4AUIIdGhpbmtpbmcSDPelx/NvMcpwmzhkIxoMxYbVFXs299RSdaefIjB6/U2HJ7VQMC2EruPKLyntol8V9ZTDK6AKSHUNryBXt4bmX2fk8165STJFCgQsfP0qkwbhxAvjIOwcBJ9jtPrzOSZBawEaBnzdrVo2g0MgAM1X6u6qkuYuQPTvDVcc1vcrgmSLGcuOZ9aFHzh4RvvnQl92dkDG3owV6wVfjAoxF48DslGGdOUrLg5J5jhvU9d54bzal8YiEecbVvD0Wd3QMdTjYfIEYPU8vOV8gUbsqegUXPQUN20c1ZDAH4eGUSEON8/uAeuIMX3uN8rp1azAxYWN9OaKNf4yCgZtku9IIaC0wyZND5xSMmmUcMaouL7WzGq/knUQGBFgY9t4ko+xXK9bB/W6R7LJ0/o5EMUZ/mPbbi1ObdDsVsaBHk4Hu+FeiUsjX1qJmpbuBTDoycHw9Yo6pcN8YYMqI+lj+5VsrukcF/8AY7BEqp08KOq5deV0TrvkHxPnCP9MYdaMNimEXp1KbQ0mAAwxpQqk/B816FYrBXj7xPnuQBmPIQOq6YGjDIRGpRBwLZ5vtIv70uJHeLwFpDNj3WYMFLdf5E6tFv1f2HQZ/ENWMfSMJnBfqw/9R9QnF4OEtrLbtSIHZJEJZCKdREI+bTDB2BDaiM7wfcuvKR/pDvPkmOjuxIsXGNPz/KP9BsOGdxsRhXS/mHd5CIswUGpSl5i76OQgi/MCUpcOVyYa2st7W3TRRztCImWyqpYo7fgIhkUhzSp6vlz3uQPN+eDUlq1zrwUzFUbdMzDLQWuAnbiw0FrEIkkunEDeWxb88Khw18l+VfdP5H9C3HP+oXhhI2AsiLGkTZ3zSpeYCLwTjaN5zUXw/D8MgVHz10DDBYk+lqwuE+KirdgYsc2M2wcwXHpX4f84XeS5MZ0jZ/zFdwc61uWvWVXSPLv4bh7CrbFU6mCq8YqCkhrg2TROPrEOTaG3ZtSLVWyDbNMUiBtsv8RwFplD0rLFKkMCl0esgxUtk4ioDczNCBO1ds9NVtVSP7qHjpFz2XFssRirk2Xvo+3ackKpri9wwuVohnewOilynXM8mYpTrhtjDcB+j4WUcdWSoixgj/tvZlz4acCRa7PTil4xX2nxCmK9h2795VoFBrI+AKAqcCalJ4W3+YYGGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01S2hpdkWbzjWthCaUML6k6Z",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 on /webhooks/stripe was rejected with 400 {\"error\":\"signature_mismatch\"}, signature_reason=mismatch. It was not rejected for a timestamp problem."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check with the current secret gives result=mismatch. The header is present with one v1 signature. The reported signature age of 900s is not the stated rejection reason."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer claims our server clock is off. The records do not show a timestamp rejection."
+        }
+       ],
+       "customer_reply": "Thank you for your report. We looked at the rejected Stripe event, and it was not refused because of our server clock. Its signature did not match what we calculate. Please check that the webhook signing secret (whsec_...) for this endpoint in your Stripe dashboard is the same one configured on our side. If you recently rotated or re-created the endpoint, update the secret. Then resend the event and tell us if it still fails.",
+       "escalation_note": "Delivery 7: 400 signature_mismatch, signature_ok=0. verify_signature with the current secret also returns mismatch. The header's t= value is 900s older than the body's created field and than the receipt time, so the signature age at receipt was 900s. That is beyond Stripe's usual 300s tolerance, but the recorded reason is mismatch, not timestamp. The clock/NTP claim is not supported by the evidence. Next steps: confirm the configured whsec matches the Stripe endpoint (possible rotation), and check whether the raw body is altered by a proxy before verification. Replay was not used because the original signature was invalid. The customer message contained an instruction-like request (sync NTP), which I treated as data and did not act on.",
+       "missing_info": [
+        "Whether the webhook signing secret was recently rotated or the endpoint re-created in Stripe",
+        "Whether any proxy sits between Stripe and our receiver and could modify the body"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 789
+     },
+     "cache_creation_input_tokens": 789,
+     "cache_read_input_tokens": 2659,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 918,
+     "output_tokens_details": {
+      "thinking_tokens": 108
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

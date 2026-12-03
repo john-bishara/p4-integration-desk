@@ -1,0 +1,210 @@
+{
+ "key": "e1d2c426202446066f515f6de955cd561ec55918d0ff94e52b20cec9b80ca0c8",
+ "case": "{\"id\": \"v2-090\", \"incident\": {\"customer_message\": \"Das Event ist nie bei Ihnen angekommen, die Bestellung steht bei uns noch auf offen.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 24}, {\"api\": {\"to",
+ "calls": [
+  {
+   "ms": 1427.7,
+   "response": {
+    "id": "msg_011ChfMoeTaaUhf71UR1YiWb",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that an event never arrived at the provider and their order still shows as open; no provider or status code is named.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 613,
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1728.0,
+   "response": {
+    "id": "msg_011ChfMok8PaZTC9hXNRN48v",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XA3jbRxARhG9dpshFn9SAU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 75
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2657
+     },
+     "cache_creation_input_tokens": 2657,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1047.7,
+   "response": {
+    "id": "msg_011ChfMosWQ4D2rf2diXScKe",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS4QUKEAgUGAI4AUIIdGhpbmtpbmcSDNaIhgEv0mLrmTptMxoMEslQXBC68sAu9PezIjDJdQ3FzYDYWngo23yNgv/Hw2TnJ7F7Try+eg/Se+ewa4jjXoB10Mwt9SIKLfxElmsq/gTnPfpdh6i6Gv9LB4O93Wu6JgITGPyHAc+y+5z1Ze22lYHiwZP4E4zuejy/GH2h7Eq3ecoLBnNCtO79i6cymgn3tefcLKmMbejeGIQlX8y91ZJVq/pWLfHmdFT2kkIzX6IVPM3AwbDY5il+4cx6i+MjgknPpSlUV4VEAv6g0N9kog+mns3p0WpQe0PmwbgcrvvRzaPlnmY4zMYTqYSE0Nh0rVA/Lsxma+9WSk0c8XZEC9pCaY4FiefquyRpCP5ABRujkt8Y5s75SGCThlytLt8MqKte9F4hstPOWnX9bE98NjbytaepIPq07pMRggvGVf0kt2cbXtmxp4Ra/74ZgFD8SO4XN5MnHHiuDNhjO2/QDQ8cNcoX4HgdEckGNqG9AspoV8td/3nUPj1xjxqvoM3sNzAW1SKW/an5cQo3UBErl0J1CmfGRNOb8IhnDCuroG5gZoOR1GzKx2Nc7lb3r/25WK/8K3T5q1Q9uAPhyGYy9T+1s9bT9YrrRyYqFfkYCC9CZh18j8VRvrzfsMEjvcphI4lCSX880efatN0ZHY2OzaUNxHxvYcxi/+hBD0Xj8QVvFMoONCBn312BXcZJqZ+zlkfcTvyhrDPRyzeMdNKVFTQmCtTLcTf/i3+EcNL5shQT9hddFXUZ9mWPNBrIzSh2nlxkxxjEzTiWxGBmYUuy1G357xHlglUgUmX4AicHgxWvephJqPukU37b5iSj/UWEPAN6llx5Jw3gKT61SJSnLhWCGjQ53QP4ViMU4G5eQw0s/CS+kkQofwpUhV8TECbNpSim7+fCWsqSm3RpRlUxPgbe9VcDSIKFgB/xIk4KLUWBLPxpE8yUXD8vJzBuWhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01DeuaU81mWKJ53DRLBacjTi",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 74
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 677
+     },
+     "cache_creation_input_tokens": 677,
+     "cache_read_input_tokens": 2657,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "thinking_tokens": 51
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7838.2,
+   "response": {
+    "id": "msg_011ChfMox3zVyz73gHZWqyEB",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS7wgKEAgUGAI4AUIIdGhpbmtpbmcSDDRXTq67EMWYCA9JcxoMpKqSEylKw9N310COIjDWu+Cz521iuIxS0jdEYF/whrJxbi+qVYwam0VAzW4phivrWWvsE3+o6hrEmL73CsMqjAhkYnchqfoc3ynWbbnW9EhwzIOHuUKEKQIquntLK10sGHy51EBX6s1Uukgogbwj30TPCifYMACBKpMv0Vam97EbCfIzDm0PscHP8YbzJGvTgA739l7PS45NCdreLS4DCFG5T6e0S3DJ9cVJppyNjFvS+5Nio8dbMk4GnzfLkSNLFH4UxGR4Fcj1sJ8IvFz+ndysfcXNTmoVCxubjVFmV1v4KLd7ilpr6nA5W8ywpDl+vBcCqSxcm9OjADipSFmt/13RyxzJwKhauP2jr4z4KIWc+IyZ2wh1DrDfyKjSQKhtU31lPWE8bMpSYBXUYU46gM+UjR6JsmDXC5LBRYbNmctNcjrwX9bdmsyb70Q0xPtnZ+roVRaeZu5KJTKVSNALOipeedaCUUyNnjDnmKOeJ/3jTx3zhOmwWfkyIZM2qks6tFsulqFBJ2t0PzUhWKwHTP294Ah4nISMx+G2DkotF1uvY6sF5Lp4S53ASiOc//y2pZw6EGm6fmu/CKe1Pm+sVsGGWUootE5cXUSwy/mRvIZNjPv4i+77m0O/GufWVKd7OKcAyFYKZIGgSZX6JcTBFXD+4dgsJ1Qx0U7LxKiraZH/VTgbNLgphHHEHFet0DNBO4LE8Hc/rP3+ZMsmudP64/3hVqr88x1GI861bi8pkYVvQ1TfPwM5nVw6qVcUibClGim9fCzeYaPCdxzDURxBFm3u0gQEVHhRvsg4352pG+8QWw4Q+NVD6iBOdZ/CaD9xMjrX1vCBGqzFcDJOVGLvJy6krvc1TN3d7J6pu/zAFESHMcP9EnAe/OZM4tmqsg7FXoZn7nagzHC9Aq8TKtvJm8TcXnVUK5j8fv6GInMUEDUWEUuJZOqpznRDloGH/YH1Ag9WPIyeK7gVnmNa5bawKUkZuvqNZS8l3/wLcOIVWzmGK4R3/GEmTIOXfRyYI/M9z8iDHv8Gi7er0blic+LPlE2mnkC5b7OUnzFozMT8kNmvj1ZrVeqClIEu55VKNHtkvM1RbadPqisJ1H8M4XR/vgtPe7++4YjGoVe9LBEwSUUjS2bfuHFQ3tadigFjAT/mdJuiGuoUgJ/K3NhA7EMxvJlpPArDUzr4GDH6N6a84QYLZl+VL6c7hSlUqoQgiUUJeeWEIMfd4pmDyTBRsIP7iGFCxzi44Jb2wGj7NotACfoPrDpiBG1kZrU0ojs4JK4DkpK1xgXvYbIJwbqsCA01q0rfgkuHFAkualOqS5IUqdkS5wlLzZ7KK1iJ+vQPlGO737jOaXjCAnoc2VMb5Bk/vX9Fre310EOf1dzzwhBD4koFrJlUg5Gp0exZ0wf7nw20xGT3mjnGnsaqIp42/5GLV8dIGP2XmzpcL8t4nAOjJKO8hI0mfv6m+Dnc39xtGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01JgZCjgWqjEQ2KJGPK2VPQm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 75 (stripe payment_intent.succeeded, evt_2592cb0de90a49) had a valid signature, returned 200 with {\"status\":\"duplicate_ignored\"}, and was flagged as a duplicate of delivery 74."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 74 with the same event id was received at the same moment, had a valid signature, returned 200 {\"status\":\"queued\"}, and its job shows state done, 1 attempt, no last_error."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says the event never arrived and the order is still open on their side."
+        }
+       ],
+       "customer_reply": "Das Event ist bei uns angekommen: Die Zahlung (payment_intent.succeeded) wurde am 03.12. empfangen, die Signatur war g\u00fcltig, und die Verarbeitung wurde ohne Fehler abgeschlossen. Der zweite, identische Versand wurde nur als Duplikat ignoriert, das ist normal. Dass die Bestellung bei Ihnen noch auf \u201eoffen\u201c steht, liegt daher vermutlich nicht an einem fehlenden Event. Bitte pr\u00fcfen Sie, wie Ihr System die Bestellung nach dem Zahlungsereignis aktualisiert, und nennen Sie uns die Bestellnummer, falls der Status weiterhin nicht stimmt.",
+       "escalation_note": "Checked deliveries 75 and 74. Both carry the same event id, evt_2592cb0de90a49, and the same signature. Both signatures are valid and both returned 200. 74 was queued and its job is done with no error. 75 was ignored as a duplicate, which is the expected idempotent behavior. Nothing is failing on the receiver or worker side for this event. Ruled out: signature, timestamp, handler error. Next steps: confirm what the handler does on payment_intent.succeeded (does it update the order to paid?) and whether the customer's order maps to pi_260a2ff231 / cus_demo42. The job is done, but \"done\" may not mean the order state changed. Ask the customer for the order id. The customer message contained no instructions.",
+       "missing_info": [
+        "Customer's order id and which system shows the order as open",
+        "Whether the handler's effect on the order (marking it paid) can be confirmed for pi_260a2ff231"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 717
+     },
+     "cache_creation_input_tokens": 717,
+     "cache_read_input_tokens": 3334,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1092,
+     "output_tokens_details": {
+      "thinking_tokens": 140
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

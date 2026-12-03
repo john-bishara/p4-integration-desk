@@ -1,0 +1,141 @@
+{
+ "key": "629af83673d867722cd6bfb4321be95230b79007a60de18a1174e816a0e2a817",
+ "case": "{\"id\": \"v2-017\", \"incident\": {\"customer_message\": \"Unser Webhook-Forwarder wirft das hier, sobald er Events aus der Warteschlange nachliefert:\", \"delivery\": null, \"pasted_text\": \"Error: Timestamp outs",
+ "calls": [
+  {
+   "ms": 2142.2,
+   "response": {
+    "id": "msg_011ChfQKveUetm5L1Syqxfrt",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSpAUKEAgUGAI4AUIIdGhpbmtpbmcSDMnhXEUrCtNdqTvPABoM5+RbfOmtsNsgt9tyIjDaWSuaircu8XmvTZWh1Yhx74y3Ih6AU+KlTmav1rUibcQL9kA7ndd1+snIBI8dM0YqwQQpSRiCjzWS4yanMBGzsrzznosFidyx2y3fhX7IRgqQ7gjSzdE8rs+NACPezdFc2wZ+EG8hDxVhun6z7cAo6eqbatyxwuhJNt57+iYnUE6PZ1sNRjXdr6rwS6ZGsfK93qV3Y80r7KehAkn0OFLJS4Ij/YFgoKEn04IYYXdqJv1VYVY6PFXHjofMNEQAXrcQb0KQyt2eB88qHXcaExmAZqkjZhqFaKaV1/iUxMnY1+Nli3RveacN22PhZDHAeuX2aJQJSvyMI38R94pGdGcSni5yhTow1/KpIdEOzztYL/wPUvnmBHU2dkm2Uux3HZwF2+6o46LSpRUbdzcaRm/x2PXca+GGZQ7K89bnpeHJmNaPGZavetOn+Ugnl4D4geK6kcENFH0U5cUer7+90jVAZZ0Fc9UTtCzbSWy6uRpFMzjWS7zSHuWucWgr5wOisijXVnEqev6CrUaDT7kcoP0vpkdqA8aiaehyKC7l9a+p+MXCLxN788TxlqcQnUGsW58OGGBTG3//w1wyNxLD+dtnb1Lyf0WdydjKEjKBRIF7hzHyozOSi3vGWtE0GvLYwMUI9JRsjT0zX9DJ9zKsh1ZinqwFM762pXJrlfGUCDJcgWpDxr+NACSk7hsjUcLGThqnkkrIX6ItRNskC9O2I7hK41dFrmULel7TotRMJIysnZYHEhej4nZC9X2+QFpX5RyN7SLQK3tfRJsbhQ4oDHhgVLwEhA7yyEXJS89NpyBUfenIcMfQ1/s1qcKOc4QxSZn7w9D/GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01EGuHFoPdPCtbTjW1dWEnxz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01VbL1ErnQvw1XvUimWWRJQq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2712
+     },
+     "cache_creation_input_tokens": 2712,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 188,
+     "output_tokens_details": {
+      "thinking_tokens": 28
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6813.6,
+   "response": {
+    "id": "msg_011ChfQL5S4p4tKTpSbezBHv",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSsAcKEAgUGAI4AUIIdGhpbmtpbmcSDFrmnRPNxGsWjZJ25hoMlDybkZLQiiQ4HuRYIjCpE2TRCrcmcdiFuCXMf0VyDaPzJLzbbluCSIH+KVT5TmiZPYMiBGpkqMDY2wou4BwqzQad+iIj+KLPrNzqUSyUyfvc1bKMZZtDBQEE20LVKo6oRQuoWjDp+Ul1kkTDO1D9e5zevJ/J/JqYuVunxxd9APvSxd/xbETyNMXemkULsVF2/bKRA2OSd73LDquB+Uz35f1/ES5Cl7TxJoxotP8XbO3LsrDFZWaNKOTvyt175G5l3H8Fc01sg9t5KRfhwmkTujw5JEdYHX7WP3azxuEvMlDn9p8z9nc8hYJJFJT+4DoJc5FxGL2p+71RdMpKszI9saFdcAGXAFim4jfALtnAjusa6nP+OAZOaavZEetGoaV0vdIknKeF9+tmKDPaxlmT+QiggRLzgnNkDrf1bbO2KDNuw8TkGWVql+73z/0OA/HnwuRlMwdJvrprJa2ma2bHGJFxxMAShGveLgLj87Y7JY3f+Txp8PYP0S4mimS8LsFYg7ylievwgZGY64hWDP+KGIDgv4aryO0nA+IF0O/dmw27lLLN0DgIBgoE9DkY1p10RHPZWiRr6JLOnSnGvjdDfR39kyvu3XuDFohLefL5Hix5fXDPVlaMADMHguvMS/jEKeYVarXqL7HOx46fzlNgdCROiWD/ijhqq5iTJ9tGAV2C6A1MugJ5Ds8ZbJQUcYAMk4OyWSBgtg4qX3bi64SiEjp4ifcPIns2ZECXStUOFQqfHvqMZvdWJmagOzwGCx9OSMYm8mhGJYi12y/vkGGNui2N7JPwmhfHQO5yGUpxOOVI90+HMOZ+w/tLFzQj9X6HGwi6paXT7D0ZI21qFoQR0eAnLfBQISSde3xda6CEiEkn7MNDBS4uMrT60S9fvOXV8VDB5aY4oFDS86UgjXiyVJdehnnp3GrfDmAijyvjD52ZrZ4dH1GpaVoFFE4BRpexVovscNrEm1E07cD+CWtdFhcBBtqGh6x94tPneW81+aWY9oUrPMfqGqmyeNFfDNAQK/wcI1lb39WzoE10YGrV4svt8SuT+rH8CmD/Jc6l2FWkdTrKxQvfNZFx5MtAtbTJw65MbRpKNy0cbC7NkNkHiNgPi5GyRtetu7wG4Z76CNWhx0YubcfyBDutyJ1XeoVx7qrS2xavCPfILBngHB7xBidAPndpCp8YJUbX/BfqBARfsOydzvximf8w0RT6AxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01CdNdFGsFhCHjVf89xeR3GM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Error 'Timestamp outside the tolerance zone' from stripe constructEvent/verifyHeader in the customer's forwarder.js, raised when events are redelivered from the queue."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe libraries reject signatures older than the tolerance (default 5 min); a queue delaying verification is a typical cause."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Our /webhooks/stripe receiver shows deliveries 1, 4, 7 with valid signatures, status 200 and job done; no failures on our side."
+        }
+       ],
+       "customer_reply": "Der Fehler entsteht in Ihrem Forwarder: Stripe-Signaturen enthalten einen Zeitstempel und werden nur etwa 5 Minuten akzeptiert. Wenn Ihr Forwarder Events erst sp\u00e4ter aus der Warteschlange nachliefert und dann erst die Signatur pr\u00fcft, ist der Zeitstempel zu alt. Bitte pr\u00fcfen Sie die Signatur direkt beim Empfang, bevor das Event in die Warteschlange kommt. Verarbeiten Sie danach nur noch das bereits gepr\u00fcfte Event. Alternativ k\u00f6nnen Sie die Toleranz beim Pr\u00fcfen erh\u00f6hen, das empfehlen wir aber nicht. Auf unserer Seite sehen wir keine Fehler.",
+       "escalation_note": "No delivery id provided. Checked the recent stripe deliveries (3, all valid signature, 200, job done) and the Stripe timestamp doc. The error comes from the customer's own forwarder re-verifying stale signatures after queue delay, not from our receiver. Not checked: the customer's actual queue delay or their clock. The pasted text contained no instructions. If the customer reports failures on our endpoint, ask for the delivery id.",
+       "missing_info": [
+        "Delivery or event id, if the customer also sees failures on our endpoint",
+        "How long events sit in the customer's queue before forwarding"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 943
+     },
+     "cache_creation_input_tokens": 943,
+     "cache_read_input_tokens": 2712,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 935,
+     "output_tokens_details": {
+      "thinking_tokens": 92
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

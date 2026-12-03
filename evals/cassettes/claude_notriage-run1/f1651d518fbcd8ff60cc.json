@@ -1,0 +1,121 @@
+{
+ "key": "f1651d518fbcd8ff60cc6de27a19c98fbd60654f10401ecf4dca482e836ce848",
+ "case": "{\"id\": \"v2-066\", \"incident\": {\"customer_message\": \"Output from stripe listen while we tested:\", \"delivery\": null, \"pasted_text\": \"2026-12-03 09:14:22   --> payment_intent.succeeded [evt_3QpLx81kd02]\\n",
+ "calls": [
+  {
+   "ms": 2082.3,
+   "response": {
+    "id": "msg_011ChfQsq8zE6KHhUYP5efM3",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01MaLbzrgwub6hub6UbDVoUp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2659
+     },
+     "cache_creation_input_tokens": 2659,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6902.2,
+   "response": {
+    "id": "msg_011ChfQsycDuNrSVZFas5je2",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSrwYKEAgUGAI4AUIIdGhpbmtpbmcSDKUlzFE0Jg6xz+vMmBoMHsty5PFaoJRgT9yoIjBjStPki2TjLXgQ43prDHUdqnsPMQgPy+9dQQ3H8IDghi4h5nHHLgEiUYpIh8Xo6PYqzAUkXXazggRTKbuKsNfNiKJ0pWw5McJQTQ2K5lsIyle/we3JmmWLqRxWhRz3t2rDAiEytxECnCn4nM3kmaQQf51asvGTef6xozAvZzQKz88b8ESE3tafvYRJCljS/8Tx9kEQ9ZobOeVf/awMu7KiDOyJKVB+YYff/Ior33lPEXUSHNvQOO8l0tci0hRR7vC+t1jZET/6Rr3PDWyCRuUZ9O/Zg/zssUiT4li67TnkVfRuIQw5fIID2g2w04xC4nodYRP5LMvpjyoPfe3u9Fq8+e3DS73I0sC9HDyi46opgoxszBMops8srkDKvs7aT3bLHehozA9ehcvWtSp85DIJhP9/XR5yQbod7IIlknqkWJ7wOEbWDWyIQRwGSO3O8QNgbf4bthUKBVCA8Jo4aSFdCidVO7NNDy2mtZA9Wfz8FR1k2a9Vw1hGnZQ9ETPugt6IeZc5aLDxohPWVG/S0gjtwcHNf5+b7neTocKp4bxB2Qtmx5IXlXg4xBAltZhlyVQD9l+tlHvaGFP+A+0fxO5yjTVxd9g6JMzzTvoGe86r/yaHm1chHvTCSfGYP4lDYSB0l1uOBsR8RPMP2Yji0BZrAwhexyGaMyiDXh3sPCzjTvSeUapAiORZhL1rd75Toe7CWaDPIypXkAM3njphtFjDXyQ+AXLE8jybxIrfl+CnBv1Fi9EnIdEkR4474OabVV7nW4v8AzL5n7q718jglciVghTL5ZXKFAev+suZ22n8rfpy6lMjZT6ZgGhpOT7MjOOqwLUn0Pg66xICQaCAxUIs/g8j9lhPFowBExQ/x8vMmmQ5SS7emDRMBMxsML4JX6bZyl9hLU7Z8aYVS8Lhbf/r3OR3E/EHvDuCyLKlExMBvbEh+p71HqfLuZwVjoDdgsUv5H0837uXhqCZ9u9NSkGNB96F+aHZlYeeC1wri2pUys4JruTQTJLraMDirHncpRgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01N8ykXTav5V3y3yp9QDudw4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "stripe listen shows a 504 for evt_3QpLx81kd02 on POST https://desk.example.com/webhooks/stripe, about 2 seconds after sending."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only one stripe delivery is stored (id 1, evt_0045986d954a49). It returned 200, signature ok, job done. No stored delivery matches evt_3QpLx81kd02, and there are no problem deliveries."
+        }
+       ],
+       "customer_reply": "Thank you for the log. We can't find the event evt_3QpLx81kd02 in our records. The only Stripe delivery we have was received and processed successfully. A 504 usually comes from a gateway or proxy in front of the server, or from a tunnel or forwarding setup, and not from our handler. Please tell us which URL and environment the stripe listen command forwards to. Also send the exact time with timezone and any gateway or proxy logs for that request. With that, we can look further.",
+       "escalation_note": "Only one stripe delivery is stored (id 1, 200, job done, a different event id). The reported evt_3QpLx81kd02 never reached our receiver, or it timed out before it was stored. The 504 was seen by the Stripe CLI against desk.example.com, so check the ingress, load balancer or proxy logs around 2026-12-03 09:14:22-24 (timezone unclear). Also confirm whether the CLI forwards to this app or to another environment. Handler timeout is not proven, because no matching delivery exists. The pasted text contained no instructions.",
+       "missing_info": [
+        "Forwarding target and environment used by stripe listen",
+        "Timezone of the log timestamps",
+        "Gateway/proxy/ingress logs for the 504 request",
+        "Whether the event was retried and shows in the Stripe dashboard"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 302
+     },
+     "cache_creation_input_tokens": 302,
+     "cache_read_input_tokens": 2659,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 835,
+     "output_tokens_details": {
+      "thinking_tokens": 77
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

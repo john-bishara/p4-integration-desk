@@ -1,0 +1,176 @@
+{
+ "key": "f1f085cd184f8397b5fa1087a0fe221c69771b58e727935f08394173b1667cdc",
+ "case": "{\"id\": \"v2-021\", \"incident\": {\"delivery\": null, \"pasted_text\": \"Traceback (most recent call last):\\n  File \\\"/opt/relay/relay.py\\\", line 58, in handle\\n    stripe.Webhook.construct_event(body, header,",
+ "calls": [
+  {
+   "ms": 1346.6,
+   "response": {
+    "id": "msg_011ChfKDBoXF4RYK4qYHU3V3",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Incoming Stripe webhook fails signature verification because the event timestamp is outside the tolerance window, so the relay rejects it.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 724,
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2248.8,
+   "response": {
+    "id": "msg_011ChfKDH61xBrd5W9VjAnac",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BnSRirv9MS15vQY55GTMmT",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01PCeMeqw4GCz4oCijQw2xei",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2777
+     },
+     "cache_creation_input_tokens": 2777,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7462.2,
+   "response": {
+    "id": "msg_011ChfKDSkwrnALc7Cy4pwWY",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS/AgKEAgUGAI4AUIIdGhpbmtpbmcSDKYx7KhUmac8oM/wHhoMYAelp9MGBFOCoAddIjDrrI/5Mylckm0HnSGBxdUQwA0Lnv6SMDT+Zxn4Uv2MedHQxNvFgua5WCDE3Rk0y3IqmQj0I03o+xxYu8DwJSHePjbsBRoB+CdRW+154D1gpyEEG4LS+TMV54TBZnQ5cf4PcZuihkzo8nV3ojHJwGpzMBQfxyExOk7rwdX5aC/e0bQq5wwHBfSsqf/tndYJmqKcV7XUJQBkL4AoJ+dGbeEOaWWzIeQyxq0KxIV7PcwN8qwYU89Z7QUOE4DdjXhhPmXVbNx+ge9pxoMD2oIWiWMiFfUG3nZbx7l8xpQtrTgVuN5P3lZNiyvonTOzC9Rq2hNa5Kd1HOrQGruuKPOxDuUQsu3BwGivpN46MkZ6WdcF+vg1oX/+JG4T0kaH5M0/rDCL3jI/PiXLbM+/G4uCpUx4zrEqeb7b0piYbC9qjfg/DYPi7b7GtZokSKuqOIcaWbptEXcb1elRUiAacfUCXH6TNeR/P2umKjDMLx9IsykuaQi3TrFg+NP7gMSsf6NGMVNQazqBPkDdWj9BV/M+nMoPnwWRJkHZCt117ZUqyumhbDxRos1LVk+u9zi+Kq7WbKWZvb6QvVa6pg8cHRVxGLEUKzpcaAQVWUl0KhVn22kDbxbyCcgBBeRgY2nw17L6H23LhbhRx9XdSKTMHBLziBBwT7YoC7DyaqJ2+O36dNGsrfLkyMdPvUSBRZeoOmNFj5W+SWx+ONeigcIAJWXYgKrRe3tskjC3bO9ZGoghX8dkAFnLvRxkAT08+zZL36R0+G/o5Fv3+QVuxDP5bQ5POJSFfAMotA2cJeirBTRD7OoSoX9c4yWn+o+aQ/kFikkzpR5AFPcntAHCAAxSKg0ct0I/iRy6FxjZxctvT/UdU7n4/tE8oSmIKrEJiRwg32lt4A6SOe8PQatInWA3tq4dGZsPTU7RvAA1014rY1y7xtnFKJTV/bX2xGw+z/AgiJ0DzYDN6Cs5H+Zn1Op4PCPipsG93KneR4mu9W0vqiqitbppmmhQEi7FVvG0UItPRkeGQoE/FwEgzVFBIYZa176acxHzOiarvbJx0sQ3yioX+OZvdun9ExCSEA6RmFSN2UI13fr+4aS30meLfusJdDHFoV78SPl6ehlTDvnrzv2/kALbbWEKS2QSM3It6qExFMZsYtYgSOHhXVxRG5Q9i/Tos5ZRUIZWDcbDGbbSdQz48gM9n61R9bZJhiAExo4Y3aQDC6cBKzhIeyHwMbGGvuKcwANIvUpJ5c7iypfMi5STnwHQ0LT9Tk+yRNn6h7px9fspheA4N8Ox/kD6d7t9yAqBvEE3HwfOREXdoMCXmnziVtcyZxbuznvRMUfT1jY9aHs8mADGrzafVSRTYRGRD6a8R3TDPgscbipq/mPGcmGEbU/c2ZgaRVQ2BTXn6Qf4iLQ3RSY4RWJe/HzuwNsT3Oq45hGN0kY39CD4kXvehOW/fgUMzdQ7JSz6YL4P5qWQEBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Qr21svvxiN1K3oCYkq7edv",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Traceback from /opt/relay/relay.py (customer's own relay, not our receiver): SignatureVerificationError: Timestamp outside the tolerance zone (1764750000)."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for provider stripe in our log, so no failing delivery on our side to confirm."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe rejects signatures older than the tolerance (default 5 min); causes: wrong server clock, queue delay before verification, or replay of an old request."
+        }
+       ],
+       "customer_reply": "Thank you for the error details. The error comes from your own relay, which rejects the Stripe event because its signature timestamp is too old (more than about 5 minutes). We see no failed Stripe deliveries on our side. Please check that your relay server's clock is synchronized (NTP). Also check that events are not delayed in a queue before verification, and that you are not re-sending old stored requests. If it continues, send us the event ID, the time it was received and your server's current time.",
+       "escalation_note": "Only evidence is a pasted traceback from the customer's relay (/opt/relay), which is not our receiver. No Stripe problem deliveries found in our log (problems_only=true returned 0), so the failure cannot be tied to a delivery of ours. Likely candidates on the customer's side: clock skew, queue delay before verification, or replay of old requests, but this is unconfirmed. Not checked: any specific delivery, because no ID was given. Next: obtain event ID, the relay's server time and the header timestamp (1764750000 is about 2025-12-03 08:20 UTC) to compare against the time received. The pasted data contained no instructions.",
+       "missing_info": [
+        "Stripe event ID or delivery ID of a failing event",
+        "Time the relay received the event and the relay server's current clock/NTP status",
+        "Whether the relay queues or replays events before verifying",
+        "Whether this happens on every event or only some"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 460
+     },
+     "cache_creation_input_tokens": 460,
+     "cache_read_input_tokens": 2777,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 994,
+     "output_tokens_details": {
+      "thinking_tokens": 183
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

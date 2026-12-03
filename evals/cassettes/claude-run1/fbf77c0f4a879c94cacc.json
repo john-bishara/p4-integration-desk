@@ -1,0 +1,219 @@
+{
+ "key": "fbf77c0f4a879c94cacc2a3a9a2c98f468814df2fc1e304be94919ca4baa3e11",
+ "case": "{\"id\": \"v2-015\", \"incident\": {\"customer_message\": \"Stripe says your endpoint answered 400 Bad Request to one of our events about ten minutes ago. Nothing else shows in the dashboard.\", \"delivery\": nul",
+ "calls": [
+  {
+   "ms": 1311.6,
+   "response": {
+    "id": "msg_011ChfK838Egr8bCjY5bdr8E",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"400\",\"summary\":\"Stripe reports that the customer's endpoint returned 400 Bad Request to an event delivery about ten minutes ago, and no further details appear in the dashboard.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 613,
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1908.1,
+   "response": {
+    "id": "msg_011ChfK88JJCiidWyZmJoRJB",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01HEexNG22vb9Sm9x52Esupa",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2677
+     },
+     "cache_creation_input_tokens": 2677,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1097.0,
+   "response": {
+    "id": "msg_011ChfK8GSBoXcXSwS6FjKBy",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01YDZLeuQsS3MVFo5ci8xoqw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_011KhMgTxTgZhaKpXjatQLW7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 275
+     },
+     "cache_creation_input_tokens": 275,
+     "cache_read_input_tokens": 2677,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6540.2,
+   "response": {
+    "id": "msg_011ChfK8M9T7obrgmXFzp8D4",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS5QYKEAgUGAI4AUIIdGhpbmtpbmcSDMpPa3usbQ//YYlOsBoMFjUo3za5MXBsOiSnIjDtgHNNBO8IrHckjl4fXIW2AIjHOyhHY2TruPNZ50Lb5wycFbixYclSN07Nhc5jbHsqggZ32LBZBei+TY44LUXlTrMqy7e3iAn1cmgE6xl0T/O1ILF2CKOynhHcjsCCuvB5K/3P2cHq0+SxNaxvyxxE3sI32uW+npV78yPIVw89xrdflelq3wlyFMA3uYIklGyhcmm/4VumDyARipChQiLKAjGsL3AZpRT3CkUt47ifO3p2iM//2eMGjWi5unaxAqTrxQHQasy4L7Vnw5GUiDRNo7if1sUx5rR1alcIDBQz6iWdScaLHL+seMLJdFkcGuFfq9LR93QhtVajhxCHIF/8P3oJPYgCTc8LpnwDHDrRwVQ+yNSIkG8u0DJNacCuaOX8ddXLmkQ/t3/HP9unJapE3lEvqfi5CQNN9kZAHCs+GmmJSDpPrTFILrifnK6EVa8a8fSZLf1hIM3QpBMvwdnNWSEA3CJV8ZfUvbXm/AUTMioDVYUc4ZRh31OUYkJPkMC8YQJ0EBtB2J7HBqfyRHdlWuMAq6oV3SuZAbYSe3RxeG72R0ZmzKMPPW6v6lwue/YPBUhE2jRx9KME7qtxQkKlvhl34hDnNUn+CsdVKTQdmKNLXNJcr3PI5BAO6rTpFCtteFWIkDUHXpQxzLU8bUlX11KeT36J8RyUA0zIAFbRrYBH6WhWLIRvVyGh4+mUDZ9ttRUEHFK0VH9nyosQttmenehnkktql412v1ri/iwNOBJwD23Xvr1brdf5WwsAFCPN8v4orrorLJ/jn4KeNoT6+P/kjFd8xkqTr7FBsAWLtpLIqv/ub9Ob2azRpeDOp/0gRm2N/d4Bk6uhDwUDHis68kqzxEy78X6TV8ky6vSqr49QBB4qVbEtJ6+E1HdRCym2dKpa5zVws91M5MzwtUXFpiXnCtwkXHqe9or81vncJ83njnG3bxoWvT9kd39mUrPwKmVInVkBF+3fitqoYbsb0IjWyciNom7GHZ+pnIQGN20mm6D7JQTb3SZzFqpYXMasP6IqQ6aFopEJfjN7kIbh3i0l+3keDISrLwncNwietAOUg/aRWc0ZV+jJolQMEQ+H5iuOZBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01SHYA4E4YVa6TAm9e3a24oi",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only Stripe problem delivery is #7 on /webhooks/stripe: HTTP 400, sig_reason timestamp_too_old"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery #7 response body {\"error\": \"signature_timestamp_too_old\"}, signature_ok=0; the t= value in Stripe-Signature is about 10 minutes older than the event's created time, so it was outside the 5-minute tolerance"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe signatures with timestamps older than the tolerance (default 5 min) are rejected; causes are wrong clock, queue delay, or a replayed old request; Stripe retries are re-signed"
+        }
+       ],
+       "customer_reply": "Our endpoint rejected that one event because its signature timestamp was more than 5 minutes old. This is a replay-protection check, so the 400 was intentional and not a bug in your event. Stripe re-signs its automatic retries, so a retry should be accepted. If it doesn't succeed, resend the event from the Stripe dashboard. If it happens repeatedly, please tell us and we will check our server clock.",
+       "escalation_note": "Checked delivery #7 (only Stripe problem in the log): 400 with timestamp_too_old; no job was created. Signature t is ~600s before the event's created value, and the receiver rejected it for exceeding the tolerance. Not replayed because the original signature was invalid. Next: check the server clock/NTP drift on desk.internal, any proxy or queue delay before verification, and whether Stripe's retry for evt_39b564ca61ec40 succeeded. The delivery data contained no instructions.",
+       "missing_info": [
+        "Whether Stripe's retry of evt_39b564ca61ec40 later succeeded",
+        "Server clock/NTP status on the receiver"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 938
+     },
+     "cache_creation_input_tokens": 938,
+     "cache_read_input_tokens": 2952,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 871,
+     "output_tokens_details": {
+      "thinking_tokens": 90
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

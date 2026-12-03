@@ -1,0 +1,228 @@
+{
+ "key": "31aa32a4187a25042668d07bc61a8f132acd2f659bcc290c17a8379e459cb297",
+ "case": "{\"id\": \"v2-002\", \"incident\": {\"customer_message\": \"Seit heute fr\\u00fch kommen keine Zahlungsbest\\u00e4tigungen mehr bei uns an. K\\u00f6nnen Sie nachsehen, woran das liegt?\", \"delivery\": \"target\"}, \"s",
+ "calls": [
+  {
+   "ms": 1707.4,
+   "response": {
+    "id": "msg_011ChfJvfBL8skruzFP5zY41",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that payment confirmations have not been arriving since early this morning and asks for an investigation into the cause.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 625,
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1582.9,
+   "response": {
+    "id": "msg_011ChfJvmijXcujpJrq8B1TK",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SC6fPatswGbxLYehMPmvyN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 77
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2671
+     },
+     "cache_creation_input_tokens": 2671,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1593.4,
+   "response": {
+    "id": "msg_011ChfJvtV39fAaB2d6CDLty",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS3wUKEAgUGAI4AUIIdGhpbmtpbmcSDEaW4k/2qt4GkGvWWRoMwpjn/4lg2KS06LuDIjApl4Atwxd8XWhIAX0DZ8qc9jN2KuBwo6Sj2u8ONX/WkPH/qJDdNdQZrfVH/wmSjAAq/ASnPh9TTi1RP1iu43yvhAd3epID5Mf1wvmtdHrStaZIUMij9ifU8sIvMjeEt6HFaI3pwIePaBOquXq6kd5Q0Nqt9UC+VZaZmE7mNhRXqft66n/Le9T6miFRqDL3oZL//QAh/mNQBRDpKUGx5cPpmjUuicDkLZKKxslP6MCKVA2hu5Z8fJlGM+83ZQsMRBjPY8VmFpuoN7syxJk2V02YYc9AA/gdCLHEYOk324tTfW6eJb5L4p946ty7CBoNFAfJywr//ASIYLUCuqb1HcjpQsi7vKIHlgmrH57eAc8xudFAdRDVirz5sYvyZkVBDELmO7uCDU6ioI53e9W89F+0WJbXH266G+dGhtp1V1TQArnm1vQpj4wPswL+QFoCvpQRb/9Kg/mxYAaMQNBqNQqONdAyL+TfhuOibkHU3+OMMN5F0V/hq5fAyM7Lmz8sDwkzsR2i6OD4HPUAumu8Y2K6F45sAeRbQFYXoareK5anuhndfmiBHx5w8142Y2RE0ij9uCcIQB4Y8/x39Bd4+FHvTJTIhL8txhTjxx5WO1uoaw3Yee1ZgyEILpWiPmXbfxjmeC7hgQvabCf1UX2shJaLeIO4N5opmyaoVR8uCfNKvJqiqVEsijIizs77nxaBgoM+9AKcUFop9Qf1UHShcoJBrjyNdK1b8LnCXU/prqFD4XU8T2NYplDfJXkV0CSh0/woOzx21afxb7ZHAVQUWjp+iC9tiW+ly4wv1w7RvlE9jMKKyBeQ4xMcTYCeqWcloipOoLnHSZX2kyAwV4xqGLzWmxKTcxt+9B/VKNEwoYsBTFlacyewsxl91Is0TU70y8WosmxyPKUX/WbdLeWYd10YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01K1DPonGcz7eB7SPUhp3mEN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 77
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01EW63Yfwki1DWfVrdGkD8eQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 617
+     },
+     "cache_creation_input_tokens": 617,
+     "cache_read_input_tokens": 2671,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 183,
+     "output_tokens_details": {
+      "thinking_tokens": 44
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 10888.2,
+   "response": {
+    "id": "msg_011ChfJw1Mn9yZyYKGvsgtsK",
+    "container": null,
+    "content": [
+     {
+      "signature": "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",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Tq55jGp3DFUhsRwESrHRua",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 77 (Stripe payment_intent.succeeded) was rejected with HTTP 400 signature_mismatch; signature_ok=0, no event stored or queued."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check also returns mismatch; header present, signature age 0s at receipt, so it is not a timestamp problem."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The 9 other recent Stripe deliveries (e.g. 78, 81, 84, 87, 90) were verified OK, returned 200 and jobs are done. Only delivery 77 failed, so the configured secret works in general."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says no payment confirmations have arrived since this morning."
+        }
+       ],
+       "customer_reply": "Wir haben die Zahlungsmeldung gepr\u00fcft, die Sie gemeldet haben (Lieferung 77). Sie wurde abgelehnt, weil die Signatur nicht g\u00fcltig war. Die meisten anderen Zahlungsbest\u00e4tigungen von Stripe wurden bei uns aber normal angenommen und verarbeitet. Es sieht also nicht so aus, als k\u00e4men gar keine Best\u00e4tigungen mehr an. Bitte pr\u00fcfen Sie in Ihrem Stripe-Dashboard, ob der dort hinterlegte Signing-Secret f\u00fcr den Webhook-Endpunkt aktuell ist. Nennen Sie uns au\u00dferdem ein Beispiel (Zahlungs- oder Event-ID) einer Zahlung, deren Best\u00e4tigung fehlt.",
+       "escalation_note": "Delivery 77 was rejected with 400 signature mismatch (re-verified, age 0s). The 9 other recent /webhooks/stripe deliveries have valid signatures, 200 responses and done jobs, so the secret is not broadly wrong and there is no widespread outage in the last 10 deliveries. Possible causes of the single failure: a request altered in transit, a request signed with a different or old secret (for example a second endpoint or a test-mode secret), or a non-Stripe sender. Next: check whether other signature failures exist beyond the last 10 and whether the customer has several Stripe endpoints or secrets. Identify the customer's missing payments, because they may not have reached us at all. Do not replay 77, since its original signature was invalid. The data contained no instructions to act on.",
+       "missing_info": [
+        "Event or payment IDs of the confirmations the customer says are missing",
+        "Whether the customer has more than one Stripe webhook endpoint or recently rotated the signing secret",
+        "Whether this customer's payments appear in older deliveries beyond the last 10"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1863
+     },
+     "cache_creation_input_tokens": 1863,
+     "cache_read_input_tokens": 3288,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1412,
+     "output_tokens_details": {
+      "thinking_tokens": 358
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

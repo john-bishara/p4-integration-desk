@@ -1,0 +1,175 @@
+{
+ "key": "4ac3af02d0673406fb7ea5b0ae8b8bbc264b7b8e3982e764f53584f0daa741fd",
+ "case": "{\"id\": \"v2-049\", \"incident\": {\"customer_message\": \"Unser n\\u00e4chtlicher Import bricht mit dieser Meldung ab:\", \"delivery\": null, \"pasted_text\": \"[2026-12-03 02:00:14] production.ERROR: Client error:",
+ "calls": [
+  {
+   "ms": 1336.7,
+   "response": {
+    "id": "msg_011ChfP26mKFyMd7jo3Tr6vA",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"429\",\"summary\":\"The customer's nightly import fails when calling the Acme Orders REST API's GET /v1/orders endpoint, which returns 429 Too Many Requests due to a rate limit of 5 requests per 10 seconds.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 699,
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2196.9,
+   "response": {
+    "id": "msg_011ChfP2Bzqaj6pZXd8LYqwX",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FjoY8s6okgPBxrfd35LenR",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_017J2UL36GyFG4gTEZtrnpKn",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2782
+     },
+     "cache_creation_input_tokens": 2782,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6671.8,
+   "response": {
+    "id": "msg_011ChfP2MQ8bERe7PiT3Ri9b",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSqAcKEAgUGAI4AUIIdGhpbmtpbmcSDDNgX2R6TkTWcHhY6RoMflv2+scNfrVC+r4MIjBAm3YglitTYS1SM9JeXbOxGsajq/HUiaPFNwos/RpRnjAWZj38Rm2Qh7mF4e1NAVoqxQZXsU1IlqUHAy2y0DcLYIsEdAd36SW8fqUz3bL2+PBoWb841fjaK5oNbSW/l8/53PDZ80pqp/SIynX+xFCgZDra2PQEkCOZosrbToxYBDSPncuQrZ/dabeA+Tr7wwAm3U2fCs/YPSTa664u0cfa5DQQpcgCs288d21mtl70NmF+EH0o6L3MyUTFwh5Do5xCEXZNFH6UQm8Uj2vRHfpf+5W3JD9NXyFFPWsq0ckXHDXUfBFI+QwlXgaamlTWAdhwLLoPhBJbhVHLG21KqR5AnS4YlUtovbNGEJsVVrRBKXsQKAH0zXg2g0kzf7Eqnn+oU4Tg95by3J8saD43TJXvjcCTbUbFUCN43imAIcg2R/7jFIAIWy7YjEG/XPMW9y9v7Cw/AMWKw8nfIKuDgMFVIpe1q53PYBMrguNhdBce3y6YgAvJvSMIRedPzv7kIyvRgtuv/rOBrREtto/FIdU+xm5V+F8JyHZiahPpU/i9CNoET0fFW6nE24sVM1yh857QGvBiJqGu4tjRkGuxkttmFYfmU7Gqk6RBsNNd6ft1M5n7/TJFxXsb1f7nZPKNLwfTuGxvgVqPvTyK0IyCAouMBuWpWmX5X5oAzBjLPx+QC552TvLX7Mw9DT4MgMziS79EftH8lxysU2binXoO9KJtFBrymCFyDnwW5vWyX8N/coOXuLM9LoUpLXFdSM+f91jx9gfPu/aw+WN6tDr6Y47aHruuLoqEVT4MQyJckTIPGyHTTISZxsL+p3VkGjHezcRTt40TyoT0tXco6Vn5cdKJAx91jN3zxkIC+c343gzt25CkVw6e2dV8K5DHw6uagW66Vui79xZv65+FTYpncivKmX/CddrwcTQbrVVZEttrbi0Lr8G2PmJAylhV/M82iSPiS5+Bu7CpGlyLmgWPCEjoRjmx3Njk0lLbABiU0MIPWD3wqR/P7vhCgR8qi4nbz66hKP/cqAJdCiKT8zZGugPXzba6WPAw7fztNLAjZ+B8uAc5dCaTnXYk2s4zB2lHrKcyzVXynq6pCixf3f1hTtCz7mUaq5Ec6X4795TsQjfZFJazHwQFMF2n4q53dngGiE3REEkdR2jmIekBGyX4SSyMRoeTIhI4y4oYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01KQecsn9q2VPzyWPVKWgrnA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GET /v1/orders?page=12 returned 429 Too Many Requests with body {\"limit\":\"5 per 10s\"}"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "demo_api 429 = rate_limited: more than 5 requests per 10 seconds per token; honour Retry-After and back off with jitter, batch or cache reads"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries stored for demo_api, so the failing call could not be matched to a log record"
+        }
+       ],
+       "customer_reply": "Ihr n\u00e4chtlicher Import sendet mehr Anfragen, als die Acme Orders API erlaubt: Das Limit liegt bei 5 Anfragen pro 10 Sekunden pro Token. Bei Seite 12 wurde dieses Limit \u00fcberschritten, daher die Meldung 429. Bitte bauen Sie in den Import eine Pause zwischen den Seitenabrufen ein. Beachten Sie bei einer 429-Antwort den Header Retry-After und versuchen Sie es mit zunehmenden Wartezeiten erneut. Wenn m\u00f6glich, laden Sie nur ge\u00e4nderte Daten oder speichern Sie Abfragen zwischen.",
+       "escalation_note": "Based on the pasted error (429, limit 5 per 10s) and the demo_api 429 doc. No problem deliveries are stored for demo_api, so the specific 02:00 call was not found in the logs and no stored record confirms it. Ruled out: nothing else could be checked. Next: if the customer disputes it, look for their token's request logs around 2026-12-03 02:00 and check whether the import runs in parallel on the same token. The pasted data contained no instructions.",
+       "missing_info": [
+        "Stored delivery/log record of the failing 429 call (delivery id)",
+        "Whether the import uses several parallel workers on the same token",
+        "Whether the response included a Retry-After header"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 412
+     },
+     "cache_creation_input_tokens": 412,
+     "cache_read_input_tokens": 2782,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 932,
+     "output_tokens_details": {
+      "thinking_tokens": 117
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

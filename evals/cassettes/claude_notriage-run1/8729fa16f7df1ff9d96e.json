@@ -1,0 +1,147 @@
+{
+ "key": "8729fa16f7df1ff9d96e8e361c217d53463a17f5f17843a47767c2f30e86699f",
+ "case": "{\"id\": \"v2-126\", \"incident\": {\"customer_message\": \"Our order service crashes. Is it your webhook?\", \"delivery\": null, \"pasted_text\": \"TypeError: Cannot read properties of undefined (reading 'items')\\n",
+ "calls": [
+  {
+   "ms": 3415.7,
+   "response": {
+    "id": "msg_011ChfRaUD35a1QbNnixu9We",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2QYKEAgUGAI4AUIIdGhpbmtpbmcSDLZy6Wgv7mPle0lAHRoMeyVASTVLM/4QuMNYIjArMJeJs/mwKQiivNi2+gprk9VGIO7P4Cy5fdAIK2lTCS8Wx3VKnhqlVo0sb+2uXUUq9gXf6abIq6CU1skqKetR0424i+lQQPLIGGHpehBUaJH/K0S7r8QhaMQABqzAKK3TJiMOnn8tjLPcCwSYwN5cl5EaAY8VXSNnLN1v0vSCL4HkBBdpwZvGmOhD/Iwwv+pxA81GdP5k8jAUvIor1Lm7PNN6hF99LMm4yr8VIIOSsID/bwOAtS99Lcwe5wF8N2/Po6W9I2JFWafEA9Za0eK6i924h+v/WTYNjBaSQVdonSr9y/xQs9OT9h5SIhzIyFd1asYqChWLeb/MDsIfQfvzhvp2KBcddMr0sBSg4yvimfUD4HhbATZIm38kvCO8Hnqi60Oia+HwcqNDXqYdZjFtzUIklNpI94ISblkuhLfsD0o9PMAK3+y3oy1HUijSiHFyROFDwEfML3ikxfIUYDagUCN53vfkLboIYR52TbNrNJE3S7QxjPdqDxXvq0bg2Hg09yPXmt7RE+RWvvlk/MYnLOhXdhWkdoqDNjsJ4yoH7sfrybW9Rl3UueQ0dFyDbrbbmLFNvVeotI4JSGg3aWAmIjtaZWW5OH6TrjvFNqpA9CS1hjK61rapeOhhYYGK9uq/2M/3NSN914b2q/d/K+17QMau4VjDXNdOFmTBClvwcL/vxLfOPP9sKr8FwbTOmMta9u8O/TFE3YTU6rrVss+1NNsCaJgsxrW+zX6hUn+dmu04z6Ot8B0XZHHyfwPJ88xfSO0gf3Y8EZHyD2xXhz/L/B6PXbrbRkgDpSiRkCpDfAhQmCo0ZSZyIc3QO8WDASBvKRP4XbXOVV3b9xEEjHKOSwWUCZaWU3XVR5a2ui0NObYwm2rU9d4ToMxwvkRr3zM7F+vbHB2yZyWJrRVW2skQ8A7QGuMl8NYrKHOIljVGXpKP1MJ5HTna+sC0oVQ333OPXbYII5cl8GiyeeR6DnwxNPQ5atkSShz3jmgoLm4aihMD9DAuu8Agzm/0L4rbnk7J7hG3jeZhIF/Am/K6ekDeg/+MIhq5j12nR1pOjED4swSnotulh+4GTxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01PUsV5xGqpDB9vKu2gwTcUh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01VdDNYAutw2ag6Fo3RbtCbn",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_012DcovwUdwsV1rvBjaeApWP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2644
+     },
+     "cache_creation_input_tokens": 2644,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 335,
+     "output_tokens_details": {
+      "thinking_tokens": 95
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5430.6,
+   "response": {
+    "id": "msg_011ChfRai5TctmQAveZY9j6f",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01GauoWkKugDhYsw4fr411vh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries (no HTTP >=400, failed jobs or duplicates) for stripe, github or demo_api."
+        },
+        {
+         "tool": "pasted_text",
+         "fact": "TypeError reading 'items' of undefined at buildInvoice (/app/src/invoice.js:41) is in the customer's own code; it does not name a webhook, delivery or provider."
+        }
+       ],
+       "customer_reply": "Thank you for the report. We checked recent deliveries for our Stripe, GitHub and Orders API integrations and found no failures. The error you pasted comes from your own code (buildInvoice), where an object that should contain 'items' is missing. To tell whether a webhook is involved, please send the delivery ID or the event ID and time of the event that triggered the crash, and the provider. Please also include the payload your service received when it crashed.",
+       "escalation_note": "No delivery id was given. I checked problems_only lists for stripe, github and demo_api and all were empty, so nothing on our side correlates. The stack trace suggests the customer's buildInvoice received an object with no 'items' property (e.g. an unexpected payload shape or a missing order). It could be a payload schema change, but it is unverified. Next step: get a delivery id or event id and run compare_payload_schema on it, and check the customer's handling of that event type. Ruled out: signature, auth and HTTP errors in recent logs.",
+       "missing_info": [
+        "Delivery ID or event ID of the event that triggered the crash",
+        "Which provider/endpoint feeds the order service",
+        "Time of the crash",
+        "Payload the order service received"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 585
+     },
+     "cache_creation_input_tokens": 585,
+     "cache_read_input_tokens": 2644,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 678,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

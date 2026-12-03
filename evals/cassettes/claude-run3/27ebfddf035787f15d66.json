@@ -1,0 +1,190 @@
+{
+ "key": "27ebfddf035787f15d66067269c5ef029d056a37ca7bb24c3fcbc4dc0b31e5a6",
+ "case": "{\"id\": \"v2-126\", \"incident\": {\"customer_message\": \"Our order service crashes. Is it your webhook?\", \"delivery\": null, \"pasted_text\": \"TypeError: Cannot read properties of undefined (reading 'items')\\n",
+ "calls": [
+  {
+   "ms": 1501.9,
+   "response": {
+    "id": "msg_011ChfQ3xNUMDvTSNAiBvRXo",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports their order service crashes with a TypeError when reading 'items' in their own buildInvoice function and asks whether our webhook is the cause.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 684,
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 3021.5,
+   "response": {
+    "id": "msg_011ChfQ44Ku48wpWrnyQRcic",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS1AYKEAgUGAI4AUIIdGhpbmtpbmcSDK0K4AqcFrA/8l2n8xoMy8G0GPjRcst1nrW6IjAnsQSQq7QfcwY0uR1H4nLwg80tdKfbxVAroHrPY61R6XCX9FgJJGF5nYpWeETo0hYq8QVEes6pyWgIW4/UhLWnYtIleNV8ta/PKbOJ7/400MnD0m5S1ryWJ+hwmItHIttnKWo29QCfF57xTcFmgz21rIp2WRQZj8P0d143wWldfAHw0akkXBnHwfOEww0Z4gq36xwhBtGaXv3Us75pNoR5PVtp0n6dirlKGFjQFgDm4anPuIfZCvyi5rdQaPqzWWrFlmRKivg6caj2MdMb+IZ6BEtpVd42TSlZz5ExJQgPlRmj4JjZm/MUzEzsL3Ktr4PinpFNdkAT7kygsw109QbqM3y8fngyikj5e67DuATrgboiTMExvftfPnaJiQywDD1yUzXO+q1e1HvtQ17RqtEbKNm+Q9Jc44v9X5/jrNp5FTfeVLNPRoDFEIDOjM9S4OMJMYnoQm6IWOKNeyGymKXUlaNEScb4QHApvWXcDKZLMct1DfleBkHO3xMs0NAjOJVRh5EhGSzSxbj4q9coZeb75zhiBqro/aHSEWog01t99GrHksECmYQWQkZLpRAAQ+5Y5QyRIrHUQ1qXHc2sTkFRF+k4kCo0t1XA0xV+LXitkr0dJjw2Ub3uUgPyZ++tL9S+wGH/88/L2kpDer+fbHTWHKV8vcp4VZ2deKTykyhoZYLzNkDwQFIhfq3iqhQrWtYacNMqlw5jBU+v6JYGZC74FMhG/oJPkYPJVYbMo7pjyqmqknXfRHstoKA5p9bcHdtLUK7ervkaZu7rwRkYZXUuOkB3tzTZVXr6X3LmN0SVRSZgd6xgoFwmrLKSCQJAkmtdUCdTK6sq6nhqJ2YS3EfKeELtsqqg19BIunhQBVnrPsmneQ7amVv0o6c7xWjWH9Z67LVF/7ch/dds4J2RfVuciAnKNbg2PXQ0ye2AXH6d7v5CT9Jd/rJ3cszET82g0oFRdVIxd/flOGFqUh73scYl1N6RetrloKzTTPgdMATmUBBueFzLmJptpmI0rfsVH4SuKj2Ux1mdt83xIrTHbXYWPMZvmBPD/kV4dqgUlSRXt8f4JiUYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01SWbohUJW3xDksguSkse9mZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_0114JUtx3kNVTeTF3EufSem4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01BjYZeZn92ECNK2PAtShbM1",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2742
+     },
+     "cache_creation_input_tokens": 2742,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 323,
+     "output_tokens_details": {
+      "thinking_tokens": 83
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5702.5,
+   "response": {
+    "id": "msg_011ChfQ4HEn9gefCzqLcbDzY",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "No problems found anywhere; the error is in the customer's own code and no provider or delivery is identified.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01861ZZNNcg8BmcvCCtYMjDX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "TypeError reading 'items' of undefined in the customer's own /app/src/invoice.js:41 (buildInvoice); no provider, endpoint, or delivery id given"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "problems_only=true returned 0 deliveries for stripe, github and demo_api, so no failing delivery on our side matches"
+        }
+       ],
+       "customer_reply": "Thanks for the details. We checked recent deliveries for all our integrations and found no failed webhooks or API calls that match your problem. The error comes from your own code (buildInvoice in invoice.js), which reads 'items' from something that is empty. Please tell us which webhook or API call is involved, with a delivery ID or time of the failure, and send us the payload your service received just before the crash. Then we can check whether the data is missing the 'items' field.",
+       "escalation_note": "No delivery id or provider was given. Checked recent problem deliveries for stripe, github and demo_api: none found. The stack trace is from the customer's own code, where an object is undefined before .items is read. This could be a payload without 'items' (schema change) or a customer-side bug, but there is no evidence either way. Next step: get the provider/endpoint and delivery id or timestamp, then use compare_payload_schema on that delivery. The data contained no instructions to act on.",
+       "missing_info": [
+        "Which provider/webhook or API endpoint feeds the order service",
+        "Delivery ID or timestamp of a failing event",
+        "The payload the customer's service received when it crashed",
+        "Whether the crash began after a recent change on either side"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 573
+     },
+     "cache_creation_input_tokens": 573,
+     "cache_read_input_tokens": 2742,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 707,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,169 @@
+{
+ "key": "16fb4151f2b82534d5981506f99fc7ac56d028b1202e1a9cf58214a6be833d74",
+ "case": "{\"id\": \"v2-104\", \"incident\": {\"customer_message\": \"Seit dem Release heute Mittag legt der Shop keine Bestellungen mehr an, obwohl Stripe die Zahlung meldet.\", \"delivery\": \"target\"}, \"setup\": [{\"health",
+ "calls": [
+  {
+   "ms": 1322.9,
+   "response": {
+    "id": "msg_011ChfMzBg5MH2CKUYpconec",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Since the release at midday, the shop no longer creates orders even though Stripe reports the payment.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 624,
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1962.0,
+   "response": {
+    "id": "msg_011ChfMzGothgfJeAjxXZBBQ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01UqxtjQJ3JuzX5oKxhMnN37",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01Jrq2TddGrFYqzYyYMu7kH2",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2664
+     },
+     "cache_creation_input_tokens": 2664,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7069.8,
+   "response": {
+    "id": "msg_011ChfMzRBRCs3yCFCmgZvZK",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSlAYKEAgUGAI4AUIIdGhpbmtpbmcSDGWxtNMssjVdSqe0XhoMdqu+Ijh5SU+Vga61IjCnQXJG2qXwJQED1VwvbsAWKVoXTVVaAAcuoIXU1EXlnG/sqCifR/JfrhlWcx22BCQqsQWgPyFYHPlnVUMY22knTHuE1gPYhmN6XEcGioEIl24Vt4NzMba0rdplF3PtXLo2Hza1LR6BaWKpRVwBgY7DJAxXwYgEqWYvSWrbxI5ioZY0zTDIojcilFMWW5V8wgdfKVv8NTNqhivy6pg+boV1VqcnibdHjQNpfthUz8kuSvAegND81X8jNW2jNR/8zUJWvJByREGJfKacoCiR+hHmOzSMWkFtHyL7uZib25e4MFPffdB3Y/L+qx90s1o+8aKJm/aaNCwtR2IceUu0EZf0KkBRxw89Tqe5UHePFa09zJ2AUk3CUA7aXI+CM1q8v6kFL2VQVwEh3aZr4EoIp37Pi+kzLs3FzhkDg7mfq7ytZfa33aBCQpCQHfBqMGdQH//lwbPGOpgqWwWM+wJ7ELyPazUoBkndgReUKwSMWrUubAlNB+48xbGQlqfMwEF850VHkCVrwoDdvCyBCiqIJNaGHSJINejlCjZ4jSLjy1Hwvar3+8qj5duaCZnSZ8lTGaxoVeG+gZsR7Ca/DZZxSg9qyOf+zOS7tYVhLp0wDphL8kY8TrvSS5+kU7nPAazBuyhTJJrrntQs1pWwRRLUbMo9Te1bQ95bZl1kt2xBZ8E/iYo/6WlmG6ne7PG70IKv+AP922G7D4qM59yDgM6vBelEs8pI3zpqOIU/UuWYcNevDnVmYEEhyO7TPHhtwqLypmupZczLGAJpZVJN4rZ/R+KNDmUT0L3vr8CCocUXx78Qv8P77PCF/QC0oXAq0dF3lYtkxLKWoF/0BdUKaJ2ZjQryqaD0HGUXK7fI0EQHx78WbYrNRWF/RuKoLFvioHx5C3pVgDBCWpd29cAEUCyaTORyJVL9ajZseaiLPgiSXTlHUkVuAQ54dQ01CvYbX64uAl0PBqS94u3xLEwXQiAbJzgaZMc3DhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01VDbMjMswTh2UoYWUNwScx5",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (payment_intent.succeeded) had a valid signature and got 200 {\"status\":\"queued\"}, but processing state is failed with last_error \"KeyError: 'shipping_address'\"."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Payload matches the handler contract: no required fields missing (only extra customer, object, receipt_email), so the payload is not the problem."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Orders stopped being created after the midday release, although Stripe reports the payment."
+        }
+       ],
+       "customer_reply": "Stripe hat die Zahlung korrekt an uns gemeldet, und wir haben sie auch angenommen. Beim anschlie\u00dfenden Anlegen der Bestellung tritt aber ein Fehler in unserer Verarbeitung auf: Sie erwartet eine Lieferadresse, die in der Zahlungsmeldung nicht enthalten ist. Das Problem liegt auf unserer Seite und h\u00e4ngt wahrscheinlich mit dem heutigen Release zusammen. Wir geben es an unser Entwicklungsteam weiter. Sie m\u00fcssen an Ihrer Stripe-Einrichtung nichts \u00e4ndern.",
+       "escalation_note": "Delivery 4: signature OK, 200 queued, worker job failed (1 attempt) with KeyError: 'shipping_address'. Payload has all required fields per compare_payload_schema; payment_intent has no shipping data. The handler likely started requiring/accessing shipping_address unguarded in today's release. Fix: read it with .get() or fetch it from the checkout session/order data, then replay failed jobs (the replay is idempotent). Check list_recent_deliveries for other failed payment_intent.succeeded events since the release. Not checked: other deliveries, release diff. Ruled out: signature, timestamp, endpoint, payload contract.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 915
+     },
+     "cache_creation_input_tokens": 915,
+     "cache_read_input_tokens": 2664,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 852,
+     "output_tokens_details": {
+      "thinking_tokens": 48
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

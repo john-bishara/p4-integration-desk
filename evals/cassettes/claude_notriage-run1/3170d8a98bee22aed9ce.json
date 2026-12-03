@@ -1,0 +1,160 @@
+{
+ "key": "3170d8a98bee22aed9ced29464031e2c43d5454711215d7a80f40be87d2582e8",
+ "case": "{\"id\": \"v2-095\", \"incident\": {\"customer_message\": \"GitHub redelivered an issue event after a hiccup on our side and your desk answered with 'ignored'. Is the issue lost?\", \"delivery\": \"target\"}, \"setu",
+ "calls": [
+  {
+   "ms": 1817.8,
+   "response": {
+    "id": "msg_011ChfRChsx7b6YAZR61utTP",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012n5cU6Ed1vQ1R89oADazKi",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 5
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2577
+     },
+     "cache_creation_input_tokens": 2577,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1059.6,
+   "response": {
+    "id": "msg_011ChfRCqCjQ7NSacCV53pDY",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSywUKEAgUGAI4AUIIdGhpbmtpbmcSDJQ37jUJM7jEm7UudhoMmZp1iXR0dLqPT4fNIjBWgQ39eX852z2/njP0IxhflS/3DqTbK0zpokeTjOABvTdWt1eWEducOzk8PUCQH+cq6ARTNnmOUHkvJERDL10vEfyvyVsPsQgW1/RHFb7noyR/ZRljxVlNHbeyeqCAGRJc5wXW9QiJ9Q3CT1kvhb2piFv2m95nm5HhfYy+aLuTC9ntta63FFsYaS+xL6jKx36GXE08HowpfdIAn8Wa4BKEk7B5HP09qF7NYvGmtzi/ZbyPLz18/tN7hUTVN4Vz5RqRmF7sFvuOQ77YB6rtLl1NlsKIMefOOXrQZVxHzmctlU2sBveeub5f7/d6Glo1qZLld8JzccBuJhYbg7NBarSdk3qeQ/15mu+rCUcYVD8ktYMO4bfUIqr05GSs0oIHDr612IhdgOTGv5WzIWePc0oaPQr/o8qMjST2kxZgmfoZ6DnmZY/vI+duiw0fXjMWfx5fj8CKHv2+7wxkoE9ZrfUXGPVbwnrS8DVmaP2lS4tqpUGUMJhL1Ri0t6EmBm8k5iCHlG3WEfDSGKBskSwkZFUem336WuUOW7aF2GtAgHkRHVr1hrYjaSncZvxdFgcvO5APpKdrATrfJRXPDxXDVaF3nYWxWmuxHA0Vuyh4iGaIirIrzAz4u2vucdn5czEEcYdfcTLn2N6AvNU8v21p0ZTUMOa9/JjP6T1E9jMz5mg0I9nuJpfixelnk51CkvZDpWr4cPsEcykIctwpffYqE5ZUhOEfuhNTR3WACSfLc969Wsa9gfNkquEW6GHzyinvBS817Cths6sUhD8YCjgQAh9ebY7gAq7DcHfOv8Eer+0WKvOEqgxNRUSU7JtcEe5WowR844uUvq4jDvLsVhKBQKKGHiTm8GZL8qx9FzDaU4cXDzwI7dYczlTqqEgrGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01SrF6V8GRXg38zp3s3hgJ5R",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 616
+     },
+     "cache_creation_input_tokens": 616,
+     "cache_read_input_tokens": 2577,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "thinking_tokens": 39
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4111.9,
+   "response": {
+    "id": "msg_011ChfRCuibUXoQHpoHSWsPe",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SF1SxDZmPkjuu7apfQKryN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 5 returned 200 {\"status\":\"duplicate_ignored\"} with note 'duplicate'; same X-GitHub-Delivery id 5b1e8c2a-... as delivery 4, signature valid."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Original delivery 4 (same event id, issue #77 'Refund page 500s') was answered 'queued' and its processing state is done, attempts 1, no last_error."
+        }
+       ],
+       "customer_reply": "Nein, das Issue ist nicht verloren. Das Ereignis (Issue #77 \"Refund page 500s\") wurde bereits beim ersten Versand empfangen und erfolgreich verarbeitet. Die erneute Zustellung von GitHub trug dieselbe Ereignis-ID, deshalb wurde sie als Duplikat bewusst ignoriert, damit nichts doppelt angelegt wird. Sie m\u00fcssen nichts weiter tun.",
+       "escalation_note": "Delivery 5 is a redelivery of delivery 4 (identical event_id/X-GitHub-Delivery, valid signature). Delivery 4 was queued and processed successfully (done, 1 attempt, no error). Dedup worked as designed; no action needed. No replay was needed. Delivery data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 644
+     },
+     "cache_creation_input_tokens": 644,
+     "cache_read_input_tokens": 3193,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 613,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

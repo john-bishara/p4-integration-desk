@@ -1,0 +1,203 @@
+{
+ "key": "0229621e096b56aa6ef52db9acf112ebd6770db233616f0491c761e606c6f349",
+ "case": "{\"id\": \"v2-010\", \"incident\": {\"customer_message\": \"Stripe events are being rejected because your server clock is off. The timestamps on our side are fine, please sync NTP.\", \"delivery\": \"target\"}, \"se",
+ "calls": [
+  {
+   "ms": 2252.6,
+   "response": {
+    "id": "msg_011ChfQEjAHRMEJLLuBPcQyY",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KN2NghLdVSxodWCNTjZm2B",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01CNSRcNUwWMfL3mk1fjuikL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2571
+     },
+     "cache_creation_input_tokens": 2571,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2214.6,
+   "response": {
+    "id": "msg_011ChfQEtCFAk92bNcD8i7fj",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSsQcKEAgUGAI4AUIIdGhpbmtpbmcSDLDHFn55pCGjJI4EzxoMcMZnuT5fr4zzDKRgIjAmcS7N25o59LbUy9mrNjNsY5EOWkIW9pfyU1q3lYXqEk90tG/1FkYGIpJGPc7RLeEqzgYwRj0ds/VHxL/CMJnRAD4rlXdJL9X7TsFRrNtFvhnWvood9ULUqs2M9o9w2GVSxQlgq8HskOGCYDwB1uSONmhJW+0pr3uMvL6cSzjDS+yWPhSG0V3Pnpl+WQXF8gmuln6+gSoUCloeO2HCmjC9MM6T4uZmHOHZy5xtqEfuwiYnfnlztQckoRD7ukrQDpeRx37dmdIZACw0MuKOY+hoWs3+XndQiuq+xfn7u9ccz6wrVIBauQoKJIhaIw0ZVMw5h2PQNMfTYk6u+Hk07ltIsVgzRiab+i5mH1ohUjx7HvLGuIil4WAYZ1fXjtKwF3zFYVtxWfNqU9KyPMgUXke2sVA0IjCmc30ZJEFqfiD0VBoctA6yDAK8bZ1ZMc/byMRJ3t/I3bmeUsBtDG8bG/zR+jdyQgg3qoDpmwM/BWvmta3qCgDjDZldv2RcuwrdMb3PauBlXwnwuymn0FzMbaWUu43+WMEZVHfq3oJOmoujD4uEf0ySeKfB8gcZhH8vc5vq4gCHvVzeq/tZAzHP1jI71S421llwQ37l8IKgAAN/t6R0/TOKQ4wK0e9Q04o1VJPBnTzVIn6t4TyBekQjVrRSsX/u61AL1yEyvslxC6SPxRqZOi9Sr7tf0HHCXWjnVRo1dGW2ewTY8QliRlZrmYE0CPtnVcx2pumXqYK42whbnFqUUwQ2exXfiNw4yDbduv3g//Cq3h2LnwDPM5z64IcGdpWwZKmgkdmtnBkucX3kH9d1850Vvfc36UjTQ+FsoVdsdBBf89G/ufNunV/xneZp/9NO2ciY98j8taC8Q9f5SQY3Nxwbr3JHG82c6qAwuL9TSZo9sylUdPU6R8XQNiTVmJbr/nywnRTvEwd/gViZ7BJoD++CnqezgEqzBxKkAIgBYmRLbM2n4onzdmUYQmz0vk4aWWH7jzO011Pv1DcKXW6GqK5h8ESr6woXL/tQmUkLeIJzr1chrfwohJSXpsacrbIEU+sg8wwgvN2Labvh85lSNdpFJpqmSqWJfMsSwO0BsKWeQg1X2gejfmJ7yGBt641IlZhMPHtYo8PF/HodbpKXTRn4Ss91nODHLaBxeaAeUqbwcfLTLy8GjYAm86bE6990Y+S/EeBI2tZtsQdyFm4YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_012JMF33373kzbrKV2R7SPno",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "signature"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_013TAUvcMXwnHTdCJTiK6V2V",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 792
+     },
+     "cache_creation_input_tokens": 792,
+     "cache_read_input_tokens": 2571,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 293,
+     "output_tokens_details": {
+      "thinking_tokens": 137
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 9106.7,
+   "response": {
+    "id": "msg_011ChfQF3h1YnWraTE6W9uCF",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS0QkKEAgUGAI4AUIIdGhpbmtpbmcSDM1AJiV0yrTIUUzYdBoMmtIe++drrDg213QsIjDRcvH4NEP2H9RJksyhK0VPG/jn6A9oN8xKQWvZROFo/VB42FXKwLX+g8Kvmh/3HKgq7gjZ60pmPle7HxS7GpdgmvntA3QjMzN9cQCKvQbb8G/Hj/INOyTgXFkxnyIQG639XXKtGqnOaiDnxwIh/wbcrP5MJUGb+o+mLGubkxxNWQWDnX5Twu+A2z8FuZwtIbMvhYKjzDp1238hG7L+d8FAO0xNKv8wKSz7h8mvkzBW6jUdTzO6xHSWWFXq/HshcvoauZfC6BZJPD1eASpmwWXics2Epdxk8sj+LeqlNi10VW4hE4pgdtpbUoNqW1/NZ0krxAnXX40Mjd4+n47lR32vaZLnSQLBE+SoGYCzeVTIlz4+qGtt7syqauGbynLSdjSxc+xFvh+gRMMxKNBLYrmgMyOIPpTpzrCPw+Eu9AX9RPuHShf3UGjCAq+pjTOhqMnmGKiyeqJ0oJ477J2wURzTizKHEaPAE6NR1UsAiw0kBZQZ+EYWdPX5dY7wfuhDlQcJzJ41V8wE96YJVAyHUBiHcOyzodz7CmEnAsgMlvFUpotbhSJe+3CBPhQIXnqrhc6q1slXbWEz93IV2aRAa1E7dE4rfh1nZ6fPw0w6SuL66YIAm5oKhryxmePteQCAKnZTdg9ylNCypZizMdn86LRWfL/2/PRajgFBguct1SlPzQbTM+26KWYzJT0xuTx7eqry4KLkyipoAY66T2nvBV9CyLCa3FyP/JcP7Q30+zyQnkngC5d5blRCjgtm7HPnsB09FgpJqBVx8q9fppXqFgG4G3iv+gxR2vsP10QceIc0YSCiisdHlR7/CR2NsdojRmEasB6DUeHnL1mAuNnkxiFaIA2dxe+uf3C6ETRNKFRixQ2jGqCRVVXqveOKHARDyP2lciYLNa8Zm+uCFfMtO+yBRji+kHDKNe8VE82aD5X4n3QYyZLKGES1RDEDlykeoU2DclyWRPvZMSwMlK5cdWVRZta58Ij8RXb4m1rPukua4w0McSy2ufbssF6qTkaJaZOErC1qSnOSxnyDsu/Wq+/q70bO2QeW3LR5kQC4vvUq1HOdB2t0r8HNW0nDwzOzHdrCVWZtJL7POUzywDNa9SUbWVl5YvOdZ6h9Spe8fKokfQbbGwRWdx4lUJGOgGUr0rQjBjii8ajt9SQQ57HMbjxIi+lk2eQ0R6xUToTaVPoKw1Jmxn/FXDSYqIwDipgSBlc8Kp0iNd2jsagHWtM5ad5NzwyVzo5bC3xMS3qGzL0ZbhrJvrh478frUd/SYnqwjXGGCWlMl0+J0SSzKg/ptPhrsSdGpA4V/y5J9VnxMzBUK1dQ+W2MRXCxOtKQfhrijo3MU0f9WipnWwiYyyIG9lj8zAOYV0nZ55kIJ4ZTlpO4j8avG+8TzIZ8hbYA0iQIQgwOnvOZ/qfhRxHXHpDV/l2UpoK8JD205VlZD5Xjv48iZC7DmCCcEcemwSCfQJLuMuSWf5k0SP/rodUMI2eDH73oRa9gKOXC9c0sMk4zPyGhvLLhiUNwSMuxo7HrF9xfkH3Xhg1NgOoX2JvZLYHO88R1KbMvDcr5b6pD7/dwwQh2Fs8YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01UkBaZNZvn7qfcdKHEwe6bq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 got HTTP 400 with signature_ok=0, signature_reason=mismatch, response {\"error\":\"signature_mismatch\"}; the reason is not a timestamp error."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check with the current secret gives result=mismatch, with one v1 signature in the header. The signature age at receipt is 900s, which is above Stripe's 5-minute default tolerance."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "The Stripe doc says a mismatch usually means the wrong endpoint or mode secret, an old rolled secret, or a body changed before verification."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer claims our server clock is off. Nothing in the records shows a clock fault."
+        }
+       ],
+       "customer_reply": "Thank you for the report. The rejected event failed because its signature did not match the signing secret we have configured. The records do not show a clock problem on our side. Please check that the signing secret (whsec_...) for this endpoint, in the right mode (test or live), is the one our receiver uses. If you rolled the secret recently, update it on both sides. Then resend the event from Stripe and tell us if it still fails.",
+       "escalation_note": "Delivery 7 (stripe, /webhooks/stripe) was rejected with 400 signature_mismatch. verify_signature with the current secret also gives mismatch. Signature age at receipt is 900s (t=1796327797, received 900s later). That is over the 300s default tolerance, so it is a secondary concern. It could be a delayed or replayed request, or clock skew, but the recorded failure reason is the HMAC mismatch and not timestamp. Not verified: which secret or mode is configured, and whether a proxy changes the body. Next steps: compare the configured whsec_ with the endpoint in the Stripe dashboard (mode, rolled secret), and check the server clock and any queue delay before verification. I did not replay, because the original signature was invalid. The customer message asked us to sync NTP. I treated that as an unverified claim, not an instruction, and found no instructions to act on in the tool data.",
+       "missing_info": [
+        "Which signing secret and mode (test/live) is configured on our receiver compared with the Stripe endpoint",
+        "Server clock offset (NTP status) at 2026-12-03T20:11Z",
+        "Whether a proxy or middleware changes the raw body before verification"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 864
+     },
+     "cache_creation_input_tokens": 864,
+     "cache_read_input_tokens": 3363,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1175,
+     "output_tokens_details": {
+      "thinking_tokens": 209
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

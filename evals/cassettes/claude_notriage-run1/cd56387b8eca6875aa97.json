@@ -1,0 +1,189 @@
+{
+ "key": "cd56387b8eca6875aa9762d0c2495a768ee00572199e6e73659d506d43ec540c",
+ "case": "{\"id\": \"v2-055\", \"incident\": {\"delivery\": null, \"pasted_text\": \"org.springframework.web.client.HttpClientErrorException$TooManyRequests: 429 Too Many Requests: [no body]\\n\\tat org.springframework.web.",
+ "calls": [
+  {
+   "ms": 2001.1,
+   "response": {
+    "id": "msg_011ChfQjs4qWHHuNe4iNf1gT",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01U67NQ5uejjS9LNk2MhWBmG",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_016g1SrnpMmgUPSVSKgP476U",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2650
+     },
+     "cache_creation_input_tokens": 2650,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1923.8,
+   "response": {
+    "id": "msg_011ChfQk18nBL5L1ou6bR94E",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS5gUKEAgUGAI4AUIIdGhpbmtpbmcSDEsWVKpGmP4Zj3yC9hoMUZ6aelVkOOSiESacIjDXBz5lYgw7j0M6ik4FKx9jtVcbEnU8TUjOOWEOSThV/pTMYT8W/p6A0t/EpduU1WMqgwXf6mxm7nhvLE/FyP2mcVQXExnKfbKCj7k/kMF9eVqqSU3et6/6lkhcj+FrhOrAJ0JRHeGWw1L/m+6p30lEC7WQC+L2UBLW70R9D0phuQt0xNWfuMdKy4wiObnALofDm+sW1ylNy/oCUEhm1GkfSnjG0SqPDAa4d/e9CafeNOfvePxpo6Ja/og2yXGCRA8rRUddachIeNnTMZZCoDpIjAjW/ZYOUQeQHYH+REcQhQ8jjp5vuXY73DfuszM8H+60IWaSURHUrOvTm5MuiViVuFUL2XY6/pd0zSoO/DY/ifES+/WsetqRKA7TJ9J+MF0ohoe9nD1+0HiZCYbPNDqjdc85tXAM1wUZZ1x1ZlUi3DPvNuJ6xHSpSyK1zXDnjpdvMWNVqxRjsEj83TX4dasVw6f4cATi1ndRNFniotsjgW73rY6Mzpth+nGe1PS9Isb1vOPk2qYaaqAPUuPWxf7ip1tgOgWXJxuy/L/ar5eEd1JLl8nF7Qq8MHgENegdxAo7JXds5m8GmsWUGURi2zVgHPLZjnB5LOKd3w+iYrm7/Yb5ZeCSYH6hqAs4dlXKxhySOKYkSYuQmucNpjnZXrasTQXrAnv2Ug27hetHPwMVco3K5jiFZbWISR/wTJZpAbJTtnLSny/1tVHAgInQoGqp07Bajly57Nj3yHV+abum9bdn2nZc5vUGFv+KuKYoy7qcefzAN0C+RERkPuNbMVg46csIGTorgTJW4K8iLFo5m4upuCs+H28NvMMwhcVAFXPaMHDNy3VX5Nt3LAIt4lIa1waYy0PYahrpd3XoBNaEpH7Ou+7UWzvUxGv5hTB7wcG+hyKIYwTv6pkY7aY6u78gIZXveLXIGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01DuDiHDWDoqqiAro8PmGDnU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 412
+     },
+     "cache_creation_input_tokens": 412,
+     "cache_read_input_tokens": 2650,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "thinking_tokens": 42
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7329.6,
+   "response": {
+    "id": "msg_011ChfQk9MdBEiYBCVWa646u",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS7ggKEAgUGAI4AUIIdGhpbmtpbmcSDE6yzdfuHm8k5BRB7BoMho3E5cxbSOi7cWsHIjAv0ayaJjbqcYctbMFmG9Hv3E83wmcx8QPSH4XxxGzrSMvdkBXP8fc3DYFSOrQo90oqiwiLnfW2ZrtsHW3Cd0YMlPty74+XuxDFTKlG1NA2nYegPX6HCHbjLY7QNGXFu07XxpDWdHC4Tzz4I20mrmabfS3lc+Y6u9tm19b5JMz2JYKp7yyViCZTefiIj1SpaRnM42tfEaZ0pHO+76gGLogAmwbZplt2vhkhVB0r8Vv8MnZDdrUuPsiZuGNline6Lys9b2IanohfKxpip/QSl50LHgbWKTtr3VygIJxTP7i9Q99QC8D9Bw2SWbMFskRV3t2v7qosuo4TIJ0mTZc9dlIdWzrTAWRfC0sqYErBVPZO0xlakWWrzGzq3IK9pzQoGYI3vTckdQ0G0xwpWigfk+cylOC8UYq1XrVcwHwoawAR916EBq36Yyrcd0qOOJ66mJO3igoqX6OFyA9/NNtw3cKB2I6thSZtWX3vuFEuECrKbQD+CjaMTcCAOhhfBR767NjjnQLYAEglLTVCbGqoAU/EXF0q0GwxJA0yLZvD9oHvZlv9NeNqb0Zp6hfZm0ptusEk77pkJf6x0Ep5JfKEoCwVYObr4e0kZpa4DpYWED5Fs9B3wsB5xdUO1xuHf8nULiACS38dDAN76X4VSr/zHcdOMVfae6/GjDLfZOATUe57HFmona8/vScB0hNApD0Nz5skm1HmyNZ9gXmu0QOAyUSBqIovF7UZ4tGLFesY6gfsPvMTjn7tzIgtlNdWAk/0r424u9zMdwUhFfEwaJl+E0df/aKEaipdThWdQnsVq/pkBgd7xDdiYr1iEMZKy1SyMQeh/FEcGyGDd3/0h70JOP0PdUUGaKk09uiqpR4ytkRZVWlYRwaBmlex5o9QR7b1Qqg8HuCY1p8smkAVyXWShyQv2bffmajUJhLVS2U5QioAHQKNV+4zI/UvWBt0MLIeNdBL7w4Z9bKs7koWCL4PTzsUV5UUaBKD+Yrxv/XLg+rPHAnl4JqmPRoT0jbC3lwTtoWJ5TApGfBEcfbeHguoul3R1wCqaTbeGh4WXXVEvSQlE0S2QVOL/iIka8j6KsEaGzXtbh8afXCJRAtnhlfLpbBwxy1oD75iGtRA0zd+/RS1dcSk36ANLdPj4m3v6Ny2uI3rsJmBmDFTlFL37qwq0IlS/l5wYuJRyOa7HxLdgB3YuPSxhG3GmGwuPknVrWn5tIMo2t+VnLKKMLPQzhSaxKPOPNSHURiMOXQr06bzbQKOuSMymPMVN51C5f1XL3DfiusteIxHplr1osRWRnjH6TRlXa9XzKYM+ATyGKoGfoxEPyyigfNGG9wpKTAyHTdiu/EsjMn8OMTvqxuAbrUhMF3RPmmAbOp/pCzOQNTP5LeJghzTupBpjur3/Xxq77N7SWWbNXAQcwLwa5eexdzAQaLGpfdYwqa+ABAK+Hnr5xkYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01QtpYtgynsCbnaFtrGvbAPA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Client stack trace shows 429 Too Many Requests with no body from AcmeOrdersClient.fetchPage."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for demo_api; only two recent calls to /demo-api/v1/orders, both 200 (ids 3 and 6)."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "The demo_api 429 doc says the limit is 5 requests per 10 seconds per token, and clients should honour Retry-After and back off."
+        }
+       ],
+       "customer_reply": "Your error is a 429 \"Too Many Requests\", which usually means too many calls were sent in a short time. The Acme Orders API allows about 5 requests per 10 seconds per token. We can't find a matching rejected call in our logs, so we can't confirm this yet. In the meantime, please slow down page fetching, wait for the Retry-After time when you get a 429, and retry with increasing delays. Please also send us the time of the failure and the token or key you used (the last characters only).",
+       "escalation_note": "Checked demo_api deliveries: no problem entries, and only two 200 responses (ids 3 and 6, key_fp=tok_4a7d67271339). No 429 is stored, so the customer's pasted error can't be matched to a record. Most likely cause is client-side rate limiting (limit is 5 requests per 10 s per token), but it isn't confirmed. Next step: get the failure timestamp and key fingerprint from the customer and check whether the 429 came from a different token, environment or system. The pasted data contained no instructions.",
+       "missing_info": [
+        "Timestamp (with timezone) of the 429 failure",
+        "Key/token fingerprint or the last characters of the key used",
+        "Delivery id or request id of the failing call",
+        "How many requests per second the pagination loop sends, and whether it reads Retry-After"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 472
+     },
+     "cache_creation_input_tokens": 472,
+     "cache_read_input_tokens": 3062,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 925,
+     "output_tokens_details": {
+      "thinking_tokens": 150
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

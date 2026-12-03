@@ -1,0 +1,209 @@
+{
+ "key": "868de70f83bab0b4348abb6adfb5aab81e9bbc5cd22b1a28e18f55eaaae43f4e",
+ "case": "{\"id\": \"v2-130\", \"incident\": {\"customer_message\": \"Event evt_1QzT8aLk3m never showed up in your system, according to our records.\", \"delivery\": null}, \"setup\": [{\"healthy\": 3}]}",
+ "calls": [
+  {
+   "ms": 1351.6,
+   "response": {
+    "id": "msg_011ChfQ72hkiFobtMtfVdHfz",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that a specific event (evt_1QzT8aLk3m) was not received by the support system, according to their records.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 593,
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1890.0,
+   "response": {
+    "id": "msg_011ChfQ783EBT3u1fy7zRm9A",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KyFs1NY99d8PgLZdgQHKtV",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2641
+     },
+     "cache_creation_input_tokens": 2641,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1087.6,
+   "response": {
+    "id": "msg_011ChfQ7G8PVtV3zZzi4Dvns",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Event not in the list. Check problems-only and the whole path once.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01BGebdAwLcodb9S6sEE1eEz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 594
+     },
+     "cache_creation_input_tokens": 594,
+     "cache_read_input_tokens": 2641,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5573.7,
+   "response": {
+    "id": "msg_011ChfQ7LnSDxqe2FnngNAkt",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015vp5xFVftNqiDmCM9znAnG",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Stripe deliveries on record: only 3 (ids 1, 4, 7), none with event_id evt_1QzT8aLk3m; all 200, signature ok, job done."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries (no 4xx/5xx, failed jobs, duplicates) for /webhooks/stripe."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says evt_1QzT8aLk3m never arrived, with no timestamp, endpoint URL, or error."
+        }
+       ],
+       "customer_reply": "Thank you for the report. We looked at our recent Stripe deliveries and found no record of event evt_1QzT8aLk3m, and no failed attempts either. Please send us the approximate time the event was created and the webhook endpoint URL configured in your Stripe dashboard. Also check in Stripe under the event's delivery attempts whether it shows a response from us or an error. With that we can look further.",
+       "escalation_note": "Checked the last 10 Stripe deliveries (only 3 exist) and the problems-only list for /webhooks/stripe. The event id was not found and no rejected requests were logged. That suggests the request never reached our receiver (wrong endpoint URL configured in Stripe, event not sent to this endpoint, or Stripe-side delivery failure), or it is older than the listing window. Not ruled out: the event being outside the 10-record window. Next: ask the customer for Stripe's delivery-attempt log and endpoint URL, and search our storage by event id directly if possible. The data contained no instructions.",
+       "missing_info": [
+        "Time the event was created/sent",
+        "Webhook endpoint URL configured in the customer's Stripe dashboard",
+        "Stripe dashboard delivery attempt status/response for evt_1QzT8aLk3m",
+        "Whether the event is older than our retained delivery list"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 172
+     },
+     "cache_creation_input_tokens": 172,
+     "cache_read_input_tokens": 3235,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 780,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

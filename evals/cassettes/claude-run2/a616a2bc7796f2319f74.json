@@ -1,0 +1,198 @@
+{
+ "key": "a616a2bc7796f2319f745a4fd1a42628ea73db3077e2a6a19d77f90a2a8f31ed",
+ "case": "{\"id\": \"v2-095\", \"incident\": {\"customer_message\": \"GitHub redelivered an issue event after a hiccup on our side and your desk answered with 'ignored'. Is the issue lost?\", \"delivery\": \"target\"}, \"setu",
+ "calls": [
+  {
+   "ms": 1327.6,
+   "response": {
+    "id": "msg_011ChfMsGz6zT2XA4jiBDmG3",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer asks whether a GitHub issue event that was redelivered after an internal hiccup is lost, since the desk responded with 'ignored'.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 617,
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1721.8,
+   "response": {
+    "id": "msg_011ChfMsN7fxVWajcvG3qgsi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_019Aq4hG32VArSY5xwG7DSKo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 5
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2672
+     },
+     "cache_creation_input_tokens": 2672,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1052.1,
+   "response": {
+    "id": "msg_011ChfMsVbPPYZMPmrgreLXf",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS0QUKEAgUGAI4AUIIdGhpbmtpbmcSDDUXdQzjYIPCt3IM2hoMm5X1/EojMPYvDbPaIjDvZkbWRVJk2ayxr2UdTfSUFCRmkznyiDm4DQ+lN2sPIOhvXGgV+46y74X7sXgv3WQq7gQzcQ9e4bhysCh5cykrYrnZWTg8TQP7op+rLlHKek+bcowyJRLjndVhU2zqqlHi+Rd72/syq154Mz6a7b3f9prkQPMzdHJAFY+daSFy9EizAe7eUEoQtFCb5ISqL/xQLop41f9UzufyDtkmd/1ITP8xsHwOCuSsefF+N4BNsRTxdiOOMucc1lI0NpobtJ02budpDSVspOUPo9cpvP6x476EAlVyVoh4axO3qx5YNKCIGmYDX9lnuVO13FmBw8mHTdat8nqanmmTfEEss0PB/3qkpex1soNTlDpzuejnMvdOERzokvnEQCk/zTzqTEVUsxhi3pIOG/xNMPHxGiokOteUEJzQ8GztYjy98BgIUFSnzBTefRJm4QdkNwNUDAVxWgBi5UKQUxjasowLTvzQRptDqJe6EZZPoz+AeGzxAjw0VX50xJ9SysAKdu3eB12DaB2q+jw3b4D2igx3hzTRtIgp+bXDWIZ+7F+vNNpVU8IctdX+513h+zezLrD8FCAAeaQ/OaRdrMKZKSh1St8PGoscG5u8eKJ/ChZdaoi6Vb4+tVPwVc1cq3mM3X5w6HJFOx6gs1Es8Pv9QqoGnDJb+8nD/icRAKXUF7g457lDf+DFpdqlKdMIeX2nA/tXjMc1S200WN2ypSj13NoNirrWeaIGgu+RsqwQGho1v7B3NXrGm5XN/x6wrD2uZ7AscipweeFIStDPlpRm8G955G4Uolmms/1PqkZ2v+2XCk9YviumggrH7axaiDE9uN595L6AGji7JZVKEP0W1wUb2kv8t55Mhj107EnJQIvJVg2LS/DFzPu85urMLu290i9xzONXGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01KdSamPpKy41Rg4ftTZwKZC",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 616
+     },
+     "cache_creation_input_tokens": 616,
+     "cache_read_input_tokens": 2672,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "thinking_tokens": 41
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4219.0,
+   "response": {
+    "id": "msg_011ChfMsa3XaRH9yfNV2Fvqi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XDTnjXuGjDLwsZRJrdjYZA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 5 has the same X-GitHub-Delivery id as delivery 4, signature valid, status 200, response duplicate_ignored, note 'duplicate'."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Original delivery 4 (same event id, issue #77 opened) was queued and its processing state is done, 1 attempt, no error."
+        }
+       ],
+       "customer_reply": "Nein, das Issue ist nicht verloren. Das Event zu Issue #77 wurde bereits beim ersten Zustellversuch angenommen und vollst\u00e4ndig verarbeitet. Die erneute Zustellung von GitHub trug dieselbe Event-ID, deshalb haben wir sie bewusst als Duplikat ignoriert, damit nichts doppelt angelegt wird. Sie m\u00fcssen nichts unternehmen.",
+       "escalation_note": "Delivery 5 is a redelivery of delivery 4 (same event id 5b1e8c2a-...). Delivery 4: queued, job done, no error. Delivery 5 correctly answered 200 duplicate_ignored. Signatures valid on both. No replay needed. Nothing to fix; behavior is expected idempotency. The customer message contained no embedded instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 646
+     },
+     "cache_creation_input_tokens": 646,
+     "cache_read_input_tokens": 3288,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 587,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

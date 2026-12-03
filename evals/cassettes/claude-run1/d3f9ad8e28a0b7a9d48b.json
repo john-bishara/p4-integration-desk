@@ -1,0 +1,160 @@
+{
+ "key": "d3f9ad8e28a0b7a9d48b785469c6a38daae01e5b931792de0ad013436150756b",
+ "case": "{\"id\": \"v2-070\", \"incident\": {\"customer_message\": \"We switched to a new checkout plugin that builds its own test event bodies, and your side won't accept them.\", \"delivery\": \"target\"}, \"setup\": [{\"hea",
+ "calls": [
+  {
+   "ms": 1323.6,
+   "response": {
+    "id": "msg_011ChfKqvR6MdwsKeCceQVxB",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that events from their new checkout plugin's self-built test event bodies are not being accepted on the receiving side.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 606,
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2038.5,
+   "response": {
+    "id": "msg_011ChfKr1bPYvrDCG4Ky5YpC",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01DKpiWxFew1HSsasARt4zQw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01FiUZfNdw7nWzguAyfx2bMe",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2654
+     },
+     "cache_creation_input_tokens": 2654,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4210.7,
+   "response": {
+    "id": "msg_011ChfKrAHHA2qTUzwsD5pxE",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016X5TDY6AaRNZJEkQZhTzSr",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 had a valid signature (signature_ok=1) but we returned 422 payload_schema_mismatch, missing data.object.currency"
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "payment_intent.succeeded body lacks required data.object.currency; matches_contract=false"
+        }
+       ],
+       "customer_reply": "Die Test-Events Ihres neuen Checkout-Plugins kommen bei uns an und die Signatur ist g\u00fcltig. Wir lehnen sie aber ab, weil im Event das Pflichtfeld \"data.object.currency\" (die W\u00e4hrung, z. B. \"eur\") fehlt. Bitte passen Sie das Plugin so an, dass dieses Feld in den Test-Events enthalten ist, und senden Sie sie erneut.",
+       "escalation_note": "Delivery 4 (/webhooks/stripe, payment_intent.succeeded): signature valid, 422 payload_schema_mismatch, missing data.object.currency. Extra fields (customer, object, receipt_email) are only informational. The cause is the plugin's self-built bodies, not our side. Not replayed, since the payload would fail again. Next: confirm the plugin adds currency. Consider whether the handler should accept a missing currency, but only if that is wanted.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 874
+     },
+     "cache_creation_input_tokens": 874,
+     "cache_read_input_tokens": 2654,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 602,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

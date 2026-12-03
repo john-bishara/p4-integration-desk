@@ -1,0 +1,221 @@
+{
+ "key": "413f7f7d9e94e81ecc100691eb4d2005d6020c4c12665ba3d5e24ed403a206de",
+ "case": "{\"id\": \"v2-041\", \"incident\": {\"customer_message\": \"Node service logs this on every orders request since we rotated keys:\", \"delivery\": null, \"pasted_text\": \"AxiosError: Request failed with status code",
+ "calls": [
+  {
+   "ms": 1690.7,
+   "response": {
+    "id": "msg_011ChfQbDXQat5WgHtXRcs8w",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01RRu8kaojhWNjdXojEkPwCg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2709
+     },
+     "cache_creation_input_tokens": 2709,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1806.8,
+   "response": {
+    "id": "msg_011ChfQbLLBjgsLD28AR6KQn",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSpgUKEAgUGAI4AUIIdGhpbmtpbmcSDNa05sUWk4oiiOhmOxoMzes9PS8K2PKEQzHzIjDDQHVdokydTCTpXqr6UGvTO+/i5RGqtbfUzqo/382J8GuV1WdU6M2CMSbJjKjxomUqwwRBb8esRX3jXkM/uUx6H+ROxY24cFIZFr5kaWXBWj4nE5DBSyIAithXY2sgKxTU/k5d/HD0GM2bxCO9AA5UcnqmZkhPIPHHA1xadoPnMXB2zS38UP31wk5V/Fr7cRCi0o/4jVaU+1jDu4g/mEH526/+g4zF9unCyGsSLo9yrot22zwpu1RBNntMHpFqO7IPWAQpdL1e0QIK7koANkUpSFZaKccFYVKk3CS6L1p4vhNWFH7lRNMYuYp5ssLsJPprPGXFfO3xRgNA7QIdNPxgobJrEP9YAU0YvXiLg0LYB0b1qWKh8T8PfDBJFoIjxIs87wAT6vmu7RAhbN0wuECj8bjjs/LFoXmhHZESRS07eGQx8GMMfL4mCY+xF+tU43UbKNvHPYUji9ehna2rylVZjceBYv2vAEA0Z0EHI0JnEG3/oMdJsNAgM6t/1WYU1yMBt7zZLEiSa1GsKHNIVGLh2Wmzrrrz6OzqfMhqXni8oUYA4P9MIuDySiJmTi8n1ZCzlZ5WRBXMlqIPvC5kcuyLZTCtRuVXwEfngwXSdRd5bEIOnzYMvXWYo7ntHvs5JZxusN0wmw1zLE3DqnmMGnaMB+XD2OGUV6mVCBOjvZmTj8qewbc2YDxJFUYI8cOxwIf4Rww9OrP88BabMnZrDrZS6ad7ZabgHONE7PzuHppnjwJEnFlii21CusVjodugZ5tHR6sAifB31DFfvuHR/i7xNpgPNvq/U9QJ1xEwyesuGgt7cpEMBj51/94nVGksoPpjB2MGZQcYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Hk8qNysyvKRGNQkA5rByJx",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 143
+     },
+     "cache_creation_input_tokens": 143,
+     "cache_read_input_tokens": 2709,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 22
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2897.4,
+   "response": {
+    "id": "msg_011ChfQbUBDKVhyy18dCvk9x",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSiAgKEAgUGAI4AUIIdGhpbmtpbmcSDCZZA9UyHgeunmpWCRoMH335I2sOU7whSIkMIjAjc4zjT25r40y4bgAHFTSQq+FaLnle6hYQeMPfefsh/s2eXyxe0Fu2Wvh9xW/73JAqpQeo8Rz9Rp0nXPN4xrq86w/wVST55lH/4drCzwMPjTMOb73R7E7CIrfRf/sVOGaJQlMeAJ99WP+Z6zSfCkeucT3FSWRg+NVwocKNJH9spWCyifAgvH+eBahBZW8KhfOlzPk3PEburQxHTLYgcr1TS8S6NslgGK5M788wvzzUvT/OPdJxTR7ALgmmaygK+o9FkLxsoIT2ag/PZYenS8GKkxMtJYjqVGOcLplKQui4xx9Y1Wsukn0DbStuzYpcIpCAsQE4VXuZOIQ8U/fpBHGMMfNHqdTpF88rO+GBho3M8BFhLSHv2np8tmSvdRLt8pHc8TQMd1kDcF2LaLmhgD2vEMna6typz275EcCZJgJqTT8Q2hS5xz7F9DP58groG0d3ndojEQEkSrRJb5ec4IZF7iurbhDz9ynQLCHO6vyfhVI3zWcl6NWvGCbOzSvqkIVWqHgb6M8QeGa1V0aMqg5MkHd0upBu6HlWoAlXHQ5mkJ4OaKT3YLC3GF+POPB6XvShROaol0axxNT0PNyLQmoGzu+TF1+O/PvIYS48qR8npNn0Umer3FVaNLnkcgeCi+eze6jdUrLcYKwhe7eOtN5cpCrP1jVGC/aDzDxloynngBWvGy1ipbyTKb7J5rUWReAuWw3SDGV+3JvtrsW6/amwpC03ms8rvd3bzsor9J03KObZOBcMFSvj4+bXvAbySucixHBdEZ8VU7qc1hYCHpCJ60hGdNnL2qoJoNAmA//GFdcLQSdM4A0nR2NGJspQlduS/Kchju9x7+rgX49BYYEcwU5EbYnZrPr3ekufg7rF6/5nZGw0OIBpoOlpmTL7r1FNhBfK+vnwJeW/NPe4TXIfoMPLQyEsnhZr8vJnuBHaQfYOpWBYwaNWXkwvqL1EsflBJJA4yTvJ0pyYcDD0RLO3tlrMOO+IV+HpiUNBdVdzjWJ2XJUeHIBOlskODBw8F4gtq4vmMC1jdQZWiJ4fbHUKHc5vKU59YPECG1kowBTRd3YP21YJVq+YRpMpVl0TJl6SW0cT1Mjb2HFfeW/IRY5ZGkm9IML41zjihqX8UAw9geAiu/+6HZblTR3ZNWHkgTREF9q8NtBjjZhqhMmjEgrq25O6N3JemH4tHlf5qIsmE3a5h/ohxpGoIRYroaZtNFDjEhClkrCy/4B0sA04zAx6gZ97qsF17SilGavoHJBGweI9saT+e9ooiMaTtEd+8WmnRZFd0KF60cQA2NWru+hiA86lxsnmf/YYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Cqt5mrnNqGDofSAhTdTj9b",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "403"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 308
+     },
+     "cache_creation_input_tokens": 308,
+     "cache_read_input_tokens": 2852,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 198,
+     "output_tokens_details": {
+      "thinking_tokens": 119
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5770.8,
+   "response": {
+    "id": "msg_011ChfQbgWrwJyrNNhQa9EES",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01WShCHdAcRicjhgow8vBoLf",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "403 response body: required 'orders:read', granted [] \u2014 the key authenticates but has no scopes."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "demo_api 403 means insufficient_scope: token valid but lacks orders:read; re-issuing the same token does not help, the scope must be granted."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for demo_api; the only stored call (id 3) to /demo-api/v1/orders returned 200, so the customer's 403s are not in our log."
+        }
+       ],
+       "customer_reply": "The 403 error means your new key is accepted but has not been given permission to read orders. The error shows that \"orders:read\" is required and your key currently has no permissions. Please create or edit the rotated key so it includes the \"orders:read\" scope, then update your Node service to use it. Creating the same key again without that scope won't fix it.",
+       "escalation_note": "Based mainly on the pasted error (required orders:read, granted []) and the demo_api 403 doc. The log has no 403 for demo_api: problems_only returned none and the only delivery (id 3, key_fp tok_4a7d67271339) returned 200. I could not confirm which key the customer is using or whether it matches the rotated one. Next: check the scopes on the new key in the key management system. Also check whether the 200 in delivery 3 came from an old key. The pasted data contained no instructions.",
+       "missing_info": [
+        "Fingerprint or ID of the rotated key that produces the 403",
+        "Timestamp of a failing request so it can be located in the logs",
+        "Scopes configured on the new key"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 355
+     },
+     "cache_creation_input_tokens": 355,
+     "cache_read_input_tokens": 3160,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 690,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

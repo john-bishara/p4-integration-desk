@@ -1,0 +1,114 @@
+{
+ "key": "673bd36e6e0cf922139cb4bf4e2d593899dd0d6cf014955cfc95c52bed9af364",
+ "case": "{\"id\": \"v2-024\", \"incident\": {\"customer_message\": \"Our nightly order export stopped working sometime after midnight. It gets kicked back immediately.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2},",
+ "calls": [
+  {
+   "ms": 1784.0,
+   "response": {
+    "id": "msg_011ChfQRDSfMpwp1xai3B68Q",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01HaqnJVPWnYaqmya6nzYDiv",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2564
+     },
+     "cache_creation_input_tokens": 2564,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4153.8,
+   "response": {
+    "id": "msg_011ChfQRLcm6RgfNG4CYaiLg",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01QifLDeGUh36zT2sFa5Fkkq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 GET /demo-api/v1/orders returned 401 with error token_expired: 'The access token expired.'"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "WWW-Authenticate header: Bearer error=invalid_token, error_description=expired; the request was rejected immediately (latency 0.1 ms)"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Export started failing after midnight and is rejected immediately, consistent with a token that expired."
+        }
+       ],
+       "customer_reply": "Your export is being rejected because the access token it uses has expired. Please get a new access token, or refresh it, and update your nightly export job to use it. After that, run the export again. If your job should have renewed the token automatically, check that the renewal step is working.",
+       "escalation_note": "Checked delivery 7 only: 401 token_expired on GET /demo-api/v1/orders, key_fp tok_7877d17f631b. This is a client-side expired token, not a scope, rate-limit or endpoint problem. If the customer says the token was just renewed, check the token lifetime and whether the job caches the old token. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 426
+     },
+     "cache_creation_input_tokens": 426,
+     "cache_read_input_tokens": 2564,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 549,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

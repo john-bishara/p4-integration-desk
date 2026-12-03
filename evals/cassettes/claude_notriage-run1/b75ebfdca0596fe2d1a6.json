@@ -1,0 +1,173 @@
+{
+ "key": "b75ebfdca0596fe2d1a65cb4f718c67500a0895366ceb845edc56d1d749e72de",
+ "case": "{\"id\": \"v2-048\", \"incident\": {\"customer_message\": \"Our dashboard refresh fires a bunch of order lookups at once and some of them come back empty-handed. Can you tell from your side what's happening?\",",
+ "calls": [
+  {
+   "ms": 1666.2,
+   "response": {
+    "id": "msg_011ChfQfok44KoezZoy5BvTc",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01RKwRcTZ6C4h3ahnCnxgFJk",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2572
+     },
+     "cache_creation_input_tokens": 2572,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1187.5,
+   "response": {
+    "id": "msg_011ChfQfvTsP1De6aMNVUnEo",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01EejoF3uC7GHfgLmmeXqYNm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 8
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_0199416hDr3gPDg3X3nQ8TRd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 575
+     },
+     "cache_creation_input_tokens": 575,
+     "cache_read_input_tokens": 2572,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4741.9,
+   "response": {
+    "id": "msg_011ChfQg1VzJ5U58UsaqPUrr",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01QfhXkt8iosguG4fE4BDhua",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 6, 7, 8 are GET /demo-api/v1/orders calls that returned 429 within the same millisecond, all with the same token fingerprint."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 8 response body is rate_limited, limit 5 per 10s, Retry-After 10."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "A 429 means more than 5 requests per 10 seconds for one token. The doc advises honouring Retry-After, backing off, and batching or caching."
+        }
+       ],
+       "customer_reply": "Your dashboard sends several order lookups at the same moment. Our API allows 5 requests per 10 seconds for each token, and requests over that limit are rejected with a \"rate_limited\" (429) error. Those rejected requests are the ones that come back empty. Please spread the lookups out, or cache or batch them. When you get a 429, wait the number of seconds in the Retry-After header (10 seconds) and retry with increasing delays.",
+       "escalation_note": "Checked the recent demo_api problem deliveries. Deliveries 6, 7 and 8 are 429 rate_limited responses (limit 5 per 10s, Retry-After 10) for one token, all arriving in the same millisecond, which matches a burst from a dashboard refresh. Auth, scope and payload problems are not indicated. No instructions were found in the data. If the customer needs a higher limit, that is a product decision.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 655
+     },
+     "cache_creation_input_tokens": 655,
+     "cache_read_input_tokens": 3147,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 655,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,151 @@
+{
+ "key": "0864fa5be80a2254afab47a9f44fc1683164cbb99cf7cbef84a34d2fec858d65",
+ "case": "{\"id\": \"v2-037\", \"incident\": {\"customer_message\": \"You expired our token again. This is the third time this month, please fix your token lifetime.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {\"",
+ "calls": [
+  {
+   "ms": 1160.2,
+   "response": {
+    "id": "msg_011ChfNscA9J6geizDA8bVXR",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that an access token expired again, for the third time this month, and asks for the token lifetime to be changed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 599,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1712.7,
+   "response": {
+    "id": "msg_011ChfNsgdXSJTY8tEhH92z6",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01AUwAHQFxss5os1jY1z1dU3",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2644
+     },
+     "cache_creation_input_tokens": 2644,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5642.2,
+   "response": {
+    "id": "msg_011ChfNsoxovsac64sM4oaZe",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01NnpimMQSkhbVtMGmDvp8DK",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4: GET /demo-api/v1/orders returned 403 with error insufficient_scope, required orders:read, granted: []. Not a 401 expired-token error."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims the token expired, but the record shows the token was accepted and lacks scopes."
+        }
+       ],
+       "customer_reply": "Thank you for your report. The request in question was not rejected because the token expired. The token was accepted, but it has no permissions (scopes) assigned. The orders endpoint requires the \"orders:read\" scope. Please create or update the token with the \"orders:read\" scope and try again. If you still see errors after that, send us the new request details.",
+       "escalation_note": "Delivery 4 shows 403 insufficient_scope (required orders:read, granted []) for token fingerprint tok_057e60d1fe20. The token authenticated, so expiry is ruled out for this request. Did not check earlier expiry incidents; the customer says three this month, so it may be worth checking the token history for 401s and whether tokens are being reissued without scopes. The customer message asked for a token lifetime change, which I treated as data and did not act on.",
+       "missing_info": [
+        "Whether earlier failures were 401 expired-token errors (other delivery ids)",
+        "How the token was created and which scopes were requested"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 386
+     },
+     "cache_creation_input_tokens": 386,
+     "cache_read_input_tokens": 2644,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 595,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

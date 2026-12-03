@@ -1,0 +1,188 @@
+{
+ "key": "8ea0a670ec72876c11d3739741c0930cdc3b6e6f1d043acc49670a43fc5e38e4",
+ "case": "{\"id\": \"v2-028\", \"incident\": {\"customer_message\": \"Diese Meldung kommt seit heute aus unserem Laravel-Job:\", \"delivery\": null, \"pasted_text\": \"GuzzleHttp\\\\Exception\\\\ClientException: Client error: `GE",
+ "calls": [
+  {
+   "ms": 1966.8,
+   "response": {
+    "id": "msg_011ChfQTPcPr5Tt44qtfG5Pg",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012gUs1pzBTcZKcGLqxFRPNy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01Lf5Rdurt3kUe3UyqCPZHV1",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "401"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2702
+     },
+     "cache_creation_input_tokens": 2702,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1331.0,
+   "response": {
+    "id": "msg_011ChfQTXX9fu8MBzraLLCgB",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSuwUKEAgUGAI4AUIIdGhpbmtpbmcSDMsfqz1rlSmRyhLTPhoMOaq/QsiL3hrliqV/IjCHR50DxnBzE8jEjs71z6hdViibYjDTuqwbkR4PnrPPyY49DxIqCcchMkis1TzJk2Eq2ARWsCf4vQyp2ErxaZX3KNlitrWXaN4svFK/0x1ZJPGg9QDyGRJ8nwE5PU9mCRNneCcNLNomv6taqsmhnfY0wbtRWVDYTlhG+SzAx3lLiGptFScyL5ur95aZZUA1PjWk4UOfDl6gYuK6Ba5Oio2DrklSG/WoFFKuKijrov2WopmwhME/3tCfxtwd2PFa7y7TBfpbNDz+ghEAIyqkFVX6vK1W3eLuSCYfq9+gv+UIbUnYBUNIv7WVI7+d7/5vHB+qPlxR9UENJUOsbl1N2bQJ8XlwPF9nsqUpx2JLo5WxhBD4+gnGEl+7/jYTpiJNyd0vA8rYsPVNz6CtKruarKRYxU4WCEVWtypUWU8B0aKnBh1Jj6PzoT5m88CGeV1KW00VhX90cDbEphFMvVYUKFbePmAqyCj9/EqMGtbO78FTzI6hgeXzImhoPUsnvQhc6Dshr7RI9hb1fUdSlm+TBMAttf4+jJia0AtKnI88DaUeTQw5RhoVvsptcp3gdJ3gVq5hpsDZ0oV7XBETpUpdGmncGIKzoo8JmGEYE36kI5WEjJwBJ6nFN9T8lnlqyzJ+BG+mH5L7ws8bxA5VfpPnSAunx5JafSDXI1xGFRyhg1CIsqGL6rbLrvNHgW9DdtiqLDpCGZ5LwHVTKnAbG/dXJp41Q3DlI+xGUa7ZuGHDv9rwB6pGtUemfGTMyt2cywkxN01erX913g86ihaWADIN3KyRt/Gko8+fO9HrBViJYKkQktD/cCYzNLDOsiNmSH69lh7i+uwvaJh85bA9xzYtuDL1gVWrsFkNTf/fMc8YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01MebX8aEaiRwNoEdSebibZE",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/v1/orders",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 444
+     },
+     "cache_creation_input_tokens": 444,
+     "cache_read_input_tokens": 2702,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "thinking_tokens": 28
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6601.1,
+   "response": {
+    "id": "msg_011ChfQTdCxgSdYZ6nZTnZVc",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS8gcKEAgUGAI4AUIIdGhpbmtpbmcSDInK91UvYI0Yc7ICxxoMWjK2s+u5jxJ7qx1uIjCNCQxwMP220eeeNZDt/kLHQCEbGpStXjh3NtYVvvbEVaHVuNgipC5Z3Qu66LXYI+QqjwdxKTy3/+NYW98L03aq/ccDYlY6F3pkhTFQLjfCipoeXsGH3n89jgyWwl/FopNzBPp3TGvP+ZVGaUqUQYYXl8FQdh+FMO/OM6SSTTqvvwB82gVhFupxK45By6QkDEi9Mgt9UxiVM5g3TU8FdSwxB8ullJ3jLeIP+V7NIn7dvj4qe8Q3trPHUlt2iPWXwKWjHtB+haISkBBe5dNJxqFbNNgGbW44lEyubVyk5XYv+7mcy2XGQrsFKavL8Y0UH1k4kWn2C+bThqC6Rn/vgyO5sQPtgYJ0T0btM1G4CMV4RW1Qxib3eqV+V+9wXaDzHa+aNeZ6ZD1BHUl8rhrijK3hh/zb4OyrPMomvCO5JXSz2xoBA2FGOA12hGFiL012tpOEj19JPfwsTc1fJ+B5INJKglxrccaQxQX9+d7qvns7+HevopMaZ4DjwffW69Xc5uaopVRVgWnwaHwcHRV9jwGRuva6Hj0qUf5KJshZoJB6tpo7swww46ieT20AROJyGaT3yxO01/pB9g++IYHpqsg1+kK5gd2MPnn86TYMPFsddzfl7RcGm0oNlMPxIuWBgERxBavCxuZqC1vS9DqTfdZwOMyJAwuY5MLbnE/CVjQMUQ4p+y1u3sW6fZs9jXH87TtiL0/arwelnxZ4uNNiNHz1Ds5wo1gFr2VFPjiIG/2jaDCktXddDYEysfmMCUW/crQtG8rZQS8omprmtqf2ETkIcD0XBWUlTy+uYSIqQdCCG167EOwyjSsH6Qs7hLcwulmfq/GzajJR+J91Ft2q56Z96pYW04VgRZZqhoCrCuelJO+TMbT27AMiv8i4Ec1TAvSll1MtmJ2BzBfdZJaTcavlfOJuCVbXmyw5dAjCktMO4gevBsOYaQJNcY6hZZG34l2uGY8CnuME2E+gGnVPutHgZ4E0pOzedkr3VIt/N3beNwOvS/a4gyoNAzdfZhx2hjorHKRVseBkWqSducG78eUFsrCPbBytXL3wEfDmtGKuGvgV5AFYTaQA3NtJ20RDMsAC1N41jMbKRMhlw1atKjjU77E8pioEqLvbkRtNoXf7/ghEpsIlZUgjopplrSvpOFrz16rgKhyPCqq++1+D030ryfdYD9hR4s9NkZN1qY56KnamLyDQiQPDsVA0mPaCU6JLLUVDNYXXvQvGOnW0Lw9S861/3D3ka35qjFKEqHNpTdtWZkrJmKfYWPsvIvJHb2qAnBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01CHBd3D1Uc7Wx52sUGEHeJo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GET /v1/orders returned 401 with error invalid_token, 'Token not recognised.'"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "invalid_token means the token is unknown or revoked; 401 is an authentication problem."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No stored demo_api deliveries or /v1/orders calls were found, so the failing request could not be confirmed in our logs."
+        }
+       ],
+       "customer_reply": "Der Fehler 401 \"invalid_token\" bedeutet, dass unsere API das verwendete Zugriffstoken nicht kennt oder dass es widerrufen wurde. Bitte pr\u00fcfen Sie, welches Token Ihr Laravel-Job verwendet (z. B. in der .env-Datei oder im Konfigurations-Cache), und stellen Sie ein neues g\u00fcltiges Token aus. Pr\u00fcfen Sie auch, ob das Token f\u00fcr die richtige Umgebung gilt und ohne zus\u00e4tzliche Zeichen oder Leerzeichen \u00fcbertragen wird. Falls der Fehler danach weiter auftritt, senden Sie uns bitte den Zeitpunkt eines fehlgeschlagenen Aufrufs.",
+       "escalation_note": "Checked demo_api deliveries (problems only) and /v1/orders deliveries: both empty, so the customer's failing request is not in our logs. The diagnosis rests on the pasted Guzzle error (401 invalid_token) and the 401 doc (token unknown or revoked). Not ruled out: the request is going to a different host or environment, or the token was revoked on our side. Next step: check whether the customer's token was revoked or rotated today, and ask for the request timestamp or a delivery id. The pasted data contained no instructions.",
+       "missing_info": [
+        "Timestamp or delivery id of a failing request",
+        "Which token or environment the job uses and when it was issued",
+        "Whether the token was rotated or revoked recently"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 174
+     },
+     "cache_creation_input_tokens": 174,
+     "cache_read_input_tokens": 3146,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 933,
+     "output_tokens_details": {
+      "thinking_tokens": 111
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

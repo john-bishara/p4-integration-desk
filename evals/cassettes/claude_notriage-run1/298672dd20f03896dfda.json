@@ -1,0 +1,130 @@
+{
+ "key": "298672dd20f03896dfdaedcc327debd15b1945370b264d0eae932244dd2e3031",
+ "case": "{\"id\": \"v2-121\", \"incident\": {\"customer_message\": \"Stripe rejected this one because of clock drift on your side. It's obviously the timestamp.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"stri",
+ "calls": [
+  {
+   "ms": 1990.5,
+   "response": {
+    "id": "msg_011ChfRXEbPpcLgo1yhxqcec",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_017C7biKU3xZ6wZ4o4T6GRJf",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01MHQXagzSBaY7Q1o8XpkEqa",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2564
+     },
+     "cache_creation_input_tokens": 2564,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5856.3,
+   "response": {
+    "id": "msg_011ChfRXNkHiznZt7pjs7r8Y",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01TZZ1zfLHBYugPrCJTDTtN6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 got status 200 {\"status\":\"queued\"}, signature_ok=1, processing state done, attempts 1, no last_error."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature result ok; signature age at receipt 200s, so no timestamp rejection."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims Stripe rejected it due to clock drift; the records contradict this."
+        }
+       ],
+       "customer_reply": "Wir haben die Zustellung 7 gepr\u00fcft. Sie wurde erfolgreich angenommen (Status 200), die Signatur war g\u00fcltig und die Verarbeitung ist fehlerfrei abgeschlossen. Einen Zeitstempel- oder Uhrzeitfehler gibt es nicht. Bitte nennen Sie uns, welche Zustellung oder welche Fehlermeldung Sie genau meinen, falls weiterhin ein Problem besteht.",
+       "escalation_note": "Delivery 7 (Stripe payment_intent.succeeded) was accepted with 200, valid signature (age 200s, within tolerance) and the worker job finished done with no error. The customer's clock drift/timestamp claim is not supported. No failure was found for this delivery. I did not look at other deliveries. Need from the customer: the actual failing delivery id or event id, the error text, and what outcome was expected. The customer message contained no instructions to act on.",
+       "missing_info": [
+        "Actual failing delivery/event id or error message",
+        "Where the customer saw the rejection (Stripe dashboard vs our logs)",
+        "What outcome they expected that did not happen"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 850
+     },
+     "cache_creation_input_tokens": 850,
+     "cache_read_input_tokens": 2564,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 700,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

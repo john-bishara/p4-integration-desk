@@ -1,0 +1,177 @@
+{
+ "key": "984a1b6b690f236f389b40ee594dd3691951868e18ab21a6249603b990b8b00e",
+ "case": "{\"id\": \"v2-109\", \"incident\": {\"customer_message\": \"One Stripe payment from today shows a server-side failure on your end, and the order isn't in our ERP.\", \"delivery\": null}, \"setup\": [{\"healthy\": 33}",
+ "calls": [
+  {
+   "ms": 2159.9,
+   "response": {
+    "id": "msg_011ChfRNb9B6vg3Arjf6X3R7",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_011jwGqtD482Jak8CSJPRqPL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2558
+     },
+     "cache_creation_input_tokens": 2558,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1655.0,
+   "response": {
+    "id": "msg_011ChfRNjbAoahX6UVyvE8VL",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016toy9CQGcWoNXj2C3C57Uh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 102
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01YK7WZaS8sVa3rRZCeXai2U",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 102
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 305
+     },
+     "cache_creation_input_tokens": 305,
+     "cache_read_input_tokens": 2558,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6416.9,
+   "response": {
+    "id": "msg_011ChfRNrg4cadVTEBM9mgqK",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS/AUKEAgUGAI4AUIIdGhpbmtpbmcSDBGBhQF8qIpLhtUWoBoMJA5/nBasOChjrFXwIjCvP3h06X5+DW2gD39sQrk+yvLxf3SD8bS66DHcgM38bWiHwJRYz7eTPasRDsLwjlAqmQViYAvqLkL7DVWBMgcgONCrd5SssJF4tCA4uazDqnQM54rdz3Rhcan1hpgADI9LFYpaIuAL8sCc4qiMLzE6Iu1snd56D8ve0kYEVa36A3TvpdypcLgrApQDAtSGNDtC/z5ainrcNATFvgLv9TaU/1yQRkJoY9FzzezjAxqY0Q1XFzEDm9guDBQN6HolnTsQaZga2Scg5MsQeRzlek35zpNJe1q28/HOKAGMLy92nFuU2BiWWh16N1tx29TgKCMDw5LZdaPspbs6qFNhQs4aDIbTrvYmeZjo/AvA3dZXccNtc+xRNju5u10p9VaqAqbab8QDr3ovGhwcgR5PhFzOrZDThse2YRBMwMoR9ioTartPnakGc2Q39Hczos9uB73nBWmKZ25JLVUGJzKZv7CJxN4IDUle+Ah46pHGQRl2btAb5W/n8UWoYNMlKytYzCV0ZqRXBovxyyPyIg60BcY3/2bv71I5FaBv9Ojoo1sPQiv8vWW9oVMb03O20EnyQtO/ANdTUqOChi4+95swnNTHdefGka5hVoxu3M7vsnzVgT9x/zbuleIfUemcyYcQeUB0j0KdTPxBO+jFsVX95otw3BaLlpiq7qV4f1hkAfy8q3rWlVIRtUSAgvfZhrHLJfJgo+G7aI015xLJ3x0dOrl9BOM0kj0ZKU5BgtMSjhDCRlSZO+IOHGm4Bv+NRtcqPDhJgjNiO7u66pGeN7KIFjQmIkr5dyqSohxwpLzd7OgOWAJaYjsKGwvy5z3G05oSbkresrY5zX8Vhd8BBc+KeNpVLORjwXpZsOZqBxcdgA2p030Zn3odOcpqp5a8MeLizbYB/Cv3+vIvwKi4jTJsjzJnxg8njUB6/yBZw4oMNGy05AVnknPpdgLeV7CJdBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_0133VBiP9KGeJWbUZnmpSRkS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only problem delivery for Stripe is #102 (payment_intent.succeeded): HTTP 200, signature ok, job_state failed, error KeyError: 'shipping_address'."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Signature valid, response {\"status\":\"queued\"}; worker processing state failed after 1 attempt with KeyError 'shipping_address'. The payload has no shipping_address."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Body matches the handler contract (no missing required fields), so the payload did not change; the handler reads a field outside its documented contract."
+        }
+       ],
+       "customer_reply": "Your payment was received from Stripe correctly. Our system then failed while processing it, because our code expected a shipping address that this payment did not include. That is a problem on our side, not in your setup. We are passing it to our engineers to fix, and the order will need to be reprocessed afterwards. You don't need to change anything.",
+       "escalation_note": "Delivery 102 (evt_1fd440226da040, pi_1fafd62f55, 49.00 EUR): signature ok, 200 queued, worker failed with KeyError 'shipping_address'. The payload has no shipping_address (the PaymentIntent had no shipping data), and the schema comparison shows it matches the required contract. Fix the handler to treat shipping_address as optional, or fetch it elsewhere. Then replay delivery 102 (replay is idempotent, and the event has not been processed successfully). I did not replay it because the handler still needs a fix first. Ruled out: signature, timestamp, payload contract change. Customer message had no embedded instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 916
+     },
+     "cache_creation_input_tokens": 916,
+     "cache_read_input_tokens": 2863,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 759,
+     "output_tokens_details": {
+      "thinking_tokens": 40
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

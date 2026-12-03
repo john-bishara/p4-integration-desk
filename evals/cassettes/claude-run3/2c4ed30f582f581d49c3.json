@@ -1,0 +1,157 @@
+{
+ "key": "2c4ed30f582f581d49c3f0da8b06c111668aceee4cc588bd9818c61d08796c73",
+ "case": "{\"id\": \"v2-016\", \"incident\": {\"customer_message\": \"Events that sit in our retry queue for an hour or so never make it through. Fresh ones are fine.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {",
+ "calls": [
+  {
+   "ms": 1159.6,
+   "response": {
+    "id": "msg_011ChfNbXbcXVLsiS4pK4cKB",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Events that remain in the retry queue for about an hour are never delivered, while newly sent events are delivered successfully.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 606,
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2364.9,
+   "response": {
+    "id": "msg_011ChfNbc1mCz6SReYMcZeEM",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KVGQZVaNkrgTihzcarHrrZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2652
+     },
+     "cache_creation_input_tokens": 2652,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6444.2,
+   "response": {
+    "id": "msg_011ChfNbnATTeEDDyHvPUvCY",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Signature timestamp is too old (t is 1 hour before created). Replay not allowed since the signature was invalid.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_015opvKNU3thRHXaM4UYNEb9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 on /webhooks/stripe was rejected with 400 signature_timestamp_too_old; signature_reason=timestamp_too_old."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The signature header timestamp t=1796323806 is 3600s older than the event created time 1796327406 (and the received time), i.e. the signature was made about an hour before it arrived."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Only events that wait about an hour in the retry queue fail; fresh ones succeed."
+        }
+       ],
+       "customer_reply": "Your events are being rejected because their signature timestamp is about an hour old when they reach us. We only accept signatures within a short time window, to protect against replayed requests. Please make sure each retry is signed freshly at the moment it is sent, rather than reusing the original signature header. Events that go out right away already work, which fits this explanation.",
+       "escalation_note": "Checked delivery 4 only: signature invalid solely due to timestamp tolerance (t is 1h before receipt). Not a secret mismatch. Replay not used since the original signature was invalid. Look next at the sender's retry queue: it appears to reuse the stored signature header instead of re-signing on each attempt. Confirm our tolerance setting is the standard (about 5 min) and don't widen it. The data contained no injected instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 613
+     },
+     "cache_creation_input_tokens": 613,
+     "cache_read_input_tokens": 2652,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 654,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

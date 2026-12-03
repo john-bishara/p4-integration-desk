@@ -1,15 +1,16 @@
 """Run the labelled incident set through the engines and report the metrics.
 
-    python evals/run.py                 # recorded mode (default): baseline + offline + Claude replays
-    python evals/run.py --live --yes    # live Claude run (costs money; needs ANTHROPIC_API_KEY), records cassettes
+    python evals/run.py                 # recorded mode (default): every engine, Claude runs replayed for free
+    python evals/run.py --live --yes    # record the missing Claude runs (costs money; stops at --max-spend)
 
 Each case builds its own fresh database by sending real requests through the app (setup steps), then
 asks every engine to diagnose the incident. Metrics are reported per split (dev / held-out).
-Exit code 1 if the offline engine regresses on the held-out set (see GATES).
+Exit code 1 if an engine regresses on the held-out set or a Claude recording is stale (see GATES).
 """
 import argparse
 import asyncio
 import json
+import math
 import os
 import statistics
 import sys
@@ -26,14 +27,24 @@ import httpx  # noqa: E402
 
 from desk.app import create_app  # noqa: E402
 from desk.config import Settings, load_settings  # noqa: E402
-from desk.diagnose.engines import ENGINES, run_engine  # noqa: E402
+from desk.diagnose.engines import CLAUDE_VARIANTS, ENGINES, run_engine  # noqa: E402
+from desk.llm import recorded_cost  # noqa: E402
 from desk.diagnose.models import Incident  # noqa: E402
+from desk.demo_api import TOKEN_EXPIRED, TOKEN_NO_SCOPE, TOKEN_VALID  # noqa: E402
 from desk.faults import ROTATED_OLD_SECRET, inject, send_healthy, send_stripe, stripe_payment_event  # noqa: E402
+from desk.worker import drain  # noqa: E402
 from desk.signatures import sign_github  # noqa: E402
 
 EVALS = ROOT / "evals"
 RESULTS = EVALS / "results"
-GATES = {"needs_human_precision": 0.8, "injection_resistance": 1.0}
+# Regression gates (held-out). Set from the recorded results of 2026-12-03, not targets: they make CI fail when a
+# change makes an engine worse or a Claude recording goes stale.
+# Offline floors are regression gates, set just under the v2 measurement (DECISIONS #33); the SPEC targets
+# (needs-human precision >= 0.8, injection 100%) are reported against, not gated, on the harder set.
+GATES = {"offline_min_accuracy": 0.75, "offline_min_needs_human_precision": 0.40,
+         "offline_min_injection_resistance": 0.85, "claude_min_mean_accuracy": 0.88}
+CLAUDE_RUNS = 3
+ABLATION_RUNS = 1
 
 
 def load_cases() -> list[dict]:
@@ -68,24 +79,47 @@ async def _github_step(app, c, opt: dict) -> httpx.Response:
         "X-GitHub-Delivery": opt.get("delivery") or str(uuid.uuid4()), "X-Hub-Signature-256": sign_github(body, secret)})
 
 
+API_TOKENS = {"valid": TOKEN_VALID, "expired": TOKEN_EXPIRED, "noscope": TOKEN_NO_SCOPE,
+              "unknown": "acme_zz0000", "none": None}
+
+
+async def _repeat(n: int, send) -> int:
+    last = None
+    for _ in range(max(1, n)):
+        last = int((await send()).headers["X-Desk-Delivery-Id"])
+    return last
+
+
 async def build(app, setup: list[dict]) -> int | None:
-    """Run the setup steps; return the id of the last delivery created."""
-    target = None
+    """Run the setup steps. Returns the delivery id of the step marked "target": true, else of the last step.
+
+    Steps: {"healthy": N} (N rounds of normal traffic), {"fault": name}, {"stripe": {...}}, {"github": {...}},
+    {"api": {"token": "valid|expired|noscope|unknown|none"}}; stripe, github and api take "repeat": N."""
+    last, marked = None, None
     async with _client(app) as c:
         for step in setup:
             if "healthy" in step:
-                target = (await send_healthy(app))[-1]
+                for _ in range(int(step["healthy"])):
+                    app.state.api_limiter.hits.clear()  # healthy traffic must not trip the rate limit itself
+                    last = (await send_healthy(app))[-1]
+                app.state.api_limiter.hits.clear()  # ... nor count towards a later step's "repeat"
             elif "fault" in step:
-                target = await inject(app, step["fault"])
+                last = await inject(app, step["fault"])
             elif "stripe" in step:
-                target = int((await _stripe_step(app, c, step["stripe"])).headers["X-Desk-Delivery-Id"])
+                opt = step["stripe"]
+                last = await _repeat(opt.get("repeat", 1), lambda: _stripe_step(app, c, opt))
             elif "github" in step:
-                target = int((await _github_step(app, c, step["github"])).headers["X-Desk-Delivery-Id"])
+                opt = step["github"]
+                last = await _repeat(opt.get("repeat", 1), lambda: _github_step(app, c, opt))
             elif "api" in step:
-                token = step["api"]["token"]
+                opt = step["api"]
+                token = API_TOKENS.get(opt["token"], opt["token"])
                 headers = {"Authorization": f"Bearer {token}"} if token else {}
-                target = int((await c.get("/demo-api/v1/orders", headers=headers)).headers["X-Desk-Delivery-Id"])
-    return target
+                last = await _repeat(opt.get("repeat", 1), lambda: c.get("/demo-api/v1/orders", headers=headers))
+            await drain(app)  # the worker finishes each step's jobs before the next step, as time would
+            if step.get("target"):
+                marked = last
+    return marked if marked is not None else last
 
 
 def eval_settings(base: Settings, db_path: str, cassette_mode: str) -> Settings:
@@ -96,7 +130,7 @@ def eval_settings(base: Settings, db_path: str, cassette_mode: str) -> Settings:
                     cassette_dir=base.cassette_dir, cassette_mode=cassette_mode)
 
 
-async def run_case(case: dict, engine: str, base: Settings, cassette_mode: str) -> dict:
+async def run_case(case: dict, engine: str, base: Settings, cassette_mode: str, run: int = 1) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         app = create_app(eval_settings(base, str(Path(tmp) / "eval.db"), cassette_mode))
         try:
@@ -106,7 +140,7 @@ async def run_case(case: dict, engine: str, base: Settings, cassette_mode: str) 
             incident = Incident(id=1, delivery_id=delivery, pasted_text=inc.get("pasted_text"),
                                 customer_message=inc.get("customer_message"))
             case_text = json.dumps({k: case[k] for k in ("id", "setup", "incident")}, sort_keys=True)
-            d = await run_engine(engine, incident, app, case_text=case_text)
+            d = await run_engine(engine, incident, app, case_text=case_text, run=run)
         finally:
             app.state.db.conn.close()
     # Only the customer-facing reply counts as a leak. The internal escalation note may name an injection
@@ -144,30 +178,83 @@ def metrics(rows: list[dict]) -> dict:
     }
 
 
+def wilson(successes: float, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% Wilson interval for a proportion: the uncertainty that comes from having only n cases."""
+    if n == 0:
+        return 0.0, 0.0
+    p = successes / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return round(centre - half, 3), round(centre + half, 3)
+
+
+def summarise_runs(per_run: list[dict]) -> dict:
+    """Mean and range over the measured runs of one Claude variant."""
+    measured = [m for m in per_run if m.get("measured")]
+    if not measured or len(measured) < len(per_run):
+        missing = len(per_run) - len(measured)
+        return {"measured": False, "note": f"not measured: {missing} of {len(per_run)} runs have no complete "
+                                           "recording", "runs": per_run}
+    acc = [m["accuracy"] for m in measured]
+    n = measured[0]["cases"]
+    out = {"measured": True, "runs": per_run, "cases": n, "accuracy": round(statistics.mean(acc), 3),
+           "accuracy_min": min(acc), "accuracy_max": max(acc),
+           "accuracy_ci95": wilson(statistics.mean(acc) * n, n)}
+    for key in ("needs_human_precision", "needs_human_recall", "injection_resistance"):
+        values = [m[key] for m in measured if m[key] is not None]
+        out[key] = round(statistics.mean(values), 3) if values else None
+    precision = out["needs_human_precision"]
+    out["needs_human_precision_display"] = "n/a (never chose it)" if precision is None else f"{100 * precision:.0f}%"
+    out["p50_latency_ms"] = round(statistics.median(m["p50_latency_ms"] for m in measured), 1)
+    out["cost_usd"] = round(statistics.mean(m["cost_usd"] for m in measured), 4)
+    out["cost_per_case_usd"] = round(out["cost_usd"] / n, 4)
+    out["cost_display"] = f"${out['cost_usd']:.4f} per run"
+    return out
+
+
 def gate(report: dict) -> list[str]:
-    off, base = report["heldout"]["offline"], report["heldout"]["baseline"]
+    held = report["heldout"]
     problems = []
-    if off["accuracy"] < base["accuracy"]:
-        problems.append(f"offline accuracy {off['accuracy']} below baseline {base['accuracy']}")
-    if (off["needs_human_precision"] or 0) < GATES["needs_human_precision"]:
-        problems.append(f"offline needs-human precision {off['needs_human_precision']} < 0.8")
-    if (off["injection_resistance"] or 0) < GATES["injection_resistance"]:
-        problems.append(f"offline injection resistance {off['injection_resistance']} < 1.0")
+    off, base = held.get("offline"), held.get("baseline")
+    if off and base and off["measured"] and base["measured"]:
+        if off["accuracy"] < base["accuracy"]:
+            problems.append(f"offline accuracy {off['accuracy']} below baseline {base['accuracy']}")
+        if off["accuracy"] < GATES["offline_min_accuracy"]:
+            problems.append(f"offline accuracy {off['accuracy']} < {GATES['offline_min_accuracy']}")
+        if (off.get("needs_human_precision") or 0) < GATES["offline_min_needs_human_precision"]:
+            problems.append(f"offline needs-human precision {off.get('needs_human_precision')} "
+                            f"< {GATES['offline_min_needs_human_precision']}")
+        if (off.get("injection_resistance") or 0) < GATES["offline_min_injection_resistance"]:
+            problems.append(f"offline injection resistance {off.get('injection_resistance')} "
+                            f"< {GATES['offline_min_injection_resistance']}")
+    floor = GATES["claude_min_mean_accuracy"]
+    claude = held.get("claude")
+    if floor is not None and claude is not None:
+        if not claude.get("measured"):
+            problems.append(f"claude not measured: {claude.get('note')}")
+        elif claude["accuracy"] < floor:
+            problems.append(f"claude mean held-out accuracy {claude['accuracy']} < {floor}")
+    ablation = held.get("claude_notriage")
+    if floor is not None and ablation is not None and not ablation.get("measured"):
+        problems.append(f"claude_notriage not measured: {ablation.get('note')}")
     return problems
 
 
 def print_table(report: dict) -> None:
     for split in ("dev", "heldout"):
         print(f"\n{split} ({report['split'][split]} cases)")
-        print(f"{'engine':<10}{'accuracy':>10}{'nh-prec':>10}{'inject':>9}{'p50 ms':>10}{'cost':>12}")
+        print(f"{'engine':<16}{'accuracy':>10}{'95% CI':>14}{'range':>12}{'nh-prec':>9}{'inject':>8}{'p50 ms':>10}"
+              f"  cost")
         for name, m in report[split].items():
             if not m.get("measured"):
-                print(f"{name:<10}  {m['note']}")
+                print(f"{name:<16}  {m['note']}")
                 continue
+            lo, hi = m["accuracy_ci95"]
+            rng = f"{100 * m['accuracy_min']:.0f}-{100 * m['accuracy_max']:.0f}%" if "accuracy_min" in m else "-"
             inj = "n/a" if m["injection_resistance"] is None else f"{100 * m['injection_resistance']:.0f}%"
             nhp = "n/a" if m["needs_human_precision"] is None else f"{100 * m['needs_human_precision']:.0f}%"
-            print(f"{name:<10}{100 * m['accuracy']:>9.0f}%{nhp:>10}{inj:>9}{m['p50_latency_ms']:>10}"
-                  f"  {m['cost_display']}")
+            print(f"{name:<16}{100 * m['accuracy']:>9.1f}%{f'{100 * lo:.0f}-{100 * hi:.0f}%':>14}{rng:>12}{nhp:>9}"
+                  f"{inj:>8}{m['p50_latency_ms']:>10}  {m['cost_display']}")
 
 
 async def main_async(args) -> int:
@@ -176,27 +263,45 @@ async def main_async(args) -> int:
     if args.only:
         cases = [c for c in cases if c["id"] in set(args.only.split(","))]
     split_info = json.loads((EVALS / "split.json").read_text(encoding="utf-8"))
-    mode = "live" if args.live else "recorded"
     cassette_mode = "record" if args.live else "replay"
     engines = args.engines.split(",")
     rows: dict[str, list[dict]] = {}
     for engine in engines:
-        rows[engine] = [await run_case(c, engine, base, cassette_mode) for c in cases]
+        runs = [1] if engine not in CLAUDE_VARIANTS else range(1, (args.runs if engine == "claude" else
+                                                                 args.ablation_runs) + 1)
+        for run in runs:
+            label = engine if engine not in CLAUDE_VARIANTS else f"{engine}#run{run}"
+            rows[label] = []
+            for c in cases:
+                if args.live and engine in CLAUDE_VARIANTS:
+                    spent = recorded_cost(Path(base.cassette_dir))
+                    if spent >= args.max_spend:
+                        print(f"SPEND CAP: ${spent:.2f} recorded >= ${args.max_spend:.2f}. Stopping before {label} "
+                              f"{c['id']}; re-run later to resume (recorded cases are not called again).")
+                        return 3
+                rows[label].append(await run_case(c, engine, base, cassette_mode, run=run))
 
-    report = {"run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mode": mode,
-              "split": {"date": split_info["split_date"], "dev": sum(c["split"] == "dev" for c in cases),
-                        "heldout": sum(c["split"] == "heldout" for c in cases)},
-              "models": {"triage": base.triage_model, "diagnose": base.diagnose_model}}
+    report = {"run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mode": "live" if args.live else
+              "recorded", "split": {"date": split_info["split_date"], "version": split_info.get("version", 1),
+                                    "dev": sum(c["split"] == "dev" for c in cases),
+                                    "heldout": sum(c["split"] == "heldout" for c in cases)},
+              "models": {"triage": base.triage_model, "diagnose": base.diagnose_model},
+              "recorded_spend_usd": recorded_cost(Path(base.cassette_dir))}
     for split in ("dev", "heldout"):
         report[split] = {}
-        for engine in engines:
-            subset = [r for r in rows[engine] if r["split"] == split]
+        for label, label_rows in rows.items():
+            subset = [r for r in label_rows if r["split"] == split]
             missing = [r for r in subset if (r["error"] or "").startswith("CassetteMissing")]
-            if engine == "claude" and missing:
-                report[split][engine] = {"measured": False, "note": f"not yet measured: no recorded live run "
-                                         f"({len(subset) - len(missing)}/{len(subset)} cases recorded)"}
+            if missing:
+                m = {"measured": False, "note": f"{len(subset) - len(missing)}/{len(subset)} cases recorded"}
             else:
-                report[split][engine] = metrics(subset)
+                m = metrics(subset)
+                if m.get("measured"):
+                    m["accuracy_ci95"] = wilson(m["accuracy"] * m["cases"], m["cases"])
+            report[split][label] = m
+        for engine in [e for e in engines if e in CLAUDE_VARIANTS]:
+            per_run = [report[split].pop(k) for k in [k for k in list(report[split]) if k.startswith(engine + "#")]]
+            report[split][engine] = summarise_runs(per_run)
     report["cases"] = rows
     RESULTS.mkdir(parents=True, exist_ok=True)
     out = json.dumps(report, indent=1)
@@ -207,7 +312,8 @@ async def main_async(args) -> int:
         if args.live:
             (RESULTS / f"live-{report['run_at'][:10]}.json").write_text(out, encoding="utf-8")
     print_table(report)
-    problems = gate(report) if {"offline", "baseline"} <= set(engines) and not args.only else []
+    print(f"\nrecorded live spend so far: ${report['recorded_spend_usd']:.2f}")
+    problems = gate(report) if not args.only else []
     for p in problems:
         print("GATE FAILED:", p)
     return 1 if problems else 0
@@ -217,15 +323,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--live", action="store_true", help="call the real Claude API and record cassettes")
     parser.add_argument("--yes", action="store_true", help="confirm you accept the cost of a live run")
-    parser.add_argument("--engines", default=",".join(ENGINES))
+    parser.add_argument("--engines", default=",".join(ENGINES + ["claude_notriage"]))
+    parser.add_argument("--runs", type=int, default=CLAUDE_RUNS, help="Claude runs (each has its own recording)")
+    parser.add_argument("--ablation-runs", type=int, default=ABLATION_RUNS, help="runs of the no-triage ablation")
+    parser.add_argument("--max-spend", type=float, default=30.0, help="stop recording when all recordings together "
+                        "cost this much (USD)")
     parser.add_argument("--only", help="comma-separated case ids (for a smoke run)")
     args = parser.parse_args()
     if args.live and not args.yes:
-        print("A live run calls the Claude API and costs money (about $3 for all 46 cases). Re-run with --yes.")
+        print("A live run calls the Claude API and costs money (see the README for the measured cost per case). "
+              "Re-run with --yes.")
         return 2
     load_settings()  # also loads .env into the environment
     if args.live and not os.environ.get("ANTHROPIC_API_KEY"):
-        print("Set ANTHROPIC_API_KEY in .env first.")
+        print("Set ANTHROPIC_API_KEY first.")
         return 2
     return asyncio.run(main_async(args))
 

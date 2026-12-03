@@ -1,0 +1,177 @@
+{
+ "key": "00ce1ec0390266b27acb5b4343248f8da8a6cf2ff65b5c3ae734a1ee0794224b",
+ "case": "{\"id\": \"v2-084\", \"incident\": {\"customer_message\": \"We added a GitHub webhook for the new repo through Terraform. GitHub shows every delivery in red.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, ",
+ "calls": [
+  {
+   "ms": 2321.3,
+   "response": {
+    "id": "msg_011ChfR5kVWiKbUwD1htUFAN",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Nqm252twYgPw6oK5EEDpbe",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01FGZEHLbZoz9GKe2WCAnvJn",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2568
+     },
+     "cache_creation_input_tokens": 2568,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1319.1,
+   "response": {
+    "id": "msg_011ChfR5vEQJSndxywiFS5Ey",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS7QUKEAgUGAI4AUIIdGhpbmtpbmcSDJTG0K179MrPEWjcfhoMB9KhRU6/4KyCoyyuIjA5q8+Ty/l5lmB57bQYJQ8RZJoZa56lejYCWuGPfm7IchgxgBt3wMKy4UvQg0ELxyYqigWjZ9khTJTHf1mQ9l31djJPdqxtRysdsQEVVcCNiYLgcd388R+/8zMJA66GkZIAFqJVF+n4g71Z3iVCZnXy39JPTcrh5ZfT9X5ciaxj3d2Ea8XciiB0vxEFYlsosUT1w7wKzUpVoMFc07HiSCQifgR9TcG1QFE06zEATucXPkqwtcotEex/TenY3s4VvmmgB1TEAI9mrM7K7MhqTPviLMXWVsua4mwF2fkqCrRRQwRGexkFZhwmeLSjOHMwCoZSzv8cTAxXfgPubUKIhaEfPo0VkpqNixZkpHPoDNZ7gPDLz223sOtsZZgtdIpWEHrBwrd8pLMuPeMmRlUyuPOaqlr6RB69NvVUT2S3CO4QSYn3U+Fff4XUJIbK+KM4H6elsowZC4/mxYuh6UlRsIzuOetlMDJ83G1wIvZO67xcOvyM2ThR2HJSXRxCiF2zqOPRHaoo85JDJdbPlfzhip2LTZ4VBN5gP+FBtppUDS2G42dNy2D5yWZ16VSoS0js6AXj0MTXlOEROa/HpyCXOk1JOSfldoonmw/39CeP79FVZSBRS/UFPwsPK1rExV9dsVk5Tmij0y5+JNKwXRtbX48NHBEgtGIdMy520vimr+MwPhG9ZZyXw3B1jB0HH4N7oE+sZ/ixDNYzfkS9GBzlP+csvv/RnDka8atbbg9WybUzmgc+1Q2cCtiMTFV9s8C7cK+X+WK6gLnvhZqYDzt6jkoMCwym8vgsOANEDqrxhoJLs4w1MzsEVc/uP1IxRvrzFe/0qQBhptnrsnZqqITTVddei2S37eJp+DjKB9UeJ1o0tBhCY2JsHAI0a2ino6tgo5lTnTZe2Hg8Z/VZXyIIQoO6RqmuOj6QPJcg0e/zuhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01VGTvskKGQxkUuyTgQwpR9A",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 691
+     },
+     "cache_creation_input_tokens": 691,
+     "cache_read_input_tokens": 2568,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "thinking_tokens": 51
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4060.7,
+   "response": {
+    "id": "msg_011ChfR61fpSPxZPrp4GanAa",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JGCY9BFHxiYrNWUH6od4Kx",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 POSTed to /webhooks/gh returned 404 not_found; no event was stored or processed."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 2 and 5 sent to /webhooks/github returned 200, signature ok, job done."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature on delivery 7 is valid, so the secret is not the problem."
+        }
+       ],
+       "customer_reply": "Your GitHub webhook is sending to /webhooks/gh, which doesn't exist on our side, so every delivery gets a 404 and shows red. The correct address is /webhooks/github. Please update the payload URL in your Terraform config (the github_repository_webhook resource) and apply it. Deliveries to the correct path are being accepted and processed normally.",
+       "escalation_note": "Delivery 7 hit /webhooks/gh and got a 404. The signature is valid, so the secret matches. Other GitHub deliveries to /webhooks/github succeed (200, job done). The fix is on the customer side: correct the Terraform webhook URL. Optionally, we could add an alias for /webhooks/gh, but that isn't needed. The data contained no injected instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 622
+     },
+     "cache_creation_input_tokens": 622,
+     "cache_read_input_tokens": 3259,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 577,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

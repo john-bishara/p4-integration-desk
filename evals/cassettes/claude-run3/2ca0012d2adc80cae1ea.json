@@ -1,0 +1,199 @@
+{
+ "key": "2ca0012d2adc80cae1ea48e4467bd120fb4457134b3c0a53b92d816135967ca9",
+ "case": "{\"id\": \"v2-091\", \"incident\": {\"customer_message\": \"Finance says one of today's payments appears twice in Stripe's delivery history. Should we worry?\", \"delivery\": null}, \"setup\": [{\"healthy\": 3}, {\"fa",
+ "calls": [
+  {
+   "ms": 1583.1,
+   "response": {
+    "id": "msg_011ChfPZnnESECj5tnNZgDCh",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that a payment appears twice in Stripe's webhook delivery history and asks whether this is a concern.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 596,
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2117.7,
+   "response": {
+    "id": "msg_011ChfPZtwp36ZhWJCRARECi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_011UtGYtyWyMzMvvJeaWygU2",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2643
+     },
+     "cache_creation_input_tokens": 2643,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 899.6,
+   "response": {
+    "id": "msg_011ChfPa41GMK2kjmLovzmhN",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Deliveries 10 and 11 share an event id. I'll check delivery 11.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_019utfy2Y6YrrJGpYLiR8jpr",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 11
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1202
+     },
+     "cache_creation_input_tokens": 1202,
+     "cache_read_input_tokens": 2643,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4659.6,
+   "response": {
+    "id": "msg_011ChfPa7piEKJm7TzRBTVc4",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01TrvkZtYkVLJvH55Gk7BZVd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 10 and 11 both carry event evt_c4af6a22f42a47 (payment_intent.succeeded); 11 is flagged duplicate, both returned 200."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 11 response was {\"status\":\"duplicate_ignored\"}; job state done, and processing is linked to delivery 10, so it was processed once only. Payment pi_b739116ad8, 49.00 EUR."
+        }
+       ],
+       "customer_reply": "Es besteht kein Grund zur Sorge. Stripe hat dasselbe Ereignis f\u00fcr diese Zahlung zweimal gesendet, was bei Webhooks gelegentlich vorkommt. Unser System hat die zweite Zustellung erkannt und ignoriert, die Zahlung (49,00 EUR) wurde also nur einmal verarbeitet und nicht doppelt verbucht. Sie m\u00fcssen nichts unternehmen.",
+       "escalation_note": "Checked recent Stripe deliveries: only one duplicated event id (evt_c4af6a22f42a47, deliveries 10 and 11). The second was deduplicated (duplicate_ignored), and both signatures were valid. No failed jobs. Nothing to fix. Possible follow-up: confirm in Stripe that the customer's 'two payments' are one payment intent, not two separate charges. The tool data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 714
+     },
+     "cache_creation_input_tokens": 714,
+     "cache_read_input_tokens": 3845,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 652,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

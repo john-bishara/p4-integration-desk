@@ -39,10 +39,16 @@ class CassetteMissing(Exception):
     """No recording for this exact prompt + tools + case. Run a live --record run first."""
 
 
-def cassette_key(case_text: str, settings: Settings, tool_specs: list[dict]) -> str:
+EVAL_VERSION = 2  # bump when what the tools return changes, so old recordings cannot replay against it
+
+
+def cassette_key(case_text: str, settings: Settings, tool_specs: list[dict], run: int = 1,
+                 variant: str = "claude") -> str:
+    """Hash of everything that decides the model's answer, plus the run number (each run has its own recording)."""
     material = json.dumps({
         "prompts": [load_prompt("triage_system"), load_prompt("diagnose_system")],
         "tools": tool_specs, "models": [settings.triage_model, settings.diagnose_model], "case": case_text,
+        "run": run, "variant": variant, "eval_version": EVAL_VERSION,
     }, sort_keys=True)
     return hashlib.sha256(material.encode()).hexdigest()
 
@@ -72,6 +78,16 @@ class RecordingClient:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"key": key, "case": case_text[:200], "calls": self.calls}, indent=1),
                         encoding="utf-8")
+
+
+def recorded_cost(cassette_dir: Path) -> float:
+    """Total cost of every recorded live call under cassette_dir (for the spend cap)."""
+    total = 0.0
+    for path in Path(cassette_dir).rglob("*.json"):
+        for call in json.loads(path.read_text(encoding="utf-8")).get("calls", []):
+            response = call["response"]
+            total += cost_usd(response.get("model", ""), response.get("usage") or {})
+    return round(total, 4)
 
 
 class ReplayClient:

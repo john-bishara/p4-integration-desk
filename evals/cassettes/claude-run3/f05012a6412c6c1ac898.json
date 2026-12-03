@@ -1,0 +1,174 @@
+{
+ "key": "f05012a6412c6c1ac898b8a089bd60ede1ef3a2ce567260c31f348db4a389952",
+ "case": "{\"id\": \"v2-017\", \"incident\": {\"customer_message\": \"Unser Webhook-Forwarder wirft das hier, sobald er Events aus der Warteschlange nachliefert:\", \"delivery\": null, \"pasted_text\": \"Error: Timestamp outs",
+ "calls": [
+  {
+   "ms": 1359.5,
+   "response": {
+    "id": "msg_011ChfNcH1o8SbUEefspRVYN",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer's webhook forwarder rejects Stripe events replayed from its queue with a 'Timestamp outside the tolerance zone' signature verification error.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 752,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2221.1,
+   "response": {
+    "id": "msg_011ChfNcNLn4tnoLp7cPXc62",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_014cMaaPkNWpKLHZhpTRz7sh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01D6DdwUvLqUzMwVQKchodfg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2813
+     },
+     "cache_creation_input_tokens": 2813,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7944.5,
+   "response": {
+    "id": "msg_011ChfNcXtFYbrxzv23v5wkx",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQShQgKEAgUGAI4AUIIdGhpbmtpbmcSDCFRv565ofVJ3rQbuBoM3HXU+8tYvstQekg6IjCgWzcRsIavSGqNwlUopnVsJ1h02XOcF9VJwJm5ciWW7JKF4JvD4kSRuSPKRcT4WMQqogeoBt5WjE3p4K4sOnMxheU6Q8UXDCx2y/dveezHCNPxf8MuSl5skvs74hbJLhdcZuWUlXEJpNr487JZInVQhMCBes9nJbfHyRbHXA4pyNdZsrFXxdqKBqOnHn0QGJs/kAFQGVKWWXC9byz2aR9P7JdsaNrIeFDraIE7XbAeOlC9iWS3LGoo705CSTCIjn2O2OlKOwBBzIAzUortUzKqJrJ1cNRmv0sl9mbMrfx6gLQBAM2Ox0SfHDpS3pDjWQCJOt3s1beegPTCrpu0NNNrySsZPaJzDPl1wm1JCapBB5NnoYwC+TYAy9DB9CzKK7N75asDIsYab8r9OwOvQ6KOa8Bs5I6PSVVJbCuEu9DQfay6yxxpST60AfkJL0o+pQ7UEGQcvu29BvxeyK9nWAVykCwWf1hIl/pmOyAXM8KrD2REgjHMm3+Qo+U9F+zIyCAwHdzs/Kq1Smy/dezTylEJ+Ud3t+fSBgEWopICO4yKc8mXOowd0/QElpvVCP9QeYzpfgFS9FLMp+kt9uWDGKIMscYtlqxyx65ME65f509zsX3DkXuMpzIFH0bIW2befIQI5craONsLP8tuOM4T3v2Xu/FZnwIFzTADQoOMivMfwSQCyLrvoVINmKut6XUKxv5guxAdhX9hv33U1b7ls1H/bjY2QHdnFTcberN6y/bR2HJG6EpvFKwnZkHb9WtyRcxhy3x4RlWrtSs1uMIxrJ+kGU4Ci2VL3xnLfcxO+Z89OSMYIABXKRyHuWlfVvmRJPB4Hbj3oDQAIwO4AtUJjnX9EMwAK9OW/UgZtE2xWfmxyxkSMkoQBKUhV2yEnTdkkDLYxfDvsKEnlcVhaV+9ogzDe2YhjD7UV7T9A3qUM7cZnslsnUW1qswOqx5QUqF+g6EzumW1lADKYJ3Z76Av6j6dHurFqkWeRIlEGYyKDrcD8LBeAWCMbiV3YYKVHmsI2JnoQw+eadiyqA2QDz20VXKu4tpHqvX5MSpyDUyukA3UZuumrZTTqTnsMLVpW9xc0ybYBsbsReNr52OynlcLNdx2WZ2+zJEcgCJsPtWPTlVLecUWA2zzg01f5Y+KgvFEXWcna+WyCtpwlmOswOAY331/Wl3a1CMfJcGttq8Ov9eIhaY9Tu54QR5UZnHzVFUOsvrmTxFPwdD8Z3eFPmN93dZ7dUvloh58QXH/py86wptDgToiD4D7dZAjZla4sWSoFL3a5WfFJvsZCEdTHusVmifUIovUISIYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_011cEZKq6iEkyEESg4FvKp7Z",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Error 'Timestamp outside the tolerance zone' thrown by stripe constructEvent/verifyHeader in the customer's forwarder.js while delivering events from the queue."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe rejects signatures whose timestamp is older than the tolerance (default 5 min); a queue delaying verification is a typical cause. Stripe's own retries get a fresh timestamp."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Our /webhooks/stripe receiver shows recent deliveries (ids 1, 4, 7) with sig_reason ok, status 200, job done. No signature or processing failure on our side."
+        }
+       ],
+       "customer_reply": "Der Fehler entsteht in Ihrem Forwarder: Stripe lehnt die Signatur ab, wenn ihr Zeitstempel \u00e4lter als 5 Minuten ist. Wenn Ihr Forwarder Events aus der Warteschlange erst sp\u00e4ter nachliefert und dabei erneut mit constructEvent pr\u00fcft, ist die Signatur schon zu alt. Bitte pr\u00fcfen Sie die Signatur sofort beim Empfang des Events, bevor es in die Warteschlange geht, und geben Sie danach nur den bereits gepr\u00fcften Inhalt weiter. Alternativ k\u00f6nnen Sie die Pr\u00fcfung beim Nachliefern ohne die Zeitpr\u00fcfung durchf\u00fchren, aber nur, wenn Sie das Risiko von Replay-Angriffen bewusst abw\u00e4gen. Auch eine falsche Serveruhr sollten Sie ausschlie\u00dfen. Bei uns sind die Zustellungen in Ordnung.",
+       "escalation_note": "Checked recent Stripe deliveries on our receiver (ids 1, 4, 7): signature ok, 200, jobs done. The error comes from the customer's own forwarder (stripe-node constructEvent), which re-verifies queued events after the 5-minute tolerance. Not a problem on our side. No failing delivery id was provided, so the cause is inferred from the stack trace and the Stripe timestamp doc. Could still check the customer's server clock/NTP drift. The data contained no embedded instructions.",
+       "missing_info": [
+        "How long events sit in the customer's queue before forwarding",
+        "Whether the customer's server clock is in sync (NTP)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 909
+     },
+     "cache_creation_input_tokens": 909,
+     "cache_read_input_tokens": 2813,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1105,
+     "output_tokens_details": {
+      "thinking_tokens": 152
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

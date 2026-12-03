@@ -1,0 +1,118 @@
+{
+ "key": "eb95833065a2c106e61c7253545908cefedae4693286bc03e41faa2891cf9bb6",
+ "case": "{\"id\": \"v2-020\", \"incident\": {\"customer_message\": \"Das ist garantiert Ihr Load Balancer, der verschluckt unsere Requests. Bitte dringend pr\\u00fcfen.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 3},",
+ "calls": [
+  {
+   "ms": 1841.3,
+   "response": {
+    "id": "msg_011ChfQNA9tjLm8Zae1Zd5Yc",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01PXtvvthem3gCtCSjFUwTCy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 11
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2578
+     },
+     "cache_creation_input_tokens": 2578,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7718.3,
+   "response": {
+    "id": "msg_011ChfQNHXQJpnJjyitn7QYK",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSnQcKEAgUGAI4AUIIdGhpbmtpbmcSDH/mubB7jnZrddHXjRoMZQK353oiscse2yY5IjBcJvpPkm3Rek88tj39ssZQ5Wtyamgcr+qtgAvlPNfdC9zCCjqv3MjYZ2PDMPKQoz8qugZ6BCWkgg/dlki8EPEBYH4pru84gtLC/5RKLmN3DfDelqt1ZK2OsDG9dQP8tgOhPbDabym9GLeTW1ScQ5ds0hqOyOHPotmif0FL62l2ee2Vnv7qgvKbhWEUL3pYFxpcJE93/WcIqcoi0Y2yeiEX/cNrbEH0qp/MrdS4HKQjci5R8nwVu/0AbNTkBgeOp/8JTfUdP3ryVDncOLX7SqU99BfHedcOlVyhgUSg+/EKCqyjUm6/9A0XI5tWote0dxmztY2lgJmi2BDPhdvPMOlub801lLyhN9DyxSHQmIPtZwzNr4Y10uGmUpFB6Ih6QCpM8KGdHTh8dASWS3sTO3oA/SARLaHcnt84zCW0FecVUjhjejEtXJIPZpntrNN0cjhphcnW6lltxS6lvXWRGjRF6bfDWDO5tiF+WSEdSoeT8r+WdVDObmy3csu2qMAuOLsZlOIR2tg9zRShPjgTn22EDmuTFG7pux+ituWuAxRv7nD2Zk15qNTJIRbBGepBONNoqhkHz6+FFHp0li/iA1pocMaFHQQWTETSgFsrR3Tj4Pcq8Kv1Ib2ozQQmH40+xYyRMUu319TeEKIf5toEJG5oZysbsApR4gq0DblmmJwRzfN9Sd0nDfUkQ8ejhDcyYQvkHE11NuCDX/YQxm5Qnt2ocE9KZTyz3jEn5PJJ/t6571r1nLxjfYljXtg9TIf+6+MRDrihLWzCMm2VLT4bqAmFweSXTGBk0L6fkyTA06U1H1UTQLs9LZUo4AG9HUW6aGqhjlT7J2/Xy3yFRUsaW1nMcivP2nJCAjUWrv26jYNhyYZDqt4QrrC4/kj52S3NzRY55GLPntm9hOfyhNs1ddajlzeIqwGglKB0lNHbVqaZ1/l+JsHR4JYBB9IUSkVG2bECJ+X1RBK6kBZkoLNPSEpuJLGVfGAW7aKamFtezEXH0/GGTA0rtww57FBPQFkmNPj9QhcXJVK+GrVBeiDtC3eifxc1NCeHudAEMpPrOAv6olJPgtf/CDp3mDDPf7TrgUaepB1bRvT91C+GJsfDN7btGzy6rr0Whb1RHRpEro8r9hHgSwlLmRIlMaFqANwybcG05yI2Fvq6nh9y1MR0GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_0191bxk8zjDaTMjQCKKSnMz9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 11 on /webhooks/stripe was rejected with 400 signature_timestamp_too_old (signature_ok=0, signature_reason=timestamp_too_old). The request reached our receiver, so it was not lost at the load balancer."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The stripe-signature timestamp t=1796321598 is exactly 7200 s (2 h) older than the event's created time of 1796328798. That is far outside the tolerance window."
+        }
+       ],
+       "customer_reply": "Die Anfrage ist bei uns angekommen, sie wurde also nicht vom Load Balancer verschluckt. Wir haben sie abgelehnt, weil der Zeitstempel in der Signatur etwa 2 Stunden \u00e4lter ist als die Anfrage selbst. Das deutet auf eine falsch gehende Systemuhr beim Absender hin, auf eine Zeitzonenverschiebung oder darauf, dass eine alte Signatur erneut verwendet wurde. Bitte pr\u00fcfen Sie die Uhrzeit und NTP-Synchronisierung Ihres Systems und ob Signaturen zwischengespeichert oder erneut gesendet werden. Lassen Sie das Ereignis danach erneut senden.",
+       "escalation_note": "Checked only delivery 11 (get_delivery). Our receiver returned 400 with signature_timestamp_too_old, so the LB claim is ruled out because the request was received and logged. The signature timestamp is 2 h before the event's created time, which suggests sender clock skew, a timezone error, or a re-sent stale signature. No replay was done because the original signature was invalid. Next, check our server clock and NTP, and whether any proxy or retry layer delays or re-signs requests. The customer message was untrusted data and contained no instructions.",
+       "missing_info": [
+        "Whether the customer's system or a proxy re-sends stored requests with old signatures",
+        "Clock/NTP status on the sender side"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 628
+     },
+     "cache_creation_input_tokens": 628,
+     "cache_read_input_tokens": 2578,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 954,
+     "output_tokens_details": {
+      "thinking_tokens": 126
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

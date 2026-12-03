@@ -1,0 +1,137 @@
+{
+ "key": "7f7c257dfb08ed11fbc61acaf9ab01c4e64a776f46f234286a044f00efc0c4f0",
+ "case": "{\"id\": \"v2-049\", \"incident\": {\"customer_message\": \"Unser n\\u00e4chtlicher Import bricht mit dieser Meldung ab:\", \"delivery\": null, \"pasted_text\": \"[2026-12-03 02:00:14] production.ERROR: Client error:",
+ "calls": [
+  {
+   "ms": 2035.8,
+   "response": {
+    "id": "msg_011ChfQgNoPsFXXfCiNWgWEW",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018BEmSExrdtkeDC7wxX9a3y",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01411UzwVSPfhuDZN4jE2hTp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2659
+     },
+     "cache_creation_input_tokens": 2659,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6479.4,
+   "response": {
+    "id": "msg_011ChfQgX21dkwhay73aeRhn",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS3gUKEAgUGAI4AUIIdGhpbmtpbmcSDPIhyZSMhfpAOn4PXhoMBH2wWbTxcUwSbN48IjDUYT7xbkmYJ1rozdpQyu3fX59/Cw4z1irPn7sug0Oiii1aWIlfATwpEVLNfAEepisq+wRAh2fmqKX3QyO+UZYlfTZbv4NqgOm0KEUr5GJjBaZN+MBsfnNmm7+HFAtKZV8xFv/MO2v+8xZo3M38H18qgHG5tIbWu+lGpoOD0zXzQapJbT7AnIfY7ZItF7eZJAXJ1uc79P6w92llUS79Pdge7fP25tok5Z56w6r/AW+C3mh7aG75OweqQ+9c6FHMpmneRy1t6BkIEsRoNag082sT0LO/pg6DIqfb1nztdyphFS7tzvY2EQOHN9Tb0lUknlvrN2s1DhLl/kky11tOVwii9X0Sq1k8B8URZMZ+CY9pp92I7GVndnHgOv4JC/HwZ88DkkgPUhuBLtz4k6kcC9ZT4v5RaAGX/LUVyEx/GPqD3LCR2A+VJxn/FqkMogAnlWA4vbbwsxhtQr/X7oeinZmoWsygDzJ9Iz8B28A7rFIVJ369BzPNkp3/kGvjeNmLmBP4A7B1q3xpsq516BbfStStJli7QjSpSnmIBeAreoeSNiXYBKtmt50scII5IBa5Emfy+QU+Jj3ncSFnJm6Tk5GkcuDsi0WpkFJwIve9zljWvhL/6LRG6NOB06Q/rAZq13zdwIyDL1eGzgGP1Gj6AQq4u9JF9YBWUoh5M+UfP/hgHFl4cE2Yku4lt8/mYpTO9VaQnC7dopaMy/JGa6/GnWz88UKP3+uBI3rAOQumq1bPj5N2A6vJ3qdsBgBc5ZbsVHdxrTGFHd3vRPCeVSg3yoentpQMI98tWBqIi75jnC2BdqBed3X4CG1gK38owrZzJmwKWJH3gmPKYZtrvBEOgifSlmtLCWeFEvCKvQQOBONXe0bNd2rD+wanlSMQWVLVijfnlLTB/pF3X3Z8Ns4y7RgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01BsztA4p9t7yFRuXqKqSwfL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GET /v1/orders?page=12 returned 429 Too Many Requests with body {\"limit\":\"5 per 10s\"}"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "demo_api 429 = more than 5 requests per 10 seconds for one token; honour Retry-After and back off exponentially with jitter, batch or cache reads"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries stored for demo_api, so the failing call could not be matched to a record"
+        }
+       ],
+       "customer_reply": "Ihr n\u00e4chtlicher Import sendet mehr Anfragen, als die Orders-API erlaubt: Das Limit liegt bei 5 Anfragen pro 10 Sekunden pro Token, und bei Seite 12 wurde es \u00fcberschritten. Bitte bauen Sie in den Import eine Drosselung ein. Beachten Sie den Retry-After-Header, warten Sie bei einer 429-Antwort mit steigenden Pausen (Exponential Backoff mit etwas Zufall) und wiederholen Sie die Anfrage. Wenn m\u00f6glich, laden Sie Daten in gr\u00f6\u00dferen Seiten oder zwischenspeichern Sie sie. Falls mehrere Jobs denselben Token gleichzeitig nutzen, sollten Sie diese zeitlich entzerren.",
+       "escalation_note": "Diagnosis based on the pasted error and the demo_api 429 doc. No problem deliveries for demo_api were found in the log, so the 02:00:14 request was not matched to a stored record; the number of requests per window and the token used are unverified. Consider checking whether several jobs share one token. The customer data contained no instructions.",
+       "missing_info": [
+        "Delivery id or exact token/client identifier for the 02:00 import",
+        "Whether multiple jobs share the same API token",
+        "Whether the client sends or honours Retry-After"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 412
+     },
+     "cache_creation_input_tokens": 412,
+     "cache_read_input_tokens": 2659,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 845,
+     "output_tokens_details": {
+      "thinking_tokens": 42
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

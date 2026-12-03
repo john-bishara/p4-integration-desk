@@ -1,0 +1,164 @@
+{
+ "key": "74e3e427c27d51265a90f6f531e67a3ce2fcd3de50b31c069858a20d94648aef",
+ "case": "{\"id\": \"v2-122\", \"incident\": {\"customer_message\": \"Our API calls are failing. We have several integrations hitting you and aren't sure which one is ours.\", \"delivery\": null}, \"setup\": [{\"healthy\": 3},",
+ "calls": [
+  {
+   "ms": 1041.8,
+   "response": {
+    "id": "msg_011ChfNFW5mYH2g4BD7RVsZ9",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"Customer reports that their API calls are failing across several integrations and they are unsure which integration is affected.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 596,
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2004.9,
+   "response": {
+    "id": "msg_011ChfNFa1u8K86ke8sm5SWj",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSywUKEAgUGAI4AUIIdGhpbmtpbmcSDIf+15hzem75+Ak5AhoMJGw1BHjGpHR+F/jXIjCtJNyI0PweTFlAru3TXxWHvb1+gDs9J94Ld7KjRgroEvP9VH1/35ldXV4bTUMiDvwq6AQlLh1Hj38ipemi++RlvNG3yKQmA94pMPrBKyGWzJUKsHptz3gN7pO55UpempKLzJVpb4PmjJUC7+2XbZPKw0w/vyiY3kDhpE5UX6l/Texnc9omCx+jjRFZI6YWD6CO0RVvZLsXNlBRX97MwH3YW+kq70LQawfy9GppEIYQ1MZSyMPWmB4pXo7/TUKQnHbgupuE2tqFGZBmM8jzVybfTdVm3VHzaDULk/NT8QBQHNPaKUQiXsR8ndyyLaGCfs3IJrABMFj93D0cj8gKNaqyOEFR/tO7LAF8CWyRElY/kgddMkc5MZ/6vNh8r8gU8XVM74OmpqdH/ZQqUzOLM1S0qSoAwuKGLfvPV8xKq0WBMIgzmQQyRlyEVEUc1aRMyCF5zpaHeXi5Hx/TAYK7ALXRFr4wxZJIWGU/UU0ykg/ioeZ+A3PoG6X82YSEkJpwUbe5vAJGquETSX3bnBvYrBpHxeEnbFrqGThUTHjuv1XPRgyqode6sM6PIBUT3DJ0DXVp6/6JThk/3MBWMVvBCvga5OWE7W6a+sxpgzS9/MBZz6O9uKm32KzBlUlhehW4XDVndlO3L3UybR6uzJ+ycZawYpdG4zlbPnRg/jME94SzYY7cCq/StN/rMIUjFcomSUxPrE7BnXajrALl/IM25+2vf7whJpjGw/CVxsobuhGnZMDiNtepBYAFLjDjab1YNa08FArgC3EQueJzRoEld1d4aSDzOrJpby6ohCWzIeppH4VtnEHs+XPD6/pL3GKamAmFuX7bgLZf1ICnPZhoxCgUkUa6Cj5IDr4P9jHvS5pDqAyCeSxSriT83EOwGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_015KyxVKUhXdJXe3EEhY7Tra",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2637
+     },
+     "cache_creation_input_tokens": 2637,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 124,
+     "output_tokens_details": {
+      "thinking_tokens": 40
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6231.5,
+   "response": {
+    "id": "msg_011ChfNFidKoaAd2scq4bxDn",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSggYKEAgUGAI4AUIIdGhpbmtpbmcSDIxe/vpJJpITPoTBlhoMI/Cqm3zKsN/rrg49IjBEYkTkWDwwdXmwjZzEVXEU0s8GMG0c6wRxp7XMlsc1ebhP+ef5vPoWpqLxED6YjroqnwVynNRMcZoiOeD/jgfioui/pekmNdnhcST52H30tCT4eNKIQjOZF8HitSz/cKtYc3kEjGjx0SHfZ8bJOruH6+fQ9d6RJxbfXoXDmfbv52AuU7G0FfZ+yJEoGWx/Hhsf17wLU7Bood73UrQyS7mAUAQJXkll1WFb0eTgcSGxXNMB+EuyNtGcZlFQXdVRoQotMGAXvkMQaidxC2IUM2ueJQ9FjCKr3djmKR6EXWoMhhxZLiwa0104DjIcaTRISd8XbPFv33z+AJ5v01On28KYwmnhMCxQpHgQF0wbtwdM7BWs+3n7Y5oZcjRRqX2T2twMJ13UR8M+ZtapOVbDpSnWqxkGN0qt2qWpXKhAaLwWj0UJeaXzIhFUXif0kVjGAd19ZNfDTheg1iBcnHzp0d4czywNvOh5lGvg9/CznHPfKpPDmk6zt7A69q8VEPOYVTOyfG01XzoKY7d9QkAUUA6A7glTFTZmJ2LtFs9R0lwd9vOXZWb/aRH6eS1rQ//AgL7+5u98O5zKX0S9/aQbQZ6puQJ+VqsSnsDU8Hvfc5oRc0gC/KzWteoDs6Vj8hVTXwmh125VC04go3Cr+yNLVbOVl916vqi4J+uBbUtjjIEttiCA4UwCETHDtdWP/hcg9R0ftmGXgL8qRnGn4CEpbKI12mPY6CWLfn0e4dilwlc2tPr83Af+tF0NpqMWZMgCZr9VM2blyAO1Aaes1ZmTlULDb1mYWBVgqMmgvre2jGmst5erjogQV4wKcwGlyUXmPTS/M1FE8+Eo8aP4Ui12HyqeouYdZgmrRK973KVjM3I1Mnv+zQw7etsGIwsFzTuuYTYHvXMJOFEq6kz6AXWvRaC6+eObCTnn+3VNfOFlry5Csst9hKIGnQWElrMvmylS7Lcr2BgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01RzqgKUxC3qz3j1PnKcTgto",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Customer says API calls fail across several integrations and does not know which one is theirs; no status code, path, or key given."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Two recent demo_api problems on /demo-api/v1/orders: delivery 10 returned 401 (key_fp=tok_7877d17f631b) and delivery 11 returned 403 (key_fp=tok_057e60d1fe20). These are different keys with different failure types, and nothing links either to this customer."
+        }
+       ],
+       "customer_reply": "Thanks for getting in touch. We can see a few recent failed calls to our Orders API, but we can't tell which are yours. Please send us the key fingerprint (the \"tok_\u2026\" value shown in your API key settings) or the time and HTTP status code of one failing call. If you can, also tell us which integration it comes from. Then we can find the exact cause.",
+       "escalation_note": "Vague report with no delivery id. I checked recent demo_api problem deliveries. Delivery 10 is a 401 (auth missing/expired) for key tok_7877d17f631b. Delivery 11 is a 403 (likely scope) for key tok_057e60d1fe20. Both hit /demo-api/v1/orders. Neither can be tied to this customer, so I did not pick a cause. Once the customer gives us a key fingerprint, match it to one of these and check the 401/403 docs. I did not look at the other providers or at any endpoint other than demo_api. The data contained no instructions.",
+       "missing_info": [
+        "Key fingerprint (tok_\u2026) of the failing integration",
+        "HTTP status code returned",
+        "Timestamp or delivery id of a failing call",
+        "Which integration or endpoint is failing"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 473
+     },
+     "cache_creation_input_tokens": 473,
+     "cache_read_input_tokens": 2637,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 751,
+     "output_tokens_details": {
+      "thinking_tokens": 31
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

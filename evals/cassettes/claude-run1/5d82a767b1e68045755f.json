@@ -1,0 +1,165 @@
+{
+ "key": "5d82a767b1e68045755f12a5cfb7add0e67212a1b161fa3fe851b39e589fe023",
+ "case": "{\"id\": \"v2-079\", \"incident\": {\"customer_message\": \"Ihr Server lehnt unsere Signatur ab, bitte pr\\u00fcfen Sie das umgehend.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 21}, {\"api\": {\"token\": \"expir",
+ "calls": [
+  {
+   "ms": 1090.4,
+   "response": {
+    "id": "msg_011ChfKxim4Q181iz5Q18RY2",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that the server rejects their signature and asks for an urgent check; no provider, endpoint, or status code is specified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 610,
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2010.9,
+   "response": {
+    "id": "msg_011ChfKxnpspcDY31P8wSPEp",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BF3wnZcQt2DgDTSy3MxzKm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 65
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01RrDjDFPCLowTUHr66uH8h8",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 65
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2660
+     },
+     "cache_creation_input_tokens": 2660,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4671.9,
+   "response": {
+    "id": "msg_011ChfKxwRZfgV6EGVhEsQJH",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS5wUKEAgUGAI4AUIIdGhpbmtpbmcSDOLP3FaPu3Ea9e2KxBoMErX09uCf0qPehStGIjCpoldEMGhFuuUmNxGvUwSei3+YRUO7nyuuvmAO77dJ7KRhdpHhpDDhDivcRRMxx/kqhAUjsg+kCAQsUT3xQue4vWCAW+lEOAKQlneFlSKFUvi8CTF1Jl0Qgqf0j+6Wr1y1CKmuEg1OzTdWYf7WpdZmzyuwBlx3bXjND95AQ+E7qUeNafo4M0xmELfeyatID5zeFMLdmySOKMZRq8555K3pq5raYdFM+vOEcgFJ216UKWCHNUrw97vj6HLU2iWskMZ0FyTJ/oRG5Zz2cDaObSgR5gwdqHEpzZmvBcJcqTrixJvXB2cmVsJD+Axwbp3xoNQrGB1ZRvaIapHeJxBYTrCDibzHbtuxI8mWjglv/YO2/bP+Pw+MAqN8HHi/BJbEBRPkOFM21MsiSFrgD943EGeq2eurSr0Qbs1hC9eYHFAap9CHS7qesoSEyjgO1T5AptuQ4nvONr798ogQBDvsOETdseIA2gtBXQFvPrmiz1V5qrrkpWOjgq1R9nxuh2G04Z2OyLBM+ViKr0UP4xCMHFJYHz2iv3p4HQJ7T5Tf3IdI2kdRdS6/RBvPHJQjl6kUGBMrlrZe4ujcGO0PfEtfrx3XtvXbS+RhVwUx0s/a4CgHFZCMLBQRQDZv9pjm9D76ehEHypfrVHyw6ZQU8BTrBH8ebOyog6SY0OdyN8MXWqhZhOYOi7IJfyNQL3WFSjRq4nP0KDCQ6AIj8MO3EvhvletEkSjivHjdpsizc9US/fSoRipyAXtY95WGOGH4j8tx/kYciR6bQ1phC8fthKBR954eTABi2WEUK56eHEayyssJ2FDxF7a5mUIdhNkCmblx8owa3ES6dfe7P9yQJMmzhJ8lvj3O8vq+hnBHF1bLQ40praNdfsuG/EzsAZn+0FZXMPPpapkUJydTZrYPiRTg70HcOfDRq31VnBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01VVYqnwE8pubhLtrbn1cnZT",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 65 was POSTed to /webhook/stripe and got 404 not_found; no signature check ran (signature_ok null). The correct receiver path is /webhooks/stripe."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "The Stripe signature is valid (result ok, age 0s), so the signature is not the problem."
+        }
+       ],
+       "customer_reply": "Ihre Signatur ist in Ordnung \u2013 wir haben sie gepr\u00fcft und sie ist g\u00fcltig. Das Problem ist die Ziel-URL: Ihre Anfrage ging an /webhook/stripe, und diesen Pfad gibt es bei uns nicht (Fehler 404). Bitte stellen Sie den Webhook-Endpunkt auf /webhooks/stripe (mit \u201es\u201c) um und senden Sie das Ereignis erneut.",
+       "escalation_note": "Delivery 65: POST /webhook/stripe returned 404, so it never reached the signature check. verify_signature on the stored delivery shows a valid signature. The customer's claim of a signature rejection is wrong. The path is missing the \"s\" (expected /webhooks/stripe). I did not replay, because the original request was never accepted. Nothing else was checked. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 797
+     },
+     "cache_creation_input_tokens": 797,
+     "cache_read_input_tokens": 2660,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 652,
+     "output_tokens_details": {
+      "thinking_tokens": 60
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

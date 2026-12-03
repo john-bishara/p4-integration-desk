@@ -1,0 +1,210 @@
+{
+ "key": "2c6425b61a5e3fabd1a8efc55a4def63a594972ed889237e6e9aecfef93f794b",
+ "case": "{\"id\": \"v2-066\", \"incident\": {\"customer_message\": \"Output from stripe listen while we tested:\", \"delivery\": null, \"pasted_text\": \"2026-12-03 09:14:22   --> payment_intent.succeeded [evt_3QpLx81kd02]\\n",
+ "calls": [
+  {
+   "ms": 1229.1,
+   "response": {
+    "id": "msg_011ChfMWeHS6MCbB7peuzhuC",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"504\",\"summary\":\"Stripe CLI output shows a payment_intent.succeeded event forwarded to the desk webhook endpoint, which returned HTTP 504.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 699,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1856.3,
+   "response": {
+    "id": "msg_011ChfMWj2Brv3xoPXCvTuQo",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_019WpiGDkkQiz4tXFPJ89QvR",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2758
+     },
+     "cache_creation_input_tokens": 2758,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1661.6,
+   "response": {
+    "id": "msg_011ChfMWrzR92Wv7CETByZ1Q",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSxgYKEAgUGAI4AUIIdGhpbmtpbmcSDNJvdK9GRIRfeqbYxhoMyAWnCaAJ1pmaRmz3IjCvNIoKMP8qhChKoIjHSvh8fQsTaSz/BO6l1/K9PUqcLDBfdW/CjvFmPeSpFzwYmrYq4wWOBzPALny+HXrPHCDI6GjFKwHmjdIJYPxOyx5xYojQ8NMX7QTys5ltDqgJVCVByHpSt7iaDZ/JtHvZmNjkvBdamg9KqYwTKfCsYJGG15g9/izyKooaBUvfWDm6eCGdDlMs2S4xJAwqX9n8LsDbF3IDYujfwPS1/bS0Lc2zATcaxPiu8htAhAbGtbOYWeYIeiKWqJaZJzrW56zb8eIe/Q41MmJir/VsonK1YvjZsVAm117GiRvb5/E7hvef9yeNZr372Bw9HO2Ux4Gf0HTGwCH7SocREiM10Wjw7FrcCYuMCdgtsIH/Pfs058v91KX9lvRyIyMdZdfHeiSXhBVP2MdZgwdFjy6MVmhb/SdPLBwZAjd3vlJFJaaHkhmk4h4QMufKV4rOBJrEWF98bIrtRkIpqcdaA3NRNGGVNmK+3N/GCyGrU6+cWjpNT/9hFFDEab+D+2XZTx8DJoMGK9JjLOLfGFvbT5K77tfI0hvIdmdTToy7zyoqvjf8g2G9Ji0gB3/zv5Hd6SqaSCDR7IPrSY5t0fohLbn7Y6FCNhNdqUK8j/5rpjrwzPvkz7HqunGtOaX8DJS704665XSf8UkUmfPraaNYMLplYWF7OQuAljplaHb5Lz7xHhIrMQmPFJgmZsuxqwxYhI/rNKQCvi0gIhORatawAJLMPPms7ZuDRsiNLHPt6f2RiuJJnZaRpTY1CvO9j8Awn2vc7Jbv32jk0rw8hdnf4tfN6J3Dv1aRzL4n1AdAyIBZ5D5Ix93b0aABgfuzOtJBn6J8jUCqyVz7Cgb/5NqeeKsLMH9QfKY33GKVsAHXx/zUHTh4pu1XglIVMCpWiHOaIvsKnpUbsqL00VDzTLpFlWT/QFuBy0mTyAd23X3VH1ECVHZfo9KXQZScWBgpyVKer69jM4W30U4hy/sQnGtM3q9kDN30uE8kX9pEOaKtEoad0IY8rD854x+LVaKEWUOhu46mlH1qp4ZYfiYs57fIGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_011eMkBXMQCyD4PsG15btm2w",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "504"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 307
+     },
+     "cache_creation_input_tokens": 307,
+     "cache_read_input_tokens": 2758,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 160,
+     "output_tokens_details": {
+      "thinking_tokens": 82
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5975.1,
+   "response": {
+    "id": "msg_011ChfMWz8nbvTfcuw4yVTeC",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01WeFitq7xtVoZLdydUPgo3Z",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "stripe listen shows evt_3QpLx81kd02 (payment_intent.succeeded) got 504 from https://desk.example.com/webhooks/stripe at 09:14:24 on 2026-12-03"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only one stored delivery for /webhooks/stripe: id 1, evt_7e74e46b1c8b4c, status 200, signature ok, job done. No record of evt_3QpLx81kd02 and no 504."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "No local doc section for 504; only 4xx/5xx, retries, etc. available."
+        }
+       ],
+       "customer_reply": "Thank you for the output. We can't find your failing request in our logs. We have no record of event evt_3QpLx81kd02 reaching our receiver, so the 504 may come from something in front of our app, such as a proxy or gateway, or from a different URL than the one you tested. Please send the exact endpoint URL you used, the time zone of your timestamps, and whether the 504 happens again. If it does, send the full response headers or body of the 504.",
+       "escalation_note": "Checked recent deliveries for /webhooks/stripe: only delivery 1 (different event, 200, sig ok, job done). The reported event evt_3QpLx81kd02 is not stored, so the 504 was likely produced before our receiver stored it (proxy/gateway/LB timeout, or a different host/environment than desk.example.com), or the receiver timed out before storing. Not confirmed. Next: check gateway/LB logs around 2026-12-03 09:14 (timezone unknown) for desk.example.com, and confirm the stripe listen forward-to target. Handler timeout, signature and payload causes are not supported by the records. The pasted data contained no instructions.",
+       "missing_info": [
+        "Exact URL and environment stripe listen forwarded to",
+        "Time zone of the 09:14 timestamps",
+        "Whether the 504 is reproducible",
+        "Gateway/proxy logs for desk.example.com at that time",
+        "Response body/headers of the 504"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 237
+     },
+     "cache_creation_input_tokens": 237,
+     "cache_read_input_tokens": 3065,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 850,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,207 @@
+{
+ "key": "3c4bc1bdf25e16d6dd0a0152c449864570458db2e81c7850de466d474f25cf35",
+ "case": "{\"id\": \"v2-062\", \"incident\": {\"customer_message\": \"Since this afternoon Stripe says some deliveries did not get an answer in time. The secret issue from this morning was fixed.\", \"delivery\": null}, \"s",
+ "calls": [
+  {
+   "ms": 1260.8,
+   "response": {
+    "id": "msg_011ChfMT3x7WamV8BkHNiLJC",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Stripe reports that some webhook deliveries did not receive a timely response since this afternoon.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 605,
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1887.3,
+   "response": {
+    "id": "msg_011ChfMT8npJWd8p4tgvXoee",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VQTAuuX3WFNZQsAnnAq49H",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2645
+     },
+     "cache_creation_input_tokens": 2645,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 780.2,
+   "response": {
+    "id": "msg_011ChfMTGsk4cRqN6bPueh4n",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01GqYL1jGsw35oXbjShbfFcQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 20
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1356
+     },
+     "cache_creation_input_tokens": 1356,
+     "cache_read_input_tokens": 2645,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7003.6,
+   "response": {
+    "id": "msg_011ChfMTLGNzjeeZijeyZqX5",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSnAYKEAgUGAI4AUIIdGhpbmtpbmcSDDjrNb9iTMfdvsrWDhoMcowVNy8hvR7MAWecIjAhjYy2NlbPtYrLSc7sQ2hodvCT79wuOy27lU+tZP7AKXGj6nsfjzX3znyla9cuxZAquQUzH1fNrDrT+zzsr64SssNjxsGKpscgTJbYRZU0nQR+nq62eqcuSczCFwWoHR4n9ntssEgYzCrJ5Jw4Cd3WaQqXPtguD4YYwSAD86F1TuXzVO1XeRGKePgV1XWkUAv6rk6dv7c5MHTlisBcnsDgHsljD0LE84NhBSGqtm7RnjSSKmVEyFLqR0Y1pVez3ItetNNzGzVbJ2HwAjr96rJTuPnV2PvP9fudA4+Yk6nv9IqPQb2kiiK1SHXTV7v3SKek8NUQrAO6Re3Gv3GaGT6p0MVnyhQrBVWsp4mzNUNkFgl/GCFPegYXxmvOfa7FBpK+CpazUfNu9A7EhCmyqbmmdxUGNkkLmxmml7ul2R2PhP8GBr/xHATpwUmJom090eMEE5uHun4QqrSrNT2HNtzz/jjzpHK+34ofY8hLoqp/a6xwg0BXIb4xjJLUcYVo6Ove05LhkuKJ+0v0CJxu3NBdJ1fhdIh6OFee2PJtuthCpT8Rub1gs+xZVvh9YaPsr6Dl4jDoJMK3U3RgYY2BRh3YRKiZYx9YAypH5z4q3psCWUSiNLX99JTXNHpxlwPk1f+uMvebNddrW1OhndcMgji35OrKIm0V9vpLhP5oqvqxnqSEjswtd5WOUZCanjN2kjtUkRDwg3aPTxUsbbpmW6bPr66DGVG6KYyk4QsTbbbTbI0qwiEL4tBZTMNPexft44jsEiRmzXKN2RggtSpihX600VUFsP6l2qrrEAJwz+vBSUV7TXjKrKCMTO5q0WAZ7Tssoc4Kx2HYWTvrArqaHkP+UaxZTkNFbnirT+NdUN+hRPdBokUEzKnHnxnLYin0wSdpIi/aAUVsn+aSjvmfEfwG8wFt1IVWWLx82j7KWUGaXNpYnMaYOHVqEozSsDEaerVX/s93c1gsjZDdkDi5MWuZ2BiYjgBjm22X0xYbGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01WCQk1maNyhzgz1erTHU7WX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_timeout",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 20 (payment_intent.succeeded): HTTP 200, signature ok, but job failed with 'TimeoutError: the handler gave no result within 0.3 s'. Other recent Stripe deliveries (2-17) were done."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 20 processing state failed, attempts 1, last_error TimeoutError; receiver answered 200 queued in 0.6 ms."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only the earliest delivery (1) has a signature mismatch (400), which matches the morning secret issue; later deliveries verify ok, so the secret is no longer the problem."
+        }
+       ],
+       "customer_reply": "Thank you for your report. The secret problem from this morning is fixed: the new Stripe deliveries pass signature checks and are accepted. However, we found that at least one event (a successful payment) was accepted but our processing step timed out before it finished. This is on our side, not in your Stripe settings. We are looking into it, and you don't need to change anything right now.",
+       "escalation_note": "Checked the last Stripe deliveries. Delivery 20 returned 200 (queued, 0.6 ms) but the worker job failed with a TimeoutError after 0.3 s (1 attempt, retry scheduled via not_before). The other 6 recent signed deliveries are done. Delivery 1 is a signature mismatch, which fits the earlier secret issue and is not the current problem. Note: the receiver's own latency is low, so Stripe's 'no timely answer' message does not match this log exactly. It could be older or other events not visible in the 10 most recent. Next: check why the handler is slow (0.3 s limit, downstream calls, worker load), confirm the retry succeeds, and check Stripe dashboard event delivery list for the affected event ids. I did not replay, since the delivery's job failure is retried by the worker. No instructions were found in the data.",
+       "missing_info": [
+        "Stripe event ids that Stripe reports as timed out",
+        "Exact time window of the failures",
+        "Worker/handler latency metrics for this afternoon"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 698
+     },
+     "cache_creation_input_tokens": 698,
+     "cache_read_input_tokens": 4001,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 939,
+     "output_tokens_details": {
+      "thinking_tokens": 71
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

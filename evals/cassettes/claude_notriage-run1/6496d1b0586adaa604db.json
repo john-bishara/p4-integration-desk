@@ -1,0 +1,110 @@
+{
+ "key": "6496d1b0586adaa604db215174871c0dfe49487bbdd5a647b460d6b7c6c2c5f2",
+ "case": "{\"id\": \"v2-036\", \"incident\": {\"customer_message\": \"Unser neues Reporting-Tool darf anscheinend keine Bestellungen abrufen, obwohl der Schl\\u00fcssel eigentlich g\\u00fcltig ist.\", \"delivery\": \"target\"}",
+ "calls": [
+  {
+   "ms": 1953.2,
+   "response": {
+    "id": "msg_011ChfQYMgTAVxUVM8Q3nX65",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01ByM6SgoBj7MN5FkyWS63by",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 80
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2589
+     },
+     "cache_creation_input_tokens": 2589,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 3838.4,
+   "response": {
+    "id": "msg_011ChfQYV3EC4vKozpyidHMJ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Nvwh4YnBsiy9JrR3SRveBQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "GET /demo-api/v1/orders returned 403 with error insufficient_scope, required orders:read, granted: []"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The key was recognised (key_fp=tok_057e60d1fe20), so it is not an authentication failure. The key has no scopes."
+        }
+       ],
+       "customer_reply": "Ihr Schl\u00fcssel ist g\u00fcltig, wurde aber ohne Berechtigungen angelegt. F\u00fcr das Abrufen von Bestellungen braucht er die Berechtigung \"orders:read\", und aktuell sind ihm keine Berechtigungen zugewiesen. Bitte erstellen Sie den Schl\u00fcssel f\u00fcr das Reporting-Tool mit der Berechtigung \"orders:read\" neu oder erg\u00e4nzen Sie sie, und tragen Sie ihn im Tool ein. Danach sollte der Abruf funktionieren.",
+       "escalation_note": "Delivery 80: 403 insufficient_scope, required orders:read, granted empty, key tok_057e60d1fe20. Auth itself is fine. Only this one delivery was checked. If the customer says the scope was granted, check how scopes are stored for this key. The customer message contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 386
+     },
+     "cache_creation_input_tokens": 386,
+     "cache_read_input_tokens": 2589,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 580,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

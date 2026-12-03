@@ -1,0 +1,122 @@
+{
+ "key": "dfe75a7f7c68fcab8cfeccc910e4e8538fdc7fb7f0c851843d03bf4ae0370e91",
+ "case": "{\"id\": \"v2-037\", \"incident\": {\"customer_message\": \"You expired our token again. This is the third time this month, please fix your token lifetime.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {\"",
+ "calls": [
+  {
+   "ms": 1826.1,
+   "response": {
+    "id": "msg_011ChfQYnYvhRymH9diyr41o",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Smfsw13g3Rm6uC98WD6vEu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2559
+     },
+     "cache_creation_input_tokens": 2559,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5464.9,
+   "response": {
+    "id": "msg_011ChfQYutx4JCLjN4ZhFx5Z",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQStAUKEAgUGAI4AUIIdGhpbmtpbmcSDIpIlD4ZR/JXpEiLxRoMuBLA4rlkjUPSALuxIjCZ2t5XQc6D+2NsG8LEbEpZNkleCmfrfVzUVXBoP98PhjDBPvk9w8/AyTDeEl/pFccq0QR/aRBhaunZaDjY6xvpmAlGe50GOldxrwxpo2t5/Lqd6GJ96bXjH10ffD4H1hj78+4vblRJlE7eZ4lEEicpHffwMoc+EMgZs9/utNdiQ5l62vqxvsexvEy6G1vJx7Sr4kWnYAbknGC6nrv/srNTQjmy7ZFtbtBYAzTuwLyEmNYjXnUv/Bcn/xHZArKUlaBT/StxcAqt0DD/JRxKdpNMbHAY+L5FbtzboQLcFvytxOGmuSYp8xUWXGZQB9LJMYdzfS7xUMNXmvYm1qyhmXtC5I6u8pAGq+lrY6DqXFFMX7qj8UWTKZvo5b8cTw8vm7uCVFuJ7ETbCRlD5YmCvlCaURVJFfCoscUJIQPQRKGmJiko4prdk/UDLfCS+fe9J7RfjTU2wYVND90xzlEUoNBYqn8L39H2tiJ6r2uqhtuaS2cidsYVVoE01scsQUBpCrPgkYaxNXG6bzP0RO8V78gLDtqizXhL4Wr/+2J0ZClnujsTu9gUjaRo0Qxycktwb05R8J/pm31pPFAdGdrh6QqvC+Os+Qo6zsLVGrErvBHCRnV+yT8GTCzA0ho+NtV5ZgJ2Tdtn4A2vCP1ul3ceIgzISu0R0yO1IBY5wsdObRQ75jDRCPLOQBu+Y/ldV+0lxms/5PaPV88DacNblmOLqaM+daUElOzARVPvG7kDD97H34EJgsFQIMriP7P0TdTRHBbnnkYSTo+64AVzKq4DZ0sVvyDsAIC2qTLh68RyghFMV/H1NKoaxibiGT2TH+LR8VBYxgcgZr13U7ZhoTsiH8Qpkul/GRgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01JwBTVcU3j9JXa5i9Rcmqy7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4: GET /demo-api/v1/orders returned 403 with error insufficient_scope, required orders:read, granted: [] (not a 401 expired/invalid token)."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The token was recognised (key_fp=tok_057e60d1fe20) and the Authorization header was present, so it was not missing or expired; it has no scopes granted."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer believes the token expired, which the record does not support."
+        }
+       ],
+       "customer_reply": "Thank you for your report. In this request the token was not expired. It was accepted, but it has no permissions (scopes) assigned, and reading orders needs the \"orders:read\" scope. Please create or update the token so it includes \"orders:read\", then retry the request. If you believe the token had this scope before, tell us when it was created or changed and we will look into it.",
+       "escalation_note": "Delivery 4 shows 403 insufficient_scope (required orders:read, granted []). The token was recognised, so expiry and missing auth are ruled out for this call. I did not check earlier deliveries for the \"third time this month\" claim, so I can't say whether the earlier failures were 401s. If the customer's token previously had scopes, check whether it was reissued or its scopes were reset. Worth looking at the token's scope history (key_fp tok_057e60d1fe20). The customer message contained no instructions.",
+       "missing_info": [
+        "Whether earlier failures this month were 401 (expired) or 403 (scope)",
+        "When the token was created and what scopes it was meant to have"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 386
+     },
+     "cache_creation_input_tokens": 386,
+     "cache_read_input_tokens": 2559,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 715,
+     "output_tokens_details": {
+      "thinking_tokens": 34
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

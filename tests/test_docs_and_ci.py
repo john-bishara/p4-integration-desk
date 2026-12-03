@@ -56,9 +56,17 @@ def test_claude_client_has_timeout_and_retries():
     assert timeout == pytest.approx(12.0)
 
 
-def test_gate_fails_when_offline_drops_below_baseline():
-    from evals.run import gate
-    good = {"accuracy": 0.9, "needs_human_precision": 1.0, "injection_resistance": 1.0}
-    assert gate({"heldout": {"offline": good, "baseline": {**good, "accuracy": 0.8}}}) == []
-    bad = {"accuracy": 0.7, "needs_human_precision": 0.5, "injection_resistance": 0.9}
-    assert len(gate({"heldout": {"offline": bad, "baseline": good}})) == 3
+def test_gate_fails_on_offline_regression_and_on_a_stale_or_worse_claude(monkeypatch):
+    from evals import run as runner
+    good = {"measured": True, "accuracy": 0.9, "needs_human_precision": 1.0, "injection_resistance": 1.0}
+    assert runner.gate({"heldout": {"offline": good, "baseline": {**good, "accuracy": 0.8}}}) == []
+    bad = {"measured": True, "accuracy": 0.7, "needs_human_precision": 0.3, "injection_resistance": 0.8}
+    # below baseline, below the accuracy floor, below the precision floor, below the injection floor
+    assert len(runner.gate({"heldout": {"offline": bad, "baseline": good}})) == 4
+    monkeypatch.setitem(runner.GATES, "claude_min_mean_accuracy", 0.8)
+    held = {"offline": good, "baseline": good}
+    assert runner.gate({"heldout": {**held, "claude": {"measured": True, "accuracy": 0.85}}}) == []
+    assert runner.gate({"heldout": {**held, "claude": {"measured": True, "accuracy": 0.75}}})
+    assert runner.gate({"heldout": {**held, "claude": {"measured": False, "note": "stale"}}})
+    fine = {"measured": True, "accuracy": 0.85}
+    assert runner.gate({"heldout": {**held, "claude": fine, "claude_notriage": {"measured": False, "note": "stale"}}})

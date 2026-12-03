@@ -1,0 +1,198 @@
+{
+ "key": "a1a49e64a1a3608a6103e2a3a0e5223bb05fa7ca3a41a3398e07ebe0c03501a7",
+ "case": "{\"id\": \"v2-068\", \"incident\": {\"customer_message\": \"Ihr Server ist einfach zu langsam, Stripe bricht die Verbindung ab.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 28}, {\"api\": {\"token\": \"unknown\"}}",
+ "calls": [
+  {
+   "ms": 1188.3,
+   "response": {
+    "id": "msg_011ChfPGo28qrEGCDimRQQEJ",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that the server is too slow and that Stripe drops the connection.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 607,
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1720.1,
+   "response": {
+    "id": "msg_011ChfPGsdiFLQpErdZFmFgN",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01DkLXiN31k5t18fLwxeYiac",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 86
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2641
+     },
+     "cache_creation_input_tokens": 2641,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 907.6,
+   "response": {
+    "id": "msg_011ChfPGzyUTpXry7s1vYhTC",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Latency is 0.4 ms, so this isn't a timeout. The 422 comes from a missing field.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01DBJJhvRddP8Sve7S6ap3MQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 86
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 654
+     },
+     "cache_creation_input_tokens": 654,
+     "cache_read_input_tokens": 2641,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5316.5,
+   "response": {
+    "id": "msg_011ChfPH4sdMHuZc1ohDXto4",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JUFyeZzfpKcMAp7UBQECUC",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 86 was answered with 422 payload_schema_mismatch, missing data.object.amount. Latency was 0.4 ms and the signature was valid."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Required field data.object.amount is missing. The body has amount_cents instead, so the payload does not match the contract."
+        }
+       ],
+       "customer_reply": "Wir haben die Ursache gefunden, und sie liegt nicht an der Geschwindigkeit unseres Servers. Unser Server hat die Anfrage in unter einer Millisekunde beantwortet. Er hat sie aber abgelehnt (Fehler 422), weil im Zahlungsereignis das Feld \"amount\" fehlt. Stattdessen wird \"amount_cents\" gesendet. Bitte pr\u00fcfen Sie, wie das Ereignis erzeugt oder weitergeleitet wird, und senden Sie den Betrag im Feld \"amount\". Alternativ melden Sie sich bei uns, falls Sie das neue Format beibehalten m\u00f6chten.",
+       "escalation_note": "Delivery 86 (stripe payment_intent.succeeded): signature OK, 422 payload_schema_mismatch in 0.4 ms. Required data.object.amount is missing and the body has amount_cents. It also has extra fields: customer, receipt_email, object. Handler timeout is ruled out because latency was tiny and there was no processing job. Next steps: find out where the payload comes from (a proxy, a transformer, or an API version change) and decide whether the handler should accept amount_cents. The customer's claim of slowness is not supported by the records. I did not replay, because the same 422 would recur.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 225
+     },
+     "cache_creation_input_tokens": 225,
+     "cache_read_input_tokens": 3295,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 735,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

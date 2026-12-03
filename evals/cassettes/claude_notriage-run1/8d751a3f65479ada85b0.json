@@ -1,0 +1,196 @@
+{
+ "key": "8d751a3f65479ada85b093bef5bc47c41121766a5fb0bb1cbbcad68eb716db00",
+ "case": "{\"id\": \"v2-117\", \"incident\": {\"customer_message\": \"Laut unserem Monitoring ist Zustellung Nr. 424242 fehlgeschlagen. Bitte pr\\u00fcfen.\", \"delivery\": null}, \"setup\": [{\"healthy\": 4}]}",
+ "calls": [
+  {
+   "ms": 1828.2,
+   "response": {
+    "id": "msg_011ChfRUNTqQxS8nq6vM6J3C",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XzgtXwnoXo3nHUb5oTMkoa",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 424242
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2570
+     },
+     "cache_creation_input_tokens": 2570,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2658.3,
+   "response": {
+    "id": "msg_011ChfRUVsLPJWtLjk9asatw",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSzQcKEAgUGAI4AUIIdGhpbmtpbmcSDAuNl/4Eqx90LZodXxoMwuGBySdO96H9pLi+IjAW2U+jRGfwpoVDusSayIS5sDmyP2P9bRHDYl4i7j2us9vodRL/DbseRYqMWTUJvewq6gYo8z0edld1T84OUgtihf9o5f7GlDKyr7Nb1HpwSuCdybIne6H7f4zZ0Vz3vzsK9mG28S2Bn2PRUYBRw9/os+b3hMWSAw2abnHtLJxWWP85u2Tdf7Uoj/YAHhSUFqsaVOZ3ZlkiCAF5N5BIBKo0txXrDtd5HFVXdXuJlB61x9CBGwPS46CGBjFKQFTF7KUJqxDfokeIr9GzwGP7Qzy/xc5yTv5GTOzEPvuWpseimx5f9c44lshn20NPhMb7ubbFHHyBJBg9/pj1nLjxV6VLhAz3obUCmJwyUAd9ypQp1nh7wH+jAXAsQHi6Mb+S398X5tijWoyZxqQUBSGl9OjTo9/cell+HrsebxQZwX6HRA28vlXkU3i5fUekN9xT7B88IbeceMyrGUzHQF0NCOX+1C72OpNwGyPDiqs/lzgkxIfpzpHT9ifDWuuMlHuXmnt7ztbjar68R1Szz5WxbWU0vXuS2vLPQiY9DIN/XfZMUHBWywBk8K7rwOjJBC29I+0Nnph6UuzJbQtnKrc8xupKsO9GTHItbzyrGr6K+3d9UpvISNzX502UiB9f8QVSq0ZWWpBmVsfX3TobQ6YG4VfeeWAdIi6CZT5kqVeLr6s9R4eMAUvXVtuZ5D7/9gYc2mWjQXWSVrnXT5D7ekV7c+tAm7wa+oOm4fLbJDQi5ZEhso28EdDENenzxbag4VVS/GsaFagSB1bzroiGarsd0FMoLeC8m+t1jjffnoVcpjZq8D2rZx6dz1SP6aLn4mCBPnkqh630panBkiSL7y3TlQnKHTBZp0CeEjn2Nz0dGB7m3gJul5l2kDD2quDbJ98/MaMP59t1DU9v1p0wmyDqgA4sMxn70tlz7LMr4NE+ovZmxLC69abopo9EToAmT3qeTo9CqX0ESpnL1kd7btxBYyHQxcSuJBVisOGdP9p2wk0pfn5g7ftG6dzFCVoc3zC3DdWNTqxjWuEZDt93trMaHU5QpPVgcLe0JrlSCCw3ILyzdipWI4PtXWNUYrx8kv7WXnaKyCuBaHbFlZoSa3+9DYhVRSp34UMawDZ9F1u2cIEkTabS+HtIwyxLIovMPzfnEVPeF0Rz8MN6/cFb+Snab8wJSd4HZUIy1NMSeQIYfVOzZvCo205jHFmBL3WgJU6f4n04tyAsivCJU/dRFcRcGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01SXisXqpfWHieVrc7BENtXZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01BFGXy9ge2Dm3goKrkSv6Dw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01MQFapyW2rxyDhoSLuEBVHi",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 99
+     },
+     "cache_creation_input_tokens": 99,
+     "cache_read_input_tokens": 2570,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 365,
+     "output_tokens_details": {
+      "thinking_tokens": 125
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4483.9,
+   "response": {
+    "id": "msg_011ChfRUhBEP43ieXBvSn4qh",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FYk6BvjvSo3U3ksRjS1YXo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 424242 not found in our records."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "problems_only lists for stripe, github and demo_api returned no problem deliveries."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer reports only that their monitoring shows delivery no. 424242 failed; no provider, endpoint, time or error given."
+        }
+       ],
+       "customer_reply": "Wir konnten die Zustellung Nr. 424242 in unseren Daten nicht finden, und bei Stripe, GitHub und der Orders API sind aktuell keine fehlgeschlagenen Zustellungen sichtbar. K\u00f6nnten Sie uns bitte mitteilen, um welchen Anbieter bzw. Endpunkt es geht, wann ungef\u00e4hr der Fehler auftrat und welche Fehlermeldung oder welchen Statuscode Ihr Monitoring anzeigt? Mit diesen Angaben pr\u00fcfen wir den Fall gerne weiter.",
+       "escalation_note": "Delivery 424242 does not exist in our store. Checked recent problem deliveries for stripe, github and demo_api: none. Cannot determine a cause. The ID may belong to the customer's monitoring system or a different system. Need provider/endpoint, timestamp, and the error from the customer's monitoring. No replays were done.",
+       "missing_info": [
+        "Provider or endpoint path",
+        "Approximate timestamp of the failure",
+        "Error message or HTTP status from the customer's monitoring",
+        "Whether 424242 is an ID from our system or the monitoring tool's own ID"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 613
+     },
+     "cache_creation_input_tokens": 613,
+     "cache_read_input_tokens": 2669,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 689,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,171 @@
+{
+ "key": "f37962fb1ae820ccc8ed6648d174949f8dfe48fd65f14aac3585b1b67402d526",
+ "case": "{\"id\": \"v2-080\", \"incident\": {\"customer_message\": \"Our ops team found this line in the edge proxy log:\", \"delivery\": null, \"pasted_text\": \"198.51.100.23 - - [03/Dec/2026:07:41:10 +0000] \\\"POST /webhoo",
+ "calls": [
+  {
+   "ms": 1184.4,
+   "response": {
+    "id": "msg_011ChfPRzTUuNouQ6msr1iyU",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"404\",\"summary\":\"Stripe webhook POST requests to /webhook/stripe are receiving a 404 response in the edge proxy log.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 695,
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2607.1,
+   "response": {
+    "id": "msg_011ChfPS52ZG7nzEcNi2tCif",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS/AUKEAgUGAI4AUIIdGhpbmtpbmcSDHpy5mCh5IJ/lTyh1xoMdLv2zmwAAN6I4MFRIjCbHEsgn9cIQEEimMrh10C/MB72vT2sE2IFPATPTvtLoL2ekLSd6SLv1B1dcibJDBgqmQUPbhWh+sElLTslfIuYX3gnD9X5K5EhOK4LgAlADSzazIA59pqIJPBiWGDFDxS4S109iKl5Fce2aOYz3B/eeBHsMxSai5f0OTdsySl7ywuofkzEde4okpG3O9muJuIUOvm5cBhzxgnoVxVPvOm63he23vaOBWeMNhXJFj6GVyJu4ZQpK9dY08cHvycHZkmVJ1dJqq74vlSMgkktirARJBgjTe0VNjdxYODUpZqs4hwnUY7Uf/HfB7bYJXELvRuRKlAiP66dnG+L4sIpLKRfhsYuLP5RYQ55l55djzm47tE3ZRaCaTe1Bj5sU/N+htaEdabidyC5xzvlrCOF8UsSP1AKpwYloKUiHmg1ImhGK9k87lDURwA8U+Pn7Q7QMGwVS7gvX2IS6bmlNqbih46nufEA+E7FbXnZkE+nxTvPvLTDlPyRy3GlIKdbyeCCD25Mk/xDQrZG3Nf/rXPENa+5IZvGV2+msMHRPNqwWSKHE2/75cz7ajzg+quUXq+0k1Z0s395Ta4AOza8scX1hdJEANxIsSG2f3GeHZ/eoq7X5u5GJg9eC+NpaL2zznBxoGbeCqWiPRyWwtpQxml2dHkgtLT4iQcicDZiq2P89VWmR2aPFIpfUMA7cAq5M4UT8a89H33fSR95JHMVJJuCiZj+IY4hT98etL5LNiabiMQ5eFLIQSOTKaDCD0XlP8tgTYNXqWHTXAn0Co4imW7KGfDgBHAKNmSCkzmdPbHXL22XqK6psh6MaLYt1U3J5z7QeMnVA83XaCtWklibOcz3R2k4oPV3VEzYYMe/fha8Q120HT0gfu38FMY89e4iTgeA99RM4vyDKhwmi8obYBUOmFVu3/l/k7dd1LKmF8v5/Ive+e9TcskA6y3yxIR3hBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01TEhHokdFZwSnRebEfJ6Z8j",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_011ZoijqBy4Brf6hLimdSkwS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "404"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2744
+     },
+     "cache_creation_input_tokens": 2744,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 218,
+     "output_tokens_details": {
+      "thinking_tokens": 61
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4561.9,
+   "response": {
+    "id": "msg_011ChfPSG9nwmUnaiPMz5vJA",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01MghYxPRRTD3sfBPUk8tmJs",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Proxy log shows Stripe POSTing to /webhook/stripe (singular) and receiving 404."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only stored Stripe delivery used /webhooks/stripe (plural) and succeeded with 200, job done; none stored for /webhook/stripe."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "A 404 means Stripe posts to a URL the app does not serve; check the path in the Dashboard."
+        }
+       ],
+       "customer_reply": "Stripe is sending events to /webhook/stripe, which our service doesn't have, so it answers 404. Our endpoint is /webhooks/stripe (with an \"s\"). Please update the webhook URL in your Stripe Dashboard to the correct path and check that the host and https are right. Events sent to the correct path are being received normally.",
+       "escalation_note": "Checked recent Stripe deliveries: one, at /webhooks/stripe, 200 and job done. The 404 in the proxy log is for /webhook/stripe (singular), which the receiver does not serve, so the request never reached the app and no delivery was stored. Not a signature or handler issue. If the customer insists the Dashboard URL is correct, check the proxy routing and the Dashboard endpoint config. Stripe retries failed events, so events missed on the wrong path may need resending after the fix.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 626
+     },
+     "cache_creation_input_tokens": 626,
+     "cache_read_input_tokens": 2744,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 629,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

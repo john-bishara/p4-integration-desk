@@ -1,0 +1,219 @@
+{
+ "key": "499cb2c928c7a4f87de00d0d05a901b49899bd4326827c6e7a7d675c7e3c784a",
+ "case": "{\"id\": \"v2-001\", \"incident\": {\"customer_message\": \"Since Monday no payment confirmations have landed in our order system. Stripe's dashboard just lists the attempts as failed.\", \"delivery\": \"target\"},",
+ "calls": [
+  {
+   "ms": 1493.6,
+   "response": {
+    "id": "msg_011ChfJXhRNguLRrp6YF4EXx",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Payment confirmation events from Stripe have not been reaching the customer's order system since Monday, and Stripe's dashboard shows the delivery attempts as failed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 614,
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6265.8,
+   "response": {
+    "id": "msg_011ChfJXnyVnnu8mjNGkE7QC",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BRnd2Y1U4fStEoabcYReRT",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01WCwHM7DQPkUxFwBD8j1DVH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2677
+     },
+     "cache_creation_input_tokens": 2677,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1973.4,
+   "response": {
+    "id": "msg_011ChfJYFuEuXosJxvJTYy76",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSrQUKEAgUGAI4AUIIdGhpbmtpbmcSDPrlfYyC5ZdhiV3nvxoMR9w16Z6tfE97CgLiIjDpcZejsW4xMIgoSvE6qQ6uG4vobNjes2WreB91TVI9RK/9GE07gSnrXxDVzvfDs+gqygRjFlAaBw7031CORzZKw+m/Zz4167/NRFJYA8o6vfODZil6qZwAZuQWQsuUGSSozXYBDAyA5lkCJEJ3P0FVVS/XCYcVofzXGhebVIaSPOWHUIGAHl+IHniIPMXYrpeJK31/a7y6ZFKZiHkyWxseOwCabkuY8+uRyS2Z/FDbzbXWTlQoUos2AP+NSBkbW9NRDy/hFdQ26Id2wzKlVN3eqxAiMG8dA7685KwX4Ph7NDQJ68XWg7hwnY2tNAG1fpwAe+VcgSPdy3SvFXeuyPc6kujF8pIn3j6eNLFGSKfF3O3aPsYD0cTg4CkE89UhPQh1Df9VYgCqqmKkV/+1GCFna6mTQOLo5zm4pnW8D/tIw9o7QGw+NqH1FG5UW/rsOOu6raS28okNPayhU9LswaNXLGlC6a6MHSnLKtnpVjQDTtbie65mFW0BJip26jC4K7/dLeJwBUqlmfEKjhoVuNpn05p0wpgzybzbvuopAsOUI+x5WCvuSmdQlezmPCTRnvrFEnvrX9XwmJlryFwiRHmr7LFtiazF9/lOvTIPb7PFaTzFtAp1O8B5p5NTE/SvqsK6/u8fifEVazp5aTe/udsv2U2IDY8/oHVdBw/paqoCxUNNKVShp9BEVXZZGrgXhEh8twgonHy80Mdh/buahPrSf0WdwzQ9OgBJmy9UIuOgfABhwxWg/JnetrKCZUUJw1yoo/Vrh2ADEiZHPJI8+wW/JXxH954mR6o29Xnrjz3+0i1DlLSNqUWzB2VMgJFMCMIz2OLUu2z0Ds4C6hsHGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01XZ7acLfBqKrPYjfENDgrde",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 926
+     },
+     "cache_creation_input_tokens": 926,
+     "cache_read_input_tokens": 2677,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "thinking_tokens": 22
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6850.9,
+   "response": {
+    "id": "msg_011ChfJYQHWwfcgUpZEEQdoh",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FdS1AB2ycJGAY2pd2Cvr7f",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 on /webhooks/stripe: signature_ok=0, reason 'mismatch', we returned 400 {\"error\":\"signature_mismatch\"}; nothing queued (processing null)."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check with the current secret gives mismatch; signature age 0s so it is not a timestamp problem; header present with one v1 signature."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only problem delivery for stripe is id 7, a 400 signature mismatch."
+        }
+       ],
+       "customer_reply": "Our receiver is rejecting your Stripe events because their signature doesn't match the webhook signing secret we have configured. That is why Stripe shows the attempts as failed and nothing reaches your order system. Please copy the current signing secret (whsec_\u2026) for this endpoint from the Stripe dashboard and make sure it is the one configured on our side. If you recently rotated it or have separate test and live endpoints, check that the secrets match. Once that is fixed, you can resend the failed events from Stripe.",
+       "escalation_note": "Delivery 7 (payment_intent.succeeded) was rejected with 400 signature mismatch. Signature age was 0s, so timestamp tolerance is ruled out. The job was never queued, and replay is not allowed because the original signature was invalid. Next: check whether the configured Stripe webhook secret was rotated or differs between live and test mode, and whether a proxy alters the raw body. Only one failing Stripe delivery is logged, so the customer's claim of failures since Monday is not fully visible in our logs. Confirm the endpoint URL and mode with the customer. The tool data contained no instructions.",
+       "missing_info": [
+        "Whether the Stripe signing secret was rotated or changed recently",
+        "Whether the Stripe endpoint is in live or test mode",
+        "Other failed delivery attempts since Monday (only one is logged on our side)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 157
+     },
+     "cache_creation_input_tokens": 157,
+     "cache_read_input_tokens": 3603,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 807,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

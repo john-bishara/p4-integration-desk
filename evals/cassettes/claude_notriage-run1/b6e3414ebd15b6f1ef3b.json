@@ -1,0 +1,119 @@
+{
+ "key": "b6e3414ebd15b6f1ef3b064aa00f8f1abb91c6e25ae3f0356eb5302a074f3089",
+ "case": "{\"id\": \"v2-023\", \"incident\": {\"customer_message\": \"Stripe's dashboard just says '400' for this one. Live events right before and after it went through.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2",
+ "calls": [
+  {
+   "ms": 1851.6,
+   "response": {
+    "id": "msg_011ChfQQZCXcfRY5qVshKUHi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01GEFd7NJjnn16q7xnXv5oUV",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 77
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2563
+     },
+     "cache_creation_input_tokens": 2563,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6910.5,
+   "response": {
+    "id": "msg_011ChfQQgeVxdCbhvrRYGW7y",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQStAcKEAgUGAI4AUIIdGhpbmtpbmcSDGXo1+PKosn3gFQw3RoMk8tWvrQnkn7hu7HrIjDkZYuOi4w5gJMYSZDFc9tgElU0/C/Yop3O1ISecZ4DZYXu+03i/w7tt+ZyB3cA4+Eq0QYCSYnRhyrur/D325BPe21+PqvIuBvJOCnssn4s2s1Bp7LtHRmgba9HOURmJZixLFMp5HmWJb5g+Gh9UGIcX8WwGq5zdY4+blv6GC5ovAnI8w/6CE8V3udT6Yz6Edkwg+RqHFo2qn34fUKJrfNDcHrp+hiKjZ051Xvt3R5PshhFqlp948eHTR6kpxYccCF44IXneh9FXA3xOv+cf1FI469mjlPvTGMbgPrRN6Yye94hCc8PT+PGY6ValSUW2YiyN2JrKXR/DoKS5evXh8Qg0PaTclgNtE5QJE9Yzk4xzCN0l/lulvRZPwU8Xj8ELDwMc5ugIMAj4yJ8ngibu3bZcJGHBArr1vSIy0l1I2nmI0DlQ7WMNI0u8sZSXbmEy8C3XoiaSRxzeKZi/b364Mz/3fWkEhQML3MeDlskiS0RyrWJvgLLk/lkhGDPs9hTaFRL2JVE0XdJ0dQ4VNJT3aQn0CjsiVuojTUX4CwjUFwwrJJMcwpyuoiYJuHDR8jfyP/8eQ5b7aMoeGbN/go6610N7ZgH6MPxXpP7HrLb/qMtAJs9Yl9pwvNlNor7m59QbGgcP0vjUzTAg3AycutcHqvUg1l8S2SLIMNYh9clgIToEa0PHiNVsdzn1vDhpuUyLj2AOsly9TUTC5kvUd7YCHEE5NUksM4Dzl5RUmfygN8RiDPXXT2KZmGW87Sk3qtVrmTvmRF9VSWCwWSK3N1swm2ZtAUksgRUT+iXZ5t2uhQBcz60pJsCN6ZR6rDOfVzkjo0WE0EHK5VbjGWoTH3BpNP+m51Jovxd1LXCx9RJjSUqV8U7NCPQ+7jFTzOHNR7sgjfnx6vIUYhJGRdiB0N5Pa650g1xG+BBp/l0DptPJHixGAs6JJ7ncHBllWKRdjUSma/scg3EPKMSaMnbkuveb1tPKpQwLwL6cvI01FyP9LaFS1srQv5vNvvH/7DHOUsUGufP8ng1O/QQHMyUb5BSEV9Ood6bP4x5O/HixKlfumwxvrTezNX+jV9NwPf5O3e+u/FKMIlG0rhpx+mFK2/FDR7FCuedyqI62BZ6pwUcHLo0fHJd453vACLl3yxMxD2L+Qr+VPAapaWcsud3N9Dx+zMs/G2ssHDd+4D0jAy8lgInYihEpKEYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01PQQDevni96xc3v1MrK9fGz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 77 was rejected with 400 {\"error\": \"signature_timestamp_too_old\"}, signature_ok=0, signature_reason=timestamp_too_old."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The Stripe-Signature timestamp t=1796327030 is about 1800 s (30 min) earlier than the event's created value 1796328830, which matches the receive time. That is outside the tolerance window."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Events immediately before and after succeeded, so the secret and endpoint are fine and this is a single stale delivery."
+        }
+       ],
+       "customer_reply": "Our server rejected this one event because the timestamp in its Stripe signature was about 30 minutes older than the time we received it. We reject such stale requests as replay protection. The events before and after it went through, so your setup is working. Please resend the event from the Stripe dashboard. That creates a freshly signed request.",
+       "escalation_note": "Checked delivery 77 only. Signature was rejected for timestamp_too_old (t is about 1800 s before receipt). Other deliveries were not checked. A secret mismatch is unlikely because the reason is the timestamp, not the signature value, and neighbouring events succeeded. Next, look at possible delay or retry queueing on the Stripe side, or clock skew on our receiver. I did not replay: the original signature was invalid, so replay is not allowed. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 625
+     },
+     "cache_creation_input_tokens": 625,
+     "cache_read_input_tokens": 2563,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 791,
+     "output_tokens_details": {
+      "thinking_tokens": 138
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

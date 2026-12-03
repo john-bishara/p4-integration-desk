@@ -3,7 +3,7 @@ import asyncio
 
 import pytest
 
-from desk.faults import inject
+from desk.faults import inject, send_healthy
 from desk.tools import TOOL_NAMES, TOOL_SPECS, Toolbox
 
 
@@ -120,3 +120,13 @@ def test_tool_exceptions_become_error_results(app, tb, monkeypatch):
         raise RuntimeError("disk on fire")
     monkeypatch.setattr(tb, "get_delivery", boom)
     assert "RuntimeError" in run(tb.run_tool("get_delivery", {"delivery_id": 1}))["error"]
+
+
+def test_list_recent_can_keep_only_problems(app, tb):
+    bad = run(inject(app, "wrong_secret"))
+    for _ in range(12):  # a noisy log pushes the failure out of the newest 10
+        run(send_healthy(app))
+    everything = run(tb.run_tool("list_recent_deliveries", {"endpoint": "stripe", "problems_only": False}))
+    problems = run(tb.run_tool("list_recent_deliveries", {"endpoint": "stripe", "problems_only": True}))
+    assert bad not in [r["id"] for r in everything["deliveries"]]
+    assert [r["id"] for r in problems["deliveries"]] == [bad]

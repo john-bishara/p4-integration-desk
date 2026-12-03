@@ -1,0 +1,150 @@
+{
+ "key": "75e810c742d98e4540601746702d2a42a4be05b170161bc06f3305fee85083af",
+ "case": "{\"id\": \"v2-052\", \"incident\": {\"customer_message\": \"Im Log unseres Sync-Jobs steht bei einigen Aufrufen nur 'Request failed'. Keine weiteren Details.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, ",
+ "calls": [
+  {
+   "ms": 1025.9,
+   "response": {
+    "id": "msg_011ChfKc8aByYRxbthjRhNAt",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that some calls in their sync job log only show 'Request failed' with no further details.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 622,
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1893.1,
+   "response": {
+    "id": "msg_011ChfKcCTrNZ3W5Nd98Hc8L",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01LrFMQuna9kArkCHAGgvRRd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 9
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2661
+     },
+     "cache_creation_input_tokens": 2661,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5087.8,
+   "response": {
+    "id": "msg_011ChfKcLdEx1JsMAxJm89Bf",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Q9Ld7zX55EuDwDe4jA1YqT",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 9 GET /demo-api/v1/orders returned 429 with error rate_limited, limit 5 per 10s, Retry-After: 10"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Sync job log shows only 'Request failed' for some calls, consistent with the client not logging the status/body of the error"
+        }
+       ],
+       "customer_reply": "Die fehlgeschlagene Anfrage (Delivery 9) wurde von der Orders-API mit dem Status 429 \"rate_limited\" abgelehnt: Erlaubt sind 5 Anfragen pro 10 Sekunden. Die Antwort enth\u00e4lt den Hinweis Retry-After: 10, also 10 Sekunden warten. Bitte drosseln Sie Ihren Sync-Job, warten Sie bei 429 die Retry-After-Zeit ab und wiederholen Sie die Anfrage. Ihr Log zeigt nur \"Request failed\", weil der Statuscode und die Antwort nicht mitgeschrieben werden. Es lohnt sich, beides zu loggen.",
+       "escalation_note": "Checked only delivery 9 (one call): 429 rate_limited, 5 per 10s, Retry-After 10, user-agent python-httpx. Did not check other deliveries, so other 'Request failed' calls with different causes are not ruled out. Customer's log lacks detail, which is a client-side logging issue. Next: list recent demo_api deliveries for this key (tok_4a7d67271339) to confirm that all failures are 429s and see the request burst pattern.",
+       "missing_info": [
+        "Whether all failing calls in the sync job are 429s (customer's full log with timestamps)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 392
+     },
+     "cache_creation_input_tokens": 392,
+     "cache_read_input_tokens": 2661,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 730,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

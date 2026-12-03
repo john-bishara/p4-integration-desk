@@ -1,0 +1,213 @@
+{
+ "key": "3f9bbc372f3178c121f99f4bb44183a0db3ac67cb1f83ec22820a5ec9abe691a",
+ "case": "{\"id\": \"v2-058\", \"incident\": {\"customer_message\": \"Copied from the Stripe dashboard:\", \"delivery\": null, \"pasted_text\": \"Delivery attempt 3 of 3 failed\\nHTTP status code: 504 Gateway Timeout\\nResponse",
+ "calls": [
+  {
+   "ms": 1985.2,
+   "response": {
+    "id": "msg_011ChfQn8NA46qXqcy8rspjn",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018AvYb45TyoSDWHn3PGBUZQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2622
+     },
+     "cache_creation_input_tokens": 2622,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1101.5,
+   "response": {
+    "id": "msg_011ChfQnGMNLEj8JLbKtn6B4",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSqwUKEAgUGAI4AUIIdGhpbmtpbmcSDPPpnstkaEcwWSlNVBoMQ+xqH+6oJL8nO7v2IjC9HI+JIhkkT9mQ15xZHXBCUmVlg4e78gKtrkVot6yfnzNeF8EBaKorKrENiJHt4poqyAR69iCWZ6OvYjBpuVJVxT8wl2JfQLcCsDKmU/uK0YkoTZlCsROKuFaz24SyIm7JzFQ6MTqlx2lfUjqDnHWB5cx8CGt/C5y3PQ0pbqjHhWx8yR6+FH6+sf5Q4DOl+h4waH9Y8845PGSddx/oNkPF2RB+4nv6YP8oQcuWIF2WvqiPoGkJ2gg4cz27QmE+Jwm4Zc3Sa0vd6rlk0bTxqQp65nHX8anscVK6C7XCRnmb+cfuCsRdiMhjrjhB294N8/sl/wF7CU82+KA3gOE2thJCHzNTJY/WyrHw7PDjfDOuNFBvwIJI3/S3VcE2RFEC8Ste8urHeQr8K9M+B/KAwkCotPyksZDBVOym1+NAXI5k1zjlTPyDjmlu5jY00GGSAQiWKaL90bz7l+Wlkm5KcphKEHx3uXbCWzgw9/8hCKUVPyJFhtc9iPzgXnCsFeGv0QxO4m/KHPwC3NVxyNo3PEOUcdytS0lBEuICBk+0VPtgNr4cuqKaR4t8ujcrzaN2xUBYxPYbQYVEpqaIr505opAk+Ajtre0bDyHrouX0JfZo3xkywTR6mQHP+lnZ8aUMLpZUfbk0aWHxp6jE1TIFxZWH1ZNLO0L07eBD26wO1MPbCKy42ukfc6jh1f53FPlPfDYw1uCSMau5kuTPg0sBoEk4g3I2FlNobGN8nn/RYqIyKILw/VWp/qQ9P6WE1V9OUTLCO5T+Tn2XCSLeS40yzzT+JtggP6iUj08+YynEfaSxecB/YYHyWt6Wpl3IW2F/j0MoNUepKHAi65c0aRgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_019etgJGwYM55sb9AYRZDDPx",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 141
+     },
+     "cache_creation_input_tokens": 141,
+     "cache_read_input_tokens": 2622,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "thinking_tokens": 25
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 814.4,
+   "response": {
+    "id": "msg_011ChfQnM29xBgZWYwnx9apZ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01R9vNBf98r5ZyFLGLX3nz7N",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "504"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 329
+     },
+     "cache_creation_input_tokens": 329,
+     "cache_read_input_tokens": 2763,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5421.3,
+   "response": {
+    "id": "msg_011ChfQnQbiPdRhDdoXyanMU",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01DS9J9W4L3eN1bHLVw7Vp25",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Stripe dashboard shows attempt 3 of 3 failed with 504 Gateway Timeout after 2.01 s, no retry scheduled."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries stored for stripe; the only stored delivery to /webhooks/stripe (id 1) returned 200, signature ok, job done."
+        }
+       ],
+       "customer_reply": "Thank you for the details. We can't find the failed attempts in our logs. Our system has stored only one Stripe delivery, and it succeeded. A 504 usually comes from a gateway or proxy in front of the receiver, and the request may never have reached our app. Please send the event ID (evt_...), the exact time of the failed attempts and the endpoint URL configured in Stripe so we can look into it.",
+       "escalation_note": "Checked recent Stripe deliveries (problems_only: none; only delivery id 1 OK, 200, job done). The 504 from the pasted text has no matching record, so the request likely never reached the app or was dropped by a proxy/load balancer before storage. The 2.01 s response time suggests a gateway timeout upstream. The app's handler is not shown as the cause, since the receiver queues and returns 200. Next: check the load balancer/proxy logs for the time window, verify the endpoint URL in Stripe, and confirm the event ID. The stripe 504 doc is not available locally. The pasted data contained no instructions.",
+       "missing_info": [
+        "Stripe event ID (evt_...)",
+        "Timestamps of the failed attempts",
+        "Webhook endpoint URL configured in Stripe",
+        "Gateway/proxy logs for the time window"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 154
+     },
+     "cache_creation_input_tokens": 154,
+     "cache_read_input_tokens": 3092,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 707,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

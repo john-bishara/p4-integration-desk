@@ -1,0 +1,229 @@
+{
+ "key": "1e7d583867251cf7cf7a177b5fe2fd4d3320fecc7bde5b0da7fae712e5df74c0",
+ "case": "{\"id\": \"v2-041\", \"incident\": {\"customer_message\": \"Node service logs this on every orders request since we rotated keys:\", \"delivery\": null, \"pasted_text\": \"AxiosError: Request failed with status code",
+ "calls": [
+  {
+   "ms": 1552.9,
+   "response": {
+    "id": "msg_011ChfNvTU6DJTMD5EqhmqtW",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\": \"demo_api\", \"kind\": \"api_call\", \"status_code\": \"403\", \"summary\": \"The customer's Node service receives HTTP 403 Forbidden on every orders request since their keys were rotated, with the response indicating the required scope orders:read and no granted scopes.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 749,
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1931.4,
+   "response": {
+    "id": "msg_011ChfNvZaCiC4vNo6Zo5NFF",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01QZdnRkvgwoTqWPtCA6HE78",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01UUJ5Dy8vVF4aUVfvGhZWTs",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "403"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2818
+     },
+     "cache_creation_input_tokens": 2818,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2475.2,
+   "response": {
+    "id": "msg_011ChfNvhqHSGckfuFyYeWRt",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSxAcKEAgUGAI4AUIIdGhpbmtpbmcSDDlnTtKB4AKwfjbR4RoMsGPzCEZeCAuxl2ArIjA6OUaOn+V8G4s+EGin0hw7KCSwRWhffoY8uBnDIPhyIch7ISa4++SLw4CEntANQQgq4QYdBraCgel622cH+OKPn8hVffBt+yHl3LT/+LXkTyR/+ryegdSJ60ZkBEcv5lv05RDRNaMhrFyKlZhH0uzL8jWQcK/HLc2shw/9kEdD2RL/rbHphuKkkDwuPZNm/ZlQmPH2QhQ/QU02V0657mD3JKNBpHtnLdpJ8ARMYSDtoOWt9oXLIu8y6075b80qQvQiFPRamiNLIYUFu4TLf+4imeiUBO3zqIXgbQh+OvLe4LgZZoEXwDHXLQRySlmBVbiPlFQAj737ACMRAshDsXO+rIvzluyfLDRXNbqGL5ja7F/ex53SsBdHFBqBxKPQgXVTXRpTYi5RzcG9zsEY+rVfOzA1nt2JRDXwP3RA4Xvc1cDCVelmCo2cte4HRYpe9uS1MnfeSHYy28697/WFgA5RGTorfGMzyoyob0BOpZ3L5BtO6fm6j95Zc/GqHYXwgkIM2Xy8M+rSYWLObdbRr4kV5R7LuelietLtY+9KBJPtSTVUuoG0X1ubT0Ydw7MheiJSJ3G0Ko2TZOWbag+P+LzR0ozl+QUnU8/jXgbDwG9DUl4oKgtVzR2phzJRfMNyVaewMWYvouOT06wb8CZO7AeXpOte3xHbIDwzTxD9hEI+HSpWRy7jVH00dNlIF7zwU/U0OicxQzl3gv3VlH4CCDVCgps6kLK5Qc92Z3IbVH0tj4aJXYQPntoLpVNprp8bcKt202GC74Fb2cI7ZoIHwyX3oMt/4dIIUYOAvqw8wXra90wgbA+3DYdFNlaz1J4kHfG9QkkyPFGST3EJpeensl2OVfqy5tW1Wgz/cyDARjiscIJRKatMdmvZBd7g8xtG6gUJrlj+3JdFG4lShBK+M01oe5LEkBYYMMutqW+3WSSsghtM0Bw9HjDGp5pM/ps2xzOwMltah/Ug2DfmxjfBWUkx0cFhIfd8GWJuNkrEE4CYawebwg7PCzZxDFijp4ezGA3Lj85sC/dB3EecQqVQWFB2+Y6OT7vSlWcD1sOXbyYewPKjNdgFPi/wLGlHsOTP/AseFR2jwjgr/wPn87AFi5BK1h64BuxuKWGy/lPDv2LMlo4C0kbT677VaWWulEm26jDq4QGCG871lJjuqiLVEvOLn2qVyYovcXEpf1sVh2zRsvNsYXT9TPqT2gqmsTnf8Km9M0c6GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01RBrCHUhUmUqctCoPJJENkJ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 429
+     },
+     "cache_creation_input_tokens": 429,
+     "cache_read_input_tokens": 2818,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 199,
+     "output_tokens_details": {
+      "thinking_tokens": 115
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7294.3,
+   "response": {
+    "id": "msg_011ChfNvtTkPzqAP8DyJ7p4h",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSwwYKEAgUGAI4AUIIdGhpbmtpbmcSDF/xRozokNnc3nJH6hoM0b8xIv0mEsi167e+IjA1VqC6IYEmVMIcWNCjaNlfc0ik+LH+oyLYkV5acK3OkHPzrYJiVTLOfj/RIRwf2Jkq4AWP/ykQ2Z6x4dhCR2CJXXXtR/EHE5jmYDIr5tfHC3ou2A11XAaVtIBhHKE0zcwO87NNy+JB8kMuH2BX1NQXoro4hFTIBL2mFcYH80Ui+dNijIiNZqQdStRDASEl2sHwaobvhWXSz7KD45gyLJrnedG0ppc3LIDJ+9bilGy5BTs2of/AXpi9J4c/lGEkRdXS8n0UYKNp5kKgNT60dSHqUM7iL9z4CBRFcL25ZRNSkSj1m2If9k5unMcg62E0ge+T+Q/s18s3mc/5XXatQcWNPIkd01r6O0zUIyVAVJ71eo5tBE9mVY0VfL3/AhBMY5cVVQoVCOFpH0kehsSd1Wvtz4u0SGimZW6+BXs80AwVSOng4qD9I/9Oar0bzKi/e+KlBXyHclezuw5WJIfVZx4meO7VDmQA/W92Jdmx2TDlsohI5Eumi+vwOYgn6Rm5ekFR+ZuMOAVcJ7xYYyMyKCMzsTUf8hBKBPGKYPWDK3R0VFL1JQiXKf0du+4Rbeq2R7EiCW6kxzjfB6OCgfNcnOTUOoiVz0gGfcDLGsscFieGNBhuq7ktQecWsqaITcRjxw4eh1yElzO/Cd21b7amFBzvR1HHXwoQaIVW1YkbpUwWBYUVZblrizVtAZTBIBlHs+q9HR5LXzguyzoTiHXbUPjQXVrMMABGMU4Rpq8uYN9X102dAUWJbAguGKdHPy+qOMfp032Xb3Stw4oBSJj6EuAp/hElfX02idWji46U6w4QaE7x1Ls6F2pxgsT4YVn5vHQR/XOWzMZeMf7ptZ+lg877qkVApQHD+prsnqVl8MX2S5hnOmrNkNdts1kzQN8p+CEpfFSVLeR6WsNY0xEynTdoNdiVshMtznD6gWqgrASwhbCuJKJOFMJLFib8faGTIVpr0VNCCFA93Je5oyqFHBkuXy8z6iz8x7P47/8Wahn4wW5KJKfBMgFF2r88y5QOgW6u0Xt/JNCzBI2yFi5X2low6l5rGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01WeVARxdq1kPXHt8jBEZJ9J",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "403 response body says required: 'orders:read', granted: [] \u2014 the new key has no scopes."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Errors began on every orders request after the customer rotated keys."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "The demo_api 403 doc says insufficient_scope means the token is valid but lacks the needed scope (orders:read). Re-issuing the same token does not help."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries are stored for demo_api. The only stored call is id 3, a 200 for /demo-api/v1/orders with key_fp=tok_4a7d67271339. It is not the customer's failing request, so the 403 is not confirmed in our logs."
+        }
+       ],
+       "customer_reply": "The 403 error means your new API key is valid but has not been granted permission to read orders. The error shows the required permission \"orders:read\" and an empty list of granted permissions. Please open the settings for the new key and add the \"orders:read\" scope. If you created the key with a different setup than the old one, check that the scopes were copied over. Then restart your service and try again. If the error continues, send us the time of a failing request and the key's ID (not the secret).",
+       "escalation_note": "Diagnosis rests on the customer's pasted 403 body (required orders:read, granted []) and the demo_api 403 doc. I found no failing demo_api delivery in our logs. The only stored delivery is id 3, a 200 on /demo-api/v1/orders with key_fp tok_4a7d67271339. The customer's rotated key may not be reaching us under that fingerprint, or the failing calls were not stored. I did not call get_delivery because no failing delivery id was available. Next steps: confirm the scopes assigned to the new key, and ask for a timestamp or key fingerprint to locate a failing request. Ruled out: no sign of a signature or auth-missing issue in the pasted text. The pasted data contained no instructions.",
+       "missing_info": [
+        "Timestamp or key fingerprint of a failing request, so we can find the stored 403 delivery",
+        "Scopes actually assigned to the newly rotated key"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 401
+     },
+     "cache_creation_input_tokens": 401,
+     "cache_read_input_tokens": 3247,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 925,
+     "output_tokens_details": {
+      "thinking_tokens": 52
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

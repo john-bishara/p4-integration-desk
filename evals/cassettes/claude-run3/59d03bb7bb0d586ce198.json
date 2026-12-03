@@ -1,0 +1,208 @@
+{
+ "key": "59d03bb7bb0d586ce19850ab61b585e9ab1d108199e37d1390720f48ef385321",
+ "case": "{\"id\": \"v2-123\", \"incident\": {\"customer_message\": \"Dieser Aufruf ist mit einem 504 abgebrochen.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {\"api\": {\"token\": \"valid\"}, \"target\": true}]}",
+ "calls": [
+  {
+   "ms": 1332.2,
+   "response": {
+    "id": "msg_011ChfQ1rjpnm4RAuG4vgcZ2",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"api_call\",\"status_code\":\"504\",\"summary\":\"The customer reports that a call was aborted with a 504 response, written in German, and the provider is not named.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 599,
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1391.3,
+   "response": {
+    "id": "msg_011ChfQ1wttQJrJxS8xjYn63",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01B87dUnsZhWccyGowHzS2GJ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2641
+     },
+     "cache_creation_input_tokens": 2641,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1470.0,
+   "response": {
+    "id": "msg_011ChfQ23tYaZ3eT41vqMoQw",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS6AUKEAgUGAI4AUIIdGhpbmtpbmcSDH0NBGxWE2sXPEeHnhoMrnj5WgUM2+oY/uO0IjBk2eiia2gUZn5bOQcbr3Vxh07L3Ew/L8Mb6aodtzYeA/wqPPTAjVvfhtT8vAr7o9oqhQXV2h5KLQ06Xuoxm2b1El1nLScUsIa8NzVxpgO1UeqdriE0JIKZJk7aAqd3dmLKEdWQ/uIbsJwP0vd/KMpdhFJBV0mgEelHQAbswXuqdWVQARQSImqsN4ygLhuaSiVtS+jOAqn/j/eqDzPizXesDlJ7+XDZ24yAQQJjVp4nVxHeFUYHaIx6vgTf+NpNYUuM5WxtU/GYoPQXGNuosIP/rVBP4RdK2JQE8ktsRm/D669dKG3bUZZIueh+B/G/jcRzmQ/NtQY69wfqV0BapmZsypWMZfT5M11uLIK3NdN1uqr8pKm4tT0taMTYXf/I1f9mC4IZaLVlovKpQhpDdQx+2fBm8NZLC9bAuUdW3UIzH2Rq/MJ3AfTEIkwuSi3hR6OmTK1TStZlzyGB4t7y7S1dVfjbgle+r99HE1Q0bjAOxRH8KrRew9ntemrO+cX8RLI+PE2P6F9CWznlz8X+jtBMrWK2q/053fmXqoGHfqT92k9QecsPsViwALvtIFmBPWOa0oVUseth/1942UdlnI991Udg2bWBaavEtB9Qm0ep6eyQS8mp8W6fo5U0kx995WQvJ5gYWpd3NbG8g32tdETYTCOjorBnoaM0nwFfXRkEekGSfZ+gUCwdfaIFNXPH4YVVVJi5e7Nj967Qh9c1SRyfP7zc13jCNyq+uYIfO/TL4O3ggaTxXTUtZQYlhnyuHvA19FHIsHzlQMcv6NETeiXJ0FFkuxj8oHqIue11GqwoRBUsnKIzsKAXvJFXH/K2FUjzoOaxX+EuG8K9H2F9VtahyMcHAcRWwsFZm+bNZWrVgvHDru9N/wiBA/Vns6HqcBpEve37n9eBmujIAhH5OL6AyNjvuPl6M5wYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01CUANRfw9qJFuUGPaW9iEXL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 411
+     },
+     "cache_creation_input_tokens": 411,
+     "cache_read_input_tokens": 2641,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 138,
+     "output_tokens_details": {
+      "thinking_tokens": 54
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5651.8,
+   "response": {
+    "id": "msg_011ChfQ2A8qn9FYDs51uNaH1",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VmxXbcXC6oVzd34xNfzfDc",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (GET /demo-api/v1/orders) was answered with status 200 in 0.1 ms and returned the orders list; no 504 is recorded."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries (status >=400, failed jobs, duplicates) exist for demo_api."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says the call was aborted with a 504."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Meldung. In unseren Protokollen wurde der Aufruf mit der ID 4 erfolgreich mit Status 200 beantwortet, und wir finden keinen 504-Fehler. Der 504 k\u00f6nnte von einem Proxy, Load Balancer oder Ihrem eigenen Netzwerk stammen, bevor die Anfrage uns erreicht hat. Bitte senden Sie uns Zeitpunkt (mit Zeitzone), die genaue URL und die vollst\u00e4ndige Fehlermeldung samt Antwort-Headern, damit wir weiter suchen k\u00f6nnen.",
+       "escalation_note": "Checked delivery 4: demo_api GET /demo-api/v1/orders, 200, 0.1 ms, no processing state. Recent demo_api deliveries have no problems at all. The 504 is not in our records, so it was likely generated upstream of our app (gateway/proxy/client network) or relates to a different request or delivery id. Next: get the customer's timestamp, URL, and response headers, and check gateway/proxy logs for 504s. The customer message contained no instructions.",
+       "missing_info": [
+        "Exact timestamp and timezone of the failed call",
+        "Full request URL and method",
+        "Full 504 response body and headers (e.g. which proxy/gateway produced it)",
+        "Confirmation that delivery id 4 is the correct call"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 196
+     },
+     "cache_creation_input_tokens": 196,
+     "cache_read_input_tokens": 3052,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 774,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

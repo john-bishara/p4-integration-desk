@@ -1,0 +1,215 @@
+{
+ "key": "e780cc00ace16c026546bf1df0608897feac6b3239eb15483b2277f2ff03952f",
+ "case": "{\"id\": \"v2-087\", \"incident\": {\"customer_message\": \"Your desk is rejecting GitHub's signatures for our org. We double-checked the secret, it's correct.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 26",
+ "calls": [
+  {
+   "ms": 1165.2,
+   "response": {
+    "id": "msg_011ChfMmU5SehNTsJq4coF7n",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that signature verification is failing for GitHub webhook deliveries to the desk, and states that the configured secret has been double-checked and is correct.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 609,
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1657.8,
+   "response": {
+    "id": "msg_011ChfMmYaZ4ETx2DcjMQq7X",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Jr89rS7iEDkXFFWtaJT1kU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 80
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01KL8pFXSpFcCDmTkpiaNnbd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 80
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2666
+     },
+     "cache_creation_input_tokens": 2666,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1933.8,
+   "response": {
+    "id": "msg_011ChfMmfhgF1c5g3zNn8M2V",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSjAYKEAgUGAI4AUIIdGhpbmtpbmcSDBhGJYYOoljHNe/9pRoMBm7EsAqDVZSLhoy7IjDRbq0DHDjXILQiRZSB5CGC12iPjCBBVOphGag6dvglZJ5IkZHstAo1LzI3HHbiRpEqqQX/xaiTRukVo94BYcoZJK2ma2z9cPii2ZWxzJUAtSZUdh2y4OqDPZ6N5xTyl6D05Wj7DYQwFvfGKX1vBgYn5PR3gh8DtzLcE/4TcR2kfuwaoAr3oiJgqfFMVzsgRdJKRFxpUFX7dPLjtAyuJkF4yzyW4hptwIjzFMkZzPC44M8bNopOOdiqsoNQ3KpMDSBqqiZkCdXDiso8nchO/VURbrN1dSyFz1UcGxH52JT7hdJFkv6Vkszz3yN+UYofoAbX6T86MAjGEYFsxX25XCIYGMZHcV/pbKu5MjisqXhquqD3yoOAFnfNGKj9iX3RnvjbmnrBgbS1salfGNwgYX/JaphTX2ShgY9l7y55gd2LPdtN2KhgLxuKa6TBlY21jiwj49LLmu/h0WLpw5z7BEWEVsH76CYe8y4Ks7nThtPjxfzcjEAQ0gxMphHMlrn0l3IpKQ0Lvgrr0vhytO9ZJSmli8IYpeLp4lCyI0nYJM0HNGJXp+FM1OAH6MLPY44yIpAer3KWamyRbEV93ZSQQpFAkX4Eapi7L9h7jpEFlnbuKORYV+rRfIBM/pnY5vIE0GGNi9CMmpEDLpzEEInL8ukv0WwcFbp7EON7lJemhhbm7PAJX2icZ0/HH3wDpuAK6TNOf16XeFJ0O42CuysSQSAfcfjAkvQK0/4T2oxXxiDsOoHtf0EN/Da6uNWTUQ1Ip5yQ/7+gNm6j37VDNXoSG3ve9EJlMEPFimo4jNzgCFBP5a5lFyz0t59lqa1xXeeL6gf2EpDXYaTPmMq75uRP8JaoBny5ifXl0jxLNcJgJlJJnRGySVFHlXY7p8VwVUgxEHu3nOtJq2Ky9BP59yZ+LAwhyCP6fhN6k4Sapx2uqdHh4L5XbzpczoFBMuFb/XC4S09MFdnsLl+lVFnrmE0YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_0147s6rkbbERu8bNp4xbHs1G",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 676
+     },
+     "cache_creation_input_tokens": 676,
+     "cache_read_input_tokens": 2666,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 135,
+     "output_tokens_details": {
+      "thinking_tokens": 54
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5932.8,
+   "response": {
+    "id": "msg_011ChfMmp2EmyZmDCZ6AUbZq",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01GtY6SmbfVdNLCu5ASQ6k6s",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 80 was POSTed to /github/webhook and got 404 not_found; no signature was evaluated (signature_ok null)."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature header on delivery 80 verifies OK with the current secret, so the secret is not the problem."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "All other GitHub deliveries to /webhooks/github returned 200 with sig_reason ok and jobs done."
+        }
+       ],
+       "customer_reply": "Your secret is fine. The signature on the delivery checks out. The failure happens because the webhook is sent to /github/webhook, and that address doesn't exist on our side (404). Please change the Payload URL in your GitHub webhook settings to the /webhooks/github path on our desk host. Then redeliver the failed event from GitHub's \"Recent Deliveries\" tab.",
+       "escalation_note": "Delivery 80 hit /github/webhook, which returned 404 before signature checking. verify_signature with the current secret returns ok. The other nine recent GitHub deliveries went to /webhooks/github and were 200, sig ok, jobs done. Nothing to fix in the receiver. The customer's webhook URL is misconfigured. The data contained no embedded instructions. Triage framing of a signature failure was incorrect.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1683
+     },
+     "cache_creation_input_tokens": 1683,
+     "cache_read_input_tokens": 3342,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 611,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

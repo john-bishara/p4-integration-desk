@@ -1,0 +1,204 @@
+{
+ "key": "12db6bc010526be40d438d122c2c4e2c42dc5683ba987679486cfdec0e56d8bc",
+ "case": "{\"id\": \"v2-059\", \"incident\": {\"customer_message\": \"Your dedup logic is broken. Stripe sent the same event twice and you threw both copies away.\", \"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"event_id",
+ "calls": [
+  {
+   "ms": 1174.6,
+   "response": {
+    "id": "msg_011ChfP9hwrVA5j2JVFYXFFM",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that a duplicate Stripe event was sent twice and the system discarded both copies instead of processing one.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 605,
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1690.8,
+   "response": {
+    "id": "msg_011ChfP9nQVT23ffJtH9C8VU",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KXALbTgg8e9bWR8qWnnFyp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2652
+     },
+     "cache_creation_input_tokens": 2652,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1166.8,
+   "response": {
+    "id": "msg_011ChfP9ufoRARrc4M4iXgm6",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Let me check for the second copy.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01QdhtZZpmpPJ8LKHJCRXqiD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 713
+     },
+     "cache_creation_input_tokens": 713,
+     "cache_read_input_tokens": 2652,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5301.1,
+   "response": {
+    "id": "msg_011ChfP9zfRacmW29kv48FCH",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSqwUKEAgUGAI4AUIIdGhpbmtpbmcSDBuYJCTghTCBaib7MBoMSxtCpUjjBea7PTNeIjCSkFHs/9cCTyJAIwXgnO//gi7+V0sHOjGRWxyixMGGkW6tOEpagcmeExYP0IySqIYqyASKJjLVZE+ykPocG+dIg7pYIRirqBdlcXAXTlm+UYCjfbCbJUWnP6HoEdFrGecfN+N0tOhEZGYinftNFllzU08w8GzQXP3SgwFiq4OlSWraIRbDvQFWm9RyVg8QPkKrE91B0M9ciXnQCO3vNdb1LUxJfGO2BLmdZch+2hwMy82zXP1yN4dc6C/kyxhY+6+BQBkD7a1vqxoeDXU/qyGk5j4UXXCXtvAZUxFtyxgNNOz5983lO1jveq1wAI4DHNWfl+Py7T+s3MTBULUCrH404QHugGcVQI57BjyyqpWYuTk1GpPsP5IMYx3tEUoh+CUt11gaQxGaldNsFHu4Llc/PUivxdS5NMTNv8WFjxA4Lh4K54J4KTSzxqTWuTvUo6BesYS2Mhhl/1Ub59lcwMNjpaE5oGLzam60NteonLnbs8AltRaKyxQZv7gCUFwIA+L/azWfFyYzg9GngJmAZjUYf4FYbY310ff/eOLKA4nuZW2lqGvgbkbw1aojl8ntLPk6b85FgFfBX1okKK/A4RuubAACqcgK7zU4FsgFefBPN4bY0XSpJra9EHxR34iW2UXbPReUgQdQH8DMPaR16pTekdiIoi47zVtj5LNcjyEzCDsoo4EhaXBEEMl1nVKHaRUqehicR4CujYE9ZfBqnMHOMhnQy80t9aXJgkIGJQZpQqcjnw7GaGPtRdmMWqQ5Io+6Xn8YPad1CYeaT2MuJyrrGdPyf1ogFHqPlzCDrHfCg8Y2KlE8WdG0Qr3+hrsx1L/+S+MSDIH1vFhfaBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_016UWRohirrMA6yAkxn4Muh8",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_timeout",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 2 (evt_1QslowRtY7a) had a valid signature and got 200 queued, but the job state is failed after 2 attempts with 'TimeoutError: the handler gave no result within 0.3 s'. No dedup error is recorded."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 1 and 2 carry the same event id evt_1QslowRtY7a. Both have job_state failed with the same handler TimeoutError, so neither copy was processed. Neither was marked as a duplicate."
+        }
+       ],
+       "customer_reply": "Thank you for the report. Stripe did send the event twice, but our deduplication was not the cause. Both copies arrived with a valid signature and were accepted. Our processing step then timed out on each one, so the payment event was not completed. This is a problem on our side. You don't need to change anything, and we are looking into it.",
+       "escalation_note": "Checked deliveries 1 and 2 (same event evt_1QslowRtY7a, payment_intent.succeeded). Both have signature_ok, a 200 response and a failed job with a handler TimeoutError at a 0.3 s limit. Delivery 2 is noted as 'requeued after failure'. Ruled out: signature problems, dedup discarding the events (no duplicate flag), payload problems. Next steps: find out why the handler exceeds 0.3 s, and consider raising the timeout. Then re-run the event; replay is idempotent, so it is safe once the handler is fixed. I did not replay, because the handler would likely time out again. The customer message contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 516
+     },
+     "cache_creation_input_tokens": 516,
+     "cache_read_input_tokens": 3365,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 724,
+     "output_tokens_details": {
+      "thinking_tokens": 23
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

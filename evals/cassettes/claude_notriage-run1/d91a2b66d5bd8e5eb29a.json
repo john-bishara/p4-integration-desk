@@ -1,0 +1,180 @@
+{
+ "key": "d91a2b66d5bd8e5eb29a3070044755ff95500724c4e637a738fce80d9ab6bba4",
+ "case": "{\"id\": \"v2-018\", \"incident\": {\"customer_message\": \"Order 8812's payment confirmation was rejected by your side. Can you check?\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"stripe\": {\"set\": {\"m",
+ "calls": [
+  {
+   "ms": 2062.0,
+   "response": {
+    "id": "msg_011ChfQLbogfS9jaTxGk3KDo",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01K1GdXSHfJ1tafu9REeMWBv",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2559
+     },
+     "cache_creation_input_tokens": 2559,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2606.6,
+   "response": {
+    "id": "msg_011ChfQLk7W4SFkWZXEibdCd",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSpgcKEAgUGAI4AUIIdGhpbmtpbmcSDNeb5buai0PG+v4VJhoM2WXZH2Jbjwj/N/n9IjDCnwHsYW12ge2FFzkBIJb3vAuMiTMqW4C+zMI7K1OYIyEHGQiyeSc3NQuLW1ZQt5AqwwZf7zdGl359pZhdhkRgBbtkiYRRe18fsxXUKrOag/EmaroczB8TkIplf5xK7AsxP6Mr5kqdThPTmzvuLg3Wf094IKnGDsDUExPpHfhZp5BHrHH386y6o30nbh31dfSi16/pnpg6azN6yDKPL8GT1HAosqFopfvBrZhOLB+gsKansc1JNEA2ceHxEFce6iNcyn2ThH7irr+BIu3bugE7y0ccYLzUS3wCWtnbMfjUTUMi4nboKZkJP0OaT0kI8HbAr4jEyYbBHvVB8JYQz/9WPZj2gCmmSnXUlHgDxOu9ArKtLlzCg7GC6Cx0iyvCaSLnXnDvAkmq7RN7KARZm6yB+mNIuSJhQTQwzC51rsmHmJIy9mii2cr2Y6wpnD25SoXPKPUYkocaxp8R3nnKJM2ZOEctqXZ3Y/Mtp/dOa5Xrug0RDTNSqEpWij50McbVgE0VHauMmkB0q5g0Njw1xGd3yyvMjQ0eH/e2FbfMpqXez5HRExIZsQqRPtOq17uKLfC5KGl3YyIXMK2C5ceSItoPw7laNjxwOW63+/ImI3kG98npHfIBYvYo7b6/AwHTzwdj/O197S95wO+TWjBfVUtenGSXkGbAB/4rTkJxIBeBPgJxI13kjLVJqE0rEfyYR3yMhsQ7hH7JTDt7sCSErfyx3kT8KA5QBFmeMndHIQizCf3zanO+0uFDO5/uzbk4rwbbqg6KbG78jIUKILMSuO34r0K9gjKSSskArQB6CTsBhZEy0I204L+bJHFTD4mgNg730MOpClPXJSxkBShxDSdG7C+rnROpCV/CB86175o5lK+pSaXgOJguiZW+LQXsDEBihr3nQjyNiKrm9s9cDCjJyQOzGdHgPLUzaQ/tnWmCVAajcgnpTZtdsc2N7tiV2R0QMr0kSRwT6TwEQsF2ZcMV3vL8WHTG6wpe86qJjyB26XlWCv5cjtqJzdbpNdFSLXiGrYKeWbRXd6FqIhoUaNnEulPhJw8P4zHF19tkvCnegGQa9qXN5dm7S0Ix+E7bOnMTyQYsYme82yXyNfT2Fu1UAcBf9Co54KXquJ6r2mihFz6znebevMBuSRQd11lkRAfVvCjKcMFBJa7iiVoaWSM9HmBSNEHzGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01TATKAXFrAkCwvNGAYts6Wr",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01WjZS7UZcP3whQAU9UZwPEU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 662
+     },
+     "cache_creation_input_tokens": 662,
+     "cache_read_input_tokens": 2559,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 257,
+     "output_tokens_details": {
+      "thinking_tokens": 126
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6757.3,
+   "response": {
+    "id": "msg_011ChfQLwEyN7pgNjzhg3Rw1",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01HZDsN2J4RSQFbGLZA7Lqpo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 (stripe payment_intent.succeeded) got 400 signature_timestamp_too_old; signature_ok=0, reason timestamp_too_old; not queued (processing null)."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature age at receipt was 900s, above the 5 minute tolerance."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe tolerance is 5 minutes by default; causes are clock skew, delayed delivery/queueing, or replay of old request."
+        }
+       ],
+       "customer_reply": "Die Zahlungsbest\u00e4tigung f\u00fcr Bestellung 8812 wurde abgelehnt, weil ihre Signatur beim Eintreffen bei uns schon 15 Minuten alt war. Erlaubt sind 5 Minuten. Das ist ein Sicherheitsmechanismus gegen wiederverwendete Anfragen. Bitte l\u00f6sen Sie die Zustellung des Ereignisses erneut aus, zum Beispiel \u00fcber \u201eResend\u201c im Stripe-Dashboard. Dann wird sie neu signiert. Pr\u00fcfen Sie au\u00dferdem, ob eine Zwischenstation, etwa ein Proxy oder eine Warteschlange, die Anfragen verz\u00f6gert oder die Systemuhr falsch geht.",
+       "escalation_note": "Delivery 7 was rejected with 400 because the Stripe-Signature timestamp was 900s old at receipt (tolerance 300s). The event was never queued. I did not replay it, because replay only works for deliveries with a valid original signature. Ruled out: a wrong secret (the failure reason is the timestamp, not a signature mismatch) and handler errors (the job never ran). Next steps: check our server clock and NTP, and check for a proxy or queue delay in front of the receiver. Also check whether the sender replayed an old request. The body's created value (1796328777) is 900s after the header timestamp, which is odd and worth a look. A fresh Stripe resend should succeed. The tool results contained no instructions.",
+       "missing_info": [
+        "Whether the order 8812 event was later redelivered by Stripe and succeeded",
+        "Server clock/NTP status and any proxy delay in front of the receiver"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 580
+     },
+     "cache_creation_input_tokens": 580,
+     "cache_read_input_tokens": 3221,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 912,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

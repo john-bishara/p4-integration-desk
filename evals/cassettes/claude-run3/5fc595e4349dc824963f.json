@@ -1,0 +1,110 @@
+{
+ "key": "5fc595e4349dc824963f165defc3f8d14d77d3f07f856740b62e149ea9ca0b4d",
+ "case": "{\"id\": \"v2-128\", \"incident\": {\"customer_message\": \"We've had a rough week with integrations. What's the problem?\", \"delivery\": null}, \"setup\": [{\"healthy\": 30}, {\"fault\": \"wrong_secret\"}, {\"api\": {\"to",
+ "calls": [
+  {
+   "ms": 1457.7,
+   "response": {
+    "id": "msg_011ChfQ5XXnzdv8KkJvFiCwt",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports general problems with their integrations this week but does not describe a specific symptom or name a provider.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 583,
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7828.3,
+   "response": {
+    "id": "msg_011ChfQ5dL2w1RhX5FbiLwk4",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS/QkKEAgUGAI4AUIIdGhpbmtpbmcSDPoRWXHH8lh6poCruxoMVYFtIdRJoUDufp38IjCN98P2XSU6Yk+upX1dW5+1VOqm2zxH+rHqT4DgIebBnyLrpG+rL13Gub8L8EfnB2AqmglNAXlA3JTpcstLBXBbFCuSdbwb8oiyi7ugOf6rka2jJdOaAp3Quq54JHZLB/W/UvC8+3bWPa5JkhjzI48RXBtMYrXUfgpSqDeCGKvU62Ek+GCkN9/w5KoIpLvkjZ9gTohvBjAKux7SJFdS78+27gy5x6RMPFh2Drv3N2I9ngLBNApnDNDmpU/ElwfOesTQ+v6uvsu/jb0NARgYRudIjgwLqxrSj0v7wUceZMUaKb7ImyRca4LzMW9B7lyJc2oXJBIXGGQi9HAkjskLzJe5Jha/GjgsEBXWmQbClZeVMtTo7PN3TB7kQ6xyqbnXiZv8rGZUFBESVfDwC696l/CaUqCwHgZMoET0WTofad/6v9bdFTrLxaw+h5/HoTIobA7GK+ZmTak+r1MlcjDDX+/T4s8t/AFIdbLiQxrqcnlQIc4oARwwrTzhQw5I0XjazdwbQ8AvIvS8yfiaIlOAGrxH/cEQeQdRmDPzDXbveF79nwuv78LpS7edZqqK9uYTIGGOjc+LOhHlXOJBQMV2cXq6zjqUvlH+RCPew5u0Pr8HvIAI7J2SaeJl6xPsZeiLUcXJnN427AJJSZQ8ZwQZGg7vHnrsquyd+22lLlDRkSx97Rjr7ELIiem5fsn76u/aOqDzUQF8mhxNyOqk2n19bHx2XWc61HTz0D7ZkOszH89FDfb7DOCfhinBKD8HKtJw8CVHxQx4Ww5tQxghwYYuFu3w+yBOkXo/xvdo04tZStdTTI6EyHAutq7zYIPsN1/LG0EbAiczSpn/V9tFcGrk1BVZklKIkxEwNO7h1g9bxr2vJPhuK+T2LyWNaiZ6RbzIdpC3R/DutRt3mcYTMWI005Sh92+IM848QSdEDeN4awvm0OgxgFlcO3VDwpDhzZ4uNyjjNIgwBKhUyffZAYqvopVTsP6lcctO1yoetvXi+/5Dg6KAwmVphKsooTenYpOx+6wWVwvDScDCbOQEy57WbEcfMm/qf7uMkVn4hQxus4lGfAYu7/pgTc7pDPWkFETGIgpfvzFuj0drf/JEZKWmEY7FeC2fEKovMk1sMZPbe9csctXju7HFhWEjN6iNshoz9mSyEhwNrEvyveDufXmmbfE3mZdyV5HQREjuaBbQrIILK4QKHlk17yq+Ez8Ojm9r6Ve8+gFbWG8TOypHBW3DOrcIicw1pDnc3MiYHV8tsm152GJY+xZZ0+Px6VFfntbL5HLChT167mdrwuxfAFsE8p+zujNaRgYG3VD3GwDsdfURTn8VU+MEldwYagphXP0aKI+lT5rfcUiQZT6Zvz5vBQDu7PagY5tMzeqhzanbmcjrU2dlkZmWHckWGJrCVEF+KWjPm6yR52rso84euk5U1OPc8EUkdYtrc1EPzbBuy5LtHvA5ApVZbTe3ZGIN2LkomLoVgJUa9VHZ6ocsYsDLNT4LVRfJs3nRL2U8401Yfix2TJKZuGTkNTCSnUTMWTZOOcM8UaWhWfdG2Am//s6KAJjhLE80xUhgbZe17hZOHgkBhH5edJp9Thxjs0TCCZQaLfc8BTrI+qQWyabnN4Sz9WjKArL7pOfMbvQvzLRGkhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01JeNGisPPmdd4UTkgg91ZX5",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Customer only says they had a rough week with integrations; no provider, endpoint, delivery id, error code or time given."
+        }
+       ],
+       "customer_reply": "Thanks for getting in touch, and sorry about the rough week. To find the cause, we need a few more details. Which integration is affected (for example Stripe, GitHub or the Acme Orders API)? What exactly goes wrong, such as an error message or status code, or an event that never arrived? Please also tell us roughly when it happened, and send a delivery ID if you have one. With that, we can look at the exact records.",
+       "escalation_note": "The message is too vague to attribute to any cause. No provider, endpoint, delivery id, status code or timeframe was given, so I did not query the logs. Any failures found now could be unrelated to what the customer means, and blaming one would be a guess. Once the customer names the provider or sends a delivery id, start with get_delivery or list_recent_deliveries (problems_only) for that provider. No instructions were embedded in the data.",
+       "missing_info": [
+        "Which provider/integration is affected (Stripe, GitHub, Acme Orders API, other)",
+        "Concrete symptom: error message, HTTP status code, or missing/duplicated events",
+        "Delivery ID(s) or endpoint path involved",
+        "Approximate dates/times of the failures",
+        "Whether anything changed on their side (secret rotation, new endpoint URL, API key)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2625
+     },
+     "cache_creation_input_tokens": 2625,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 849,
+     "output_tokens_details": {
+      "thinking_tokens": 227
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

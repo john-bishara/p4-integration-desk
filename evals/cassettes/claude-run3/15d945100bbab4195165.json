@@ -1,0 +1,205 @@
+{
+ "key": "15d945100bbab4195165e9382791ef36e4b8cd750c5cadac8b368d64d611f7c8",
+ "case": "{\"id\": \"v2-090\", \"incident\": {\"customer_message\": \"Das Event ist nie bei Ihnen angekommen, die Bestellung steht bei uns noch auf offen.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 24}, {\"api\": {\"to",
+ "calls": [
+  {
+   "ms": 1301.7,
+   "response": {
+    "id": "msg_011ChfPZ2FKWQ5qRoyQZHVk1",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that an event never arrived on the provider side, and their order still shows as open on their end.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 613,
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1736.2,
+   "response": {
+    "id": "msg_011ChfPZ7HSZ1s4q7gCJgFSM",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01RJizmfi1qhbkMrbGXrcMLz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 75
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2653
+     },
+     "cache_creation_input_tokens": 2653,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1226.7,
+   "response": {
+    "id": "msg_011ChfPZEifwcjZdTzgihAWm",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSggYKEAgUGAI4AUIIdGhpbmtpbmcSDEqgI2fhj4NbLCvQrhoM9ylnoSrTeYNd8TybIjDQrTIMMCy8EvAQLNwIRRjcy481Pi0Aj23k97jz3SVt99D2nAKPMl6x7k+SAUP/s/4qnwXRV/FVyuMGhVw0IWhvnUjw5GumGeEBLZf2yb+EMi+s73kexoIjy+n/Vim4aiaFHTXhHl5ORJV0/JJzJne29IaEgkfvLdRnSWahDv+q9fg/LUoJGHG4RyUqfstPK7PcdQbd9P//dEC9QfaZTXPIFlGgoDIk3Y8JiFeUcZsSJ3Em+RT7bbiN+bIdCK1LubShQ69uIlk746Jt1oSA1iaNSnxEyuG7uUY4qlgox6UUSwqrbl1EWezh/lYXPHpqd1NkwxDB7XTs1e1eI5OBnCRoby+5hlF0EKJsxj2QYpnd1sDBi2IyJfyl6g5UNZYwKF3uLawO9XU5yQ8mn6XZSn0yMFxH5Ege/6yUzddNq3DU3cWkrd8CbTw8E/Met5KuibD9hU1sWd45qwP0iNECqn6vaSFFKlyAEdRaM8SVNIRWSiwXCkx3Gm/LvJTcZBvxT6n8Ma+bSBz4XMHVd51HEeHg9XZgbY9gYAjzQSceQXK15RgUqjsDaTr5moQejZFWuGHXLGnR0nVeaMZBJPkWgKvMZULHf1l+kp4c14/XDFJOvQ8P6CcKeXWz+7KBXrjdciJ4BwEvpw47VOFO+Z0uPXUytNKS60zXW9lp5sc1pw4Z9WRhHr9zOEKmWd76ww8P/iMh5YAxgji08fnzRu48vxVWLoj+fiZu+2+IGxWYzsVrlxPp4NgbNdVZUN93eUUTuxKKozoY9U8TLOd/EF7Q9TVBBUpNnBruy7T2vaIlCfGNjFcebv/U20RmOlKTIC3VP56DDC+iH8SgcOcYwfLUPRalsB0nsqM28O6kzUukHBWP6qvtX43WEfHsw6IljIdGXOSpUgXVRQlu2R25u5gG0h5qWxsgYtbNaEmrsCsoOe7DmmlbCg3Wy3Dq2jtGK6zJKIYb9xgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01ByVjrZsp2mXc5cg7DUNHiD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 74
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 688
+     },
+     "cache_creation_input_tokens": 688,
+     "cache_read_input_tokens": 2653,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "thinking_tokens": 58
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5937.7,
+   "response": {
+    "id": "msg_011ChfPZKzB3xbJXo5kveoit",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01HmAxVNVpV8MzZUsVcNn6Lt",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 75 (stripe payment_intent.succeeded, evt_cf214ceaf9e34f) had valid signature, status 200, response duplicate_ignored, note duplicate, linked to delivery 74."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 74, same event id, received 2ms earlier, valid signature, 200 queued, processing state done, 1 attempt, no error."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says the event never arrived and the order is still open on their side."
+        }
+       ],
+       "customer_reply": "Das Event ist bei uns angekommen. Es wurde bereits einmal erfolgreich verarbeitet, und die zweite, identische Zustellung haben wir bewusst als Duplikat ignoriert. Dass die Bestellung bei Ihnen noch auf \u201eoffen\u201c steht, liegt also nicht an einem fehlenden Event. Bitte pr\u00fcfen Sie, ob in Ihrem System der Status zu dieser Zahlung (pi_ea50be7d3f) aktualisiert wird. Falls er weiterhin offen bleibt, melden Sie sich mit der Bestellnummer bei uns.",
+       "escalation_note": "Delivery 75 is a duplicate of 74 (same evt_cf214ceaf9e34f, same signature, 2ms apart). 74 was queued and the job finished done with no error; 75 was correctly ignored. The receiver and worker report success, so the customer's claim that the event never arrived is not supported. Not checked: what the handler actually does to the order, and whether the customer's order mapping or status update is correct. Next step: check the handler's effect for pi_ea50be7d3f and the customer's order status logic. No instructions were found in the data.",
+       "missing_info": [
+        "Customer's order id and which system shows it as open",
+        "What the handler should update on payment_intent.succeeded for this order"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 735
+     },
+     "cache_creation_input_tokens": 735,
+     "cache_read_input_tokens": 3341,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 796,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

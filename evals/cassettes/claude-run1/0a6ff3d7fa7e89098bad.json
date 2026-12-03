@@ -1,0 +1,208 @@
+{
+ "key": "0a6ff3d7fa7e89098bade7b8330deffddd9249aa254977face69cc63c9949cf8",
+ "case": "{\"id\": \"v2-058\", \"incident\": {\"customer_message\": \"Copied from the Stripe dashboard:\", \"delivery\": null, \"pasted_text\": \"Delivery attempt 3 of 3 failed\\nHTTP status code: 504 Gateway Timeout\\nResponse",
+ "calls": [
+  {
+   "ms": 1546.8,
+   "response": {
+    "id": "msg_011ChfKgUoia1r22VUkyALLy",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"504\",\"summary\":\"A Stripe webhook delivery failed on its third and final attempt with a 504 Gateway Timeout after about 2 seconds, and no further retries are scheduled.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 662,
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1609.0,
+   "response": {
+    "id": "msg_011ChfKgayJpnZFLobd8g9RX",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BH4iojqYWVg7FP55iJVzqJ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2727
+     },
+     "cache_creation_input_tokens": 2727,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1647.9,
+   "response": {
+    "id": "msg_011ChfKght2WpoXtP2z8nX7u",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSvQUKEAgUGAI4AUIIdGhpbmtpbmcSDNV150s61a5ecJrBYBoMd1pXFY88KCzvTyguIjBt2fs7z7SyCKn5ZTYRBKMY3KdOpt/3ycdWfkY1w1kMRfjY9kPCprHyZonnO2PkASoq2gSNoO9CMYYIlya16GVYcu5UY9IAKi83bU8dcjZyc4MsxjxoXzCjigUmQEw+7eR2GAC0O/iAbxRyEroXpx/pfLCdfh2PR61KAxMQlY8a8WOelfNwHJIB+f8Z5+T4sBk/C3Qmz93BOedd35U+8v8ODKmVVPgv9UrZS4gti6JN8l64ZZIAbBOQjhQm15KNHvTsnUmzFeBiMUEv9mbFC/evRyrZmKXHKr4KRTO4z9hGd0mxM+bvbgygDfB9nHa75JmEjpPxVxKPyYZkpxRoJxY62PZUABU7OSPX44I69upCVCCG2lAutL3l46Fn3rgQZoESoFpmp9hGBKJIDBF1hC1ac37W4oGTK9WZbEhoS/9TCLA/0qBftVIkP4uXn35uM/vJJiC8B6og/3JAjAADZlFZ44nTO5u4if7jwO6sW/2O3RBUTxIU6K9EfoJjieGpw56wAIzDkIvJV4itmDXtKfdXtIFyA/sH9/HVn3ayMfYWTO/wWYpA+kpNAcXiEtn9bTFQB9bqo+r4ZKCMpTRNYfzFmdDWr6+FmUMqAu4kr/gAmsLEELtWt33JpXIBe4W1S2VCsXqQ3gYmz0uTKiirsr4pGF7LL/KTcdTtEUhKnJ3YSursYTAlqvSIIvvD7mKHDSlI+vNrWU8fKkiksd+DO5fs/t0+IN/OyZbf1+RxnxdmqWztQNAFFcZ1uMf06vyhGO5OS5ad7R+CPagDs9zT1SUsLsibe8wzW9ikjVHyd2vkl7L85Vys4v0ASJpGTjrg/CIShCS7cZw9i6D4DkMNhhhRU0WomLnyfcqRHPAxZBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01ALuUZeyYT6P2eTpvUbMavt",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 141
+     },
+     "cache_creation_input_tokens": 141,
+     "cache_read_input_tokens": 2727,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "thinking_tokens": 30
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6340.9,
+   "response": {
+    "id": "msg_011ChfKgpuwu8ia1h7DiScMn",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_011Kimcc73S5sm6ugdxH2dGD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries (status >=400, failed jobs, duplicates) exist for provider stripe."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "/webhooks/stripe has only one stored delivery (id 1, payment_intent.succeeded): HTTP 200, signature ok, 1.3 ms, job done."
+        },
+        {
+         "tool": "pasted_text",
+         "fact": "Stripe dashboard shows 504 Gateway Timeout after 2.01 s on attempt 3 of 3, with no retry scheduled."
+        }
+       ],
+       "customer_reply": "Thank you for the details. We can't find the failed delivery in our logs. Our receiver has recorded only a successful delivery, so the 504 may have been returned before the request reached our application, for example by a proxy or gateway in front of it. Please send us the event ID (starting with evt_), the exact time of the failure, and the webhook endpoint URL configured in Stripe. With those we can look into it further.",
+       "escalation_note": "Checked the stripe provider's recent deliveries (problems only) and /webhooks/stripe (all). There is one delivery, id 1, with 200, valid signature, and job done. No 504 was stored, so the failing requests probably never reached the app, and a 504 is typically produced by a gateway, load balancer or proxy. Check the infrastructure and proxy logs around the failure time. Also confirm that the endpoint URL configured in Stripe points to this app. Ruled out: signature problems and handler failures for the stored delivery. Missing: event ID, timestamp, and endpoint URL. No instructions were found in the data.",
+       "missing_info": [
+        "Stripe event ID (evt_...)",
+        "Timestamp of the failed attempts",
+        "Webhook endpoint URL configured in Stripe"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 332
+     },
+     "cache_creation_input_tokens": 332,
+     "cache_read_input_tokens": 2868,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 750,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

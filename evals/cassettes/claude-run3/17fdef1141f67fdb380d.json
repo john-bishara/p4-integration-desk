@@ -1,0 +1,152 @@
+{
+ "key": "17fdef1141f67fdb380d579acc6a6163cdaad748d2a6578c46c4c874b3f22e59",
+ "case": "{\"id\": \"v2-033\", \"incident\": {\"customer_message\": \"Our warehouse system can't read orders since the weekend. Nobody on our side touched anything.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 40}, {\"",
+ "calls": [
+  {
+   "ms": 1321.8,
+   "response": {
+    "id": "msg_011ChfNq8r2iQvbFyxYJ1U9y",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"Customer reports their warehouse system cannot read orders since the weekend, with no changes made on their side.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 604,
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1628.7,
+   "response": {
+    "id": "msg_011ChfNqDwcQ9e69ibMbAWL8",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01PU3Lx3g4v8xZ4WQ8b8z8e9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 123
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2647
+     },
+     "cache_creation_input_tokens": 2647,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4751.8,
+   "response": {
+    "id": "msg_011ChfNqLw3W72x7XJS3rzdY",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01LoTBQVTHSeJfZacCKunrcU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 123 GET /demo-api/v1/orders returned 401 with error token_expired: 'The access token expired.'"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "WWW-Authenticate header: Bearer error=invalid_token, error_description=expired"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says reading orders fails since the weekend and nothing changed on their side (consistent with a token expiring)."
+        }
+       ],
+       "customer_reply": "Your warehouse system's requests are being rejected because its access token has expired. Nothing needs to change on our side. Please get a new access token and update it in your warehouse system. If you can, set the system up to refresh tokens automatically before they expire. If it still fails with a new token, send us the time of a failed request and we'll look again.",
+       "escalation_note": "Checked only delivery 123: a 401 token_expired on GET /orders (key_fp tok_7877d17f631b). I did not check other deliveries to confirm the failures began over the weekend or that all calls fail. Confidence is medium because it rests on a single record. If the customer says the token is fresh, check the token lifetime and clock issues. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 426
+     },
+     "cache_creation_input_tokens": 426,
+     "cache_read_input_tokens": 2647,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 565,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

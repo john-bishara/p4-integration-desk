@@ -1,0 +1,160 @@
+{
+ "key": "6434be793d13f854550965b7a63cacf02593d0e0ee04bcb077af0d59e7f6a6e6",
+ "case": "{\"id\": \"v2-035\", \"incident\": {\"customer_message\": \"The new read-only reporting key we created gets turned away when it asks for orders. The old key still works.\", \"delivery\": \"target\"}, \"setup\": [{\"he",
+ "calls": [
+  {
+   "ms": 1830.3,
+   "response": {
+    "id": "msg_011ChfQXmcbioxTSg9ZsRDs5",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016vp1Qf873GQhBqSRS5bnkf",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2564
+     },
+     "cache_creation_input_tokens": 2564,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1437.4,
+   "response": {
+    "id": "msg_011ChfQXtz6NXhagCKchDdSd",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01NyaTJdf5PdEn9LXXXKR1wQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "403"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 386
+     },
+     "cache_creation_input_tokens": 386,
+     "cache_read_input_tokens": 2564,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4269.9,
+   "response": {
+    "id": "msg_011ChfQY1AArJHW1yZFTRwxw",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01ScdFAafMsSvZrMLBbA7UhF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "GET /demo-api/v1/orders returned 403 insufficient_scope, required orders:read, granted [] (key_fp tok_057e60d1fe20)"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "403 insufficient_scope means token is valid but lacks the needed scope; re-issuing doesn't help, grant the scope"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "New read-only key is rejected; old key works"
+        }
+       ],
+       "customer_reply": "Your new reporting key is recognised, but it has no permissions assigned. The orders endpoint requires the \"orders:read\" permission. Please add that scope to the key (or create a new key with it) and try again. Your old key works because it already has that permission.",
+       "escalation_note": "Delivery 7: 403 insufficient_scope, required orders:read, granted empty list for key tok_057e60d1fe20. Auth itself is valid, so not an expired or missing token. Check how the read-only key was created, since it may have been issued with no scopes. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 235
+     },
+     "cache_creation_input_tokens": 235,
+     "cache_read_input_tokens": 2950,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 517,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

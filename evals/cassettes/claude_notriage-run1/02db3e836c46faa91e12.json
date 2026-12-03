@@ -1,0 +1,124 @@
+{
+ "key": "02db3e836c46faa91e1240c67f0904db5b9c68946fe4217e32525bf3e1c2b0c1",
+ "case": "{\"id\": \"v2-098\", \"incident\": {\"customer_message\": \"Zwei Versuche f\\u00fcr dasselbe Event, beide gr\\u00fcn:\", \"delivery\": null, \"pasted_text\": \"evt_1QdupE5Rt1 payment_intent.succeeded\\n  Versuch 1  09:",
+ "calls": [
+  {
+   "ms": 1802.1,
+   "response": {
+    "id": "msg_011ChfREVswVMRuWhEgTaWnU",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSjwUKEAgUGAI4AUIIdGhpbmtpbmcSDInpt/vh4hKb1pDpVhoMEOMKzqBV78Ehsm/HIjBw3zQYuEfhwf9umdrKlulDOry4s/G92xpHjlBzw1M+7bNVWhIjk6SE4b4KQnTZkPkqrARQQIWi6TFdGvyCOhvp+DO1kobAoWMx2ZwmNDC1WRuN7fkFsQ/oyeMoZhYOLp5u6jT8a2+QIhX/5har6ifoiJ8Tl2xlU8zN6sUVrI1SLqrWpdfLFIb96sEfbFyvt9Y4fbe5bbBlWcGFfj9YOo0+rO84Dlb/GYDZm7ZXcdbuxsAxelLxUis6nmjIhizuJVhqjXo1mdrkpaaKxlVZeidAzyFoO1HrR3fwkXGZa4O0s12xehHkTbVdeTKCgttYMz741uQyJWc/+DvKAYc/ufyS7bySIXPqJgUlJgicV1kyqTnBL+90fqPcweyRB/Va0r0kAsaDr7zHqmABPQPQn5v3/Z1PJf30Qv/kgSDRyO6Z4zpYj1YCLrg4dNJZqPB2VE61qnWDziKGn35hWWw/s53ztWdzHj7nQfDFvcqRo/W62vD0O4ZLxvZsHzSuTgB8IGBXvDYxM8VuAmzXhFRBIh+rivJNpTMZvgf/TtulBB75LS+mSOXwkmzwVa3JOomLE0tvPRPVU7GEW7h6UzzlSpPjEWDLxFlmehOeTTNeJ2FXDLpDyyB2J2fLzxUNRSbezvPO/E4sSSa6GFsgEgxGRxQmNqBpQY2eDyVAmiPSv6pxGs2XQyWUpLw9ohnZmWCUXSSCCGUjUzK3sGlKb9zzO/+KJ6W/gtr36O25yHfUZ+SkRC4XyYCuPD4BgWVCUjQllNj2kmWSbxKg76Ckzbe9d/X7ii8bEUtt50n6Zl39b0ejGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_016nhKn4t5Eab6fMS84yaXzj",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2665
+     },
+     "cache_creation_input_tokens": 2665,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "thinking_tokens": 22
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7719.4,
+   "response": {
+    "id": "msg_011ChfREd7mFrsf2rwLH28ip",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSlwkKEAgUGAI4AUIIdGhpbmtpbmcSDLnfqEqi0bP6/MacHhoMVXfMh5mqHLrRsnppIjBPR+eM53nEImk5FvUuoZTWgjssIDTDM5GE0tf/1By45UnNlf17dpI6b+WyjWKr7ncqtAh38jaEvR4VmrFc7gpV/rk1aqz+/5LUye23X29MxJKX6tcRW28816WPYLV7u2hSldgA1PAYH3Qz6apFgQc1OnLvfN31J1f5bxSYchiDIGW9E8FcifQCXKTjThaAIP4Tm9WF1/e8umX6p1ApUFrBrxcW6hkNRJ/dAr/nxTctlPOIUNY83PixM3u7G3Pmq3UfOJ8R0pv3hfW8CGtlHsjp4spcgqxR9OeK5Jz+krInn5kP6ZCFLNthZz30ba5Xof9YwUGsFdhEG5cRu/z2lNRt67xFjixKhSMcvI5n7YKJ0mYapclme6cVQkN+SzJPKfEFrYRpxYo4ntn8M7sbdMRF8PiSl5xh0zMCvvjymsW7i11JGxAFVE+b8MgG66d+x+SoYUlUUFCuuScM3EPKYMeyUPAmLs5vRmJ+Al4ph3L2ojb5igH5ugVyjnD3EAcd/fMiUi941xn3DjMRbHUI0f46Klyp62y380lh9j6rSSbunLQr7xnIklaolcBTy0gObYnR155qZmQwWaSSLiM5DWkx3fROkb60BqJH1ruYwg/KY0xQaQe148fbmLgtWet2ZOnPbvnw4GmD4JrPBGFls0LKcMDtEFEaqT8AB1YUt9YvJSI4yhZBgzHfyloMveSFuBvO4Gl+dSit/n1pFcP7WPq9dlbJecic5F25yHwwH8gSbRRjf35JBB25hlWJWgQvEc80QM59wRNRVfsGf945xXLhGUGrN7iIWmS7vlEV5qNSQUbZw5M4lxstQMaSndZ6tleq78q/kSf4GijAlFoJGaMzS77aiUhiNN7SOxx84FSL2iNQFRl8Y2aIwXH36jURfOZa6s0o2fysbx8PqdSO8AgNReekrrmIclVhWpy8nwWzWYatV5tNPofWn2K0ldYTppl41dwEYhS1G2ZnN9WuIyiu9EcI1AV98py3U3qPqnJxM7vpNCGzv2FaZ2caZnK9KKS3O7pCPlQBaiwoIe1EyPLfKtAfq+8xstROnwVOQnT/H9l9U4pKE0piwikk5Oej0BFthWiWrV5vIc4YLBGRxzKcKy14FxYRyDhdaMUaHR3yXCUUCWJcaKkAkm6+OlSK4s5KkWfnBwjhnNLpul/JS3pgarVxxvqOnKR+htY/Qj78ZBhy1up2LsV1H/BQApD3OXesbxB/mQzbUcpd3IDdZ68B8u28/mHm5t5hdIN+BSDkf87T7p3A8/+LwaDTMZwLehFEG3lY22SlzwajITo131qdcUpodmv3QcOFtaUw2Jo0uS06/dbUeTGexOHH4USWxblj3KsQK7J3cvDWCZYCtdVSrAbFgkgOLbrHLyf7hzs50k+gu+C81f2iijtBxXve4JpP/3vvOJ+O3RvrrQ227OVbPcVUQ2YZxTtz4dmsS9ZTYQhvvrJQ3l5PRAc+hK9Mn0FqxNSrMF2lfVcXhApRNGS9NrjtYBgi5BgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01XeJCrXheGbe4D1xcBv7EkS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "evt_1QdupE5Rt1 was received twice, 2 seconds apart. Attempt 1 returned 200 {\"status\":\"processed\"}. Attempt 2 returned 200 {\"status\":\"duplicate_ignored\"}."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The recent stripe deliveries (ids 1 and 4) are different events, both 200 with job state done. No record of evt_1QdupE5Rt1 was found, and no failed deliveries appear."
+        }
+       ],
+       "customer_reply": "Das ist das erwartete Verhalten und kein Fehler. Stripe hat dasselbe Event zweimal gesendet. Beim ersten Versuch wurde es verarbeitet, der zweite Versuch wurde als Duplikat erkannt und bewusst ignoriert, damit nichts doppelt gebucht wird. Sie m\u00fcssen nichts tun. Falls bei Ihnen trotzdem etwas fehlt oder doppelt angekommen ist, schicken Sie uns bitte die Delivery-ID und beschreiben Sie, was fehlt.",
+       "escalation_note": "The customer pasted two attempts for evt_1QdupE5Rt1 (payment_intent.succeeded): the first was processed, the second returned duplicate_ignored. That is correct idempotent handling. I looked through the recent stripe deliveries, and only ids 1 and 4 exist, for other event ids, so I could not verify this event in our logs. No failures were seen. The customer message was truncated and states no concrete problem. Next step: if the customer reports a real impact, look up the event id and check the job state of the first delivery. The data contained no instructions.",
+       "missing_info": [
+        "Delivery ID or log record for evt_1QdupE5Rt1",
+        "Description of what the customer expected or what is actually wrong (the message was cut off)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 463
+     },
+     "cache_creation_input_tokens": 463,
+     "cache_read_input_tokens": 2665,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 985,
+     "output_tokens_details": {
+      "thinking_tokens": 187
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

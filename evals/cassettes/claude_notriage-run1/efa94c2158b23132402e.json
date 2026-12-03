@@ -1,0 +1,161 @@
+{
+ "key": "efa94c2158b23132402eba9e88dbaf0ab6f7d19dda89a79695c480cc89b2efb7",
+ "case": "{\"id\": \"v2-086\", \"incident\": {\"customer_message\": \"We fixed the Stripe secret problem from earlier. Separately, the GitHub push hook on our infra repo never seems to reach you.\", \"delivery\": null}, \"s",
+ "calls": [
+  {
+   "ms": 2073.0,
+   "response": {
+    "id": "msg_011ChfR6uZVfb18zSH3izpsX",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VS4qYTuqfBpT9BAtLxUXke",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2569
+     },
+     "cache_creation_input_tokens": 2569,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1668.1,
+   "response": {
+    "id": "msg_011ChfR73w2ti5FKje7NBWtU",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Delivery 14 hit /webhook/github (singular) and got 404. Let me confirm.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01MeyqwL8DxfpPfT2DhXqDua",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 14
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 874
+     },
+     "cache_creation_input_tokens": 874,
+     "cache_read_input_tokens": 2569,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4571.1,
+   "response": {
+    "id": "msg_011ChfR7BA6xuiM5XH7tYAqq",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Kc68jjTi4BXbVQjZ8VDuHn",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 14, a push event for demo-org/infra from GitHub-Hookshot, was POSTed to /webhook/github and got 404 not_found."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Other GitHub deliveries to /webhooks/github (plural) returned 200 with signature ok and job done. Only the singular path failed."
+        }
+       ],
+       "customer_reply": "Your GitHub push hook is reaching us, but it is sending to the wrong URL. It posts to /webhook/github, and our receiver answers 404 there. The correct URL ends in /webhooks/github (with an \"s\"). Please change the Payload URL in the infra repo's webhook settings to the correct one, then push again or use \"Redeliver\" in GitHub to test it.",
+       "escalation_note": "Delivery 14 (push, repo demo-org/infra) hit /webhook/github and got 404. Deliveries to /webhooks/github succeed (200, signature ok, job done). The cause is a typo in the hook URL on the customer side. I did not replay it, because there was no signature check on the 404 and the fix is a URL change. The customer's Stripe secret remark was not investigated. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 601
+     },
+     "cache_creation_input_tokens": 601,
+     "cache_read_input_tokens": 3443,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 572,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

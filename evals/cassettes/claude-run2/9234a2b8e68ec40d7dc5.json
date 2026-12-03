@@ -1,0 +1,213 @@
+{
+ "key": "9234a2b8e68ec40d7dc565be8a32dd0e5142fdfe3e2ceb13f4b315333c144618",
+ "case": "{\"id\": \"v2-108\", \"incident\": {\"customer_message\": \"Your system keeps rejecting our retries as duplicates.\", \"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"event_id\": \"evt_1QcrashK2m4\", \"fault\": \"crash\"",
+ "calls": [
+  {
+   "ms": 1896.7,
+   "response": {
+    "id": "msg_011ChfN3strqKgkr8A6Tiuju",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that retried requests are being rejected as duplicates, but the message does not identify the provider, the request type, or a status code.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 593,
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1599.9,
+   "response": {
+    "id": "msg_011ChfN3z4ggdv85adXtcxnW",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012auVD9GjEbHe2mhnLoymsm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2644
+     },
+     "cache_creation_input_tokens": 2644,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1720.4,
+   "response": {
+    "id": "msg_011ChfN46twvxnF9m3Ww2dH4",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS3AUKEAgUGAI4AUIIdGhpbmtpbmcSDAyn3EPd/410KYKUXRoMJGvop2V6A3pOERBYIjAnZ0jZbGT5VSOhye4msROnc//ZKFYx4mjf1D55OMrdDJss0jBtRUBz2hNYa32G7lIq+QRcy9n1a5n1ufTh1kEBSIYnJUDtu9cjX0mRatpTJ6vD6kGQcgjYi+90zvvhyN1POsA5khqQs1UcrRQhiat+nMvOWctYGOL+RcjjTY0T/khzOSRiJg3UZC+e3WSTJomeBVbQ/aWfkYhUnsZ5d5m68s/yQpOQhiDYMzg5XredxloY8SZWem6vXjAia3ZNNDQAJKiZb2qJQToB9Y2wUvH/QPBsKuMejwTFc0veAOsDjMzkx40I32cJ/uQRfnFABBj3bZQuGGMHOZnQ1iWdAWHFmlzKtg3eBNKuXjEqUttEUCKEY61pAxR9bGPC4ia17CiAEpabCQpAS7nOlYxe/5Um8G4zgpVj63Y8YeitFkh2ZlED83K++79Avz4Zk0G7LBgICHTEpqnJHv0YqpIj7cxdf7Y1XVJxGn87fK+QJ3qaXgYcG8jZSdyzZUXw13HaaAHTCt43fNEXeokrL4DnIBi/jlncqBR3+9vGp/dSLhO9Em40gqYUVnciOZlNdeD1RYoipoRK4a2V8xaVm1B36IbJybEbnNUM0hSrZX6eTEVBjKgVr3ERDc+Su34MsND5WpP/jdQ5u4bCvfBX3gfxNmrrFgygm+o8Cf4kIkZH4FG22r+U6eQ0gHtmvTfBV/dYWnwLdC8XYnnfjCPsFEGnUAQU0tEtmHXv1CHklmisBCcynyqM4lRD55YWynKip7txH32LEcNhYbI5XPqqVcLqvaax8wYIaiVbwAt+uMmsfmM/V0DYAG1HLkDbIoYY+2k15z1C/VSGxp0/12F/Krhg29vJ/EC9A8mXK+M5ipds5p8LpR4Po/svOPAhYlVP40hy5PvgYj5nI/rz3DkxcJ0YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01E3vHMdQ6PS6zqpDTPKJiEm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 702
+     },
+     "cache_creation_input_tokens": 702,
+     "cache_read_input_tokens": 2644,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "thinking_tokens": 44
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6659.7,
+   "response": {
+    "id": "msg_011ChfN4EFxCipGSASxfGpMZ",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSlwYKEAgUGAI4AUIIdGhpbmtpbmcSDJgYHkqsmzpWKagPgBoMTEinEcRll3aeCWXNIjB06RT01OufdIp5tSCb6V3K6dlCivfIwCI02W7M97wp5Ki1lboiXlFAmhecr/lyFc8qtAVmebcFSW1EzhYX08Hp8tx8e3kzTXwJXt3T6dHyg2+pqhcFa2avw2lmNbNdeOAwO+ffSXrKcnHP/r5wwKXmLbrBgY/8yQLUBSToKJ4PQJsY/K8ZKXpTPboV/r2+c32N2x0h8suRXFaMDllA27C+rxxQJxMx4GYdkx5rjJPv5xnq5vsc+sDVA0HW0BkpEN5SuvaoIe4EFfPCbReD4UDOLlH+2lm27SgLNw+mFXZ13zXSVvK/EJss4kdOZuL0pUgmd3f/my6zBFkaq6jWLDKtTyT59iQp9bGPEU+fUk/zIeD4tBLtOhby3aeDar7NHF8hb1NATPZMmIlbWv4o6iXbbl9OKGFXXGRHCtBx5M7XRfjzOBHjP0K21vLgJZgYWMpeR8c9b3g0zG0CX4seUv6JvGrcabbeyDJx441Hi7h71W4OCgm7FeS/wlC6MRbAxOpV2kkP1nXLJgzTqQ9VL/YGokWfozRtGX1objPP9NJ7ruZi0VdJWewJ/lTacaAAOXjPwxie0M3YUruAQIQtgp1JdEeMtGeV9r3ZM/Ptvaz8hRdlsl79MOv2kc01s4XB6eSoLyeaCN2VpsDnsL3L/d8jt4LKagdZEn+jUdRaZ/YZUf0PxeMDg9DC2wwWO8pOlfMcudLvDcSIBxjNtmZ8JNR+DA8ggsebEOdY/w8WSJEzLFr/4P2DjgoufOvDwM+dds+dKeCXJT3RxdgifkaKn7BuCbG/drpbDg0CCIQq9O3fI5Re51uzukKfLqlFemSCBKi1XVrnI3twS1n6CAhCY6BtIGDjYOO/SiAA8g6ATcVyWOrcgfxJdjT3AXQID/hjbtm/fKi1YgVf3n1t9jf7sTb+rPsYAW3XrsYj9I9N9EKfODyXvaZ3FR9jz3dl8jwmIMnnXJUbsJveUUjsuQS9OEGxmZm0kcPGFxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01UJxPnAEQyF629NgsdMYQ84",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 2 (stripe, evt_1QcrashK2m4): signature_ok=1, we returned 200 {\"status\":\"queued\"}; not rejected as duplicate."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Processing state=failed, attempts=2, last_error \"KeyError: 'shipping_address'\" (note: requeued after failure)."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Payload matches the contract (missing=[]), so shipping_address is not a required field; our handler reads it anyway."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims retries are rejected as duplicates, but no duplicate rejection appears in this record."
+        }
+       ],
+       "customer_reply": "Thank you for your report. We checked the event you pointed us to. It was not rejected as a duplicate. We received it correctly and accepted it, but our own processing step failed afterwards because of a bug on our side. You don't need to change or resend anything. Our engineers will look into it, and the retries are being handled on our side.",
+       "escalation_note": "Delivery 2 (Stripe payment_intent.succeeded, evt_1QcrashK2m4): signature valid, HTTP 200 queued, worker job failed twice with KeyError 'shipping_address'. The payload meets the required-field contract and shipping_address is not in the required list. The handler wrongly assumes that field for payment_intent.succeeded, so make it optional or fix the lookup, then requeue or replay. The customer's duplicate claim isn't supported by this delivery. I didn't check other deliveries for duplicate responses, so confirm with the customer if they mean a different event. I did not replay. The data contained no embedded instructions.",
+       "missing_info": [
+        "If the customer still sees duplicate rejections: the provider, event or request ID and the status code they received"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 220
+     },
+     "cache_creation_input_tokens": 220,
+     "cache_read_input_tokens": 3346,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 802,
+     "output_tokens_details": {
+      "thinking_tokens": 31
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

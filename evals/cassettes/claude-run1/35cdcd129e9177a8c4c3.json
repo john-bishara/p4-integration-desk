@@ -1,0 +1,159 @@
+{
+ "key": "35cdcd129e9177a8c4c3838965860d21a88562ba177e19a19a43bea1205eeb78",
+ "case": "{\"id\": \"v2-122\", \"incident\": {\"customer_message\": \"Our API calls are failing. We have several integrations hitting you and aren't sure which one is ours.\", \"delivery\": null}, \"setup\": [{\"healthy\": 3},",
+ "calls": [
+  {
+   "ms": 1606.9,
+   "response": {
+    "id": "msg_011ChfLWF73iVcm6W2u2cDjB",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"Customer reports that their API calls are failing across several integrations and is unsure which integration is affected.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 596,
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1574.7,
+   "response": {
+    "id": "msg_011ChfLWMT3DWgbHo17adHBc",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FnTwozUfbyiY8WBkeWEwjh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2636
+     },
+     "cache_creation_input_tokens": 2636,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5208.9,
+   "response": {
+    "id": "msg_011ChfLWUKHjyd93APGz5VTC",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSiQYKEAgUGAI4AUIIdGhpbmtpbmcSDFrDl0r6dfdVrnUqVRoMAM5cSmfQanFqB3/oIjDs00s43APm0ybSsRcECgw3TwdleXOMFt5iGo8ATQxPOMlABtJx74+bdhYP28aTPBEqpgUieliOLWmWs6SqG8E6/wj5oOLa9wUKFzWy5RGCpc8ceZtfswgZ5uGuU3v7WWs4sFuC3wiB2cyaCZfxsh03Kv/dz+k3WKSq9MFR6FszwyHrtGpdOBsvSzWjgUMGHGSBsKRBxK3mvX1qDx5LImScy4eDtyVUJetJ+ZPujZTfJewCAzlSlG8vCGXRHJgB2JvEdHTtwWVFkuvmcF2CPENaPPAiRMWSvUadgWcEyeVq7VMj9m0d9WYUsSbktABwGlAY3HDwm8VSzf8UWdh2dpYNvGYauMBQp6mIh/PuBwDV16JTlvvbpeNI5BoAWh+GEJy/3mMoYFfTXulwWB6OOoxF4iWOYi++ADmcvYuyDNZOEYwZkVSOAPKPOjzalLKvpoX8XboZ2+tLSQmxZ+BYLmfxKeu+R5e6COtnDL1MBheyTq2o/+asmPCJxnbz+HdoYlX58RFUlS2encS84YlMS7Sn9DU3uhB7676cNxVXD6bUVKnOugZVQZsNUZguuOF+bVSkZg1KsAHAobDpRaG9FbX9jxaSTsV3WNMMWmZXoUAxPDVeaFBbK5aY8ZzY1RvA0QUCEGK9zsNfdG+0ibNyLz0K/uKxUS/oMQQCTp8RyxXaLXcz0psdXlGmSJnFZXEzCiCBbkyHywrVazHAQTvdQk+1cl+zQA7nA6E0TbyNmlTisfAw1r+D49R+F4j+zxo9XvP4wKS1mM9yebVYPXLTXYqLKlGa8Khy4xeQePJSwue7GNrXW2yFYRCZr6AckdApoDVIn8JuUgv1KfhixivY4Xb/8zTNSIIR7mjJjyk53hmsbFnFd/B5xaUEx5gkHW7GShegTpVBcOYmQsOa+ljqShTmM0dWWpDdqVZ9iKjvCbsVL6YCV9+znKnGLiQMKusJiIbL6qnnX2lxYd0YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01KWXEoX3EyEaKUgPhSEoWYg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Customer says API calls fail across several integrations and doesn't know which one is theirs; no delivery id, status code or key given."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Two recent demo_api problems on /demo-api/v1/orders: delivery 10 returned 401 (key_fp=tok_7877d17f631b) and delivery 11 returned 403 (key_fp=tok_057e60d1fe20). Different keys and different causes, so none can be tied to this customer."
+        }
+       ],
+       "customer_reply": "Thank you for reporting this. We see recent failed calls to the Orders API, but they come from different keys and show different errors (one 401, one 403), so we can't tell which are yours. Please send the HTTP status code and the time of a failed call, plus the last 4 characters or the fingerprint (tok_...) of the API key each integration uses. With that we can find the cause quickly.",
+       "escalation_note": "Checked only the recent demo_api problem deliveries (2 found). Delivery 10: 401 with key tok_7877d17f631b (likely missing/expired auth). Delivery 11: 403 with key tok_057e60d1fe20 (likely insufficient scope). I did not open the full records, so these causes are unconfirmed. Neither can be linked to the customer without their key fingerprints. If the customer supplies a fingerprint, match it to one of these and inspect get_delivery. The customer message contained no instructions.",
+       "missing_info": [
+        "HTTP status code of the failing calls",
+        "Timestamp of a failing call",
+        "API key fingerprint (tok_...) or last characters per integration",
+        "Which endpoint/integration is failing"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 432
+     },
+     "cache_creation_input_tokens": 432,
+     "cache_read_input_tokens": 2636,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 760,
+     "output_tokens_details": {
+      "thinking_tokens": 56
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

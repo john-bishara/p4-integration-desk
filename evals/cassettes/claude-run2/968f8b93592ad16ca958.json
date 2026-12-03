@@ -1,0 +1,199 @@
+{
+ "key": "968f8b93592ad16ca9587031d5980be7dd6a713616e65d1e0cf0c5d3da75c767",
+ "case": "{\"id\": \"v2-093\", \"incident\": {\"customer_message\": \"Stripe hat ein Event erneut geschickt und Ihre Antwort war 200, aber im Shop sehen wir keine zweite Buchung. Ist das ein Fehler?\", \"delivery\": null},",
+ "calls": [
+  {
+   "ms": 1487.3,
+   "response": {
+    "id": "msg_011ChfMqoDVLAuRxb6v6gtmg",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\": \"stripe\", \"kind\": \"webhook\", \"status_code\": \"200\", \"summary\": \"Stripe re-sent an event and received a 200 response, but the customer sees no second booking in the shop and asks whether this is an error.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 627,
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1943.7,
+   "response": {
+    "id": "msg_011ChfMquVFwBPLLD8FJGYaG",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Bm8tUiiTfTtWibv37QvKLU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2680
+     },
+     "cache_creation_input_tokens": 2680,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 874.9,
+   "response": {
+    "id": "msg_011ChfMr3SVq5m1bNS26G5tr",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Delivery 17 is a duplicate of 1. I'll confirm with the delivery record.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01Ggtg3pFru34QLe9tstDZ4a",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 17
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1204
+     },
+     "cache_creation_input_tokens": 1204,
+     "cache_read_input_tokens": 2680,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4873.1,
+   "response": {
+    "id": "msg_011ChfMr7Ayf9M5pVUgKXLvF",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KDXEMoSyAePW6VtJ6HiKEg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 17 (evt_1QdupB3Km9) is flagged 'duplicate'; the same event id was first received as delivery 1 with 200 and job_state done."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 17 response body was {\"status\":\"duplicate_ignored\"}, signature ok, and its processing points to original delivery 1 (state done, no error)."
+        }
+       ],
+       "customer_reply": "Das ist kein Fehler. Stripe hat dasselbe Ereignis (evt_1QdupB3Km9) ein zweites Mal gesendet. Wir hatten es beim ersten Mal bereits erfolgreich verarbeitet, deshalb haben wir es mit 200 best\u00e4tigt und nicht noch einmal verarbeitet. Dass keine zweite Buchung entstanden ist, ist also gewollt und verhindert Doppelbuchungen. Sie m\u00fcssen nichts tun. Pr\u00fcfen Sie nur, ob die erste Buchung vorhanden ist.",
+       "escalation_note": "Checked recent Stripe deliveries and delivery 17. It is a duplicate of delivery 1 (same event id). Delivery 1 was processed with job done and no error. Delivery 17 was answered 200 with duplicate_ignored, so idempotency works as designed. No failures found. Next step, only if the customer says the first booking is missing: check the shop-side booking for pi_ce145bdf61. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 707
+     },
+     "cache_creation_input_tokens": 707,
+     "cache_read_input_tokens": 3884,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 676,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

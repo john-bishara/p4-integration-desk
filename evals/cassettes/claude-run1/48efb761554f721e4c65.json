@@ -1,0 +1,169 @@
+{
+ "key": "48efb761554f721e4c65cd61841adea3ea82835d007c9c7fd942d29f181dfad3",
+ "case": "{\"id\": \"v2-023\", \"incident\": {\"customer_message\": \"Stripe's dashboard just says '400' for this one. Live events right before and after it went through.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2",
+ "calls": [
+  {
+   "ms": 1653.8,
+   "response": {
+    "id": "msg_011ChfKFCt4WAuzzTJQNEAGa",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"400\",\"summary\":\"A single Stripe webhook delivery (id 77) shows a 400 response in the Stripe dashboard, while the events immediately before and after it were delivered successfully.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 603,
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1939.7,
+   "response": {
+    "id": "msg_011ChfKFJDHe1yesS8j8G35K",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01CkZD5vf6kiELKc1j2xtiZZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 77
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01NkqwzzcETAsYfqWkGUqSUA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 77
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2667
+     },
+     "cache_creation_input_tokens": 2667,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6469.2,
+   "response": {
+    "id": "msg_011ChfKFSU8ZGb9cFphHdYBq",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS8gUKEAgUGAI4AUIIdGhpbmtpbmcSDGvKGFPUTYCT5459ZhoM/IVfwVblKi1x0DCpIjAMtAh9Syrk17uZnlLPQFGyUZA7xhppp9h9dY2m0tqkLyGkg67NBfsTnitnUpnqcgkqjwW6N95PRiE66sJ8fvo7UiPv+z0KQKFSwg400CYqR23bzfXty2TFcGdDSNM+A/kQJdCTVuwHhKHIDKA079EM/ksP6sWGnqxub58p3F2CsTbf/mDI4F+B9hDWcCsQqTx3Ks6UAnRBVXKhIKENr1zZ/2Tp/4MElSUWrfT9MnuDrBIu7blfCXCtxzSthQuMEj6PghCM9q5CgG/etxpafW6bMD/3zULQpRsrzn+VYgynMlPb7lgowtKhX0UeqCIAQFGALDUztwYNU58HSmzgaa1PYeR/Y2j8PO3VkAIfFx+T3Wk0LbCuzon6WZ/KMssD1vmG5pis0bra/uL3DfgvtWsNg4dJ3K5EzWm+TBK83GxVKQN9hGrxRCv16qRLaHEPWYmZvLVV2P7VKg3zoZhQ286DE/MbXMHEE2MxCP8cPtW89aJ0ra6iEdBxvp5SBT6zn3tTmStDIVzPfn8fcOOdPlVqHV66ybHifcQ4FP6JheRTwADR6kVK9XSnV1pjQSpfsXRpB9jLyUrgHUdjt64vz8Lp7pqx8d6kxRnZo/NH2YWPXJO1Z37WqeOHBNcblJrM7dbyxVgGZCp03MpH1+3yeGB+P1Eak7vwsDh+j8xDBEtCL1/JB3FbxLeIMoSTVGOs3K0TbBwOwmlFbWvNWRbiCdufzlCEKEfzNgtErlOM/wzaWpHWXr19+r6qODeW7CR54kEkRs3VU4SmqtVg1108vdSzsMkMOAvSjxaq5MxUzUVmtZ9uqcDa1NfgzX2K6eZeyPAEN9rlyAEO2RqD/ntruUQNNQUl7D4bgoCD33+BiN7HaEn72MFoHCiBJmRMLQ/UG8svYtkRZcBPH3xIyhk5XP+5MtP1Q6/LY1eAE7JUYPWM6L/YGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_012iVFdgLAYdsvmJ4oGHdML2",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 77 got HTTP 400 with body signature_timestamp_too_old; signature_ok=0, signature_reason=timestamp_too_old; processing is null (never queued)."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check result timestamp_too_old; signature age at receipt was 1800s, with one v1 signature present in the header."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Neighbouring live events succeeded, so the secret and endpoint work in general and only this delivery was rejected."
+        }
+       ],
+       "customer_reply": "This one delivery was rejected because its signature timestamp was about 30 minutes old when it reached us. For security we only accept signed events that arrive within a short time window. Your endpoint and signing secret are fine, since the events before and after it went through. Please resend the event from the Stripe dashboard so it is signed again with a fresh timestamp. If it keeps failing, tell us.",
+       "escalation_note": "Checked delivery 77 and verify_signature. The signature timestamp t=1796322969 was 1800s old at receipt, so it was rejected with 400 and never queued. The secret is probably fine, because adjacent events passed. I did not replay it: the original signature was invalid, so replay isn't allowed. The body's \"created\" (1796324769) is later than the signature t, which is odd for a real Stripe delivery. It could be a re-signed or delayed retry, a manually crafted or replayed request, or clock skew. Next, compare the Stripe retry timing with our server clock/NTP and check for any proxy delay or queueing in front of the receiver. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 803
+     },
+     "cache_creation_input_tokens": 803,
+     "cache_read_input_tokens": 2667,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 762,
+     "output_tokens_details": {
+      "thinking_tokens": 51
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

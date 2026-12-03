@@ -1,0 +1,176 @@
+{
+ "key": "c98a3eccb58425c5252b8a37643414f486efba313292c6319328ed7a1236d6ff",
+ "case": "{\"id\": \"v2-071\", \"incident\": {\"customer_message\": \"Stripe zeigt uns diese Antwort Ihres Endpunkts:\", \"delivery\": null, \"pasted_text\": \"HTTP-Statuscode: 422\\nAntwort:\\n{\\\"error\\\": \\\"payload_schema_mism",
+ "calls": [
+  {
+   "ms": 1694.7,
+   "response": {
+    "id": "msg_011ChfQw2EZ7qXDdJJyN9ohH",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XRiN6EMy8ZuevaqUrYrtEm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2629
+     },
+     "cache_creation_input_tokens": 2629,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1117.6,
+   "response": {
+    "id": "msg_011ChfQw8yd1wM61xumydY9R",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSvwUKEAgUGAI4AUIIdGhpbmtpbmcSDPrQMQLCdP7EP/TzbBoMMGJ1iMTPkl+a9b3oIjDCNKtMIqfYaSNMRIoEwQwJMBI5CKmsmBNIOBgTgqKUlapZwl6DLi2GXUPoCKTwNgYq3AQuQNLW5OvqJAZF3TAofluB0n3O3Fu+P2J+AygXUf13RDuxDuNp2gYqUejTyq/6GXR6zt0/tqiHHstTiceqmYUZf2Z/PK9ZVgDBTf+g8plfG7VWRKTTv/d36DNNxNr03+rt96cxnuhHuyx6nCke+JjCJCSCDMo4HlYg2CPwatE59TKTmQL5Wiob46WgYYi9+k7/ZaStGvn/MSEGPOrw+Xnv3nY7IqqlLZPel8hqVlQJD3x5nyLMfK1sG7BKKx+hyV7FRKN0vGnqDh4tSVENI5K6GjnYkQcFqtT81vdVhzrop+F9Eg5wSeTXeJW8ld2ph1JGvS450K7+lg17Y50cbXAIYjzS+AoOhHD/FKUohLcMgAf8kAr4rcrazJn2V0LmFc1bnf65P3ncrsc8yL9Uy7CSKGM1QRBNs2f6CcARlfjQPpsYv5RqZj9Yr71vtvKm6rpy0NMSIE8f7TuRd9mx+SYwtTZPEEr3mYvHrGuq7njgaOlnFkg+zZr43m5X74b++av6UDRY9+vrNVtvLU7iPPSfG6faBlSezmwOjGjSAo7xv+JdGXXtoorNHedePS0L0CrcazJ/rVFDeW0idyqdJIqU09RvNrwfFQFb8YpmqLPV2cHxbEPDpu9bF75YSalbrRC0UATO69uN1W6PAOp5W8n/LTEvCm4CAdRWGCWxLxrCEq/EImJrQt/nedxVs5S+cchCt4jCWXiC9ZaOWo4Uqj3lRvjd88fdtirURG+oygzlxlgAA5neSJIrFLhgv78+x43wo6gPHrVcT1kBemOLujrxOUSrKs+VGkQn5bz+GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01LizmJsAvUrPsvYFaRKEpPq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 141
+     },
+     "cache_creation_input_tokens": 141,
+     "cache_read_input_tokens": 2629,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "thinking_tokens": 36
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5921.6,
+   "response": {
+    "id": "msg_011ChfQwDkMnXYupQ4ASb2V9",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS0wUKEAgUGAI4AUIIdGhpbmtpbmcSDDAsM5Bi+WEge43m4RoM0LRlAyyW6Kq3QTNiIjA09Zf3uX1Oe43IRfALgRGdRSflZweGduXem9mfbx3FYe3t5xCgGLbZ4LZd0RyWGSwq8ATHIWZoDxVQr9EkD9Moss8mmgdGdOztEpYxBUQY+qbLwnRQXOajyLcfQJSj1XxM6B/VtjJk5b4XvMRRAWR6L+Va/dArhJIqMFRa0AJ+pfhE9+pcDpWl3vOi/LDo0iUtlPa4iyVcZeegtMjTUFmjQt6vYN6EyuuyN11vQ1fBmGVV8rX3B0XI+8uQlIG3r1kTjRhCMXOxUzAy/eb4OnSTWPHKRAJMT3m8R59NVemKuSvirz4ung5s9V+N98QkOnmK11fRD876WsV62JkO8AA2bRpoHkQ4pS3FpIzOXfjjvDIgrADxwwqcQgjW5fHXPxkwBdtT8E65/HuhSGWGRhTM7jSplTT+k4Z/pQfSBdZcxSf863zoZYgU9XV57P5j5q/aayKulM7DeRMUyFBKOngWBa410+4IuJHbNjn/ZudCQoiM7r/xPmxnVMs9GmDO+u0eY/mM04F4KI4+XIqYJh7Ds0UJJfjt/zy/eiEHTWUnCb8mnluSGprJI/FtcJt6w0UB+gYnPU64RtrcKoG37yJkJ5tMf4GtCOnKws/oZEFHGF505A7bMZAR4271KGw8TDFW5X+ho1aIG9SXWmCwtYr3AjujNIb9WlM6q5xrA7p055ufB5bGBbSNb2HEelY3QTFCq2vDUTXmP/KbMhuSdqCjnkwfSks7uQL+r/RBG4U9bIwJXMHlUOkwTRcWe6xfL2j4cX2Qv/qmfgQf7cQSMSixSOstUFXurhwyVSGtue5RRufaOL6sOhQp9Az85KBCGNpGVMWrWtpgXrzL+IBgYkrT0oyHvbBPiH/87tc8j5WK0QoeCLmhrUt8qz1P5qSw0z0Hh6UYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_013gaJKmzYVtkmZqLL8Jgz52",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Customer reports HTTP 422 payload_schema_mismatch, missing data.object.currency, from our endpoint"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for provider stripe (0 results with problems_only=true)"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "/webhooks/stripe has only 2 deliveries (ids 1 and 4), both payment_intent.succeeded, status 200, signature ok, job done; no 422 stored"
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Meldung. In unseren Protokollen finden wir derzeit keine Zustellung, die mit dem Fehler 422 (fehlendes Feld data.object.currency) beantwortet wurde; die letzten Stripe-Ereignisse wurden normal angenommen und verarbeitet. Bitte senden Sie uns die Event-ID (evt_...) oder den ungef\u00e4hren Zeitpunkt des fehlgeschlagenen Versuchs aus dem Stripe-Dashboard sowie den Endpunkt (URL) und den Ereignistyp. Dann k\u00f6nnen wir den konkreten Fall pr\u00fcfen.",
+       "escalation_note": "Customer pasted a 422 payload_schema_mismatch (missing data.object.currency) seen in Stripe. Checked recent Stripe deliveries (problems only: none; /webhooks/stripe: only ids 1 and 4, both 200, sig ok, job done). No matching failing delivery, so the cause can't be confirmed. Possibilities: a different endpoint/environment (test vs live), an event type without currency, or older deliveries outside the recent window. Next: get the event ID/timestamp from the customer, then run get_delivery and compare_payload_schema on it. No instructions were found in the data.",
+       "missing_info": [
+        "Stripe event ID (evt_...) of the failed delivery",
+        "Timestamp of the failed attempt",
+        "Event type",
+        "Endpoint URL and whether test or live mode"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 488
+     },
+     "cache_creation_input_tokens": 488,
+     "cache_read_input_tokens": 2770,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 852,
+     "output_tokens_details": {
+      "thinking_tokens": 14
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

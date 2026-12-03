@@ -1,0 +1,220 @@
+{
+ "key": "4ee6645e7d5420b2bb7fd33fdfdf328174836b71ddf63f28c3514f1bb8634a73",
+ "case": "{\"id\": \"v2-054\", \"incident\": {\"customer_message\": \"Unser Import ruft viele Bestellungen parallel ab, und nach ein paar Sekunden hagelt es Fehler. Einzelne Aufrufe von Hand gehen problemlos.\", \"deliver",
+ "calls": [
+  {
+   "ms": 1859.6,
+   "response": {
+    "id": "msg_011ChfP5g2u7AfRkVf8c3jfu",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSjwcKEAgUGAI4AUIIdGhpbmtpbmcSDFZE+muJeSCVEWCuUBoMqHt2/Pu851kxUzvVIjBd21MuusLsO4a/LGvuf0cdo2pNpSGsWGCHgpAIHLtYsI1x6drAa0mM3om6RLSHbtMqrAZXOGkj99vbyq8qcEo2Jarx5j7cPpD/ofgnVj3AMJj2QLvcDfpmqYqdRpjg3gjWL+YIjkaeBX/00Ss2XFCdNPZ2rNcxr7Ny83av8q+qyQiJskA9fvRwFc7DSli9XGD1IjjzQErqDdPVGnMBBCQLv52ujs0Eq6PLcGKObkywYMt98s3fSHBIfnmR1k8b3UqoSk9tgtyGNIBWUgDRa4qeIeefexrWHVvd2ZP9MqPwNCuZGpx+ft7kr0F4cks1MmwbLre5KbURcbLZtYTwIcCbPhCtx9Xg0pTRt3jXsyaUxA+3XahzHTQyhMbB40gYZZp5swPceoq0EHtBILvLj7CKLiIeL2SQaNF97respDmKhDaU/u56npXjNytgqw5GQ69sTA4fuHpVk4ysuelZHkleLApxwvlMr4DxFDLaqUYXkgukiQevtR6WOV/j2Iv4xPqQf138yKGhwRLwpwpXyp0IU8HfHzOEjYNyKLB25I0hC8y1jnzyv3bkDvGA/lFzeicAGoix9xZlkJewkh/JudYHZs2KFFjlC0Jqwiq9fQDihqF4rreiLyKT4adeVzot8Pg5jFLQ+RGZ33jWVtVq5s7xqvitbRbS10laByiO8UOq+Q/38DkiiHiW6zbtuHVhlB+nUgQLB5CUKbE8wcN/ASHRGJhSVX0WDVV9eYsU+05Aw9PdX/AGJIWuv3ix4ZO/TSJO1z4shW3P6jlU2Y6S27YE0Q8J+/MSH6TPSvl4zTrKDBoY2pJBhTFsFSd6umUzhdAXc+9iMQYd3bVRfGln5dGiKlsgiyjgdDFoozok9ZOqUt/CpVIDP83Yo/mi/opiMuyV7hh4AUeBsmG+sY4oiD8C+lHOibPFF7jzp9PLK/u/1iyxbdCH+jA5fzkQMuQsmcscerHMRZywmr2uaEmef31egVO6nqQPFJ1rFSTQNE7zNFoXNHSDCjVkrZh4bukLwU6QofDfKu477yCfkSxTJZJ3pm+pthrgDHyhhKmuyiS3+MSMuSwKkFaGXsq9UZosRJ7KzOTJGlk0F2uQ23Ea1HlDm2Adu0LTNV0wgKpASi7ETEBHEJu7mVcyVcRM9u3BlBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"The customer's import job makes many parallel order requests, and errors begin after a few seconds, while single manual calls succeed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 632,
+     "output_tokens": 177,
+     "output_tokens_details": {
+      "thinking_tokens": 107
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1962.9,
+   "response": {
+    "id": "msg_011ChfP5oYLniHcVLdpaR9ZS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VPZez17h7im8CTVbfwNqbd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2681
+     },
+     "cache_creation_input_tokens": 2681,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1573.2,
+   "response": {
+    "id": "msg_011ChfP5wu8DqRGJWu2WJKZa",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KGbnrs7PizEW1cebrGU988",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 9
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_011JmTWVUFKZDocncKHYkpbA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 719
+     },
+     "cache_creation_input_tokens": 719,
+     "cache_read_input_tokens": 2681,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5136.3,
+   "response": {
+    "id": "msg_011ChfP64kdzWUR2egGHChJC",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013MwShiDagiSmPfkKruMVqw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 6-9 to /demo-api/v1/orders within ~2 ms, all 429, same token fingerprint"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 9 response: rate_limited, limit 5 per 10s, Retry-After 10"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "429 means more than 5 requests per 10 s per token; honour Retry-After, back off with jitter"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Parallel import fails after a few seconds, single manual calls work"
+        }
+       ],
+       "customer_reply": "Ihr Import sendet viele Anfragen gleichzeitig und \u00fcberschreitet damit das Limit der API von 5 Anfragen pro 10 Sekunden je Token. Die API antwortet dann mit dem Fehler 429 (rate_limited). Einzelne Aufrufe funktionieren, weil sie unter dem Limit bleiben. Bitte begrenzen Sie die Parallelit\u00e4t, beachten Sie den Header Retry-After (10 Sekunden) und wiederholen Sie Anfragen mit zunehmender Wartezeit. Wo m\u00f6glich, fassen Sie Abrufe zusammen oder speichern Sie Ergebnisse zwischen.",
+       "escalation_note": "Four 429 responses (ids 6-9) in the same few ms for one token, limit 5/10s, Retry-After 10. No server-side fault found. Nothing replayed. The customer should add client-side throttling and backoff. Tool data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 655
+     },
+     "cache_creation_input_tokens": 655,
+     "cache_read_input_tokens": 3400,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 699,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

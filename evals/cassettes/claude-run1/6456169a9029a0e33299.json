@@ -1,0 +1,157 @@
+{
+ "key": "6456169a9029a0e33299f0513c26c748542ddc41aecd28bb9044db98e406781c",
+ "case": "{\"id\": \"v2-030\", \"incident\": {\"customer_message\": \"Our cron job's log only says 'HTTP 401' for the orders call. It started right after we switched HTTP libraries.\", \"delivery\": \"target\"}, \"setup\": [{\"",
+ "calls": [
+  {
+   "ms": 1194.0,
+   "response": {
+    "id": "msg_011ChfJYwkd63A13b7Bc8Dhs",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"401\",\"summary\":\"A customer's cron job receives HTTP 401 on its orders API call, starting after they switched HTTP libraries.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 613,
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2062.0,
+   "response": {
+    "id": "msg_011ChfJZ2PBUwJ7DCDFLNQEx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01GcjCWdm13m3NihHQEsHBxs",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2662
+     },
+     "cache_creation_input_tokens": 2662,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5712.4,
+   "response": {
+    "id": "msg_011ChfJZBFUnKWcyMMFtEaUW",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSxwYKEAgUGAI4AUIIdGhpbmtpbmcSDLkNkYA0MbPF9kjnYxoMnK3YLhptVrZPNxK1IjBOCgaI1UunGh6820jibhFBhifpKMgzT066EDDpbGRxpKezQNQBonn5+GYVFX2ghIgq5AVpgtszrgFvZyUsN6pM5VnpTCv/JZgR0s4ay0Hwsn5vpT8v4Wopc62371Bi1H2Eerf7R+MVlE0xQ2OEptMkEwNFcoVszLvEbpYvCO0BGRNzEnBcnn47n4E6bNdfm0f6ddTl8EeRUVL/GZKK0h2ckohPZE5Zia4KCa/h4uqGHjF8Bgd42tv4eczlgu39yjZf5EVamJlmwH06guaKzWM5wg4G8m3Cu9Bao1PIw3mpaHk+6JEZSb90ZaYbFv1Q2dBbqGP32zNyhLr4HQvLYD14vA7Vu1iGqOLHz+ExP+A843f1COSDCAj8MJMrNnyI0bP3PzaO0vi0zQF8UZNPn+t9NhqDzITFLt5iIVVOkcHT1K5KOsu7MfsTIiHKlcxMR5aDIKy0y7vFDIrks3TT0kgp3KBdzHlMb2QhD4onXTZOxkWVDTjtpmt/BD1xCmzo3tBoMUunCh4qQa1Z5jCNyjaxMnusnYDo2FePuZNo0QAdLGWgw+GVEPjZ8RMldVBeB7bR4cysJ/44pmf/Ak+X4mlijlrNsce/Csg9kuDz4R3XFuy4VUvtQ64qO0tt3o8XrgYS7EIJEx17Ldt8Mf0OVIbojsZLxoG2rro8UBzul95gGbBDFpmw9iOgV/2+U4cp9x3wARnjYmrlJ5YRZ0TUNLnpWmfxs5tim78ETBYCaS7w0+v2eSOMN8jWKG5mydX3N23bpPL+ln1Jdy/UXTzozw4msOK+px82EOsFX0n9qiA59dfF8ghoS3t/4x9cIGdvm5XkYISw03Nx14C/PXV0F8XIWbYQkZoWnzVnlZBZmLA9uMCvODAzr9FHFkf+ynz6R4pNJ3QSdNFZ20p1d81+E1FJl8DrJvTmT/2/BpZpl4K29ptlC9qFAKAf47/WsXNoPUcqorBXcowv8mrWC/LZNZcEme7/B141PEOGW47a89+x6OyPKAFvLUqcpFEZNugpaVYk5q5cAsGgYD1OWvcEIgPgf0yRuPF/GRgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01T6NX28vYQhiN3W2DMAki7L",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "GET /demo-api/v1/orders returned 401 with error 'missing_token': 'No bearer token sent.'"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Stored request headers (user-agent python-httpx/0.29.0) contain no Authorization header; note key_fp=none"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Problem started right after switching HTTP libraries"
+        }
+       ],
+       "customer_reply": "Your orders request reached us without an Authorization header, so the API answered 401 \"missing_token\". This fits the switch to a new HTTP library (python-httpx). The token is probably no longer being set, or it is being dropped, for example on a redirect. Please check that the new client sends \"Authorization: Bearer <your API token>\" on every request, then run the cron job again. If you still get 401 after that, send us the time of the new request so we can look at it.",
+       "escalation_note": "Checked delivery 4 only: 401 missing_token, no Authorization header in stored headers, no key fingerprint. An expired or invalid token is ruled out, since no token was sent at all. Likely a client-side issue after the move to httpx (header not set, or stripped on redirect). No replay, because this is an API call. If the customer insists the header is set, check for a proxy or redirect that strips it. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 389
+     },
+     "cache_creation_input_tokens": 389,
+     "cache_read_input_tokens": 2662,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 678,
+     "output_tokens_details": {
+      "thinking_tokens": 70
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

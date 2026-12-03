@@ -1,0 +1,168 @@
+{
+ "key": "d3f2dd2a33ccc334d06cb19eb4adf8ef74a205aecf491400291b95a73f2516c3",
+ "case": "{\"id\": \"v2-121\", \"incident\": {\"customer_message\": \"Stripe rejected this one because of clock drift on your side. It's obviously the timestamp.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"stri",
+ "calls": [
+  {
+   "ms": 1147.2,
+   "response": {
+    "id": "msg_011ChfNEsW6BSuPTzvev4XgE",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that Stripe rejected a delivery and attributes the failure to clock drift in the timestamp on the receiving side.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 604,
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1944.5,
+   "response": {
+    "id": "msg_011ChfNEwwFXh1sB6uWJ3zkH",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01K9fp5Yychp95dziM8JCZJE",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01UsBQxVHTkLPQdR9eFAsks4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2656
+     },
+     "cache_creation_input_tokens": 2656,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4823.8,
+   "response": {
+    "id": "msg_011ChfNF6e7uwwz39frCfMZk",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01ThNUq6tu3T9wXptXdaXbpz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 got HTTP 200 {status: queued}, signature_ok=1, processing state done, attempts 1, no last_error."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature result ok; signature age at receipt 200s, within tolerance, so no timestamp rejection."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims Stripe rejected it due to clock drift; records show no rejection."
+        }
+       ],
+       "customer_reply": "We checked delivery 7 and it was not rejected. We received it, the signature and timestamp were valid (about 200 seconds old, within the allowed window), and it was processed successfully. So clock drift is not the cause. If you still see a problem, please send us the delivery or event ID that failed and what you expected to happen.",
+       "escalation_note": "Delivery 7 (stripe, payment_intent.succeeded, evt_c52c456468ba42): 200 queued, signature ok, age 200s, job done with no error. The customer's timestamp theory is not supported. The body's created value is 200s after the signature t value, which is odd but harmless. No failing delivery was identified, so I did not run list_recent_deliveries. Next step: ask the customer which delivery or event actually failed, and check the recent Stripe problems_only list if they point to a different one.",
+       "missing_info": [
+        "ID of the delivery/event that actually failed",
+        "The exact error or symptom the customer saw",
+        "Where they saw the rejection (Stripe dashboard vs our logs)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 848
+     },
+     "cache_creation_input_tokens": 848,
+     "cache_read_input_tokens": 2656,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 654,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

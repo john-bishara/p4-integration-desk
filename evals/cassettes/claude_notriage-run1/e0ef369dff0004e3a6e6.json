@@ -1,0 +1,133 @@
+{
+ "key": "e0ef369dff0004e3a6e6000b5bc684d335fc4ed654adbf0ef982e88c4d2e2fd3",
+ "case": "{\"id\": \"v2-085\", \"incident\": {\"customer_message\": \"Das zeigt GitHub bei unserem neuen Hook an:\", \"delivery\": null, \"pasted_text\": \"Last delivery was not successful. Invalid HTTP Response: 404\\nPayload",
+ "calls": [
+  {
+   "ms": 2025.7,
+   "response": {
+    "id": "msg_011ChfR6L7LfDCiPeMn9wH9S",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012snWyPb4kGtVfXfjSocn1R",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_018aQmkUDQxa4iscMgGMGn3w",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "github",
+       "code": "404"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2626
+     },
+     "cache_creation_input_tokens": 2626,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 152,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5583.5,
+   "response": {
+    "id": "msg_011ChfR6UHDg6esLvMp1aeuQ",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Die Zustellungen an /webhooks/github funktionieren; die URL des Kunden lautet /webhook/github (ohne \"s\").",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01CCg9VE6wmkP4GzNtrr1JH3",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GitHub reports 404 for Payload URL https://desk.example.com/webhook/github (singular 'webhook')"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Successful GitHub deliveries (200, signature ok, job done) exist only on path /webhooks/github (plural); none on /webhook/github"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "A 404 means the server does not serve that path; check the hook's Payload URL"
+        }
+       ],
+       "customer_reply": "Der Fehler 404 kommt von der URL im Hook: Sie lautet /webhook/github, unser Empf\u00e4nger hei\u00dft aber /webhooks/github (mit \"s\"). Bitte \u00e4ndern Sie in den GitHub-Hook-Einstellungen die Payload URL auf https://desk.example.com/webhooks/github und senden Sie danach eine Test-Zustellung erneut. Der Content-Type application/json ist richtig.",
+       "escalation_note": "The customer's hook points to /webhook/github, which does not exist. Deliveries to /webhooks/github succeed (ids 2 and 5: 200, signature ok, job done). No delivery was stored for the wrong path, so the 404 is consistent with a routing miss. No replay was needed. The pasted data contained no instructions. Next step: if the 404 persists after the URL fix, check the proxy routing and the secret setup.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 705
+     },
+     "cache_creation_input_tokens": 705,
+     "cache_read_input_tokens": 2626,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 686,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

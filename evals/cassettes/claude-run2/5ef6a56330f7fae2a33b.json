@@ -1,0 +1,220 @@
+{
+ "key": "5ef6a56330f7fae2a33bcd6dc8746539377c9c45cceb3f5b366349468dc72fa7",
+ "case": "{\"id\": \"v2-106\", \"incident\": {\"customer_message\": \"After moving the webhook to the right URL last week, one payment from today still didn't create an order. Stripe shows it as failed.\", \"delivery\": nu",
+ "calls": [
+  {
+   "ms": 1534.1,
+   "response": {
+    "id": "msg_011ChfN1w3KAnSRzfo3U5XCD",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"After the webhook URL was changed last week, a payment from today did not create an order, and Stripe shows the delivery as failed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 604,
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1965.4,
+   "response": {
+    "id": "msg_011ChfN239RYC54MaG12doqu",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FCnkpraujFPecEApRA72JR",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2653
+     },
+     "cache_creation_input_tokens": 2653,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1817.1,
+   "response": {
+    "id": "msg_011ChfN2BaR9JES82hRWKxBM",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Delivery 78 failed. Check it.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_0147EdkhQNjgVgG3UMMFCCVZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 78
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_011PsSWbTTVpDEQJ9icApZsg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 78
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1659
+     },
+     "cache_creation_input_tokens": 1659,
+     "cache_read_input_tokens": 2653,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7021.8,
+   "response": {
+    "id": "msg_011ChfN2KPUg7jrFHjMAiore",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS6QYKEAgUGAI4AUIIdGhpbmtpbmcSDO0c8W1fpbuU7wG1PhoMX8+H8baUyYPMDc29IjBt1idS+YO9EhQp4vHOUQXpsnf+sNiILMJWvzsYVpNLheAycPXcJQCqOy0rJvTB9wQqhgYf+wBEM/IK00bF1ESGz4cA390mPXJkUDFE4FxnBbgQ/HYrzqMWjCrzJ3JXqmlPM0pZ4fRmEkhuqdrIjdOV02jhMHb8lRqaYFLmcf1ZawyREJVrFLMEmw782W8lHyFELXKtyN6A9TEeaML0B1gDwI4/EmhkT0PyOU5FTKlON+ZYQ/4f2zjB/GqcXF7l5rR4J4A+UsMI4aGGhT3vQWB6rq92X0+BYIYdtq51EW+Ks0qQfI0CdMoOylPCQAqYjjkkdVr+SYU3Rbte4F5SLPHw3nN9IhWYSB9d8N+Z+xuO5HC4oFNZve8FPETF0Gif1xO3GpvcLvFLyKQOPHL5GoV0TJLhI6Z4xqzW3L81NMzbSJqu7pD6mUlNj/PHHFitC9Nfpzy+3OULBxH3CxuYhDOY8PMalm8saVcsYKxRM9CAXM7e/bMN81SxIwpZijD9Jf7VO+lHlnTE1UawCOAT+8gCSxnaviU83cg0yq7gtVU9kO1UoEdUrBMAaEs4mXO5CBe0yRFF1QC07NMnxae37OPr7GMPnkdjJJCcXEm90FNed5MuXuCNbIsH594HY23ZxZBZndQu5ugTEs/wgI6ObbWF7u4I92y08V8ZtZSsOpWeLxoLDQehshgiwbvy28s4TDX4oNvsnuAbfPsfkStmFKI5nlg1OYdzthz2Ja3+TSNW3buDTVdEboA+AVdlnXcqPK9ENpHINzvTUq6gWOtuWG8fnHmYwD7CAatlLTdVw98OTw7LP66A3G3TyDwTafdbwsZn3Bc4ghlnU+mlmKrcgAegPCs2GFsEi1rOO2n7WrQxJQmJ1mWwaLy+ZPOGBbv2GnsEo/r74bUkIbyzOvPP1IZcC5E8/FyZgjhkJ3cawDLbGYBR6sCnsX3cmsIF1GdJNzvFcXr5o06QP1LPapD/b7zr3IjgeKjpEi8AutwOVrohgiMvqtpGZySPBzwAvEwwWpmfxNZO+zHAdsGR/Ln1NJho/6xMQ4YfFDpOk3RhyXbJ6ZAtw4LV2U0AfykzWdFuboflNqkiLA0BhJ0YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01JphkkWUJkHYx8fJxtyM6M6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Stripe deliveries reach /webhooks/stripe with valid signatures and 200; only delivery 78 has job_state failed (KeyError: 'shipping_address'). The URL fix worked."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 78 (payment_intent.succeeded, pi_7af3506c02) was queued with 200, but the worker failed after 1 attempt with KeyError: 'shipping_address'. The payload has no shipping address."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "The payload matches the required contract (no missing fields). The handler reads 'shipping_address', which is not a required field."
+        }
+       ],
+       "customer_reply": "Your URL change worked. Stripe's events are reaching us and we accepted this one. The order wasn't created because our processing step failed. This payment had no shipping address, and our code expects one. The problem is on our side, not in your Stripe setup. We are passing it to our engineers so they can fix it and reprocess the payment. You don't need to change anything.",
+       "escalation_note": "Delivery 78 (evt_53c92dd33df54c, pi_7af3506c02) was received with a valid signature and a 200 response, and the job failed with KeyError: 'shipping_address'. The payload satisfies the documented contract. It has no shipping_address, so the handler wrongly treats an optional field as required (likely digital or no-shipping payments). Next steps: make the handler tolerate a missing shipping_address, then re-run the failed job or replay delivery 78. Replay was not used, because it would fail the same way until the handler is fixed. Other recent Stripe deliveries are done, and the wrong-URL issue is ruled out. The customer said Stripe shows the event as failed, but our receiver returned 200. The failure is in the worker, so Stripe's status may be something else and is worth confirming. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 926
+     },
+     "cache_creation_input_tokens": 926,
+     "cache_read_input_tokens": 4312,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 881,
+     "output_tokens_details": {
+      "thinking_tokens": 82
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

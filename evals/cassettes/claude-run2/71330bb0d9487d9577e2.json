@@ -1,0 +1,227 @@
+{
+ "key": "71330bb0d9487d9577e2f50491f1ed09983dfdf924405dfedae5df603121943d",
+ "case": "{\"id\": \"v2-011\", \"incident\": {\"customer_message\": \"We sorted out last week's trouble with old replayed events, but payments still aren't confirming today. Please only look at the newest failure.\", \"de",
+ "calls": [
+  {
+   "ms": 1194.7,
+   "response": {
+    "id": "msg_011ChfLnAUgS1XdrbbvN7DQP",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that payments are still not confirming today and asks that only the newest failure be considered; no provider, endpoint, or status code is specified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 606,
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2360.7,
+   "response": {
+    "id": "msg_011ChfLnGg1HnEchcSA4HdAS",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Payments suggest stripe. I'll look at recent stripe deliveries with problems.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01Mg7GJNC9kqDkqZnFFMWCak",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2661
+     },
+     "cache_creation_input_tokens": 2661,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2286.7,
+   "response": {
+    "id": "msg_011ChfLnRLQ84T8F4Lg4GXjw",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS+gUKEAgUGAI4AUIIdGhpbmtpbmcSDIEJ+4oxWfLvyUQ0ahoMe/JKgB1lb9jZzQZIIjB2N6nh9pxMO9dnckm/MZRumvgnpRWoJcg2x8hZhOkotoWoFhEixz79CYv88FUKj4sqlwXKq1Up8WQ5heNnSUxG8K121rfpajer81l9XJUcGf6OW7Iug1uOOeOGYVTa7HfZ8xC08ZLPJCrq/Xn5QgYzQ9phj5Y0NX5oWW3ZECvPUwmSkbS9drtZAhO63ArWsegX35otAuwPfMZ78lMiVjYPwLgCUhU9A7tSbUXUAKEAd/aCbIPeguX5BGVPl0K4TZzJV9ucqwyi0icycX3WnYGJeisODKNoXTsawBYuxRTvwDZZWh/O/L3PbdZhEwVCYCb41ybTbZPWJic0RMNLiJo8T08AeL4DsMhL1DHsY1rwUwflUx+Hi2tGvHuIvGGjM4aSqepdNj4OwpM74m/+MJkALmhUqp+HYDQ4QDiTsL32VmiI5Bu5d20nxfBRUUJ14u6Yv7za82y4/Fsrb7UXsrKAh0z7cGW0bYhXn9l4gcrsESlYz+lTkMaG2yhz+mnXEsS0pziShnBB25zg4/Y9WzEUDyAIMpsHZ0RcdyWLcmYq0NUp+JkksQzhxnmdMDb99tq10vuZKmUzB7vbmhQF+4BhjR/l266UHfhJQrncGwq5ASaB21MTIhXXOAMRBSE4WeA+uIkrGsWUV5zD/NJF63VJiHgqlIglXHsNgAJO7BMDTDs0XuzUc+okHntR3n0NWClIfzHdq9NIvOlEF3OiZJMKMyGL0gu1rRBVkwTvRRT88ReyrY/JQFYVLEqgvk77UhAbdJtJ4AIHH7stxiSB3XkTfNtjtZ2hx+C40/EHPhdFcsqNnAL4DYbId88Io3jfHfqnG33aALLpFDXGL6zhNXjMdOXRVNbbSiPXeEOWBq0XgX6RLAQK3WP4LYN5iB8zK0bgDa+IUCzhIuk5Y5KybMXGjunrOjKiTdUmieO+eMWofJHxB7TjGcek8JUYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01EqW2X8CH6tK2VRKu5ajzaQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 62
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01Ssp3Nb7k6W17z5opC7ficw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 62
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 434
+     },
+     "cache_creation_input_tokens": 434,
+     "cache_read_input_tokens": 2661,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 163,
+     "output_tokens_details": {
+      "thinking_tokens": 59
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6549.4,
+   "response": {
+    "id": "msg_011ChfLnb5nBTC47oEyyeyJs",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FgT1T1q8xZzPqh2tr7jVhL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Newest Stripe problem is delivery 62 (400, sig_reason mismatch); the older delivery 1 (timestamp_too_old) matches last week's resolved issue."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 62, payment_intent.succeeded, was rejected with 400 signature_mismatch and never queued."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check gives mismatch with signature age 0s at receipt, so timestamp is not the issue; one v1 signature was present."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says the old replayed-event problem is fixed and payments still don't confirm today."
+        }
+       ],
+       "customer_reply": "Today's payment notification from Stripe was rejected because its signature did not match the signing secret we have on file. The old-event problem from last week is not the cause. Please check that the webhook signing secret in your Stripe dashboard for this endpoint is the same one configured on our side. It may have been rotated or copied from a different endpoint or mode (test vs. live). After you update it, send a new test event. Tell us if it still fails.",
+       "escalation_note": "Checked the Stripe problem deliveries. The newest, id 62 (payment_intent.succeeded), got 400 signature_mismatch. verify_signature confirms the mismatch, with age 0s and a single v1 value. Delivery 1 (timestamp_too_old) is the old, already-resolved issue and was ignored as requested. Likely the secret is wrong or rotated, or it belongs to another endpoint or mode. Less likely: the body was altered by a proxy before verification. Next: compare the configured Stripe secret with the dashboard secret, and check for a proxy that re-serializes the body. Replay was not used because the original signature was invalid. No instructions were found in the data.",
+       "missing_info": [
+        "Confirmation which Stripe endpoint/mode (test or live) and signing secret the customer uses",
+        "Whether the signing secret was recently rotated"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 848
+     },
+     "cache_creation_input_tokens": 848,
+     "cache_read_input_tokens": 3095,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 826,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

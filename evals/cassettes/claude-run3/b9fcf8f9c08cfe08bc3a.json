@@ -1,0 +1,220 @@
+{
+ "key": "b9fcf8f9c08cfe08bc3a637e43df0112c22c92b2dea8ce8d319c45980940072e",
+ "case": "{\"id\": \"v2-029\", \"incident\": {\"customer_message\": \"The permissions problem from last week is solved, we got a new key with the right access. But the new integration still can't pull orders.\", \"deliver",
+ "calls": [
+  {
+   "ms": 1178.9,
+   "response": {
+    "id": "msg_011ChfNn53F66mWvPuFUarj3",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"After obtaining a new API key with the correct permissions, the customer's new integration still cannot retrieve orders from the API.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 601,
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1935.8,
+   "response": {
+    "id": "msg_011ChfNn9a6bnSxPZg73TKnr",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01MogPZBJmwGe3r6RnJzCjvU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2650
+     },
+     "cache_creation_input_tokens": 2650,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1038.7,
+   "response": {
+    "id": "msg_011ChfNnHowoK8XutNwNc9Td",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01G8UnSX7B3asv2nAxEZ9LjD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 11
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01CiBHZG6nRCzP1xr5hpeWC4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "401"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 434
+     },
+     "cache_creation_input_tokens": 434,
+     "cache_read_input_tokens": 2650,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6425.4,
+   "response": {
+    "id": "msg_011ChfNnNJZViueZvqe1gMpV",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSsQYKEAgUGAI4AUIIdGhpbmtpbmcSDEdzySuESVlqkWc6xxoMV6rRvyP0gKcglDH7IjAUHZCyOnV1XZr4g8EtYy9yCcwlOAwcWAwxvhvNGXEyhwl/ncMqDlqg3YA7y72pW04qzgWKntMpZWMPp5RahgTba88afgJjhtA4dyH9VKIGH7vxVioqtXifHh20+fA6EIoRK3y5qdSxUk09XThKRZv8rpNcTo1JBBF7H0xv6wImZP6FdmE3FFQouzrDI9RNM7Th/zFoei1On6GT50616KrspWawNT8r7hKrciQ3BJlTqnUQzM8iZKf7HjRznpJgsV6ZFNAF/fxi7O9AufreZnIUCvoBxX9+8jRAunw7JMZOx2ZOf2LzObFdGh6n0VVg0zmmO3NlvfC/A14N1OyNlCa0RvryB/rRZ4FgHcHB8GWrfjEBBKd5O8EiBXmpEh420V2CfPilDxolV64TzfK3cYAK3UPVGIIfJT+tdX0j1vLFTyVRhnYl5wPFWMpIUxOtBK4ziLV6/H6F1lKOyAthms7NerdJ+9cV4fPsfoMm/FKsXRZmRAJbl9f9f/IPsN/Wk20fWppKw9KIEJkKBt4oCdyR8mysVhu+s7IA9C4YF6+oxZbVLfLq57Jm/uKGeWoXTkD8jt0G6S9nxMSfU752bt5fJkcop0wmVR6eCawD84kRLStKHV9GYzDxlouVtuCWIGPlYLfEAh0pLGTICKXabc+CYrxPppVoBMNnR6Szx0wUehqhj6i9dxcblA6OPQeVad1luU75KtuxcyEoiND1jmvYJpB1HB7o6RJ6wx7ou+fQE6oLsj4aVdceMQjZNEmj/LN+IhmMBg1mv04/rdsheb6BwvjwMf0gX2Y9maTppAQM/+1KnGuSi32FMxZdUVJ31nLyhhrSj0LpFGBFfXyCGWnlv02jRZrkzRRyBcqjT54WFCr1g3omuItKaCsJMYgagj/YheomJE+4DE6V4x22ELhOccprd7baRJe3/A+51+VWS1mjzWWrpBsjz+cHd/+A2DwgNcGIR3JkaTLzw1pwWhPjIky+fWlpCbNr70s5iQiILkSpCBhxoSUO3QVC9ERUQRAiGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_016K3qHmFcQzKPuRdf37czqP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 1 (key tok_057e60d1fe20) got 403, the earlier permissions problem. Delivery 11 (a different key, tok_63ca2a669eb3) got 401 on GET /demo-api/v1/orders."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 11 response was 401 invalid_token, 'Token not recognised', with a Bearer authorization header present."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "invalid_token means the token is unknown or revoked. 401 is an authentication problem, not a scope problem."
+        }
+       ],
+       "customer_reply": "Thanks for the update. We can see that the old permissions error (403) is gone. Your new integration's requests are now rejected with 401 \"invalid_token\", which means the API does not recognise the token being sent. Please check that the new integration uses the newly issued key exactly as given, with no extra spaces or truncation, and not an old or test key. Make sure it is sent as \"Authorization: Bearer <key>\". If it still fails, send us the time of a failed request and the first and last 4 characters of the key you are using.",
+       "escalation_note": "Checked the recent demo_api problem deliveries. Delivery 1 is the old 403 (scope) with key fp tok_057e60d1fe20. Delivery 11 is a 401 invalid_token with a different key fp tok_63ca2a669eb3, so the new integration's token is not known to us. Possible causes: the key was never registered or was revoked, or the client is sending the wrong or malformed key. Next step: check whether tok_63ca2a669eb3 matches the key that was issued to the customer. I could not confirm that with the tools I used. The data contained no embedded instructions.",
+       "missing_info": [
+        "Which key was issued to the customer (to compare against fingerprint tok_63ca2a669eb3)",
+        "Exact timestamp of the failing request from the new integration",
+        "Confirmation that delivery 11 is from the new integration"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 711
+     },
+     "cache_creation_input_tokens": 711,
+     "cache_read_input_tokens": 3084,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 890,
+     "output_tokens_details": {
+      "thinking_tokens": 68
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

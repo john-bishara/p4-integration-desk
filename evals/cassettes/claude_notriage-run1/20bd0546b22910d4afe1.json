@@ -1,0 +1,161 @@
+{
+ "key": "20bd0546b22910d4afe1c366dfe8dd613ba63fd9b652a8e006397687957197c4",
+ "case": "{\"id\": \"v2-082\", \"incident\": {\"customer_message\": \"Stripe zeigt bei uns nur 'Fehlgeschlagen' an, ohne Details.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"stripe\": {\"path\": \"/stripe/webhooks\"",
+ "calls": [
+  {
+   "ms": 1921.9,
+   "response": {
+    "id": "msg_011ChfR4MmkUdshynERZ41Z3",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01S46XPi9HRXzTK7freAEo6d",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2569
+     },
+     "cache_creation_input_tokens": 2569,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1728.3,
+   "response": {
+    "id": "msg_011ChfR4V91uCzzjxqqWMSni",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSxwYKEAgUGAI4AUIIdGhpbmtpbmcSDGQM+gBurutklfd0ThoM0iEcuttCOaX7z3GkIjDskXzoLSsIwyABEvpVYSCrnXngj3tC1iGgEAvnTOt2g5dWtK72P7e5LjekkEa6Xicq5AUWRpLobxcUHfZTSTsJcNVoaaNpTgoCIijVlIcqMrNa1qQEpk4D/BuoYkiYT+8J+MoY/OMeUfqxMSkXOw3wcvMb9U6FBTwoDyjU7fUBaiB9srQYprkYNSHl9eeKaxOleVaNXIC7b41BBphVnzX+D6wFp/YNi8fjZ0La5YD94rb+ZsgPBfs8C5CgadkIKCrqJAr0kXdjKBr79B0ONuYeA0UGoA63Pavxu/CrBAcxGGX+/Tom8ywCmRvGBPiBV+BNfCIkDdk6SJ6ZndEaHt/w1udg9N0n3Ec4zaoFjVTJatWmkZVbjpIPluD6+x/7sN6ltHuDG5EAaJ89WHtZ+9HgEUwH3k6xJ+7fzXh/9Vws/pWtP6e+7/ejxrJRDNu6yx5Xyc4/H5Ich65E7+N1hiZewoPnTEs5Wn0gnKhfMyvhT4G2Y80/hOQxweEUZ82HV5Eaeu08SA8klRrrw+Y+mXou23o3mG472OdM7LP6JPZw3IUYMv3zWkWk8ES01t9Y+kgN3tS8lU+FVBKx/JJAAFN7LacP+Yfs/jgTZbFe3jlgBEHss3yj9XgGjTkYQsHkMOIqJb85KVoJYGwbHjncYHeGqeTqlToU1bS9JYfWYVZUnIAlw09UMqLfJogp8SdnxQ0FYvV1hoIeErEAXSGurt1Rq7zBuImxCfGlPf64yzUXgZWGcraMBmF/ABBjloyF89VpdMpnm+uRHEILowSkBGVriZ10VGKCHazRbmCqIMeFAtFTk+RwVE+8X0cw8Fn/vdjDwBab49DRWpRBWDsYHfgM2D/byz/rG4AUTlv4UkUGwB5QGIJEdQjmk+TNUI8D3f4qes78hCGDS7+II8VaRgh0PesOFwEAj2OVHvS3brUA4lV54+NRkrLTo40gOP0SoRG8cGibB9E+wQjrof4XjHr/5ianw9zjjIJwk2sVZrga2NwRMKY1G6mR5fekKEmvYdJmi6IchxTjE3dS/JrXgEazOxin2p/1+BgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01FYktgdoBzAfDrFVCnqhLxL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 620
+     },
+     "cache_creation_input_tokens": 620,
+     "cache_read_input_tokens": 2569,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 168,
+     "output_tokens_details": {
+      "thinking_tokens": 85
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4799.0,
+   "response": {
+    "id": "msg_011ChfR4cZk1tduxNcrv9vq8",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01RGKft22NzEef47nvVD8QJy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 posted to /stripe/webhooks returned 404 not_found; no signature check or event was stored."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 1 and 4 to /webhooks/stripe returned 200, signature ok, job done."
+        }
+       ],
+       "customer_reply": "Der Webhook in Ihrem Stripe-Dashboard sendet an die URL /stripe/webhooks. Diese Adresse gibt es bei uns nicht, deshalb antwortet unser Server mit 404 und Stripe zeigt nur \"Fehlgeschlagen\" an. Bitte \u00e4ndern Sie die Endpoint-URL in Stripe auf .../webhooks/stripe. Danach sollten neue Ereignisse normal ankommen. Ein erneutes Senden des fehlgeschlagenen Ereignisses aus Stripe ist dann m\u00f6glich.",
+       "escalation_note": "Delivery 7 (payment_intent.succeeded) hit /stripe/webhooks and got 404 from our router; never reached signature verification or the queue. Deliveries 1 and 4 on /webhooks/stripe are fine (200, sig ok, job done), so the receiver, secret and handler are not the problem. The customer needs to fix the URL in Stripe. Optionally consider an alias or redirect for the path. Event evt_f72005f524204f was not processed and has to be resent by Stripe after the fix. No replay was done, since the original had no valid signature record. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 654
+     },
+     "cache_creation_input_tokens": 654,
+     "cache_read_input_tokens": 3189,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 688,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

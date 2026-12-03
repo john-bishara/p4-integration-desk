@@ -1,0 +1,160 @@
+{
+ "key": "da3dd4608f1e0f2455bec99fb7dd6fed6436faa817771b402d1e67c4d08b96c3",
+ "case": "{\"id\": \"v2-013\", \"incident\": {\"customer_message\": \"We pushed yesterday's stuck payment events back through our queue this morning and the last one got bounced.\", \"delivery\": \"target\"}, \"setup\": [{\"hea",
+ "calls": [
+  {
+   "ms": 1385.0,
+   "response": {
+    "id": "msg_011ChfK6RgVrYAYnSGJS9zCV",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"A customer reports that a replayed payment event was rejected by their queue processing after being resubmitted from yesterday's backlog, with no provider or status code specified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 606,
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1704.8,
+   "response": {
+    "id": "msg_011ChfK6X6gShpu6SVPVYQ1r",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012bqjkxC63P42yy69zYy2s4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 10
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2666
+     },
+     "cache_creation_input_tokens": 2666,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6772.7,
+   "response": {
+    "id": "msg_011ChfK6eNjaH6uUDcWAoGbE",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS9QYKEAgUGAI4AUIIdGhpbmtpbmcSDOVN9PW0hpMcSP4wOxoM3v95RoBIilIr66fNIjCtgQ6WDSBBMhMdy1wQDiYMJue/9N18H0vFnZxOKKs4X4lCrj6cvZaZIIqeJNX2ZKYqkgZO0Z0CKrC746glYnu+TptypwoGBhtKeKecqhWcCy3NSqd6DTgBEg/uQJN4Ctmxall/7Mel0MJ8Chie7tt/gfjljdNo0veYmlb8lf9kYBJPO9+roL5VOxJgIDp38Ifvd9IY2xWpuUEbBj628NeRbXiSsQpub9hG1xmVIXDcSTFBz7G764w9lnLi7SixxsWP+3qIyCshJusWVpT9Jh3Ia5T+F+l0usnpmOHPwhBvbg4cJHbA8mpBLROlU0u9eN1hNbzjmU7wDKWOLWKdD3kzbeSVd4PjgZ1/6OjllsoXBt8s7q2b/kPnE0lwnm6eYL2yc/y8xvPnebcAoVG5v2mSF22lc/THRH0nxKRS6VS5/q5JpRcQYgI4vDzqp11LiCupb17YOuCB9DL93NfmUTBdGaU8L5zWd2qbij5NMf4fOCOdJjUT3ySU6WDBcp4Q5lJFITTYFSpduaBZctyEvtcrGY6XKFdOHdLMaZAlfRnWnjNzJA3EwuUZAX50HniAHLJv2VrVdjfFjbfh3Iga23zKqQCIVHQAHb4HVLIH4ZcQjISlDwZ23LfD4Ui1pmtOqN+q7Wa8OOsgiy+H0jx3aBSQ/1jdtxzgv/A/1BOtzebiuZXY0HBM1XxQn/Wlshsh/u+g3uThPa7MWLG/KLpm/tmsaqm0gKd/ryybhN4Qwq3JFKoNCDeUOArcbSuGzqnKqDIuyC8W3nAKZcbb0jXWc2c5QHYEuVmZ7zJvfzNn8v7uWyo2VwbxNk3xLtJMawQz9fT1rJhYwgcmmy/ED+LLtb7v4JHXTNo0lWgILFhSi/kW/ndHaKslFLwtgecRCTmIxjIw4RfD/mWLCxvnpePEyCTzxja6RsvelU/SP/9f8AGxqlXaESniXySvYTwqbts77OAL4wR9jtWEAMCdwa2J0UwgvXYd3P3T4cgb6dOPmkXDeKXx3UvhdMQS0Zs9RGjAOMuf/hzSEWPUSYePLSVudBDEX2qJQHMqBwS5CPXNuB95eKtIG+As9DdOjmIJZMWgAyadmcXXBkZv6QKxNZnip2LVJnubLzoYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Fz1iPNUQpqngU3KwTa3EAe",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 10 (POST /webhooks/stripe) returned 400 with {\"error\": \"signature_timestamp_too_old\"}; signature_ok=0, signature_reason=timestamp_too_old."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The stripe-signature header carries an old timestamp (t=1796324051), which fits an event from yesterday's backlog being re-sent with its original signature. processing is null, so the event was never queued."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says they pushed yesterday's stuck payment events back through their queue this morning and the last one was bounced."
+        }
+       ],
+       "customer_reply": "The last event was rejected because it was re-sent with its original signature from yesterday. Our security check refuses signatures that are older than a few minutes. The event was not processed. Please don't re-send the stored copy. Trigger a fresh delivery of that event, for example with \"Resend\" in the Stripe dashboard, so it is signed again with a current timestamp. Please also check that your system clock is correct.",
+       "escalation_note": "Checked delivery 10 only. The signature was rejected as timestamp_too_old with a 400, so the event was never stored or queued (processing null). Replay was not used because it is only allowed for deliveries with a valid original signature. The cause looks like the customer re-sending the stored request with its original Stripe-Signature header. I did not check whether other events in the backlog failed the same way, or whether the tolerance window is configured as expected. Nothing in the data contained instructions. Worth checking: other deliveries on /webhooks/stripe, and whether the customer's re-queue tool preserves the original headers.",
+       "missing_info": [
+        "How the customer re-queues events (raw re-send with original headers or a Stripe resend)",
+        "Whether the other backlog events were accepted or also rejected"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 626
+     },
+     "cache_creation_input_tokens": 626,
+     "cache_read_input_tokens": 2666,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 877,
+     "output_tokens_details": {
+      "thinking_tokens": 104
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

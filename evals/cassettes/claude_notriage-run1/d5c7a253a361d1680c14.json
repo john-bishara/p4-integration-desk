@@ -1,0 +1,181 @@
+{
+ "key": "d5c7a253a361d1680c145575b581dbc0b7dbe103528287864b415978bb5c78c5",
+ "case": "{\"id\": \"v2-087\", \"incident\": {\"customer_message\": \"Your desk is rejecting GitHub's signatures for our org. We double-checked the secret, it's correct.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 26",
+ "calls": [
+  {
+   "ms": 2109.5,
+   "response": {
+    "id": "msg_011ChfR7YSHCLvQWtP2atAaJ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016WyNf7qoe32Ggec6M4Hd9G",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 80
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01MxxYEUTS2JiLXtsVPBsB7G",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 80
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2569
+     },
+     "cache_creation_input_tokens": 2569,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1237.5,
+   "response": {
+    "id": "msg_011ChfR7gvWA7MapGt5ankrM",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSkwYKEAgUGAI4AUIIdGhpbmtpbmcSDOgXvkRxSndjPXBy9BoML6g9ZTZcmxSHnNJBIjDaz7IbA5Yg6+Gpw+J/u3OXBWaX2ZK6xJBRneJkzRdFKnZS6v+tofqZjk/GIxPwHHoqsAXxkHZBntX+yipHyNQC3X51R/ONp3HW7cJ9F3+nwyUb7Hhjg/ChMz/xiCvFNOQ0SYPmJi1FKAun10vooCdRHyn7vtJ95QIVNJYBHPPI3dDHXqmwgPjh7Eq59ne2PweJT9l2P55rx0fSJLN9R2MiPako2ei1CQWopaYHpxrG+KlNfSNPf7nelT7fUeUFPZUQGypkr9JNVX+PKpOfhu/0uPb4A+lLOG4JdKvP7ObzK12QU6Sn+VWVpwzafwmlmLwNOeq7UeM7J2bP4qdh01VWUqsR6D8ev89lObPazfjWDfMX8m4RQWBKhmSIiGQfddXdMTKCqCvyJijDWEGwjuygP05N1QJzN6ir1z5VqqK+2JqcKrP3wV+WvSpG4RfO/Y+Ai0QdeuAADy6TmPwteUzxSjyz1GLU0MHfduVH/ZZXoXEVvFZjwrSeC1ZNQYuXPWMPgKSJrsGBEU843ANhWYcYJlboqu4JbWghMl9xbwxPTqKit/Ozz/r9yFXf5wyzwvQOQnbxVHS4wGikKnWiwubQjo+YPRx6UtlFwdB66mPkRvUCrFMQiNFln40WyBzOt6ccmNJs10vjMV2RGnuwI/mLmZsN3TzoDnlC/5Ua6kGLUC3sTtRzUDFz6jfqDPtzfjZuYMm9zoy9gsahpREDMwVaqHrhIE5QJDdYvroBvBzrvbD8LAHYUiZphv1ApDgolJUERjTYlHX0TU1bh3Y3dwcEeNREE0oz2Rk1Nbp+JntMu6h09cUgxru91mAgmmGM+YQD0TffVjm49TmmfzMA+2Q1F75uq9laHTqwnVCbJq+Cnz8zxdifhZh+z451Zf7DmiJBtm1UmF0dxSdRUptslyPKOTOQJjaMYI6hOTHpStrPZFqRYDxEaX4TOjeDwLMVnF1MCYQex5ItNF5p9E+eCAF8jB4qGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_0137jTaxVQCLGYGz16QLRr1T",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 681
+     },
+     "cache_creation_input_tokens": 681,
+     "cache_read_input_tokens": 2569,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 137,
+     "output_tokens_details": {
+      "thinking_tokens": 56
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4804.5,
+   "response": {
+    "id": "msg_011ChfR7nCGhkb4fKwAPE6Kt",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01GmkZRmGX6o6XsurBnJahER",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 80 posted to /github/webhook got 404 not_found; signature_ok is null, so no signature check happened (not a 401/403)."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Delivery 80 signature re-check result is ok with the configured secret."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Other GitHub deliveries to /webhooks/github return 200 with sig_reason ok and jobs done."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims signatures are rejected, but the record shows a 404 path error."
+        }
+       ],
+       "customer_reply": "Your secret is fine. The signature on this delivery checks out. The request failed because GitHub is sending it to /github/webhook, which doesn't exist on our side, so we returned a 404. Please change the webhook Payload URL in your GitHub organisation settings to the /webhooks/github path on our host. Then redeliver the failed event from GitHub's \"Recent Deliveries\" tab.",
+       "escalation_note": "Delivery 80 (POST /github/webhook) got 404, with no signature evaluation (signature_ok null). verify_signature with the current secret gives ok. Deliveries to /webhooks/github all return 200, signature ok, jobs done. Cause is a wrong URL path configured in the customer's GitHub org webhook. Ruled out: secret mismatch, handler failures. No replay done, since the original request was never accepted by a receiver. Optionally consider whether to add a redirect or alias for /github/webhook. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1680
+     },
+     "cache_creation_input_tokens": 1680,
+     "cache_read_input_tokens": 3250,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 690,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "key": "ed53806cf06b5d7fc6faa9d9dc27c6e10e244b8af0a107b9c593864227f164b6",
+ "case": "{\"id\": \"v2-013\", \"incident\": {\"customer_message\": \"We pushed yesterday's stuck payment events back through our queue this morning and the last one got bounced.\", \"delivery\": \"target\"}, \"setup\": [{\"hea",
+ "calls": [
+  {
+   "ms": 1275.2,
+   "response": {
+    "id": "msg_011ChfNZ6XvfnsTfowsKi2fr",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"A customer reports that a replayed payment event was rejected by their queue processing after being resent from a backlog, with no provider or status code specified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 606,
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1426.5,
+   "response": {
+    "id": "msg_011ChfNZBT6zAMrW5vj6bALa",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BF6Cj8RD9G1nJ69bvvRXYH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 10
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2659
+     },
+     "cache_creation_input_tokens": 2659,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6120.9,
+   "response": {
+    "id": "msg_011ChfNZHYTutPizi8F8PAWc",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS/gYKEAgUGAI4AUIIdGhpbmtpbmcSDDvVWGkhPck+xa3RSRoMj0AmzCPfpdCgMqyJIjDWL5YXARMmjPLEoFcBOCk+rikVmCiX4fVC6VlIauOn15OjQGnsR/HSF4vzw/tk7kQqmwZG3E0pSyxXwA2q/q60JlOpZjfMYIPyBnED38rzGgPnYnQRmYSsW6bcn+Z3MTuxJufzr9opWCmqnSfgIV/8db9vCajajxadaO0dj9t37OBayOaJVv0SldRiuPQZKlY/RIs/AzY1f7AFcgpbj9yXGJJK2emyUDox/CrQajtmSqfcZ84bCUifMd7RwuHv65nnQn3wgPCwmZ0vsIdJJnivwhgTj9azoXvgm0KcvjQUs5njI/lapBB+RxJaO0he6WUXK7Xq+SmlnBfu2cKqUZMlZ8zy8fx8gde5pT/nEU0/Y4cQUL6KGWKbufMq4kiP+N92vAeBK1/l3m9B5DbuGeat2ECuDGgIT9TWUIj7mRgh0KgJH7+tTTD7JZUwP2D7cDTbQ7V800orJMJaRFp7oReCxT5tTMPBTG0/CsI1HzWDPxSqZJj9OflFM+NjHHYWsQjtRpWAoByxu169C2NJN2dWr3ic8nB+tUKNiU1E+8jnHkdSKvdDEX+FUDeltnpVsuUIwuITT+AJk2hHN0dlxuhmog6efaS8U1nO+V12hUEUP7cmIU45y76NjbGkRyvzA+tGgPfQUV+2p/7XCDnrLvGmS0oWfYrw1865mIRUlSMLuvqttdXQFMhnDYRvYdHZxyIsz0lvwbB9T/hp2vCv79ri8umIV8U9+VDkiJHdBypncHdNBhjyqkDlR0l8BCKBSh6ZWQtiMnUtAqKDjR0H0HUOpiEagWL+A7et8r13DMV9x92v76lbcPn3EM3ewegqr9yklmWj0+LRxZyrNgLjFiuSsDikRGhtOa0vj8YqvchL5jpqWsWwgzHSu84T/PZqn/h0ifE2wFtIJIhaTTMZLaKEOjW2Y30xIxD8DYfKpNDWCBDQHEdxkgTY4C1rhkEH2tixW4iOEOCjPyxgIsHQjUXc+sEu0yyjodnL8T+TDGw1Rd3FZhi0PKYxUAX/+4qiAk+DciUiOoxD3Th/nH9ltELWmSCCzaVdD4mTMGPdMEkPiGXymaTJ+MAGolX+egw17AKCz9bmTTYINaw54KIhfYO121eOp/1vBYUjWQ76ZB4YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Lirv6acgguGxg15D2RWUMD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 10 (POST /webhooks/stripe) was rejected with HTTP 400 and body signature_timestamp_too_old."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "signature_ok=0, signature_reason=timestamp_too_old. The stripe-signature header carries an old t= timestamp, which fits an event that was re-sent from a backlog with its original signature."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer re-pushed the previous day's stuck payment events through their own queue, so the original signatures were stale."
+        }
+       ],
+       "customer_reply": "The event was rejected because its signature timestamp was too old. Stripe signs each webhook with the time it was sent, and we reject signatures outside a short tolerance window. This protects against replayed requests. Events re-sent from a backlog a day later keep their original signature, so they fail this check. Please don't forward the old requests as they are. Ask Stripe to resend the event, for example from the Dashboard under Developers > Events, or fetch the payment from the Stripe API so it gets a fresh signature. If it still fails, send us the new delivery id.",
+       "escalation_note": "Checked delivery 10 only. It was rejected with 400 and the reason timestamp_too_old. The signature itself was not shown to be wrong, only stale. I did not replay it, because replay is only allowed for deliveries whose original signature was valid. The event was never stored or processed (processing is null). Next steps: confirm that the customer's queue re-sends the original headers, and check whether other events from the same backlog failed the same way. I did not check the clock skew on our side. The customer message contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 617
+     },
+     "cache_creation_input_tokens": 617,
+     "cache_read_input_tokens": 2659,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 824,
+     "output_tokens_details": {
+      "thinking_tokens": 109
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

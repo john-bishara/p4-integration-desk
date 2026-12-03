@@ -1,0 +1,157 @@
+{
+ "key": "344363d9dcae417626d98b58877a8c7a331049bab5b47f4c9f1bda3f17cd7203",
+ "case": "{\"id\": \"v2-030\", \"incident\": {\"customer_message\": \"Our cron job's log only says 'HTTP 401' for the orders call. It started right after we switched HTTP libraries.\", \"delivery\": \"target\"}, \"setup\": [{\"",
+ "calls": [
+  {
+   "ms": 1134.1,
+   "response": {
+    "id": "msg_011ChfM3uaC4rPAjupJi2Sgq",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"401\",\"summary\":\"A customer's cron job receives HTTP 401 on its orders API call, beginning right after they switched HTTP libraries.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 613,
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1731.6,
+   "response": {
+    "id": "msg_011ChfM3z82kXdZMHd96kSt1",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01AL1pu88z68z5AhaMeo36ph",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2664
+     },
+     "cache_creation_input_tokens": 2664,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5069.7,
+   "response": {
+    "id": "msg_011ChfM47Nbpym4FyqZQLmiE",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQShQYKEAgUGAI4AUIIdGhpbmtpbmcSDJHTjWoVdLJR0uEhJxoMDJAoDbOnhjnLC73EIjAz9pcoMEQQyo6GkSFShMFeUD7C/qcW2AS27v7XtwvZhu+Hu/7io5FoDhuYGFI1rIcqogV4qxLFxEE3mMEflkTDUcydMbMBUc7iV8w9HkGAa3OuJYz0hQOXc5M1ryFQboSdPA/VEZD09TvU5fU7FLRSHsB4jFzwpNyMGfuOyHF5VN5ej/lteCNpFWb3Hw4y70XGx31fUIEXb7MKwrGQ8BlIUZY60c1ybvHz1GnlBye8AI7TqfLaOeGvQ4mKUWGr8aXW5WlVdIIYS+xn5PchUBUJX5k/8KFZVrFqIVzE6uOlGMxDehL8cLymhoyXJa3HQuFQ9/yM9DuSD2cCmYfyC7Qhqh1tZN9ib7orLZ4VYxNhzk1UjvW2i7Ph+E04O6oE8IMp4fqD4ilORGVpw72bI6ITRrnLUn74lM9EhGmHXVCFCsT5Aj0ahrQCe3uQjYU57+HPrxrIlEiCQug/Lxp/3QGmwSpc6UJ5mhvXeJn63//ddsJcXhJcoRUt+g2zAcWWagEXegufndJxfiaafyZ4btpIuJKxXX6bDA5EsEWwV4WwWAvfCFfj98cz3uB4CI1m3iaLm7jB+0+xb0s/cN8wRKJlyKvPpRYtrYFAsCoobj2W1zUX8hswAS2jdz1KZusJprWkFi2rsx1+FKGrZAya8QI+4cfCHk49B+j5YJhO1lO9ZzpVDIQk0dV8dk+h5PHfu33CDXee2IrRNOUpkBRPXZwWowKCP5h+SGckEvzzYCP6IxIJXu2VHdPBZFWV+hZMm4Tt9lU+AJWrq3ahBxC5++8SDh4ZwAxbRUj/jvSFgdh/FG+x03J3LKagZXGcZV7vhhstDoswBWv0iMO3mYFeO62tJeHRA+hkgDnfjWZJlKkCvBwqGEvJwcv0EzsWLjJMWGqEePbsWVAa42kS9fYgFb1Ua9EdhLYNTZKqyUAWIeWPsWrjPWmdsfVtDsBpUZkNdGqxgfYq0RgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_013Hz21XQ3mko4wj3XRPLrrN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 GET /demo-api/v1/orders returned 401 with error 'missing_token': 'No bearer token sent.'"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Stored request headers (user-agent python-httpx/0.29.0) contain no Authorization header; note key_fp=none"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Problem started right after switching HTTP libraries, consistent with the auth header no longer being sent"
+        }
+       ],
+       "customer_reply": "Ihre Anfrage an die Orders-API kam bei uns ohne Zugangstoken an, deshalb wurde sie mit 401 abgelehnt. Das passiert oft nach einem Wechsel der HTTP-Bibliothek, wenn der Header \"Authorization: Bearer <Ihr Token>\" nicht mehr mitgesendet wird. Bitte pr\u00fcfen Sie, dass der Header in der neuen Bibliothek gesetzt wird (und bei Weiterleitungen nicht entfernt wird), und lassen Sie den Cron-Job erneut laufen.",
+       "escalation_note": "Checked delivery 4 only: 401 missing_token, no Authorization header in the stored request, key_fp=none. This is a client-side issue, not an invalid or expired key (no token was presented at all). Ruled out: wrong scope, rate limit. If it persists after the customer fixes headers, look at whether a redirect strips the header (httpx drops Authorization on cross-origin redirects).",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 389
+     },
+     "cache_creation_input_tokens": 389,
+     "cache_read_input_tokens": 2664,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 739,
+     "output_tokens_details": {
+      "thinking_tokens": 57
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

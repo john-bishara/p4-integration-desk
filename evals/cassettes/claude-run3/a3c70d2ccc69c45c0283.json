@@ -1,0 +1,152 @@
+{
+ "key": "a3c70d2ccc69c45c028399be6d6481ba120a217235245dab9e1fa2b8a129907b",
+ "case": "{\"id\": \"v2-024\", \"incident\": {\"customer_message\": \"Our nightly order export stopped working sometime after midnight. It gets kicked back immediately.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2},",
+ "calls": [
+  {
+   "ms": 1395.1,
+   "response": {
+    "id": "msg_011ChfNiXGDZF9xKqFpFDZee",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that their nightly order export stopped working after midnight and is rejected immediately, with no provider or status code specified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 604,
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1624.0,
+   "response": {
+    "id": "msg_011ChfNichdir67WnqrjEdrU",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015qaYRw9gKhNyRSda1M9w98",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2653
+     },
+     "cache_creation_input_tokens": 2653,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4613.4,
+   "response": {
+    "id": "msg_011ChfNijbsG9sY4jyBeAbLr",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01PaTas6rDXuBBFYUA5xXLGs",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7: GET /demo-api/v1/orders returned 401 with error token_expired, 'The access token expired.'"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "WWW-Authenticate: Bearer error=invalid_token, error_description=expired"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Nightly export rejected immediately after midnight, which matches a token that expired."
+        }
+       ],
+       "customer_reply": "Your export is being rejected because the access token it uses has expired, so the Orders API answers with an authentication error (401). Please get a new access token and update your export job to use it. If possible, set the job to refresh the token automatically before each run. After that, the nightly export should work again.",
+       "escalation_note": "Delivery 7 (demo_api GET /v1/orders) got a 401 token_expired. I didn't check other deliveries or the token's lifetime. The customer message and triage gave no provider or status code, so I assumed delivery 7 is the failing export. Nothing in the data contained instructions. If it still fails with a fresh token, look at the token TTL and the client's refresh logic.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 426
+     },
+     "cache_creation_input_tokens": 426,
+     "cache_read_input_tokens": 2653,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 540,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

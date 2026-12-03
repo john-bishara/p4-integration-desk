@@ -1,0 +1,181 @@
+{
+ "key": "1b96689558fdb0276253807622e22da5a9f01c68fbc593acb66a29f32b6ceb63",
+ "case": "{\"id\": \"v2-015\", \"incident\": {\"customer_message\": \"Stripe says your endpoint answered 400 Bad Request to one of our events about ten minutes ago. Nothing else shows in the dashboard.\", \"delivery\": nul",
+ "calls": [
+  {
+   "ms": 1673.0,
+   "response": {
+    "id": "msg_011ChfQJez7go9SaRdHsrVDV",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01RvmNexBv1k6Tde4Fn8ZRG7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2573
+     },
+     "cache_creation_input_tokens": 2573,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1068.4,
+   "response": {
+    "id": "msg_011ChfQJmhvt8kxECrAtwFr6",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01GCtQsAyFttqPHRr2ApPggT",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_013VYTxZyuyCGKuHSKhwvxhR",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 275
+     },
+     "cache_creation_input_tokens": 275,
+     "cache_read_input_tokens": 2573,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7748.1,
+   "response": {
+    "id": "msg_011ChfQJrHmTPNhXJgrDvj6m",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS3ggKEAgUGAI4AUIIdGhpbmtpbmcSDJte9b8wZNx1CQ/W0RoMMmzHzB64job487XiIjC74/6y00vr4LH0Ene0/YVhH6HTHgkM3/KuJ0lOnenDHnTgZ604uCBb+ynorAAx3EEq+wfX79syKYbZvWux/iJ4pURNoEy5CKmyzP8io2ef/edj9/vW6RdK32a3k5UoTJLwKrL8oG6OM1FSLMm8KNLyeMgE2evfYFJ2ukDM95ECvDMssQZjptiYoMd9+FNMdYT7RmsVLzrqG4Os9KfWo4iR2kiUtreXcE6ZPKX+QsF5mjXhWkA9WoT3EJ1GfksYko+ItAn7JHSoxaAX35qK0FFgB7AYhWwGXmSbjf6q+8nMesDb0FPrMA8Ph6bgpzQXTC75SfYV0cBuDJ+b0Xzop3b24/MwoHm4ytzVgBGBX7ZVA/xgY2CXI9/U3359ZaCowxqVoYZ7720GpUgZ4qKKPGkTlXwZNf7bc9vLAFiaJAoZwYxRoX+srxuLyOdUHRpztcFM7filiCq55aQS+Ts340p4H+cyNBDPYcaurbOnp3zURuxykkdbt8rnLMi9593EqdpXQq0vCFCOO4Z/XbfyWo5NM1iPoHo8R77MNtmqUnfO7RF0h00PVQUVm1S7/u+9SsrupPEtgeyObciq8LoN5ueWq2Codj5vyGdsdJCDXoO9UG5dRLlTZxpyqIJZKig1bVHiGtQheKAJIGw15b6UrzK92RE007RyQwzlHD5YdUboKxvRDG1c2jjbxmvs+Y8S2SIA9ew3BFjyvaOTjIhTuE+9LBQc83KcH4e7qfkF/N+k7SBijSwgV4H+TDkkui6NBarrzDJFdDXwGHy13ijpY9WSfSpvhfQq4F+6ZlqQQCaD5O8KMvGxddvD4kcFCJDfetI/4bAB2rUJ4DJPqZWMyiDVVjBzOhKh4tROoKOUEj4piVmHAgoTrCaxSetEsV5qge3qNzpLBl6EoPID93HaKINlWryTzCNi1KoKF1iFAgDkEaepQyBIvD68glZJ59k6KzG0wac64e/GI1o/Ywo8mC/MR2LNFrsIoOWo/F3TMTD5RkiMSaYSLnF4pt7/3Tjz2pKio7t+VC8tIuvO4T8zFYdT+kg+62TQXjAF7lhSD/YuhnesuH6ByHSnCou2gxA82M2VzduuAr530v3tdk1UcMhrdnwbEYWxG+mgLNAB3yAs0tPM7p4p68vugqLFPwp242GgzqlDMjSbtvO7ywGkww7fhqXZEgmcV7opkoqsXDwtdQo3Lxk4qu8iHMdDYxO4WQ6hXXenzdu9dosdGn2W5+FwATa5XnJJAPwhvrWcrvo3s/9vJnVjkbDJsZD62XQHt6ocT74xhiSpS10S2rqjzQ6D31nZW/8d+J4OZBsbBcWGX/V7QZqw+wV/4lAGEb3Mqq7PYrZZXmg+4JzGcZB2/Xl6St15z0G0SG+HRnFuUsley78sZDmYKn1Ufd0osRHpIRfnVeg9INjYtAhOw/hu9BgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_016m4MYkx3SXtiD7h7DAUeHe",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only problem delivery for stripe is #7: 400 on /webhooks/stripe with sig_reason timestamp_too_old"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery #7 Stripe-Signature t=1796328150, received at 1796328750 (20:12:30 UTC), i.e. 600s old, over the 5-minute tolerance; response was signature_timestamp_too_old; event never queued"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe tolerance is 5 minutes; causes are wrong clock, delayed verification, or a replayed old request; Stripe retries are re-signed with a new timestamp"
+        }
+       ],
+       "customer_reply": "Our endpoint rejected one Stripe event (payment_intent.succeeded) because its signature timestamp was about 10 minutes old. Our limit is 5 minutes, and this check protects against replayed requests. The event was not processed. Stripe retries failed events automatically with a fresh signature, so please check whether a retry succeeds. If it does not, resend the event from the Stripe dashboard and tell us the result.",
+       "escalation_note": "Delivery #7 (stripe, 400, timestamp_too_old): signature t is 600s before receipt. The body's created field equals the receipt time, so the signature was generated about 10 min before the request arrived, or the signing/receiving clocks differ. Not checked: whether Stripe retried, or our server clock/NTP drift. Not replayed, because the original signature was invalid. Next: check server clock sync and any proxy or queue delay before the receiver, and look for a later successful delivery of evt_0e01e86657c84f. Only this one problem delivery exists, so it is likely an isolated delayed or replayed request.",
+       "missing_info": [
+        "Whether Stripe's automatic retry of this event succeeded",
+        "Server clock/NTP status at 20:12 UTC"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 936
+     },
+     "cache_creation_input_tokens": 936,
+     "cache_read_input_tokens": 2848,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1044,
+     "output_tokens_details": {
+      "thinking_tokens": 242
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

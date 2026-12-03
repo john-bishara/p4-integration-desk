@@ -1,0 +1,169 @@
+{
+ "key": "e9f9a582111b5ff890c6fc0a0084bd3c8a7df10b6babc51299160a273bcc6451",
+ "case": "{\"id\": \"v2-079\", \"incident\": {\"customer_message\": \"Ihr Server lehnt unsere Signatur ab, bitte pr\\u00fcfen Sie das umgehend.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 21}, {\"api\": {\"token\": \"expir",
+ "calls": [
+  {
+   "ms": 1125.0,
+   "response": {
+    "id": "msg_011ChfMftJYwivZ6TLqPh1M4",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that the server is rejecting their signature and asks for an urgent check, without naming a provider, endpoint, or status code.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 610,
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1987.8,
+   "response": {
+    "id": "msg_011ChfMfxdFEgXA9b76u3oZT",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VK9V7ZZTk57wEf2w397MNx",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 65
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01X8BhUbvbbbQL9jg92xeKrV",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 65
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2662
+     },
+     "cache_creation_input_tokens": 2662,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4866.4,
+   "response": {
+    "id": "msg_011ChfMg78U7eBiK5t6EiQ8G",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSsgUKEAgUGAI4AUIIdGhpbmtpbmcSDF+wO7puyNYhZF1WdBoMCX3ob5U2PrgGvVI2IjC3XzkG6qNyPnQhCyd1e7fC5JYPtNqZHAlhwr8+F6P7IMnqn9MTF8A7JSuPZpyFFt0qzwQlgMV4J6Rpoya+Ipz+NmGimrcYmZGWjTTG1ft69qBzlJzrxi9e3/zGJ6WT8BSchHLNy8fG7puZQXQnpUfBL+P0YuOwYOqirqnvug2lvjMlf1m3JRc6OCPxuTo5mIPM/635TnyL8tWe02b9go50+JmZjJy8nWTFNFQwSO09mH+81kpplJ7WbM0Giac34vIawsJzAWUG6TmOzpjzluE3KQuqk5+ZLqF0zh29w4U/xRiZM/T8xWEyBDYH+1XEyCKC51HoGZ8bQZkrD1nNPK5MFLSLqAzS/5TKGDpOBpLwrwXVsVsNae1gM2njy7PPGn54gdo72Lcmow+eToEo5ecr05BcpSxH2GpJfhW/ZvcoO04l59mhXqeJeNBzb3ilaJ3hH91QpFO9wI30crsQOnzbZbkjP0BNrpYpC+YS/Sd+Uc+bNuqV1ZAU8XYK660JmCMiO2v/fUgkX23A8P4ikRtoKEM2ssUMCjFwCA/9ioiwZz2PjKowVbWV8Wf59cxRv5uBx7H6jvuetWeVqoBVMzO4dC7Pa7KNNVGyWgx2N378vZVdPnJ74G3BtiUhp1nMdoySC8hWe3lqUYF6eRa3MmM0wpu5o6V1XAMgwvstsRXSTglLNhXvl5aRzoStXoGMZG4YFZEpKgPXB4YOyzieeNp8OsbA//GOFHtWaufM7rDD9J29ERTTB2YNRamsjaHbhQ8BnNe8t7T4uQi64fkokGk2LSPiQNi3riX66M7S7wK1wVZiTXa4qgJtj+X+y2634bbODE+IbUk7DOAESpJF5LAOSzUYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_017usMBZLR2UyGEX62na67DY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 65 was sent to /webhook/stripe and got HTTP 404 not_found. No signature check ran (signature_ok null)."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "The stored signature is valid (result ok, age 0s), so the signature is not the problem."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer says the signature is rejected, but the record shows a 404 on the path."
+        }
+       ],
+       "customer_reply": "Die Signatur Ihrer Anfrage ist in Ordnung, sie wurde bei uns nicht abgelehnt. Die Anfrage ging an die Adresse /webhook/stripe, und die gibt es bei uns nicht, deshalb kam die Antwort 404. Bitte tragen Sie bei Stripe die richtige Endpunkt-Adresse ein: /webhooks/stripe, mit \"s\" bei webhooks. Danach senden Sie das Ereignis bitte erneut.",
+       "escalation_note": "Delivery 65 (stripe) hit /webhook/stripe and got 404, so it never reached the signature check. verify_signature on the stored delivery returns ok with age 0s, so the signature and timestamp are ruled out. The receiver path is most likely /webhooks/stripe, which I inferred from the tool description and did not confirm in a log. I did not replay, because the original delivery has no recorded signature result. Next step: confirm the customer's configured endpoint URL. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 793
+     },
+     "cache_creation_input_tokens": 793,
+     "cache_read_input_tokens": 2662,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 710,
+     "output_tokens_details": {
+      "thinking_tokens": 40
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

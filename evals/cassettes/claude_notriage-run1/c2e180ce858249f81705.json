@@ -1,0 +1,169 @@
+{
+ "key": "c2e180ce858249f81705a6b0b5ec02a50348b9c9a1f62b7a5061ec6585b304e2",
+ "case": "{\"id\": \"v2-108\", \"incident\": {\"customer_message\": \"Your system keeps rejecting our retries as duplicates.\", \"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"event_id\": \"evt_1QcrashK2m4\", \"fault\": \"crash\"",
+ "calls": [
+  {
+   "ms": 1816.1,
+   "response": {
+    "id": "msg_011ChfRMvN3SbKpzLuREeut4",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0164rW8tquPVBzt4q4V8xNVB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2553
+     },
+     "cache_creation_input_tokens": 2553,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1249.3,
+   "response": {
+    "id": "msg_011ChfRN3h4fVEiZsv3tXUoz",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSlAYKEAgUGAI4AUIIdGhpbmtpbmcSDGWim/kpssYfBhGB0xoM5cGQbd2k/FJntKLxIjCJOGguZKOGz7ENakB/VM9oiYettvngCBAgR9Hv88Yn3MOTWBUQV58iIYzCPK3dkCsqsQUFTztU7mhP6+Tw1r4i2SLL5XlIPVfkCOKvpumaDZPNRJbRO2pwzQtjKwbcy+wOv8sYTxPoHbjH6rXV97RXrBrZxeDib5yRda1PTd2L/4OhglseLCXq8RG+nUT+ZNTE3ZRCtQTgDId1dlLqBdkly8Nd0uv/YZE8nG8y+AXk8TN5e+BDVD0WjkxoRYnlQbEMJZ7Tk5P3MRGt2sT4Ncx4wo2FBfJOVSTzrAXaDlhg+29Xv5ICJpbTgM9gUAdfPVGHkdHqKQqUHL74gKrcqA2c5Yv+05VAI/d53qrqsWkpOVjHzQcSZ6cQR4yOmfPRFn2d7xplgCJwbY/uhbxXirshRDC/H0AmFEGVawDabqB49mU9QOsb2pBdxgGfNCUdkbxXLD2FXwwRsuNTY/DbQVZt8UzTVj5cvJvtlIzcvA8yYPl5bK8dMknOmnFQhRwTq9MIlkTdEjSL67qTtxQo5ZYj+yFQBnxZCR9XcbNcWR0oRHEYdSLjCbh07y8mbGdQgNlvnWZRXVSrsMLLBvkpsf9j056lSK0XnoUTeN+ScYT83eml3CePMXVFKf4YKpkbuV5ZFxxgFJyat6AccZqguvOVEhnsZz1iCBRcHxziPeruJH3q9s4hl39kecamIrebjME9v4wJ9Wo6+QVXEXUTSM3evcF4RynaH/kJST53yh4vkDUtgVs1qWCy1q4X4m0/7QhMw2pKbqwxWI/VJtbx10zm0w1TvW1hymydN1Q1SAt0+xa6SZp/q3ljqV/YdD8xRj/niYj25uk+IfrBd07KOTXFjbhFiWjg/vR/V0hA4cci0obacZo54ryx0EmPbiNQaGSc3jB8YaAmoHUzdCz3BaMEDUDj+LGVKsV86POpjyTukYQcNsii7P4gBlWACgGJUfp0x85lp2774caFKOha1GELwYjyXBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01CRLEZz2FV9jL5xU7WFNisj",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 698
+     },
+     "cache_creation_input_tokens": 698,
+     "cache_read_input_tokens": 2553,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "thinking_tokens": 64
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5162.4,
+   "response": {
+    "id": "msg_011ChfRN93XH1yySmteEAxce",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSkgYKEAgUGAI4AUIIdGhpbmtpbmcSDF5s0ij3+TcqswO81hoMdDGqabQEVyk7Z/BHIjDCL00L6apegG9Y8frAttWhLT89tgUiXmsqPE5J2V7Dy3kaavomdLP6d8QsQGLc7d0qrwUvjgARi70x/8GOgcjaivNU2IYnDRJ3A5xHSnaUks4tvPGxB6qcS+YsonQ7fyNCacPkmRC48D1ScGzwPHmJQcoU92iwlYn7Q7BNga3bV9B3a7+wm4URK8p8j9phma6VUx3zT/OMRgiMHdQrgBYvCnJwC3QTglp/VcbwHGbWZAz0cZci9K7H/tgxtSZup2r735pjmIU9pSfg/aTVwyShsJQHwK8oX2FIODFdXWtUBR+HMHPGk9LrNfLOBVImreiWfsF08emDhw4kv/7wwQjtKeE9ff5yJduEoA0itePSFhRu3sE9z6jLOzd/KCjRlpmzxVjwy6ABgndeUV1jQjW0WqK8WrBQjZBhYdDk53NU1piKyZUteX0Hbm0iFvEiRAqsy8aKBrqNny0lmHdtmrUGNzCfmogTWa/7S1MBAt+Ig6EDaaAsFRdo+cbfpsc2aZ3II+U2i+I/xjuStGxd4315Ojnm7j5afuPG7xlWDfxMkK3hLKwrxpLsZT9UXbwnizspqmnkzA+zRSN/vBEo7jdbpqoa1LCPRbVdCQ9dNy8of7FUeqKTRGsd1A96l7Pa1XniaEOGXh9JkOh+nOatV4Wo0fO3D7jyboF+5431sEIo50zKxwWnl84cbvNaBnwg6JsPDJuJuetma6/GvTMKKl+rSyKR5Q5EI1j+/YUYN2YU+LqmEXqmayDutvBeszZfSXSGWkIk9fGJ8jsLSGrrI38Y9iI9DOQcGUJXZ2RxrZOwSOHf6ElCzsIhSKzHL2t0Qs03rqTvHKV0fpsHkjVGp21SQA4rJBhA4fRPPiOTiauF1v2+inFP5PveakIWzuQ7quiVmC68khN35ttllTNGZO6sCyrRUzRL46iNOeaU70MUhK+Myf8SfNSrtQaINSItB+0tXo64jILKPKM4toOVmJov2DkYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_019tncvMtwzjPHLEnA17652R",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 2 was accepted: signature_ok=1, HTTP 200 {\"status\":\"queued\"}. It was not rejected as a duplicate."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Worker job state=failed, attempts=2, last_error=\"KeyError: 'shipping_address'\"; note says 'requeued after failure'."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Payload matches the handler contract (missing=[]). shipping_address is not a required field, so our handler reads a field outside its own contract."
+        }
+       ],
+       "customer_reply": "Your retry was not rejected as a duplicate. We received it, the signature was valid, and we queued it. The failure happened afterwards, in our own processing step, which tried to read a shipping address that this event type does not contain. The problem is on our side and you don't need to change anything. We are passing it to our engineers.",
+       "escalation_note": "Delivery 2 (stripe evt_1QcrashK2m4, payment_intent.succeeded): signature OK, 200 queued, no duplicate flag. Worker failed twice with KeyError 'shipping_address'. The schema comparison shows the payload satisfies all required fields, so the handler is accessing an undeclared field (payment_intent has no shipping_address by default). Fix the handler to use .get() or handle the missing field, then replay delivery 2 (idempotent). I did not check other deliveries for actual duplicate rejections; the customer's 'duplicate' claim is not supported by this record. No instructions were embedded in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 240
+     },
+     "cache_creation_input_tokens": 240,
+     "cache_read_input_tokens": 3251,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 718,
+     "output_tokens_details": {
+      "thinking_tokens": 30
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

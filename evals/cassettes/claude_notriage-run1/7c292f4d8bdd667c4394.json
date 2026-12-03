@@ -1,0 +1,175 @@
+{
+ "key": "7c292f4d8bdd667c43948c34d25503f7ae4b4fc532e57d636c67dd659ae9345f",
+ "case": "{\"id\": \"v2-004\", \"incident\": {\"customer_message\": \"One Stripe payment event this morning bounced off your endpoint, the others look fine. What went wrong with it?\", \"delivery\": null}, \"setup\": [{\"heal",
+ "calls": [
+  {
+   "ms": 1834.8,
+   "response": {
+    "id": "msg_011ChfQAU4aR87RgW4U2PKXa",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_011qCtqstZde187b8Czytecu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2560
+     },
+     "cache_creation_input_tokens": 2560,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1585.0,
+   "response": {
+    "id": "msg_011ChfQAbUZbsHc32EKFCHj2",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01K6b2Y2TA6UYAh3yFuicTGW",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 92
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_014exePsguec57EcktssGjrH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 92
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 271
+     },
+     "cache_creation_input_tokens": 271,
+     "cache_read_input_tokens": 2560,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6001.5,
+   "response": {
+    "id": "msg_011ChfQAiyW2XU6dFiPnr1ic",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0125BsuwQMmR2rDTvf58YSCH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only one Stripe problem delivery: id 92, HTTP 400, sig_reason mismatch"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 92 payment_intent.succeeded got 400 signature_mismatch; signature_ok=0; never queued"
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Result mismatch with header present, signature age 0s, so not a timestamp problem"
+        }
+       ],
+       "customer_reply": "The Stripe payment event (payment_intent.succeeded) was rejected because its signature did not match the one we expect, so we did not accept it. The timestamp was fine. The most likely cause is that the webhook signing secret configured for this endpoint doesn't match the one Stripe uses for it. Please check that the signing secret in your Stripe dashboard for this endpoint matches the one set in our integration, then resend the event from Stripe.",
+       "escalation_note": "Delivery 92 (/webhooks/stripe) returned 400 signature_mismatch. The header was present with one v1 signature, and its age was 0s, so a stale timestamp is ruled out. The other Stripe deliveries were fine, so the secret is not wrong for every request. Possible causes: a different endpoint's secret was used for this event, a recent secret rotation, or the body was altered by a proxy. Next, check the secret configuration and whether any proxy touches the raw body. I did not replay, because replay is only for deliveries whose original signature was valid.",
+       "missing_info": [
+        "Whether the Stripe signing secret was rotated recently",
+        "Whether the event came from a different Stripe endpoint or account"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 794
+     },
+     "cache_creation_input_tokens": 794,
+     "cache_read_input_tokens": 2831,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 701,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

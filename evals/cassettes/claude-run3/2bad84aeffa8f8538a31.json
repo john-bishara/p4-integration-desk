@@ -1,0 +1,148 @@
+{
+ "key": "2bad84aeffa8f8538a31005ee64fcf05fb2f71469a61909b16612e80e7245e0e",
+ "case": "{\"id\": \"v2-036\", \"incident\": {\"customer_message\": \"Unser neues Reporting-Tool darf anscheinend keine Bestellungen abrufen, obwohl der Schl\\u00fcssel eigentlich g\\u00fcltig ist.\", \"delivery\": \"target\"}",
+ "calls": [
+  {
+   "ms": 1371.1,
+   "response": {
+    "id": "msg_011ChfNs2mx8d4PCvfKbuHxY",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"A customer reports that their new reporting tool is not allowed to retrieve orders even though the API key should be valid.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 629,
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1844.0,
+   "response": {
+    "id": "msg_011ChfNs7KZ6AfXJM6QGWCwt",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SnUvkEsBiq5krsTKpCf2ws",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 80
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2675
+     },
+     "cache_creation_input_tokens": 2675,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4578.3,
+   "response": {
+    "id": "msg_011ChfNsFEYrfgWeK28dJ3i3",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01P5gjTUQ2H2xUyQMbTzqmdm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "GET /demo-api/v1/orders returned 403 with error insufficient_scope, required orders:read, granted: []"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says the new reporting tool may not retrieve orders although the key is valid"
+        }
+       ],
+       "customer_reply": "Ihr API-Schl\u00fcssel wird erkannt, hat aber keine Berechtigungen (Scopes) zugewiesen. F\u00fcr den Abruf von Bestellungen ist der Scope \"orders:read\" n\u00f6tig. Bitte erstellen Sie den Schl\u00fcssel f\u00fcr das Reporting-Tool mit diesem Scope neu, oder f\u00fcgen Sie ihn dem bestehenden Schl\u00fcssel hinzu, und testen Sie es dann erneut.",
+       "escalation_note": "Delivery 80: 403 insufficient_scope, required orders:read, granted empty, key_fp=tok_057e60d1fe20. The key is authenticated (not a 401), but it has no scopes. Ruled out: auth missing/expired. If the customer says the scope was already granted, check how scopes are stored for this key. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 386
+     },
+     "cache_creation_input_tokens": 386,
+     "cache_read_input_tokens": 2675,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 551,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

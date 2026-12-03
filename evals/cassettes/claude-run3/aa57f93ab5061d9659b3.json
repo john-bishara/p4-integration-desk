@@ -1,0 +1,199 @@
+{
+ "key": "aa57f93ab5061d9659b3c233173d18dd049b85adb6020243a62c0c4a1de3bc33",
+ "case": "{\"id\": \"v2-086\", \"incident\": {\"customer_message\": \"We fixed the Stripe secret problem from earlier. Separately, the GitHub push hook on our infra repo never seems to reach you.\", \"delivery\": null}, \"s",
+ "calls": [
+  {
+   "ms": 1173.2,
+   "response": {
+    "id": "msg_011ChfPWDdbLjNHPtQojTKt7",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer reports that GitHub push webhook events for their infrastructure repository are not reaching the support desk's endpoint, while a separate Stripe secret issue has been resolved.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 609,
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1918.8,
+   "response": {
+    "id": "msg_011ChfPWJFuGimkqoDBjERWw",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01MHBQ5Su2MLk4HrosJLFygQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2674
+     },
+     "cache_creation_input_tokens": 2674,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1632.6,
+   "response": {
+    "id": "msg_011ChfPWSRnvGZG8wtAz5waX",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS0wUKEAgUGAI4AUIIdGhpbmtpbmcSDK9lCa3DzwqUmxs0DxoMwCUb5XYjg94rIrRlIjAZtUYpsMvHK8Enr4dH+mPWnuS0SBlu6oPS+lzzOe+D7WYgjDfyFWDXYoMMDTr7KCUq8ASx3sGmTiUMV96y++5vl7VVh2fJQ4v4PTNrjxX6v/SymTQ16ET6vfA6SbNsybbA90+aqgouPx239TFa+HNRyg1JM3ag+xf9q7U1mw/s+C4hEnPTvOORV9B7EcOEYq4lP9w1Q6pjpr22VPtanOedv2GtuGmme8xPgPQOnviRUxREmQIGCTrGEN3aAmyRqGQIxCGmQcn+sfAD59aE+PQT1zYEHoggun+kWafXBJI8XH904Xri/J/hIFyHinQsU1KuKuSJQUOk0hIwZm0y+omaiW7l7a8c9lFqCoEwnVPXnaOnV2+u4utfTE/cJHoZ2NUbss3Tz11Dn+rrDHw3SjO+ukpQAQcRI7rcXN+7yqbLlj6vp1tSrhafqPG/CIijOQg+GnfNbRzvZKluvNINw9GKhA4qJJjbhoXJMXvh9cSuKHknCPRsfq2wiN1edfPmcsDUju/JxO6i5rXjMmdT+c04CWkfL0vnASICYk/44URpWG5EVZXi0tp3YmEWQaofkx16w5w76y8oMIf2FKIuaY8TPPi0iv/6u17VQiG0zKklarbAx552vEQpQiQ9eZnTY3gDSGS+RCgugQBPth7fpQyztiuXU+uVFMweedU3p/CMdOVHhhDmu8YyG/2dYs1hCmUE74xdWuu4uxttE1O44TUItoLXFq9pcn0qkqUx6D7vpjUwP+bX09cuHjHqJ1uGmXx3r9+QuyOjqyeqPvbyFzkEem7gD/y2n9FtcaH8DN5NcaT6ibrtk5s5x3lAtx6asdh0h4wGN2d0k/9cWEFWRCvZQlRLMQiiRdQirpWNhRJc5czvaABy5RGT6Zj3TdaGEuwmIB8YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_019ZD4wvNQNkurHnzoku4YXy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 14
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 871
+     },
+     "cache_creation_input_tokens": 871,
+     "cache_read_input_tokens": 2674,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "thinking_tokens": 50
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4742.0,
+   "response": {
+    "id": "msg_011ChfPWZa9MKxoeaLiee8Jp",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01J6mKejYioybq7VGei4K7Qo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 14, a GitHub push event for demo-org/infra, was POSTed to /webhook/github (singular) and got 404 not_found."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Other GitHub deliveries to /webhooks/github (plural) return 200 with valid signatures and jobs done."
+        }
+       ],
+       "customer_reply": "Your GitHub push hook is reaching us, but it is sending to the wrong address. It posts to /webhook/github, which doesn't exist, so we return a 404. Please change the webhook's Payload URL in the repo settings to end in /webhooks/github (with an \"s\"). Then push again or redeliver from GitHub's Recent Deliveries tab to confirm it works.",
+       "escalation_note": "Checked recent GitHub deliveries. Delivery 14 (push, demo-org/infra) hit /webhook/github and got 404. Deliveries to /webhooks/github succeed (200, signature ok, jobs done), though those are 'issues' events. The signature on delivery 14 was not evaluated because routing failed first. Replay was not used because the original had no valid signature check. After the customer fixes the URL, confirm that the push events verify and process. The Stripe issue was reported as resolved and not investigated.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 618
+     },
+     "cache_creation_input_tokens": 618,
+     "cache_read_input_tokens": 3545,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 594,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

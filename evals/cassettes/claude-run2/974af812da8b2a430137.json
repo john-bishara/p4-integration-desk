@@ -1,0 +1,152 @@
+{
+ "key": "974af812da8b2a430137faa93d9f8fa91f008b069069d07177fe03f8bd5436a0",
+ "case": "{\"id\": \"v2-025\", \"incident\": {\"customer_message\": \"Ihre API ist offensichtlich \\u00fcberlastet und drosselt uns. Bitte erh\\u00f6hen Sie unser Limit.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 30},",
+ "calls": [
+  {
+   "ms": 1440.5,
+   "response": {
+    "id": "msg_011ChfLyc57dkWc2vK9VYkHm",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that the API appears overloaded and is throttling their requests, and asks for a higher rate limit.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 617,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1703.1,
+   "response": {
+    "id": "msg_011ChfLyhihKX4d5qMrDn2Zy",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_017o52zAmyUSFCM52X8GKva9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 92
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2662
+     },
+     "cache_creation_input_tokens": 2662,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5084.8,
+   "response": {
+    "id": "msg_011ChfLyq1EtihozdmJ9ZiRk",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FDGmQxSuKLYRFQZhU8CxXh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 92 (GET /demo-api/v1/orders) returned 401 with error token_expired: 'The access token expired.' and WWW-Authenticate invalid_token/expired."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The status is 401, not 429; there is no rate-limit response in this record."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims they are being throttled and asks for a higher limit."
+        }
+       ],
+       "customer_reply": "Die Anfrage wurde nicht gedrosselt. Sie wurde abgelehnt, weil das verwendete Zugriffstoken abgelaufen ist (Fehler 401 \"token_expired\"). Bitte erneuern Sie das Token und senden Sie die Anfrage mit dem neuen Token noch einmal. Eine Erh\u00f6hung des Limits ist daf\u00fcr nicht n\u00f6tig.",
+       "escalation_note": "Checked delivery 92 only: 401 token_expired on GET /demo-api/v1/orders, so the customer's throttling/overload theory is not supported. No 429 seen in this delivery. I did not list other deliveries for the customer's key (tok_7877d17f631b), so I can't rule out unrelated 429s elsewhere. If the customer still sees throttling after refreshing the token, check recent demo_api deliveries for 429s.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 426
+     },
+     "cache_creation_input_tokens": 426,
+     "cache_read_input_tokens": 2662,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 622,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

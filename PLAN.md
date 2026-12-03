@@ -105,7 +105,7 @@ missing_info, tool_calls, usage, latency_ms, engine); `diagnose(incident, toolbo
   tokens with fingerprints, realistic crash, `desk/diagnose/lookup.py`, `tests/test_no_leaks.py`, old run archived.
 - [x] **R2-2 Reliability (AC P, Q, R, S).** Ack-then-queue worker with leases, crash/restart and burst tests,
   background diagnosis jobs, allowlist redaction, `DEMO_FAULTS` off by default, CI green.
-- [ ] **R2-3 Harder benchmark + 3 live runs (AC M, N, O).** New generator and cases, scenario split committed
+- [x] **R2-3 Harder benchmark + 3 live runs (AC M, N, O).** New generator and cases, scenario split committed
   before the first live call, run index in the cassette key, spend stop, Claude gate in CI, README numbers, demo re-record.
 - [ ] **R2-4 Real network faults (AC T).** Outbound sender, failing local endpoints, auto-disable, `probe_endpoint`, curl repro.
 - [ ] **R2-5 Broken-receiver lab (AC U).** Express, Next.js and PHP receivers with one bug each, fixes, client report.

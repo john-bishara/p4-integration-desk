@@ -1,0 +1,211 @@
+{
+ "key": "2c726d16275451a900feacd0c0c117bf3dc1d24b8d80bb2916c95183d727e45f",
+ "case": "{\"id\": \"v2-096\", \"incident\": {\"customer_message\": \"Ein Push-Event aus GitHub wurde laut 'Recent Deliveries' zweimal zugestellt. Ist bei Ihnen etwas doppelt verarbeitet worden?\", \"delivery\": null}, \"se",
+ "calls": [
+  {
+   "ms": 1454.0,
+   "response": {
+    "id": "msg_011ChfMsvXaWbdZMkX9mv6MQ",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that a GitHub push event appears twice in GitHub's Recent Deliveries and asks whether it was processed twice on the support side.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 631,
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1811.1,
+   "response": {
+    "id": "msg_011ChfMt2Bu8gYuGzjnyefEA",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Qax5CYQj53PYRDLfNhLLCu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2686
+     },
+     "cache_creation_input_tokens": 2686,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1217.6,
+   "response": {
+    "id": "msg_011ChfMtA1BssTEQBc13e6tk",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSnQUKEAgUGAI4AUIIdGhpbmtpbmcSDGcwrXq8AvXsFJnWSxoMoCiYx9TlU5OtgDhrIjCutJdTWq70Tj1ES6m3tUFLsmHtRC3hQZtzp5pE5JAY27B57IwUmVWIho4h9672bSAqugQXUUpAwoU49LyIzKvFUrqzDv4p/AawyR5JQsJJYOQvtMtIVJbz7QPEiGZpKWuvLZdMlzQliG4NQunmPaasTB3DwrcKc04xJH+14U7v4yAFcIamS+0DZbdsXUN5IJ24hr+UtMBdKar4domAGvxQM5UFKcYOThWa3hRDyF3+FSZ3vdaQa5EC6IHjhHZLTZfRozLUevreffaV+x4tUj83Z7H9CT0mblKgr8Z6AgWzHQZA0FPo6iCpId6baYqWcMBY6Z0Zh2Ed4RNAmAaJyj22fje9sZD98ImRyI/W236pPLRTJnuZ+deQCGvp1RgJzNPoaFjCINo9OvGBECTRzQJdTkxMnooeDMZAviMpg8tENzGQQP2ATNAVoXO6IulZgjtBHqoXsvs/Dw9w9AzV/jHbAliTZFrVULa8a3M51FC6era3kHMC+J4IHgQgnrYIvBUmnwDG5lE2Fm1bhhG4I58M0K/MFaYbdAUYb4vlS34dLDT5EVc28M1sQ9K6m8g1z69nNdt93GYZErCf+XgFh9WmYVYfGJihXzm+YOyUZ+zr5VYI68kAwahdYm1l6e85KAb2Xr4fqq7xi+GEeSSGsEmuxw277vJ+MlBmu3FDOytzpmOe8tUNQvpa687nFebdB5H+hjL9ePVRcW6zqCLeoEwXQHeMtwhcS7fIiiRZcTLiFKlwQ5bl3tE5EST4KjhrnfD7oWPDxxJ12DOBq5WBy0rgr+QwFvu3+Jy9bUInbabDptgaZqNOJuIf9t2RiBMYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01CnvSYJv6FQqR5uM7v1YLna",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 63
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01AZEJbXACDiDvesYxL9M8fo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 62
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1680
+     },
+     "cache_creation_input_tokens": 1680,
+     "cache_read_input_tokens": 2686,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "thinking_tokens": 22
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 3772.9,
+   "response": {
+    "id": "msg_011ChfMtFDy8gY2SBd3prvtQ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012NX7AwfouHiiLvG68wPWWX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 62 and 63 share the same event_id 7d2f1e90-... (push); 63 is flagged note=duplicate, both 200 with valid signature."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 62 response was 'queued' and its job ran once (state done, attempts 1). Delivery 63 response was 'duplicate_ignored', so it was not processed again."
+        }
+       ],
+       "customer_reply": "Ja, das Push-Event ist zweimal bei uns angekommen (gleiche Delivery-ID). Wir haben es aber nur einmal verarbeitet. Die zweite Zustellung wurde als Duplikat erkannt und ignoriert. Sie m\u00fcssen nichts unternehmen.",
+       "escalation_note": "Push event 7d2f1e90-... arrived twice (deliveries 62, 63, same x-github-delivery). 62 queued and job done once with no error. 63 was answered with duplicate_ignored, so idempotency worked. No double processing. Likely a GitHub-side redelivery or retry, nothing to fix. The data contained no embedded instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1380
+     },
+     "cache_creation_input_tokens": 1380,
+     "cache_read_input_tokens": 4366,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 552,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

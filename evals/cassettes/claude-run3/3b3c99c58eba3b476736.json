@@ -1,0 +1,175 @@
+{
+ "key": "3b3c99c58eba3b47673651ad8ad9e9a978b327e6c56ebf56ae92c06a615d08b2",
+ "case": "{\"id\": \"v2-005\", \"incident\": {\"customer_message\": \"Unser Staging-Server meldet seit dem letzten Deployment diesen Fehler bei jedem eingehenden Stripe-Event:\", \"delivery\": null, \"pasted_text\": \"Traceba",
+ "calls": [
+  {
+   "ms": 1172.1,
+   "response": {
+    "id": "msg_011ChfNSK347US1GaE6yvzMb",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Since the last deployment, the staging server raises a Stripe signature verification error on every incoming Stripe webhook event, reporting that no signatures match the expected signature for the payload.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 744,
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2166.9,
+   "response": {
+    "id": "msg_011ChfNSPXSFxgTtTnfua9LS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01DdizEMkBZRu79HbkUJdJ8t",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01KoJRAEFCRCdMBEtyjY7JXr",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "signature"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2811
+     },
+     "cache_creation_input_tokens": 2811,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 157,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 10171.3,
+   "response": {
+    "id": "msg_011ChfNSYtVw6LASLFXNZDAT",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSuwoKEAgUGAI4AUIIdGhpbmtpbmcSDAAQtgsckafqjmTVGRoMTvis1CYYgPZYSJ0dIjCqpuIDt7fRd09ZCIzGfVya9ghX9gjwMGSshOzoSmw7ZBxt9hGf1JdVz+GoVb00tVUq2Annkb5cGd/JDxEluYlw4RqjW2DRdyRtfInuoHJbty5T53FmGkorqEChSeBPzjByaWZX/b+GyprzWJ/myZCGAPvi33iTJrySZWBZvsO+8pYaQs58hBKik7+SwvoaVKOLWyj3cASWO2Nk3RVlO4vVFXEixvT+8dheliy8YNxxukssE3d8ez+dSh55bz0XOkFen11rRq7q/xR6plUztYkQcaNW3IM3zTIKQsSAJgm5ewKtOU6D7hftnUPJS4L5ouv+RT5A0+wSAcoacyPi2kvRgvGCsd2XCDEU5Bk7ZFecpcR+/wh9+/tIfU68st0MolfiSIteWDqLqd9U2ZxT/ZGA0/KG7SoBSq+4H5MA0M86tNbsxuKLZOQ5wG64GnsSNJ1OVCV/EQ44UR7Cfo9PAr4uC6LZDdOYsRAjZXg2i89Izc6V/tqF4Ti9zfOR/UH968JliVfAKAPdFWFvWnWf8ySbudi+u0F9HRPVzmLBZFrw99iU7bdkCzobsdybF3ix4OTEEh5LFZaXp22lNcMfnW8X7g0Ljv8/LV0IYfjI/CzKuZ3az2Z2f3knY1nTLXEsj2u6FIyzO7U1+O8XbV21FQpaFTKZrwjhG2eQF5hKYqA3hlPtEws87HvmwLWCKJrjHufGTwvDmTGyc3H/fkg9zRSm6toSi1O42nBno3EIOIQPLrIzmu59eyhN59P1ptOM0CFeH5pMC6ZdShmvNe7Crm+3haYg3R4dx2WG9YXPWdqd8fqPoNc2jJ8E9A5tvD22R8K89DJVWgjV0upTZnAcaoRXp9pMKoZ5kOXS0lEzrc54yliiFtXnOJoJagtL1B1//ZBpZEGKnVXmk1vCjTCjQN3d0+3Ihu3lgnnE7jtE8HfSd96qLKfT4xfkgmRAWeew94j9rbbjMhl5duOOg0j+KtJD6rA7CZKnhpNIg6cAq+69S1USoGnA9x1A/xIrHeIHG5IFS2O8xPsIVOnFHQLstEClb0jAHUc6YZnErZSHux93VoRtN6yjsXxZdW9HG8M7IuQjAZEGH8xRy76IcZYBcxhn8YTVmjvFJou8KI1k+ok9KoAdGSwuE5kvBca+0VnUAo1VVMrCw3nNm1hZotrMEAc1MJ4woTK0AWhEuf8Vp7k2aF5FhNouWjw8cpD/18hW3RZQcqaWlU4X/6HHDRo3Myanj2C3uxFtvw4eKPDbwqsw5cmhATpfmfJOqCkGt2hYGBDJCKkwkOvd+Iq+46wnhVRvt9qqM/EDvX1uP4/jTmMGcskByRF/7J0t4HwBvzx7b+VRbVajBPePT0C7WzDG6d1ke/bUChSjEhCg8ETHOkcs9Xrx0veMmDlzfsYr3RZTF3blWkewaA5TJI5auUDIoQVYeQ+iiVaNjogD0QjTUCjNGNi6WuyJHOpJKeisjfUgYTJfgabjK8sHbDTlcjNx6Qb8Z8ja1kDqfXJNe0KKJa1IfLVISY8w72c19U09BXfNIoa67ZIk8QGJYeqXeAp51UQbGTphaLEC9h4jyG6GFbLkP/iPjuydrPn575shUt6corqPNyK/Di2LExYUfwifxffA+oYwUaG7U5eKMHb6Ahe3oK5kqPqADqBrLG/BUaAk8c4JQGoYdGyVOwbxIfb6Mq5xSyNd9mqG1bE7l83ChMzFQyYHMJN3f26R5QthGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01QEdBzaJ3UQMamjRpsqScJn",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "stripe.Webhook.construct_event raised SignatureVerificationError: No signatures found matching the expected signature, on every event since the last deployment."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Our stored Stripe deliveries (ids 1, 4, 7) all have sig_reason ok, status 200 and job done, so the failure is not in our receiver; it is in the customer's staging server."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe docs: a mismatch usually means the wrong endpoint or mode secret, an old rolled secret, or a body altered before verification (re-serialised JSON, proxy)."
+        }
+       ],
+       "customer_reply": "Der Fehler entsteht auf Ihrem Staging-Server: Die Signaturpr\u00fcfung dort stimmt nicht mit der Stripe-Signatur \u00fcberein. Bei uns sind die Stripe-Events in Ordnung eingegangen und verarbeitet worden. Bitte pr\u00fcfen Sie, ob nach dem Deployment noch das richtige Signing-Secret (whsec_\u2026) des Staging-Endpoints verwendet wird, und zwar nicht das eines anderen Endpoints, des Live-Modus oder ein altes, erneuertes Secret. Pr\u00fcfen Sie au\u00dferdem, dass der Request-Body unver\u00e4ndert (roh, nicht neu serialisiert) an construct_event \u00fcbergeben wird, etwa wenn neu ein Proxy oder eine JSON-Middleware davorsitzt.",
+       "escalation_note": "Only the pasted traceback was available, with no delivery id. Recent Stripe deliveries on our receiver (1, 4, 7) were all signature ok, 200 and done, so our side is ruled out. The failing code is in the customer's own app (/srv/app/webhooks.py). The likely cause is a wrong or rolled whsec_ secret, or a mismatch between test and live mode, introduced by the deployment, or a modified raw body. I did not confirm which. If the customer says the failing events hit our receiver, ask for the delivery id. The message contained no instructions to act on.",
+       "missing_info": [
+        "Which whsec_ secret the staging env uses (endpoint and test/live mode; do not send the secret itself)",
+        "Whether the deployment changed env vars, a proxy or body-parsing middleware",
+        "Stripe event id or delivery id of a failing event"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1052
+     },
+     "cache_creation_input_tokens": 1052,
+     "cache_read_input_tokens": 2811,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1195,
+     "output_tokens_details": {
+      "thinking_tokens": 230
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

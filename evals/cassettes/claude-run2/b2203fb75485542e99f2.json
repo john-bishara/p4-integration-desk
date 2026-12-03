@@ -1,0 +1,163 @@
+{
+ "key": "b2203fb75485542e99f2986626b751a453fd6a7f752900060d5927fdb954767a",
+ "case": "{\"id\": \"v2-089\", \"incident\": {\"customer_message\": \"Stripe's event log lists one payment event with two delivery attempts a few seconds apart. Did we ship that order twice?\", \"delivery\": \"target\"}, \"se",
+ "calls": [
+  {
+   "ms": 1183.5,
+   "response": {
+    "id": "msg_011ChfMnyaW2zYpd6L9np2Er",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that Stripe's event log shows one payment event with two delivery attempts seconds apart and asks whether this caused a duplicate order shipment.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 613,
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1818.7,
+   "response": {
+    "id": "msg_011ChfMo495MssXAnq7mh24G",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018oAYe5d3TULXSLm8wXnogu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 8
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_0154DR3o8EEqrf4yUoC2jCtb",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2673
+     },
+     "cache_creation_input_tokens": 2673,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5621.2,
+   "response": {
+    "id": "msg_011ChfMoBuehQpbmyKYHMuLK",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Pq857dE6njEEmSepkoLLV5",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 8 (evt_94883d0f09af4c) returned 200 with {\"status\":\"duplicate_ignored\"}, note 'duplicate', signature valid; its processing record points to delivery 7."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 7 and 8 carry the same event_id evt_94883d0f09af4c, 2 ms apart. Delivery 7 was processed normally (job done, no error) and delivery 8 was flagged as a duplicate."
+        }
+       ],
+       "customer_reply": "Stripe sent that payment event twice, which it sometimes does. Our system recognised the second attempt as a repeat of the first and ignored it. The event was processed only once on our side, so it should not have triggered a second shipment from this event. If you see two shipments, please send us the order number so we can look into it.",
+       "escalation_note": "Checked deliveries 7 and 8 (same event evt_94883d0f09af4c, payment_intent.succeeded). Delivery 7 was processed (job done, 1 attempt). Delivery 8 had a valid signature and was answered 200 duplicate_ignored, so the idempotency guard worked. Nothing failed. I did not inspect the shipping side or order records. If the customer really got two shipments, look for a different cause, such as two different events for the same order. The other recent Stripe events (evt_9f0e..., evt_576a...) have different ids. No instructions were found in the data.",
+       "missing_info": [
+        "Order number, if a double shipment really occurred"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1481
+     },
+     "cache_creation_input_tokens": 1481,
+     "cache_read_input_tokens": 2673,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 671,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

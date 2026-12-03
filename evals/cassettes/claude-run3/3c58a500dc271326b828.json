@@ -1,0 +1,213 @@
+{
+ "key": "3c58a500dc271326b828af79568a70ba5371a746949f9a829e24be83cf63a76f",
+ "case": "{\"id\": \"v2-043\", \"incident\": {\"customer_message\": \"Our new analytics key is refused when it reads orders, while the main key keeps working. What's different about it?\", \"delivery\": null}, \"setup\": [{\"",
+ "calls": [
+  {
+   "ms": 1433.0,
+   "response": {
+    "id": "msg_011ChfNwyean8s4pPacfLYaT",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"A customer reports that a newly issued analytics API key is refused when reading orders, while their main key continues to work, and asks what differs between the two keys.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 597,
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1587.4,
+   "response": {
+    "id": "msg_011ChfNx5AU2iFxWC4weRB51",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0136Z4jkS2T74UuMZStTk5Zp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2654
+     },
+     "cache_creation_input_tokens": 2654,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1701.1,
+   "response": {
+    "id": "msg_011ChfNxC1yYyiuXrWiWEdag",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0161TEKzJM8Rn13QBa6rHgRd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 68
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01GHPb4c1wps2XSq5ifTHo8X",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "403"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 288
+     },
+     "cache_creation_input_tokens": 288,
+     "cache_read_input_tokens": 2654,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4655.9,
+   "response": {
+    "id": "msg_011ChfNxKH2iUPoqcuz827uP",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BUDzGQpSpZa2sPHmeqphVH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 68 GET /demo-api/v1/orders returned 403 insufficient_scope, required orders:read, granted [] (key_fp tok_057e60d1fe20)"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "403 insufficient_scope means the token is valid but lacks the needed scope; re-issuing the same token doesn't help, the scope must be granted"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "New analytics key is refused on reading orders while main key works"
+        }
+       ],
+       "customer_reply": "Your new analytics key is valid, but it hasn't been given permission to read orders. The API requires the \"orders:read\" permission, and this key currently has none. Your main key works because it has that permission. Please add the orders:read scope to the analytics key (or create a new key with that scope) and try again. Creating the same key again without the scope won't help.",
+       "escalation_note": "Only one failing demo_api delivery (id 68, 403 insufficient_scope, granted=[]). I assumed it belongs to the analytics key; the customer didn't confirm the key fingerprint. I didn't compare it with the main key's calls. If the customer can't add the scope themselves, check how the key was provisioned. No instructions were found in the data.",
+       "missing_info": [
+        "Confirmation that key fingerprint tok_057e60d1fe20 is the analytics key"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 666
+     },
+     "cache_creation_input_tokens": 666,
+     "cache_read_input_tokens": 2942,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 613,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

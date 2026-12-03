@@ -1,0 +1,113 @@
+{
+ "key": "ee647d4e1224b58fb806e7765458956f2abd2d03e0aa48cf451c9492ac18f0ca",
+ "case": "{\"id\": \"v2-033\", \"incident\": {\"customer_message\": \"Our warehouse system can't read orders since the weekend. Nobody on our side touched anything.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 40}, {\"",
+ "calls": [
+  {
+   "ms": 1966.8,
+   "response": {
+    "id": "msg_011ChfQWmx9eimPLEUdXKBsZ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01P1M8vpUoLjdKNr3PCRwjEw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 123
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2564
+     },
+     "cache_creation_input_tokens": 2564,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4598.5,
+   "response": {
+    "id": "msg_011ChfQWuseLZ85BPnFt1fTd",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XGe9MvZQmsX564gZdq881x",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 123 GET /demo-api/v1/orders returned 401 with error token_expired: 'The access token expired.' and WWW-Authenticate invalid_token/expired."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says orders can't be read since the weekend and that nothing was changed on their side."
+        }
+       ],
+       "customer_reply": "Your warehouse system's requests to the Orders API are being rejected because the access token it uses has expired. Tokens expire on their own, even if nothing was changed on your side. Please get a new access token and update your warehouse system. If it can refresh tokens automatically, check that this refresh is working. If the errors continue with a new token, let us know.",
+       "escalation_note": "Checked only delivery 123: 401 token_expired on GET /orders (token fingerprint tok_7877d17f631b). That points to an expired bearer token, not a scope, rate-limit or server-side problem. I did not check other deliveries to confirm the failures began over the weekend, or whether the token's lifetime or refresh flow changed on our side. If a fresh token still gets 401, look at token issuance and expiry settings.",
+       "missing_info": [
+        "Confirmation that failures began at the weekend (only one delivery checked)",
+        "Whether the customer's system refreshes tokens automatically"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 426
+     },
+     "cache_creation_input_tokens": 426,
+     "cache_read_input_tokens": 2564,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 595,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

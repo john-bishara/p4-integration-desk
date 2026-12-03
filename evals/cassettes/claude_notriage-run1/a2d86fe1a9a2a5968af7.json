@@ -1,0 +1,164 @@
+{
+ "key": "a2d86fe1a9a2a5968af73acfc431d4495fe3d4c861cd3f081fff8c501d6d987f",
+ "case": "{\"id\": \"v2-013\", \"incident\": {\"customer_message\": \"We pushed yesterday's stuck payment events back through our queue this morning and the last one got bounced.\", \"delivery\": \"target\"}, \"setup\": [{\"hea",
+ "calls": [
+  {
+   "ms": 2041.7,
+   "response": {
+    "id": "msg_011ChfQHJ9DenGzBfZxbvRkt",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01HDhLd3KT562gpfeZYNFwdb",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 10
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2566
+     },
+     "cache_creation_input_tokens": 2566,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2058.9,
+   "response": {
+    "id": "msg_011ChfQHST2LRdCjrxtp6WfS",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS5wYKEAgUGAI4AUIIdGhpbmtpbmcSDFtz7cL0BJCkMUDBChoMCJHnhb9d8NAQN3auIjChqVw/FtwLw9VboysDQqeUPiPrNt5NQCi9JAomj0KVbEogaFt/w2MmcZ7K8iHzEBIqhAZHYv7P4etjvodUYRf+PQV+792AzejvCMWU6xeHZB65ZgkOBWFajEDuddZlnWiAevXwL84qhfSQ8gXtgX38b61QXVZ7HJM29fhimnAWxAN+DwZufKd1Eq6nxusOdO2wTiSuLF+/L5dHxvj4zH6g1uMAhA3hlIgWF3QB0Hr1MyXKoqh45mj/aqJrtf+KaXpE3NYjv0S4nDJZVrmwKPuvkkRJ42I5gPl5pP7XxUZkcDt9sPUModBwpJczi+NewCLbopDMyzw2GhgkJHWRH5S6/x473JLWYlou93p2uegD2wibRcICLIWJEm8U8JQwOqy4Jz7i1iJ33LGyWByiiw4xRd8uUPNDYCfZlX6MqszyLjuQU22GmN9/hxVZtju/HJG36cVfywJJWorNriBeIOkX6H9MZFmyn36rGnYJ3IspnGWb9yy/WfbSjE443BgR0l0c1vhkyqMD2jYKW2kSmB2ZAAU9t+7eMB4GFwhhrh1JqzWwJcMcjkpL1/0GOnI8TvEHtSKaY7vIl5iWzesGyO8KSyJf4bMgfa7nukuLFNuHS4hH4bW9Oew+DQzxtA9aFWZObo7ZtBSeUp71Jw11F5/7BlgoQq83gbeBQqSncn9NGoHLsqbzHnni+X7Q4Qyu2CIE5D/QTaSeweuZvy+e8nR+IkAapVkLk5WvnudycMCqNqyCc11xsDFp410222abIouOD419g2/3yMPYa5ZVB03yXIc59770O+y/LFYZmCT+U5HWN995HmBpBEPpOQGuGNXtVet2BbMEP9s5lwD5E8Lps8b8YZo3aXZ+zhdlB6Etr/BWRPIcK0q8ydaIe4v+BBAmqvDm1RLu/byvwjqlndKAihEGvfVRJWHIQ+lRYFkIhFC5qZKSkCkf1cB1mGFvHYhAmMaw8QrJsLrUCwb++kokclKZ+Q22hZ0zBYD6NB47PmVn5HvultaLnchftVN+P9cDjZHxujoujtoTWgpmK7PkzVtUEwiu2GBYm4FXI6kwatq5FC4DIM9YCWlbUSsNEJmUppTQqkrwGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01AiwHbzqB9YeGhv9jZL5zcu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 10
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 623
+     },
+     "cache_creation_input_tokens": 623,
+     "cache_read_input_tokens": 2566,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 155,
+     "output_tokens_details": {
+      "thinking_tokens": 101
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5231.4,
+   "response": {
+    "id": "msg_011ChfQHbCdquCJ5zJRJNsjX",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XEnkHjAkcHjq9Ur1DyN2Jc",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 10 on /webhooks/stripe returned 400 signature_timestamp_too_old; signature_reason=timestamp_too_old, processing null."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature age at receipt was 600s, result timestamp_too_old; one v1 signature in header."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer re-pushed yesterday's stuck events through their queue this morning, so the original signed timestamp was stale."
+        }
+       ],
+       "customer_reply": "Your re-sent payment event was rejected because its signature timestamp was too old (about 10 minutes at the time we received it). Our security check only accepts events whose signature is recent. Please don't re-forward the old signed request. Either have Stripe resend the event from the Dashboard so it gets a fresh signature, or tell us and we can reprocess it on our side.",
+       "escalation_note": "Delivery 10 (evt_2f6c97034f4048, payment_intent.succeeded) rejected 400 with timestamp_too_old; signature age 600s. The signature itself was not shown to be wrong, only stale, consistent with the customer replaying stored requests from their queue. I did not replay it, because replay requires a valid original signature. Next: check which other events from the batch were rejected, and whether they need reprocessing through a trusted path. Note: the event's created timestamp is later than the signature timestamp, which is odd and may point to a clock issue in the customer's replay tooling.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 240
+     },
+     "cache_creation_input_tokens": 240,
+     "cache_read_input_tokens": 3189,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 661,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

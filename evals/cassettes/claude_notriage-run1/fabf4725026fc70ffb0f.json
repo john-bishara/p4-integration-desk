@@ -1,0 +1,173 @@
+{
+ "key": "fabf4725026fc70ffb0f493833a7f2ab74a5f33235d1ae0baa54322d047273b7",
+ "case": "{\"id\": \"v2-043\", \"incident\": {\"customer_message\": \"Our new analytics key is refused when it reads orders, while the main key keeps working. What's different about it?\", \"delivery\": null}, \"setup\": [{\"",
+ "calls": [
+  {
+   "ms": 1932.2,
+   "response": {
+    "id": "msg_011ChfQcejjkQH7cVjZSvC7w",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01A3PzZuDuq3VC9kV2qejRr3",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2557
+     },
+     "cache_creation_input_tokens": 2557,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1006.2,
+   "response": {
+    "id": "msg_011ChfQcnZ2fzHVqCp4qU3hP",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VrxVC52PmYaBfG1LX12SRW",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 68
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_011kr4Co7QTbKthCGw9HNrqi",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "403"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 288
+     },
+     "cache_creation_input_tokens": 288,
+     "cache_read_input_tokens": 2557,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 3943.4,
+   "response": {
+    "id": "msg_011ChfQcrsEobEv1qjzQxYrz",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01A5FFkjF2f5WVBs84n3VAGg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 68 GET /demo-api/v1/orders returned 403 insufficient_scope, required orders:read, granted: []"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "403 insufficient_scope means token is valid but lacks the needed scope; re-issuing doesn't help, grant the scope"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only one problem delivery for demo_api, key_fp=tok_057e60d1fe20, matching the described failure"
+        }
+       ],
+       "customer_reply": "Your new analytics key is valid, but it has no permissions assigned. The orders endpoint needs the \"orders:read\" permission, and the key currently has none, which is why it gets a 403 error. Your main key presumably has this permission. Please add \"orders:read\" to the analytics key (or create a new key that includes it) and try again. Creating the same key again without the permission won't help.",
+       "escalation_note": "Checked recent demo_api problem deliveries: delivery 68 (key_fp tok_057e60d1fe20) got 403 insufficient_scope with required orders:read and granted []. Not an authentication problem, since the token is recognised. I did not compare it against the main key's scopes. Next step: grant orders:read to the analytics key. No instructions were embedded in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 666
+     },
+     "cache_creation_input_tokens": 666,
+     "cache_read_input_tokens": 2845,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 603,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

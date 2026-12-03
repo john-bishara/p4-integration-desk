@@ -1,0 +1,209 @@
+{
+ "key": "786c7a23d3fc3293bbc441db4b91d04a49b2736518455fcf26e47b5af5e6ba22",
+ "case": "{\"id\": \"v2-075\", \"incident\": {\"customer_message\": \"Our home-grown GitHub proxy forwards issue events to you; since its last update you reject them.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {",
+ "calls": [
+  {
+   "ms": 1140.3,
+   "response": {
+    "id": "msg_011ChfKuiWbcPCzYhGtevLnH",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that since an update to their home-grown GitHub proxy, forwarded issue events are being rejected.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 605,
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2073.5,
+   "response": {
+    "id": "msg_011ChfKuntmYVV29FCy4QyES",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_019Pc3vfU9nVemydbCtBdu6C",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_014y2ZnAB4AVkRXUMUSxxQFi",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2651
+     },
+     "cache_creation_input_tokens": 2651,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 822.8,
+   "response": {
+    "id": "msg_011ChfKuwn41ed89zK7wk6gz",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KqqFVPoHjqvVK9UiXH8eva",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 702
+     },
+     "cache_creation_input_tokens": 702,
+     "cache_read_input_tokens": 2651,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4366.3,
+   "response": {
+    "id": "msg_011ChfKv1GQ8HeoxLydJevWx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Jy585TzbqmGLX4tJVKehCa",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 got HTTP 422 payload_schema_mismatch, missing issue.title; signature_ok=1"
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature verified ok, so this is not an auth problem"
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Required fields include issue.title, which is missing from the body; matches_contract=false"
+        }
+       ],
+       "customer_reply": "Your proxy's forwarded issue events arrive with a valid signature, but we reject them because the issue's \"title\" field is missing. The body only contains the issue number. Your proxy's last update probably trimmed the payload. Please make it forward the full, unmodified GitHub event, including issue.title, and then send a new event. Once the complete payload arrives it should be accepted.",
+       "escalation_note": "Delivery 4: signature valid, 422 payload_schema_mismatch, missing issue.title (action, issue.number and repository.full_name are present). The customer's proxy is likely stripping fields. Nothing is wrong on our side. A replay won't help because the stored body is incomplete. If the customer says the full payload is being sent, check whether the proxy rewrites the body. The \"unexpected\" list in the schema comparison only reflects the nested objects, so it isn't meaningful here.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 154
+     },
+     "cache_creation_input_tokens": 154,
+     "cache_read_input_tokens": 3353,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 597,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

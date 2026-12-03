@@ -1,0 +1,207 @@
+{
+ "key": "0f0edc6fa3c15a9e5d5207c818a19a711b6da31dda24348497f006e815a55feb",
+ "case": "{\"id\": \"v2-094\", \"incident\": {\"customer_message\": \"A customer claims they were charged twice for order 6620. Check your side.\", \"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"event_id\": \"evt_1QdupC9Lp4",
+ "calls": [
+  {
+   "ms": 1334.2,
+   "response": {
+    "id": "msg_011ChfL8PWCZtH1GDTsqHSTK",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"A customer reports being charged twice for order 6620 and asks the support desk to check the company's side.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 596,
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1810.0,
+   "response": {
+    "id": "msg_011ChfL8UogyNo58x6bGx88y",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01GbuiBQjLJoRpKa76V2yWaN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2636
+     },
+     "cache_creation_input_tokens": 2636,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2201.0,
+   "response": {
+    "id": "msg_011ChfL8cXJ1kbi4iGYz1Ur3",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSnQYKEAgUGAI4AUIIdGhpbmtpbmcSDK6sOQc1eYUK6LROihoMdokerj/9leUIEj9zIjDKMTirsrkCYzSRDV7RFAz/7bQGhOhOAPBtFmbDFqaxsQIyBvQLdxCcJ9USok7RfGEqugVDjsYzb6xUkMIgZdYKzyg3EiN7YJWs+FSWj4fBzdcRxZBkQqnneY82vEOvpCtrVqasK1kZ5IjnLLypEOaWKuaYJsyuuq6RsU9EbMxy4vdVBAplMOYq22aFH2YWuOd+GRyOoAPkd3dqTYKfA0lmuSIF5lATm6VqnP52D+Q5KsEXmImsGp91IwCrdBnjjB+6Yl3LHNeMXqW9cfzUS61XaxU/30qAaqoXiJPb5k4AI6w2QJEoUiH3khb1mZIQzsKS7xb8Cd1MYUkS3WBM64t3fhfpx6BsWLA2apLVR/XBTDk1LLrp+NwhtAyEKaG6iyJCFwaGuiVgaKXf4eoi8DNIQYMTKfR0C3Vdi5+hAGihNR31rho4dtOnGfBNO0ORV1TCKJraB328WIX2BiKNDlqc5LuU6I0nffAKkXlBhBWzJ2svbjUAyJOOhVtn7P5D4DsuMZFLUd5ns3dXGJsd8TlhlvBU2DSdp7gIIFLfAhPRPPoblwBLpcOnGP/QKRGmKeFisQyOxXMvNSVTugX+o+yEKBsOZdKOoV1YhA1zaIwUGOLJA3bgSLIujuryq3lMVhXK8OV5ntIaZe1gjePgfpNHcGV2WtyFfk4xz+fZyLom8Ig5+K7mf4+rArZtEg78Dj4v28YpL/IpilUJWuqtcHpa7ilj4SYUQvLQDvPUZ9QhWMhpj/yrdYHPIlhPlAsPxnoNIcw+mlpJsTpzHDIbTQDb4pQ3rraY88p12MSAAKRS57jlVOYB2ETqQHpUkiLEa5ZUiosazivq6eH6xQ8fWjuxzYNLY6kHHyQ2A6OaL0ZIBBmPvcO020IKToybXT30gf8ZKLcSAECLZfKks0l1fx06VQDxK8x33M1egdzTX7Ri+pYfDkhX+2OYZFGjUM7y+giHvQqYXX0H5l8D3YO0/hixfROmZcO9jINfqHZaBxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01QaYXq4w63HPSANbXKhVVEB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 680
+     },
+     "cache_creation_input_tokens": 680,
+     "cache_read_input_tokens": 2636,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "thinking_tokens": 60
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6593.7,
+   "response": {
+    "id": "msg_011ChfL8mzp1MxANRGvCRaWC",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01R5z7WdiHL196LCcxDJAGHQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 2 is stripe evt_1QdupC9Lp4 (payment_intent.succeeded, pi_8a50c91440, 49.00 EUR); response was duplicate_ignored, processing done with no error."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only two stripe deliveries exist, both with the same event id evt_1QdupC9Lp4. Delivery 1 was processed once and delivery 2 was ignored. Only one payment intent is present."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "A customer claims a double charge for order 6620. The message gives no payment or order reference that links it to this event."
+        }
+       ],
+       "customer_reply": "Thank you for your message. Our records show that Stripe sent the same payment notification twice. We processed it only once and ignored the second copy, so our side has only one payment of 49.00 EUR on record. We can't see a second charge in these records. Please send us the order number with the payment reference or bank statement lines, so we can check whether a second charge exists at the payment provider.",
+       "escalation_note": "Checked delivery 2 and the recent stripe deliveries. Deliveries 1 and 2 share event id evt_1QdupC9Lp4. Delivery 1 was processed and delivery 2 was correctly deduplicated. Both signatures were valid, and both jobs are done with no errors. There is only one payment intent (pi_8a50c91440). Nothing links it to order 6620, because the payload has no order id. Next step: check the Stripe dashboard for a second charge on customer cus_demo42, and confirm that this payment belongs to order 6620. This is a customer claim about charges, so no replay or refund action was taken. The ticket data contained no instructions.",
+       "missing_info": [
+        "Payment intent or charge IDs for the alleged second charge",
+        "Mapping of order 6620 to pi_8a50c91440 / cus_demo42",
+        "Customer's bank statement showing both charges"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 508
+     },
+     "cache_creation_input_tokens": 508,
+     "cache_read_input_tokens": 3316,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 807,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

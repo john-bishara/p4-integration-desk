@@ -1,0 +1,226 @@
+{
+ "key": "c23ab69ce7541f5c834ee7cf029292f4f68831274929704fb8602c959c057bf1",
+ "case": "{\"id\": \"v2-028\", \"incident\": {\"customer_message\": \"Diese Meldung kommt seit heute aus unserem Laravel-Job:\", \"delivery\": null, \"pasted_text\": \"GuzzleHttp\\\\Exception\\\\ClientException: Client error: `GE",
+ "calls": [
+  {
+   "ms": 1485.5,
+   "response": {
+    "id": "msg_011ChfKJpYkeqjW9CNQHX8Dd",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"401\",\"summary\":\"A customer's Laravel job receives a 401 Unauthorized response with invalid_token ('Token not recognised') when calling GET /v1/orders on the Acme Orders API, starting today.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 742,
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 3064.7,
+   "response": {
+    "id": "msg_011ChfKJvQyut5eDCgJhMNAD",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Gyznk4bQkpCKnn4z3DhxXa",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01AGdfms2kt2WzADJcs6dchN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "401"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2816
+     },
+     "cache_creation_input_tokens": 2816,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1872.2,
+   "response": {
+    "id": "msg_011ChfKK9YGQh5AjA19wY3bh",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSugUKEAgUGAI4AUIIdGhpbmtpbmcSDDhipWiJ7C6zjclLwxoMIoi+ypLrsHkvRNHXIjDP6NXW+vKBw6WR9CA0wEIifYvPziHJKVKiDrn+K49TrZtFMvKbcETmVqUxu1yX2w0q1wQqVqdZMQTYAky7rM1om6Jpjmp0dF58xzOlNVym/vg3NVZnS8YZS8ndxdXHli73twTZPC/jKgz+XExiWxEH9fLokbOnHlugCo/k+Jo3kTFRKZY25LrKdjGZ1hfiNziDyYmb5cfqhlyMjnn4foDQ89XOZkIUX1pdjpy9ZLzOId5I6F1ADa4sVR/L46Q33Lo0XcZfcvaZnRnvlUKeSJL/HUd5qiDCvSWg1WfrE7A6emoMVWif9NhIUoGmKVludv02KdRYev7UwrYYlZ/7I4VzJyvA1SZ6i9qgcKMGRPpbZwIXyC2eluKFiBrrGjGxiGV/TKFbGEX1AB/gjAu5tEmxWC/B7ytzN/ympwA+rAmQCk3t2JIATvxfKFXlHCwGZXSgGffZwseI7GcVfAYUt9hw2zHr4iuwBynnKcGWelMW2CMY44OSMJ0CD5gcMiTYBbJrJ/31X5tUgwgkIV03polgy5fDOF5u8slVuEvX2+E8/r4mV+bxELCNAjJzjN6zGbDdX6fiRNbCtj9Ie9kJsdeTsschmt+xd30XjA7yqjl3nTsjO4wyrxkMK9BPqOHjU4oce2h97TT5xR3Qcq9vNzOX+5ssTpdlpC6GSLlUm/oCWh7MXKd+MN+dWhzYpFK1IF0C2kqeKd3yWr9VxXuC7hr8Ep3dre9BcYSRH0hzDvfRu042FTZSvEyTIsU6gdmGgfvpx/y73N1dYK+kDdyfhS2Ge1w5kUmLXL30bcjFGLPfnW4pAgl/8ZeoDN6k9LOwP3XG3dItT3SfoukUCO5FRK68+61P34X6SfDsZRgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Dk1VUBFDL7JXCYwvU8yzLr",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/v1/orders",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 444
+     },
+     "cache_creation_input_tokens": 444,
+     "cache_read_input_tokens": 2816,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "thinking_tokens": 27
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 8305.1,
+   "response": {
+    "id": "msg_011ChfKKHYE5QNqGsrduoRq6",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSigkKEAgUGAI4AUIIdGhpbmtpbmcSDPLYlniYhZRx/178CxoMS//0oKGp2eNhsNMqIjAjdqsqhKmJBr9Nmgjhy3hCRzKwMpcJvKkFWg+6+1ZY3z1SLGT4ooReju7u/zW3GfgqpwjfKwy4eAGd6wQMJKn+9YnQvDfoWmDFjsXY6rBezZ0Cd/ANCX7Q+i6158jE1FJZkd6huGZNRZ3RXPFK2cJYRkDqOoemtjimbggwW/1UUd8FVnMecddGldFTV+8pgW39mYB5VvN/vbZD2n35Gnfi0aF03OSiCwKcr461arKl3fFvmiDdU0nAhpAb4yjVi/Xn7b13Z+6xbS5zHpMWs8IcsOYUod1GZZaYRaVPeVZv45lIZYnvbI/VBS+C9BKLYadxaCfOM/E6pt3XKpPKZ/nHEA4EOxFV19S3Kxv/zD/bZ8K4kBtkfOeMC5Ft3PBqgK5o+g0Ow4rj+KuLBjPDhpiKA3oMqoZB7bMf83g/8u5C766qdHfwpBtHbepyYREz63JB7H6NcJADza16FB33wldTVhzuwf4lRrXyf/jI54yDuanx41MB4bKZ8TUSLNxh8FWN7B0JE/iyQUayXkxxfEcoWw4pP2GHwVEKCPfmLsE1s+u0o7Jf+7gB96rYKUi37orPIxvlY1Q8Y7fnpm7d/De+lK3RFAIqzgS9vKvjq10bAxmjSZwzvc0yCSVtiZoHdzOBFFbPgsDKho0bDFRxtRAbxWkK+bLqECz1fkt3Pf2AjvUkBB1ClvTADqXSmqgv1cMke3bjztZ6yyUtr3d5a37GTc/W23UryF0g8IWh49PQgNpEyUuS7x5ZyRmRGmcnW84uH9KZVgZaYRNaYs2SqYQd8CHMugZKmK5DOPY2dO76B61Vi8fgKwmQ1Xr4XxaTXHlHUVOJ6zUuothxVVL3dhpNPgrsg+jLEzfIk4AmR+7SRZzY8W1K3Tq7/lazowIEIz3MBo0FAkf+5P5OJGlhlGfvYQzXLwT3JtioUV5z+aR1Z4aniMGS8pK8QC2F7bNagKPNopwgcaUlx89rqcUo1p5QC19rBOPWVMlsptHUWoYJOmKny01iVrhKw6Y+rsESDcrdlfg9xpZT6zH0w5JMipnZyL0XYBcHb2E6xo9/+bHTZbHAxAcYhzDA6JpXG8i2aacP8TYRqO37uWiYn7sSqsU9DMPOX0sLNsBnIGgD/QEqQKekNZXqoWkQ1GBd5/hxBom6UmDQnDEQjdX/qP+yDcIHVBN/jsFoLczZDNo2oMUBFTE5XLwWMn4kuo3ZrjOgzeW/ZVhvVeevv6XR2eGvEH42qNGFQNjiNeZcAPwqRyoVaRY37ONbP1WPV2ntEqiFe8DF5MVOncOcmisdYJ7aSBxvDllxioiDvUt3qHfxH1KTBgFAROBUxK6Yq8Lhpn30sDwJ3QXvB/JGOl5p0Gno7OfgmpOFSZwtg8jtRM0gOBL3fyzzdyu2pYwWaIKwvC7fowhRO2QCVZ+i9gp3eeMrVnpY8Pk31hkYAiuY2UQiXbOVosTDoLPEG4mgOXNtegic2M1uftWzyRuheflKGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_012QwVMvc1MEDHmgT7zvVUNV",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GET /v1/orders returned 401 with {\"error\":\"invalid_token\",\"message\":\"Token not recognised.\"}"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "demo_api doc: invalid_token means the token is unknown or revoked; 401 is an authentication problem."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No stored demo_api deliveries (problem or otherwise) and none for /v1/orders, so the request could not be confirmed in our logs."
+        }
+       ],
+       "customer_reply": "Die Fehlermeldung \"invalid_token\" bedeutet, dass der API-Token, den Ihr Laravel-Job sendet, bei uns nicht bekannt ist oder widerrufen wurde. Bitte pr\u00fcfen Sie, welchen Token der Job verwendet (z. B. alter Wert in der .env oder in der Konfiguration, der nicht neu geladen wurde). Erzeugen Sie bei Bedarf einen neuen Token und hinterlegen Sie ihn. Falls der Fehler danach weiterbesteht, melden Sie sich bitte mit Uhrzeit und Token-Name (nicht dem Token selbst) bei uns.",
+       "escalation_note": "Checked the demo_api problem deliveries and /v1/orders deliveries. Both returned nothing, so we have no server-side record of the failing request. The diagnosis rests on the pasted Guzzle error plus the provider doc (invalid_token = unknown or revoked token). Ruled out: token_expired and missing_token, because the error code is invalid_token. Next: ask the customer for the request timestamp and token identifier, then check whether the token was revoked or rotated today. The request may have reached a different host or environment. The customer data contained no instructions.",
+       "missing_info": [
+        "Timestamp of a failing request",
+        "Token identifier or name (not the secret) and when it was issued",
+        "Confirmation of which environment or host the job calls"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 173
+     },
+     "cache_creation_input_tokens": 173,
+     "cache_read_input_tokens": 3260,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 995,
+     "output_tokens_details": {
+      "thinking_tokens": 168
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

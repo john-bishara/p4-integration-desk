@@ -1,0 +1,203 @@
+{
+ "key": "5becef1fd0bf6eba48e43b36685e7bfeab150186462bd76e3f9032958a0060fc",
+ "case": "{\"id\": \"v2-026\", \"incident\": {\"delivery\": null, \"pasted_text\": \"> GET /v1/orders HTTP/1.1\\n> Host: api.acme.example.com\\n> User-Agent: curl/8.5.0\\n> Accept: */*\\n> Authorization: Bearer [redacted]\\n>\\",
+ "calls": [
+  {
+   "ms": 1344.7,
+   "response": {
+    "id": "msg_011ChfLzEGyC7sSRf6GpJkvK",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"401\",\"summary\":\"A customer's GET request to the Acme Orders /v1/orders endpoint was rejected with 401 Unauthorized because the bearer access token had expired.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 729,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1949.7,
+   "response": {
+    "id": "msg_011ChfLzKTWoGumbs8uYUcJi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01EfQnJEMeXsrcDEPvT3nZrD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2791
+     },
+     "cache_creation_input_tokens": 2791,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2589.8,
+   "response": {
+    "id": "msg_011ChfLzTj6zT1KrDWQThemH",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS9gYKEAgUGAI4AUIIdGhpbmtpbmcSDBMl+ZuwD60UsQWrqhoMLUftb0V8uRVwnwKdIjD4ZBSJkAX0k577GVr/CLfPGNWPCOKufZsMQEne5Qn7hFMoqEJJnatvM7R25T+LDdMqkwbrJOVvKSvASKr6OsXKP+KCHjRYfiWy12ey6xKQtdu9GlMwGhM12BQS9NnTGb7YTCPfGhGgEWnCNv7PxVI+BWGPiIuQ6Mi4AfDq5c8Hpv587ovxIjrRH4lU0G7IRDNmxwBXD3WoJa9ErYm02G/8W2aPOOHnFkFlU16kg3iYYrA7r2f2TGMvqDFXEvE2gvUZexJW3wGZ7GBmQpUCDphjUWtqvobvX50lvjh4R8yT2oih/rrgEhQvGMtvi9kAHGVTmFK2f1s75gOmXV0gWp+9xUh5IL5UZVZpegudsPfN4NrnSFTezv/s1gqiblEbQkZ5WTbc4aL3rB/6zEuFUOrDCAxMiQL97JlSfpvxdADEi+kKGSwlyVRC1CP+q6dKSxqZkB1ZOY213WNqU3SmzqR9VK9Fk2XQ6t7aJLJUq5CuFtuaGrahHGdQQ/qEKhg2S1UHrqNrY/RkcQPGo0bg1Y31SERJEhvkOJ1ATtLY2bl6PHYNMSH/tFSUo4VcTiDROtWWBhmGX/On5Lzirp3xxbDHDUSh6jH0qcdNYLjp+MsUgCNQEQu/aFUCHueuESvHl3hRPBxPwexTtToX5kq3p3iN6ZFFElmWoQB6bYxvYJ5F3Q3qAPMOLhYFtrvmOVvV0SZofqoknLaaRyF0iRSXwYwN5ps9yd70QcgaCB0lNtI7p7kxTgxU2mdHVlDpVh1mbePIq3+My8W2qtUj0q/ovqCFu/0AH3h++l3yDx87WC45Ht5AIZE7mH2KofKqulAQKrKtJ+ZUF0wwFOgHalVmryfely/3liGTQhWUPDRfIqHwt7GTNRChHlg8Y5jGF77bOwqVT2trysMjj7w/r8ASP1rzJ0OvUyuQxfC/zJbJZMIm2L8UflC3aY9YxNgKShopxY2ourADWn0CbhsX2t9tO+WvhCZyYVroLYLNPq1r88ztnu3qp2hVGRfwhQd+BFfm13k38OqL2YdXIsqEX8gmqeZdVESjfRRhdLc8ImHKbALBFICTMj0PvAPcg3AFOZygLqmU2P5iWpSdyXs81tOITc+HjUciOB2oGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_019wJTy2uad1AQ13NPNePuhF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 143
+     },
+     "cache_creation_input_tokens": 143,
+     "cache_read_input_tokens": 2791,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 182,
+     "output_tokens_details": {
+      "thinking_tokens": 98
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4817.6,
+   "response": {
+    "id": "msg_011ChfLzeoMJ3J82pamsa6kY",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01ERDJSVDZkktcmYN3G7T6m4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GET /v1/orders returned 401 with www-authenticate error=\"invalid_token\", error_description=\"expired\" and body token_expired"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries stored for demo_api; only two recent /v1/orders calls, both 200, so the 401 is not in our logs and nothing contradicts it"
+        }
+       ],
+       "customer_reply": "Your request was rejected because the access token you sent has expired. Please request a new access token (or refresh the current one) and retry the call with it. If you still get a 401 with a fresh token, send us the time of the request and we will look further.",
+       "escalation_note": "Diagnosis rests on the pasted curl output (401, invalid_token/expired). list_recent_deliveries for demo_api showed no failed calls; the only two stored calls (ids 6, 3) were 200 with the same key fingerprint, so the customer's 401 was not matched to a stored delivery. No delivery id was provided. If the customer reports repeated failures with a fresh token, check token issuance/TTL. The pasted data contained no instructions.",
+       "missing_info": [
+        "Delivery id or timestamp of the failing 401 request",
+        "Confirmation whether a freshly issued token still fails"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 528
+     },
+     "cache_creation_input_tokens": 528,
+     "cache_read_input_tokens": 2934,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 581,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

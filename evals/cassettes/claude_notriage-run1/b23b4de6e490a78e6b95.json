@@ -1,0 +1,164 @@
+{
+ "key": "b23b4de6e490a78e6b955f21baefc83470dafd7ecf514f89b7251fe184b2e606",
+ "case": "{\"id\": \"v2-068\", \"incident\": {\"customer_message\": \"Ihr Server ist einfach zu langsam, Stripe bricht die Verbindung ab.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 28}, {\"api\": {\"token\": \"unknown\"}}",
+ "calls": [
+  {
+   "ms": 1917.2,
+   "response": {
+    "id": "msg_011ChfQu6LJqqCVMm3SBUP8E",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012ZC4WYEMbrwXm66fYPBt45",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 86
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2567
+     },
+     "cache_creation_input_tokens": 2567,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2171.6,
+   "response": {
+    "id": "msg_011ChfQuE2vGC291QTSjgJEK",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Latency is tiny and the failure is a schema mismatch. I'll confirm with the schema comparison.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01HKGZeBH7t1QFSydoJUCmW7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 86
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 658
+     },
+     "cache_creation_input_tokens": 658,
+     "cache_read_input_tokens": 2567,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5664.1,
+   "response": {
+    "id": "msg_011ChfQuPQyN94KduXEQYHo6",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SakTT1h2xEczRWBu622dP6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Status 422 payload_schema_mismatch, missing data.object.amount; latency 0.4 ms; signature_ok=1"
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Required data.object.amount missing; unexpected amount_cents present instead"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims server too slow / Stripe timeout, which the 0.4 ms latency contradicts"
+        }
+       ],
+       "customer_reply": "Es handelt sich nicht um einen Timeout: Unser Server hat die Anfrage von Stripe in unter einer Millisekunde beantwortet. Die Signatur war g\u00fcltig, aber wir haben die Nachricht abgelehnt, weil im Payload das Feld \"data.object.amount\" fehlt. Stattdessen wird \"amount_cents\" gesendet. Bitte pr\u00fcfen Sie, wie das Ereignis erzeugt wird, und senden Sie den Betrag im Feld \"amount\". Danach kann die Zustellung erneut versucht werden.",
+       "escalation_note": "Delivery 86 (stripe payment_intent.succeeded): signature valid, 422 returned in 0.4 ms, so not a timeout. The body has amount_cents where the handler requires data.object.amount. The payload also has the extra fields customer, object and receipt_email. Next: find out whether the sender or a proxy rewrites the payload, or whether the contract should accept amount_cents. No replay was done, since the payload would still fail validation. The customer's \"slow server\" claim is not supported by the records.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 225
+     },
+     "cache_creation_input_tokens": 225,
+     "cache_read_input_tokens": 3225,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 693,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

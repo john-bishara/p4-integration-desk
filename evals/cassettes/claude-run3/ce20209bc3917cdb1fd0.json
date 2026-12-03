@@ -1,0 +1,164 @@
+{
+ "key": "ce20209bc3917cdb1fd01b64d542b2e3b3daa27cff91f87bdcf4150e9007dd55",
+ "case": "{\"id\": \"v2-057\", \"incident\": {\"customer_message\": \"Ihre Signaturpr\\u00fcfung lehnt unsere Events ab, bitte kontrollieren Sie den Schl\\u00fcssel.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 22}, {\"a",
+ "calls": [
+  {
+   "ms": 1114.7,
+   "response": {
+    "id": "msg_011ChfP89MkUPTRhLA4mQaAm",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer reports that the signature verification rejects their events and asks the support team to check the key.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 618,
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2016.5,
+   "response": {
+    "id": "msg_011ChfP8DkB2xyCHMokrULQU",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KC3q6FoAvQck7R9gdi3341",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 68
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_013ZCMeaGSBVJiMagi6rvsaE",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 68
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2655
+     },
+     "cache_creation_input_tokens": 2655,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5008.2,
+   "response": {
+    "id": "msg_011ChfP8NyZPTJCzrf8Nh4zy",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01HEBZQYnF8kWPqDyz3ALgfu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_timeout",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 68 (stripe, /webhooks/stripe) got status 200 and signature_ok=1, but processing state is failed with last_error 'TimeoutError: the handler gave no result within 0.3 s'."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature re-check result is ok, signature age 0 s, so the key/signature is not the problem."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims the signature check rejects their events; the records contradict this."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Meldung. Wir haben die Signatur des Events gepr\u00fcft: Sie ist g\u00fcltig, und der Schl\u00fcssel ist nicht die Ursache. Das Event wurde angenommen, aber die anschlie\u00dfende Verarbeitung ist bei uns in einen Timeout gelaufen. Das Problem liegt also auf unserer Seite, und wir lassen es technisch pr\u00fcfen. Sie m\u00fcssen an Ihrem Schl\u00fcssel nichts \u00e4ndern.",
+       "escalation_note": "Delivery 68 (Stripe payment_intent.succeeded, evt_726a9b6dec5448): signature valid (verify_signature ok, age 0 s), HTTP 200 queued. The worker job failed after 1 attempt with a TimeoutError (handler gave no result within 0.3 s). The customer's claim of signature rejection is not supported. I did not check other deliveries for 401/400 signature failures; check whether there are any. Next: look at why the handler is slow, and whether the 0.3 s timeout is too tight. A replay may be appropriate once that is fixed. The customer text contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 882
+     },
+     "cache_creation_input_tokens": 882,
+     "cache_read_input_tokens": 2655,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 724,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

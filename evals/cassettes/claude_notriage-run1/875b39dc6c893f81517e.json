@@ -1,0 +1,178 @@
+{
+ "key": "875b39dc6c893f81517e6a9cd76bc47648a40e8eac6bfc487ebd837bb5735384",
+ "case": "{\"id\": \"v2-077\", \"incident\": {\"customer_message\": \"Der Ping von GitHub schl\\u00e4gt fehl, weil Ihre Signaturpr\\u00fcfung falsch eingestellt ist.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {\"gi",
+ "calls": [
+  {
+   "ms": 1656.8,
+   "response": {
+    "id": "msg_011ChfQzz5h2A5ySBBw3yXY5",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01GWBHD1dcD6diJA42HjMuHT",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01DwQsQcL2LB1KNUUVQaKCAV",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2577
+     },
+     "cache_creation_input_tokens": 2577,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1674.9,
+   "response": {
+    "id": "msg_011ChfR16mGxREThxK7TJPrb",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Signature is fine; the 422 is a schema mismatch (missing hook_id). One more check.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_014mngxCrGNUTXLmZHa4zz9X",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 659
+     },
+     "cache_creation_input_tokens": 659,
+     "cache_read_input_tokens": 2577,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6156.2,
+   "response": {
+    "id": "msg_011ChfR1DrR57XJ4wFbbUHui",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01J9QqBNqWQSFtDx5kokfhB7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 had signature_ok=1 (reason ok); we answered 422 payload_schema_mismatch, missing hook_id"
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature re-check result is ok, header present"
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Ping handler requires zen and hook_id; body only has zen, so hook_id is missing"
+        }
+       ],
+       "customer_reply": "Die Signaturpr\u00fcfung ist nicht das Problem: Die Signatur Ihres GitHub-Pings wurde als g\u00fcltig erkannt. Der Ping wurde abgelehnt, weil im Inhalt das Feld \"hook_id\" fehlt, das unsere Verarbeitung f\u00fcr ping-Ereignisse verlangt. Bitte pr\u00fcfen Sie, ob der Ping wirklich von der GitHub-Webhook-Einstellung stammt (ein echter GitHub-Ping enth\u00e4lt hook_id) oder manuell bzw. verk\u00fcrzt gesendet wurde. Wir pr\u00fcfen zus\u00e4tzlich auf unserer Seite, ob die Anforderung f\u00fcr ping zu streng ist.",
+       "escalation_note": "Customer claims signature config is wrong; ruled out: signature_ok=1 and verify_signature ok. Delivery 4 returned 422 because the ping body {\"zen\": ...} lacks hook_id, which our handler requires. Real GitHub pings include hook_id, so the body may be synthetic/truncated, or our contract is too strict. Check the sender and consider relaxing the ping schema. No replay done, since the payload would fail again. No injected instructions seen in the data.",
+       "missing_info": [
+        "Whether the ping was sent by GitHub itself or manually/by a test tool"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 165
+     },
+     "cache_creation_input_tokens": 165,
+     "cache_read_input_tokens": 3236,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 747,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

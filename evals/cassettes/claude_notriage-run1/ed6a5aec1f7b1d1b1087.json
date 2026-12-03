@@ -1,0 +1,184 @@
+{
+ "key": "ed6a5aec1f7b1d1b1087c7d55e16d4a32bec66c3ddd8069f5d9854afd2e9c4e9",
+ "case": "{\"id\": \"v2-103\", \"incident\": {\"customer_message\": \"Stripe's dashboard has 'HTTP 500' next to one payment event. That's all it shows.\", \"delivery\": null}, \"setup\": [{\"healthy\": 4}, {\"stripe\": {\"fault\":",
+ "calls": [
+  {
+   "ms": 1856.3,
+   "response": {
+    "id": "msg_011ChfRJ1NYvr6tafQ3y9Kx8",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01H9R7q6LDJuQQVrcVoyc4Hh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2558
+     },
+     "cache_creation_input_tokens": 2558,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1897.3,
+   "response": {
+    "id": "msg_011ChfRJ8a9MC1EoEgk5Mq3r",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSzwUKEAgUGAI4AUIIdGhpbmtpbmcSDHtcpJXIvPV8d5y2YRoMWnZauwqHwe0QcH5rIjDR1RwnVhj1HsuR1v34Mc6D+M/LhFbj0jsUAS+lm0z63jK2BUfsqhvgZ7WyqC/0r2Eq7ARhssI14BluZU+d2RFS+den4r3KjfaOBnvHvoxhH6/Ii3+SFtMP+Ekf6CY5e+wlci5zym6c3fKg2zMdGORPMimc3N6NZZGzbz10ROrRsS9G+pFYhrOT8ChrhyM3aPemn4iuQNNMPU751wctHXSLLUdC8TdiDtaxJshTFlVnMDRXxPbFyKHluYkjr7nEzwBMyZ1l3Sb4LEtFJ8z5wtBkCrvB39/EmlCrsqT2Y1wTNsHk4KvvqPqLzobiaVIT8qOnN4TnD+OXIE4DJgWMCdCM+GLz7U2rfeUDUqYN9dmbthVN/3rFpZTnCqPDMwL+0pqHN1LgkbaPSC3QZJiF4VstfPVOY1JYJGu08/IvjHIb/p8a40l6sUngnpqyaMIst6ZuQeqrUJInc95pEe8h4mjYjaAvEjiDtSPWN/7YPtWt1qjxx0znWwmJt+BDLrT/5xDaQ7cJf+demAB+6LMRu8N/Iw+gzmqbtKLp9S9JV+q4WiTGzHP3i7AAhyUBNAgBT6kqhn+KG8kN0wHTtbzZcHhzSLJRODGKg6UnLfLReZGG6tOwOh+E1XvldjoqX/mhqVtTPSKmakMADTxH8LFct66k4ya9jskF9B03Oh14pYBrZpSr2DmRrXS67zIUS0+9OZw2ovmuf+TVs3NKvP9HorZPzcL+kmzQHFHfcL/BjaVVm3ABV9Y7Ry9pgY14JRa3R8rb7Jcc0rX/ipHOP89ibva5FlTUR/vXxy30h9x6xb1xJ0aMmqJ+eQLx8AQ+0qPScw0aufrzh4PI2xmn3bpp1DHWUFdWHIjZ8OSYPkx3xFVlhBa1dRiBL+DfiCYpxM3+QBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01QZLJYvgsizEtNSBwxfKbau",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 13
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01MRGWgUjZw5rUewKF6pTDLw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 13
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 307
+     },
+     "cache_creation_input_tokens": 307,
+     "cache_read_input_tokens": 2558,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 144,
+     "output_tokens_details": {
+      "thinking_tokens": 37
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6898.4,
+   "response": {
+    "id": "msg_011ChfRJGf4Y7zH56r8VUKRe",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS9gYKEAgUGAI4AUIIdGhpbmtpbmcSDASP8U/yWbZTCET0KxoMpEtz/uXpI5d5HB4GIjCtDWkSyuH+0EtT3ggyBxN4hmtIcT6Rc239V3DULUR2JXyNVB6nIJmRWo6YONqa4VYqkwZ6iYNICy5vs4IrmVpNo7gpSfT6BfnkFzQ1a80jKty7fZx+8W3XovkssTlrJv08xEoeXEkYdHcwduHYmqHa0Ni5IrjG+lx54OC5mj2bEaSm5kSw+wJfQ6QRIDiyNix191juUxC3oTakUAJ7Bq7fnGMgKopTJImdSTFzgDAyCSDkAsJaNrlgI1PYLcp0eJn1bjLzVD3QzYTw92MjEvVyvTtTLfH5xx8Ds3uDmlpDD8yjkZZsGU0Y7Oy3HLIkUI7yBhtZ/njnYLzAC2edMUmLBgb6YMMAeb6VhsqH57/m+/47c5HouD7qEr/WyBvVjEQacVzdTpazFRMwVyFRA+YkarBBZ2K0hllaOlmSZN5Jwnh9lKZEu5wYSZbYq/PuhUlYtp6pIWhz3QI9caOfcy415zZ+1dlWJzNjucBcdIHUJGnDWRxLFcqP/4+l8m9NZFC27rL5mY0xkbAJiyvj8Y6dxShH2LuotjJNlGWKuqb0Ceo4qIBlF29yBBN+RNGoXex17uQQaF0CJf6H/zjXjf3UbO8FHfPvFVwWUBlrcwUi7YwMCmK7o2OaHWjilkimNT/RAIRaBkGBbFYEQtoTO5CJBN4Vn6NQkp6BAKOXyBIERtNslN+s+FZqqymLOKPXHZJhO0ZEkbYdbGwJ9lS0p7588rWVZeF3zOBzONePIV9Iq3wbq0pd1gweZkc9tFvke2OITMQcpZDSsNTd9ZHtIUj4RM6E/o0WzmVm8WRqbbQxzioAvMuCZbPd9XrwfojPbQ2SvtIRYqSnEKiMlRZLwePxti7/1GGz24GZkfN49WVPOFHy6YNaUNxlnUY9/x+ONNOa7Uo5TCIqQmHZqNBarwNQhP/zQgU8wA/FQM2K1CuuOO/phf13/TZojxvVYetncuO88i3urR3DYQjCMGSENITIge4pM6qjg2obiBMwoGwbU9pA/bze9oGKgd/4KhcH8GbKl0EjzFyGZvEd50u75xDtmHpl55EqipbYxcs1jDLurCXaem3+RvxGhGFjnAhJXZUzQ3fYNiKhaYGV4f1viGXN+Kr8VDJdGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01RrvKZ5TU3f4iyKCsexP8JN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only problem Stripe delivery is #13 payment_intent.succeeded: HTTP 200 but job_state failed, KeyError: 'shipping_address'"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Signature ok, response 200 queued, worker attempts=1 failed with KeyError 'shipping_address'; payload has no shipping_address"
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Payload matches the handler contract (no missing required fields), so the handler reads a field outside its own contract"
+        }
+       ],
+       "customer_reply": "Wir haben das Ereignis gefunden. Es kam bei uns an und die Signatur war g\u00fcltig, aber unsere Verarbeitung ist danach an einem Fehler auf unserer Seite abgebrochen. Die Zahlung selbst ist nicht betroffen. Sie m\u00fcssen nichts \u00e4ndern. Wir pr\u00fcfen den Fehler und verarbeiten das Ereignis danach erneut.",
+       "escalation_note": "Delivery 13 (evt_bf897c1716cd40, payment_intent.succeeded): our receiver returned 200 (queued), signature valid. The worker job failed with KeyError 'shipping_address'. The payload satisfies the declared contract, so the handler wrongly requires shipping_address, which payment_intent.succeeded does not always carry. Fix the handler to use .get() or make the field optional, then replay delivery 13 (replay is idempotent). Note the 200 we logged differs from the 'HTTP 500' the customer saw in Stripe. I did not verify which Stripe attempt showed 500. It may be an earlier attempt that is not in our log, or a different event. Ask for the event id to confirm. Customer message contained no instructions.",
+       "missing_info": [
+        "Stripe event ID shown with the HTTP 500, to confirm it is evt_bf897c1716cd40"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 961
+     },
+     "cache_creation_input_tokens": 961,
+     "cache_read_input_tokens": 2865,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 858,
+     "output_tokens_details": {
+      "thinking_tokens": 64
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

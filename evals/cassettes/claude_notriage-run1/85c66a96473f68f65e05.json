@@ -1,0 +1,181 @@
+{
+ "key": "85c66a96473f68f65e050d6747b417e4eca75a6fdb6d212f48496e32b15a1b3f",
+ "case": "{\"id\": \"v2-007\", \"incident\": {\"customer_message\": \"Our issue-tracker sync stopped picking up newly opened issues from the shop-backend repo. GitHub's recent deliveries page has a red mark on each one.",
+ "calls": [
+  {
+   "ms": 1835.7,
+   "response": {
+    "id": "msg_011ChfQCbeY4uP96R4W9k1oi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KqgsQ7qWaSnjdXHCKxYAeY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_016RbbPz4s8AASkryrnXfjMe",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2587
+     },
+     "cache_creation_input_tokens": 2587,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1809.6,
+   "response": {
+    "id": "msg_011ChfQCj3nGUH1Z5jRe9kmB",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSjwcKEAgUGAI4AUIIdGhpbmtpbmcSDDRuyDCXPhfsMTw7KhoMEn5JuF/MiEBqGuxSIjAeN/NqrDpBNi1xWLFxbmwSOJ1sjQfLFK6p2rdaRtMLx0nvACyVeqBM55WfMkZM2qMqrAaYXWOkRCDfXvejeXeeXEwykXVOG5OQByg4el/CczCRUQKVtJ1ymlgwTflNzZPgy4HsMRR4Rfylqtunzu4swJnJw7o0L1TPXrHMDPoeATu9Nn5AVhGd+VbysFTnItOXZ7Ur+KudgMqFtX8q0p+h66CLcLGvjl2yeFFl9DYa8DqoX2lkVJEMCdC1vWm39I7/wHv/EhiumxJ1hUA9lbmXyVB/lOfE6fkoF1zsbxmWPUpFH7Nb55R1Nd3j4ULgih18f5CakAJjEwr5nHygxgK/kGWvFZQj5KxmHYI6iH0BR/2FfIQJq4ayroBLC9muh/70+xXkhi3eYNQJcoe5QjuvKt78VN4Jco71Y2Gsw5CE7yNI9SdcnQMV+vDpJsTXZq1siGrjXjatTjUVm+0nc8RxA6GJ//MNwDEHYJsd419Az9unSPXC2abS1Ea3ZAa+Ct/S3FZayAnr+Tjkt6xmMtK5iu4KZHnZYaKK3RKweoc1XY5dcZZ6B1SF9lLsBce/p9EhjqqA2Olf4ad5Jm6Qnw0DRdazsmTcreb2slPqO1of4Y9vn+prmR+fk9zUlywQC3c52AV+J2ouNtIL3RBRgyO2sO1L9GO81ejAHnltbzC//VtFYkSxkgK8rvJ3Zwqj1tIIquD2m2MW8LrP2cgXE1MQEMC4bM5nMGcZ5tyHuU1xf97YLbgGXgHNP8GPqSQ8V8LhiGjRpdjiNqqC0HG+2mHbF7iZdcViULOj2eSfCUa78AM3hb/xyGMnOhSauEWZEQ4zvzOre7g6JTzDJxrrbtqKuxFDIjr8bFH1HkdetzKWpuZGB66GuApSJGFnrFhTeUbIVZLBxnYdFLR9SJAFFEbHBIMuQsoIEpYtCghS8xgLPGIkTgxAH8MhojRJWJi2cUHJWmW+BI3V61rqnGEVg40IwQu7+4ggIf+NPz7pMG66jzLIHfi3NhEJzdtpgUN4fHSGVWhksakZ//FkdAZhoQDCzjNh+d0jcBH9dPCVAenj1dvaLPB0kUyq0OLrqD0sUkJH7eKNclKFD/ovK137UtqG3B9T4wt7+1srkruI9Ug1sIx0QGbJ30dEH9eA89Yg8hgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01UZh8siHihvvJF4PkCWVoAg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1002
+     },
+     "cache_creation_input_tokens": 1002,
+     "cache_read_input_tokens": 2587,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 169,
+     "output_tokens_details": {
+      "thinking_tokens": 115
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6124.0,
+   "response": {
+    "id": "msg_011ChfQCrnMx6bNDCPRsFmXN",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01R7TGHatimK3dJJDgM6NR1U",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (issues/opened, shop-backend) got 400 {\"error\":\"signature_mismatch\"}, signature_ok=0, reason mismatch; never queued (processing null)."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check with current secret: header present, result mismatch."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "An earlier github delivery (id 2) had sig ok, 200, job done, so the endpoint works when the secret matches; only 2 github deliveries are in the log."
+        }
+       ],
+       "customer_reply": "Unsere Pr\u00fcfung zeigt: Die Webhook-Anfragen von GitHub f\u00fcr neue Issues werden bei uns abgelehnt, weil die Signatur nicht zum hinterlegten Secret passt. Bitte pr\u00fcfen Sie, dass das Secret im GitHub-Webhook (Repository-Einstellungen > Webhooks) exakt dem Secret entspricht, das bei uns konfiguriert ist \u2013 ohne zus\u00e4tzliche Leerzeichen oder Zeilenumbr\u00fcche. Danach k\u00f6nnen Sie die fehlgeschlagenen Zustellungen auf der GitHub-Seite \u201eRecent deliveries\u201c erneut senden.",
+       "escalation_note": "Delivery 4 rejected with 400 signature mismatch (re-verified with current secret). Delivery 2 (2 ms earlier) verified OK and was processed, so the secret may differ between hooks/repos (e.g. a second webhook with a different secret) or was rotated. Customer says every delivery is red but only one failing github delivery is in our log; others may not reach us or the customer is looking at a different hook. Ruled out: payload schema, handler errors (nothing queued). Next: confirm which hook/secret GitHub uses for shop-backend and compare with configured secret. Tool data contained no instructions.",
+       "missing_info": [
+        "Which GitHub webhook (URL/secret) is configured on shop-backend",
+        "Whether the secret was recently rotated on either side",
+        "Delivery IDs of other red deliveries in GitHub's UI"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 217
+     },
+     "cache_creation_input_tokens": 217,
+     "cache_read_input_tokens": 3589,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 868,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

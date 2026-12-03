@@ -1,0 +1,148 @@
+{
+ "key": "a2e249978bb3e496a520cedec713f47bdbf340cd8c471347a21bab80cae1207c",
+ "case": "{\"id\": \"v2-129\", \"incident\": {\"customer_message\": \"A customer says their order confirmation email never arrived. Is that on you?\", \"delivery\": null}, \"setup\": [{\"healthy\": 2}]}",
+ "calls": [
+  {
+   "ms": 3029.7,
+   "response": {
+    "id": "msg_011ChfRcYcWTjktCcLsMRPb6",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQShQcKEAgUGAI4AUIIdGhpbmtpbmcSDBb8Q9l1w8aBmd7zdRoMPRTBpJXZOAt+DvYtIjBGykVFIl8t9Y/Olhw037CJV60ZtCkVcWUQyqGWwEKck2BESe2fpI1lx8894krbOscqogYaKainp2Sh1BegCMlSYDp8ZjcyBDzg9uzT76SJEqY9JFYel7ctKfCM1ZgcV7no1el9SCxpTaS4dkTHgsKji2bc23sgNh+BodVaMlTbkNerknz6+1GpNX9dMboHNmMCJ6GNNUCfF6wFtvx9DILmhmW7Z5eVcnS63oCTlx6kEqxsj3U9K/EzUk4ecLJu3jaftyBN5a40gT5/J1AZTEnNeAf+2fe/RuDicZRCc/j7M5lIRzQ5Yi/32ErAoVsDZIM5iB8CKZGovT5XAfMUE6qLMq/49VlDciI8TOwFWV3fnK+lsyD5yTp2CUYArR4f2Sh2uHBboIBfaE6mPv5IRBN0IyMRtfTPZv+jf2s0SxCDzKrbIBSdaFJ80hY5ol+AARgdwaCa5/pw9k3cbBGMeLPZk2HOuXlDikzjWAE62w+9EXNRKogZqoQ9COLbVaefYMmEmbYW6uVl/xEYkbO8oyL8O5fXzSpOU58+TGIJ8HJagEbs2CDOyDLxQ00gjypNoj+8zgJTWozarmtPzbUUWTZ9NdfyGZtKe++990LIBpQFo8W0llCAuDUnthw8EHTT+MM4H3/XB/YCr1k7f6KXXaOWgvlDzjAnWmcysZJvYTJENUd1GHJ/2OaR+EQ/x8ddhbV3IcWDXHZmfVX4AtT+4EnjTZc+64W5bydhO7ZW7vXCqoxmnu8g/t4RpAP5QJmURR66EvrU0UxQQO4KAwjOxaRYvvzIh9+4U9aR38MDMEH+FS7Iibo3kgGnkA29oEY0mYUOx6t6nGt39lKemb6tUi6DkHb16StoscVQQM/ssdK/E/fPraaAMEG8J9wQJ1gtc7A3Eck0hlQr7hbX8dXefIylJWjY9g/4y+ba5NoyYMcJMEwxLfEFnKmk8E9Pzu7kZ6xPMwNRBBunBODkdkWRfJot+NWwf6DbG6i0P5ADimCCPOCyDRKyYgqI3c0HPoMtI496ZFAMpJXMuvOmboUbCULKC2M6jNm8GtKPQjo435fdFMMR2z3uGCZ3mdxgipN+FKopUXAFPmkKgYyDgfRQoqqomUvsT2MYYOi5kUuxbwBISAhyO08FGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01GcznMNotdyDTkzm3zFwjFv",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01VCWgJj96QrVJxNM9Nk8gKW",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_0133bDhDKEWBPGrGwjmfS4wh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "desk",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2547
+     },
+     "cache_creation_input_tokens": 2547,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 348,
+     "output_tokens_details": {
+      "thinking_tokens": 107
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5563.6,
+   "response": {
+    "id": "msg_011ChfRcktvyLaiu7MpM9CiX",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018pRwp8Qwr6FThx8zj2RKHM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Only states an order confirmation email did not arrive; no delivery id, provider, endpoint, order id or time given."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries (HTTP>=400, failed job, duplicate) for stripe, demo_api or desk."
+        }
+       ],
+       "customer_reply": "Thanks for your report. We can't yet say whether this is on our side, because we found no failed webhook or API deliveries in our recent logs. Please send us the order number, the approximate time the order was placed, and the customer's email domain (not the full address). Also tell us which system is meant to send the email. Please ask the customer to check their spam folder as well. With that information we can look into it further.",
+       "escalation_note": "Vague complaint with no identifiers. I checked recent problem deliveries for stripe, demo_api and desk and found none. I did not check github, and I did not check successful deliveries whose jobs might have been skipped. Email sending isn't covered by these tools, so the email provider's logs (bounce, suppression, spam) are not ruled out. Next step: once the order id and timestamp arrive, find the matching delivery and check its processing state and last error.",
+       "missing_info": [
+        "Order number or ID",
+        "Time the order was placed",
+        "Which system or provider triggers the confirmation email",
+        "Delivery id if available",
+        "Whether the email is in the customer's spam folder or bounced"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 599
+     },
+     "cache_creation_input_tokens": 599,
+     "cache_read_input_tokens": 2547,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 611,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

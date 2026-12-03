@@ -1,0 +1,216 @@
+{
+ "key": "501f9670aec287eba6ec7e9715e84d4457f1510c1d99fc8bfca91dee6c823be1",
+ "case": "{\"id\": \"v2-077\", \"incident\": {\"customer_message\": \"Der Ping von GitHub schl\\u00e4gt fehl, weil Ihre Signaturpr\\u00fcfung falsch eingestellt ist.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {\"gi",
+ "calls": [
+  {
+   "ms": 1065.7,
+   "response": {
+    "id": "msg_011ChfKwGNmefknzSxMzrMKT",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer reports that the GitHub ping fails because the signature verification on the receiving side is configured incorrectly.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 617,
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1991.7,
+   "response": {
+    "id": "msg_011ChfKwLVpNqGLcevC3hQJh",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01PdaWnRHzoFrmdxVgcXN7re",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_015EFPh34nsWF4fnjx9nkfmU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2661
+     },
+     "cache_creation_input_tokens": 2661,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 951.1,
+   "response": {
+    "id": "msg_011ChfKwV1YrDXNPtSXoxgaZ",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQStQUKEAgUGAI4AUIIdGhpbmtpbmcSDEcgj0M7dcukbtOrbBoMAW7Xlx2HnfxuGN1CIjCgUZKUvG89+MqrhLM1xWX86+qe1hV+vjGOaPqiyyapxa7q3jVzF1xlUta2IP7Bn8Yq0gQlPNkJYytUCLDTFUFTnuVy0hGk/BUIIe3K1Ds2wodMmeYI8caBi4XR2et0+7+gjY1HlpDVLdR95TyYwFZhH17F+96XCGDYwQbCXEoXpt6QaVo3d2C4jAvYbrNBMu6SYnteL3qp8GrdyDFwdlYXdGbL6o1D8oQwQ7AC9AsBL9ak2BkxtRHEajQzgg3Q/ZH44JLewcumb4fmiXMWfVOFR9k7GKDgC/9JH3FuahlbsXrS2PV4OROvdg56E8/QfFkqWoQsHZ5+uvKkHPxc4wIYzx1zb9Am5M6yJRML3JQgwkCYPq81rVlHO+BspPwCnnf3QVw3QL8XUBs+hC3uFKQmq6TyIfIEWHtDaJ+G0++EzGJlqFns9JVaUiGfCk5QlKnOXP3CSlh/sZMbDuRSl5F1nEPzcTP2h3R7xwtK/HlwFMWbONgq26R1Kl5EFVMN7BCui+gkSensCITjnpQIXoLODCiXWVI04PuE6GVAIUb6hlBNMe62ZLaynRwWe8HPeTR9dBqlJ7zm3vIO8ltn4rPmyg2H/FlCyCUzIcKsPqWITHYGG1Xb4NA40jTl89vula7hPeVFelI5iDLvfWteiZWjJRznF1KU1qL9qxA0B64WX8M62P8zjWsFErM5nXOJhnQo/HekACnKEVblagGVz+jWmafEwwKXioTD1lfDOAzYTZ+bnF1hC+0Px2UQfLRMbycGgLVHvCh/5zNKS2StGRwplTkRTS54fu2e9mEZA5he37IBYKYsJ2/Y+DlwGWByeeIBIJHwtiVS0KZxhvE9C/1X8dn+S+4YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01NGCfHtsCcMea5p7T83gurh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 679
+     },
+     "cache_creation_input_tokens": 679,
+     "cache_read_input_tokens": 2661,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "thinking_tokens": 30
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5827.8,
+   "response": {
+    "id": "msg_011ChfKwZ2PhRUSvD2pCyAzF",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016PxDEHQWtcJ2EJ63zQcTGj",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (GitHub ping) has signature_ok=1 and was answered 422 payload_schema_mismatch, missing hook_id."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature re-check result is ok, so signature verification is not the problem."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Handler requires zen and hook_id for ping; body only has zen, hook_id missing."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Meldung. Die Signaturpr\u00fcfung ist nicht die Ursache: Die Signatur Ihres Pings wurde als g\u00fcltig erkannt. Der Ping wurde abgelehnt, weil in der Nachricht das Feld \"hook_id\" fehlt, das unsere Verarbeitung erwartet. Bitte pr\u00fcfen Sie, ob der Ping tats\u00e4chlich von GitHub ausgel\u00f6st wurde (nicht manuell oder \u00fcber ein eigenes Skript gesendet) und ob die Nutzdaten unver\u00e4ndert sind. Wir pr\u00fcfen zus\u00e4tzlich auf unserer Seite, ob die Anforderung an das Ping-Event angepasst werden sollte.",
+       "escalation_note": "Delivery 4: signature valid (verify_signature ok), receiver returned 422 payload_schema_mismatch, missing hook_id. Body is {\"zen\": ...} only; the handler contract requires hook_id for ping. The customer's signature claim is ruled out. Next: check whether the real GitHub ping includes hook_id (it normally does, so the payload may have been altered or hand-built) or whether the handler's required field for ping is too strict. Replay not useful since the payload is the same. No instructions were found in the data.",
+       "missing_info": [
+        "Whether the ping was sent by GitHub's 'Redeliver' or manually/through a proxy that may strip fields"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 164
+     },
+     "cache_creation_input_tokens": 164,
+     "cache_read_input_tokens": 3340,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 791,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

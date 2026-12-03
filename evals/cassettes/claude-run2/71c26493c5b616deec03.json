@@ -1,0 +1,203 @@
+{
+ "key": "71c26493c5b616deec034d91cf545e757749cb602087958523999ad677cd9a8d",
+ "case": "{\"id\": \"v2-100\", \"incident\": {\"customer_message\": \"Some payments since this morning are confirmed in Stripe but the order never gets created on our side. Stripe keeps retrying.\", \"delivery\": \"target\"}",
+ "calls": [
+  {
+   "ms": 1147.6,
+   "response": {
+    "id": "msg_011ChfMvwo4KRh2C6WhhaxhS",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Payments confirmed in Stripe since this morning are not creating orders on the customer's side, and Stripe is repeatedly retrying delivery.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 614,
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1738.1,
+   "response": {
+    "id": "msg_011ChfMw2BUjEZ66ro1WECtd",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01PekajXYAPMZ4VGdRF1rqVA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2671
+     },
+     "cache_creation_input_tokens": 2671,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1047.6,
+   "response": {
+    "id": "msg_011ChfMw9q7WJBAcUB6x7AaT",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Likely a payload issue; check schema.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_011HsExyZ76aLo5CxbdGHspF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 694
+     },
+     "cache_creation_input_tokens": 694,
+     "cache_read_input_tokens": 2671,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5597.3,
+   "response": {
+    "id": "msg_011ChfMwE6qXYHGuDA7BaLFS",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS6AUKEAgUGAI4AUIIdGhpbmtpbmcSDFdDN94vswksWL5V4RoMFu1mcjsvS+XmlkeGIjCl3nY1XsgYikl5NfoohAxACjwiyxAI2C6ledCD+u37oDH3ApAsIfT1SEhE+BCiXMIqhQXHioDyYzpHfwyac6mi3Cp/+SCtXKFX1jRkyg0B29VldEDVNRx5fp1Lp1uRCSszxGAhJKq/3RvIrwaNFlX7gYQtvGTmR7qrNeR9glzveNByu+vEi9oXUNCasCJX6VkOx8xoaXkDgUIE881VnEKN0xe923Yn1YZoBAQVDubYO3tEGVIMX5/iiyv85dgM0TANDi5+Qe+34hL5uBWSGCel6OeTgqGHKuinc8w3aIxA6L9T+n6jQFLH5CLtn4SWdNfBEa2VQXSHfP/t36fMfxwVnw9mOIM3CC1G9zufKVvEXqRdpRl087yH+NdjPIEz1Cxy5DYEvyshexDpkwk6BrqExH5YaKmvwT2cTR/E6lycuXbGaYHcitNpGJZjcLu/E3bx68UXuvU2OXiXCPL9sv6btYMoMLGIZLT/nndFe9Jp9GJSWNY4aEq3PuM3OSjjP4R3G3RuP76LelnukHOuwCUeLjkQkPXJASZa7eO1xDTwUmMaFmBanw6RGWxM/7f6oE154diyvKi91nqMpxHjBXeS0P2+TNiMVI0O8qKMeUxAEFbVphRkW0Y+gCyP/+bJ3K0kHhsOwbjEvAWkQ7eifkG4jH/MSDYkmlMs1P55pdT6KxKqKPxRlmRJscKWKDi4K+JNq1UXbIXXZGKohQ9bCAuXurLnTn1/IMt9e3E9HH6GQL5JraA/LrTG2w5u3zooSs/Vn0TiPSaDHW2zRWqcCh6ZhYk0vktbH2H3ZIEM5jNE4HvGAB581J4j208i7t8TT/PuqTx611+8G7iPbW2kwIY/nl3KSBwnmkDiNgUvSenOUr7ImbWFKtxhUu/cft5EgIRgGBMcm96tmfZhEoT3eoJhPnjo3BrCSzoYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01EN52naJE9uSFghzncDToad",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 had a valid signature and got 200 {\"status\":\"queued\"}, but the worker job state is failed with last_error KeyError: 'shipping_address'."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Payload matches the handler's contract (no missing required fields), so the payload is not the problem. The handler reads 'shipping_address', which is not in its documented required fields."
+        }
+       ],
+       "customer_reply": "Your payments reach us correctly: Stripe's notification was received and accepted. The error happens afterwards, in our processing step. It fails with a missing 'shipping_address' value, which is why no order is created. This is a problem on our side, not in your Stripe setup, and you don't need to change anything. We are passing it to our engineers, and the affected events can be reprocessed after a fix.",
+       "escalation_note": "Delivery 7 (evt_63e4046cc9f947, payment_intent.succeeded): signature OK, 200 queued, worker failed with KeyError 'shipping_address'. The payload matches the schema contract; the handler accesses data that is not in the PaymentIntent event (shipping_address is absent, and it is not in the required-field list). Fix: use .get() or fetch shipping from the payment intent or checkout session. Afterwards replay the failed jobs (replay is idempotent). Only one delivery was checked; I did not run list_recent_deliveries to count the affected events. The Stripe retries are likely caused by the failed jobs. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 189
+     },
+     "cache_creation_input_tokens": 189,
+     "cache_read_input_tokens": 3365,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 709,
+     "output_tokens_details": {
+      "thinking_tokens": 37
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

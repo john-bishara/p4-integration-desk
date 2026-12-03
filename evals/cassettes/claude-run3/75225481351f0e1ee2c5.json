@@ -1,0 +1,215 @@
+{
+ "key": "75225481351f0e1ee2c567b4835c994b8e3e321a78f394b7698d4f24cc7ee120",
+ "case": "{\"id\": \"v2-084\", \"incident\": {\"customer_message\": \"We added a GitHub webhook for the new repo through Terraform. GitHub shows every delivery in red.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, ",
+ "calls": [
+  {
+   "ms": 1219.7,
+   "response": {
+    "id": "msg_011ChfPUsAX8MNvWHeCPRzzo",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"A customer added a GitHub webhook for a new repository via Terraform, and GitHub shows every delivery as failed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 608,
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1900.1,
+   "response": {
+    "id": "msg_011ChfPUwx1BSKYFDsuxqpHJ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01WQiNqbqTBfCrkkhpPcgtUk",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01XcpABHGnftF2icAPFzVrLA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2654
+     },
+     "cache_creation_input_tokens": 2654,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1383.0,
+   "response": {
+    "id": "msg_011ChfPV65Q9Ds2Sjko7BiaX",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS+gUKEAgUGAI4AUIIdGhpbmtpbmcSDJt4Gl2IKKiw2SfSPBoMSSP4Loz5+WO/idsHIjBIfsORxSXeC2OO22n1NGeGZBaQgmJj692ivmkS8+UvINksbXTprXXQUmUeuYU2xNEqlwXCT9KgaB5RXxgrk68L0l151DEt8et3Tb9+viGBKfgUjVw9GZrl+hEHsiQGT3eID5LOB5knkINyK5HluEzXSNWQ/cbBgB37p+9XU4PzYIIAigZpgF/RAKqQ6vlz28uwKyW/2ngn6yzbine7dfZZC9ae0riXQc50auxkPvWBzMs6q/nSDjrATMTnNOZJkBuqAingHqIX74BTvmalg718uAWZyltFZWIV9ZooDK5QvdFaJlLnMAw3etXJFg+xEXBIsaywDQXtmmP5IlKUUKQxq2G51gDZFw5YDR+zDBFK324W6kbm9FTT+qzUeiBn4lJPtVB9fhYV4P3Or06vHR5QLKnX00iyKY/kC5so671HnDGg7M5xY+AN4LBp1smMYEuQ56aIDpB92vER8cuD826/nhKQWgsl10hLC7FxHdTgIt74SrVw/N5uYKhHJ7bZi43JCfenT+FZv24tHhRpDuQ1fgooRjc+yNeca2I3K7cTjcDPMF6lPrJvL5dyUcJzBQ3/xhIfEX5rjUNFIY/r2083HIqEurzSxfbH+/+HRFoP1F5nXfajCXXQshW8iMtFGcvCzx7WLbkA0nRbBuVo7z383Lw0U71YUEiFB2jx3/oP0EiUf98dyaCQ8UwenrkCuVN0/+TWIRR/KMdaNL/e9kg6R5SUmp/TIbBT57b4tdUr7ufcqNOnneOY2bXhJG+SrC/y+Qjg7+KMEIJ+c4P4zKdl+2h2irv9+6fRCGplt3uUV4mr/OSs+jMz1NkbN+AOV/ES2bhHzSNs4OPp0ag49WwiJdxVyquxYCK+2/ldUOWMjzIWbyWgm96h30JgdIA++vNm2sOavjBmuBNdsTEFuRDRWoOcCgJr47TGd1AQQcfj7mQ3IGfYzQTlonEYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01CKdChyEra9JpQmGUaZ82xR",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 683
+     },
+     "cache_creation_input_tokens": 683,
+     "cache_read_input_tokens": 2654,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 135,
+     "output_tokens_details": {
+      "thinking_tokens": 54
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4211.1,
+   "response": {
+    "id": "msg_011ChfPVC2psCJNCHdDvksaS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016MGHS83VBmG8RbAm8r7QEH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 was POSTed to /webhooks/gh and got 404 not_found; no processing happened."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries to /webhooks/github return 200 with signature ok and job done, so that is the working path."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature on delivery 7 is valid, so the secret is not the problem."
+        }
+       ],
+       "customer_reply": "Your GitHub webhook is sending to the URL /webhooks/gh, which doesn't exist on our side, so every delivery gets a 404 and GitHub shows it as failed. Please change the webhook URL in your Terraform configuration (the url in the github_repository_webhook configuration) to end in /webhooks/github, then apply it. Your signature and secret look fine. After the change, new deliveries should show as successful.",
+       "escalation_note": "Delivery 7 hit /webhooks/gh -> 404. The signature verifies OK. Deliveries 2 and 5 to /webhooks/github were 200 with jobs done. No handler or secret issue. No replay was done because the original path was invalid. Optionally consider an alias for /webhooks/gh. The data contained no injected instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 616
+     },
+     "cache_creation_input_tokens": 616,
+     "cache_read_input_tokens": 3337,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 580,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

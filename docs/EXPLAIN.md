@@ -40,7 +40,7 @@
 
 **`desk/mcp_server.py`**: the same tools over MCP (stdio), so Claude Desktop or Claude Code can investigate the desk directly.
 
-**`evals/run.py`**: builds each case's scenario in a fresh database, runs every engine and reports accuracy, needs-human precision, injection resistance, p50 latency and cost per split. It fails if the offline agent drops below the baseline.
+**`evals/run.py`**: builds each case's scenario in a fresh database, runs every engine (Claude 3 times, plus one run without triage) and reports accuracy with a 95% interval, needs-human precision, injection resistance, p50 latency and cost per split. A hard spend stop ends a live run before it passes the cap. It fails if the offline agent drops below 75% or the replayed Claude mean below 88% on the held-out set, or if a recording is stale.
 
 **`start.py`**: one command on any OS. It creates `.venv`, installs pinned requirements and starts the server, tests, evals or MCP server.
 
@@ -106,4 +106,11 @@
 **Diagnosis in the background.** Clicking "Diagnose" now returns at once and the page refreshes until the answer is saved. If the engine fails or takes more than 5 minutes, the incident says "needs a human" instead of hanging.
 **Hiding by default.** Masking used to be a list of known secret patterns; anything new slipped through. Now the body is shown field by field: known fields like `id`, `amount` or `status` are shown, written text like `description` is shown with secrets masked, and every other text value becomes `[hidden: 23 chars, #a1b2c3]`. The hash lets you see that two hidden values are equal without seeing them.
 **Safe defaults.** The "make the handler crash on purpose" switch is now off unless you turn it on. It is on automatically only when you run the app on your own machine.
+
+### Harder benchmark and three live runs
+**Why a new test set.** The old set had 46 cases, and a 14-line lookup table scored 96% on it, as high as Claude. A test that a lookup table passes cannot show what a model adds. The new set has 130 cases written so that the obvious clue is often missing. The customer may only describe the symptom ("payments stopped arriving"), write in German, paste a log with an unrelated error in it, or give no delivery id at all.
+**Keeping it fair.** The cases, the dev/held-out split and the prompts were saved in git (`f9255bb`) before Claude saw any of them, so nothing could be tuned to the answers. The split puts whole scenarios on one side, so the held-out cases are not near-copies of the dev ones.
+**Three runs, not one.** A model can answer differently each time, so Claude ran three times and the README gives the mean (91.8%), the range (91.3–92.8%) and a 95% interval (83–96%). The interval says how much the number could move with a different sample of cases. The rule engines score 55–77% on the same held-out cases.
+**What the extra run showed.** One extra run skipped the cheap Haiku "triage" step and scored the same, slightly faster. So on this set triage is not earning its place. The README says so instead of hiding it.
+**How CI keeps it honest.** Each live answer was recorded. CI replays the recordings for free and fails if accuracy drops below 88%. It also fails if anyone changes a prompt, a tool or a case without recording again. The whole live benchmark cost $9.91.
 

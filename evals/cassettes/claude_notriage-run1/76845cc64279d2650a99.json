@@ -1,0 +1,160 @@
+{
+ "key": "76845cc64279d2650a995f8954e2d4dda6ba8acef59d2af5efc16e6d6cb456a5",
+ "case": "{\"id\": \"v2-088\", \"incident\": {\"customer_message\": \"Wir haben die Webhook-URL in Stripe von Hand eingetragen. Seitdem kommt nichts mehr an.\", \"delivery\": null}, \"setup\": [{\"healthy\": 5}, {\"stripe\": {\"p",
+ "calls": [
+  {
+   "ms": 2047.0,
+   "response": {
+    "id": "msg_011ChfR89uV9fpRs2n8cSMMg",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01TMGnngx38zy4LpUk4QdFpC",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2569
+     },
+     "cache_creation_input_tokens": 2569,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1314.6,
+   "response": {
+    "id": "msg_011ChfR8JApBpkGTU1tTDzzQ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FqrCihqTdzq9wLddEKP2H4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 16
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1021
+     },
+     "cache_creation_input_tokens": 1021,
+     "cache_read_input_tokens": 2569,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4754.6,
+   "response": {
+    "id": "msg_011ChfR8PqPZ8B7wqTiL2nFV",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0191QfZssBV7FM5AyRz97vQd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 16 from Stripe went to /webhooks/strip and got 404 not_found; it was never processed."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "All deliveries to /webhooks/stripe returned 200 with signature ok and job done. Only the misspelled path failed."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer entered the webhook URL in Stripe by hand."
+        }
+       ],
+       "customer_reply": "Die Webhook-URL in Stripe ist falsch geschrieben. Stripe sendet an /webhooks/strip und bekommt dort einen 404-Fehler. Richtig ist /webhooks/stripe, also mit \"e\" am Ende. Bitte korrigieren Sie die URL im Stripe-Dashboard. Danach sollten die Events wieder ankommen.",
+       "escalation_note": "Delivery 16 hit /webhooks/strip and got 404 because the path has a typo. Deliveries to /webhooks/stripe (ids 1, 4, 7, 10, 13) all returned 200 with a valid signature and finished processing. Signature and handler are ruled out. Delivery 16 was not stored as an event, so it cannot be replayed. Once the customer fixes the URL, ask Stripe to resend the events that failed with 404. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 614
+     },
+     "cache_creation_input_tokens": 614,
+     "cache_read_input_tokens": 3590,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 619,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "key": "50239014b5ef16e1bd553aaed272ba37ca78a374168e51c176affb4e561a8f5a",
+ "case": "{\"id\": \"v2-067\", \"incident\": {\"customer_message\": \"After Stripe moved our account to the new API version on Tuesday, payments are no longer marked as paid in our shop.\", \"delivery\": \"target\"}, \"setup\"",
+ "calls": [
+  {
+   "ms": 1994.6,
+   "response": {
+    "id": "msg_011ChfQtVs8xnRwBNPtKXvAS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_017aZcqi1EdgdFFNmvLgckaE",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01LGqvPGdn5PaV3HeV1WrBWF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2571
+     },
+     "cache_creation_input_tokens": 2571,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5518.5,
+   "response": {
+    "id": "msg_011ChfQteHA33Wqj8N3HrLEj",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Lhez47ysmkASSx9Zyzfn28",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 (payment_intent.succeeded) had a valid signature but we returned 422 payload_schema_mismatch, missing data.object.amount."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Required field data.object.amount is missing; the payload has amount_cents instead (plus customer, object, receipt_email as unexpected fields)."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Problem began after Stripe moved the account to a new API version."
+        }
+       ],
+       "customer_reply": "Danke f\u00fcr Ihre Meldung. Nach der Umstellung auf die neue Stripe-API-Version sendet Stripe den Betrag in einem anderen Feld (amount_cents statt amount). Unser Webhook-Handler erwartet das alte Feld und lehnt diese Zahlungsereignisse deshalb ab, weshalb Zahlungen nicht als bezahlt markiert werden. Die Signatur ist in Ordnung, Sie m\u00fcssen bei sich nichts \u00e4ndern. Wir m\u00fcssen den Handler anpassen und geben Ihnen Bescheid.",
+       "escalation_note": "Delivery 7: signature valid, rejected with 422 because data.object.amount is missing. The payload carries amount_cents instead, plus customer, object and receipt_email. Fix: update the handler or schema to accept amount_cents (or pin the Stripe API version), then replay the rejected events. I did not replay delivery 7, because the receiver would reject it again until the handler is fixed. I did not check other deliveries for the same failure. The customer message contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 895
+     },
+     "cache_creation_input_tokens": 895,
+     "cache_read_input_tokens": 2571,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 702,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

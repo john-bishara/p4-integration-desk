@@ -1,0 +1,163 @@
+{
+ "key": "0c87ab219035be66719de21652d1ebb0dd3ecfbc3e75d49be034e20f26d66250",
+ "case": "{\"id\": \"v2-073\", \"incident\": {\"customer_message\": \"Pushes to main stopped triggering our deploy notes after we changed how commits get squashed in our mirror.\", \"delivery\": \"target\"}, \"setup\": [{\"heal",
+ "calls": [
+  {
+   "ms": 1156.9,
+   "response": {
+    "id": "msg_011ChfMbu2LnEXc6M294K7hN",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Push events to main no longer trigger the customer's deploy notes after they changed how commits are squashed in their mirror.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 609,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1971.8,
+   "response": {
+    "id": "msg_011ChfMbyWUL57XNET8QU4k2",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Jogyquq6T9mrPJcLjKMBTZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01MQt3z6fUuEsgFWWNRTwFHc",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2654
+     },
+     "cache_creation_input_tokens": 2654,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5236.3,
+   "response": {
+    "id": "msg_011ChfMc7wEckW2huaGog6qG",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Ai4xQSSLxcqebExqpwcbaP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 (github push to refs/heads/main) had a valid signature but we returned 422 payload_schema_mismatch, missing head_commit.id."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Handler requires ref, repository.full_name, head_commit.id; body has commits[] but no head_commit, so it does not match the contract."
+        }
+       ],
+       "customer_reply": "Your push events reach us and are signed correctly, but we reject them because they have no \"head_commit\" field, which our deploy-notes handler needs. This most likely follows your change to how commits are squashed in the mirror, because the push payload now only lists commits and has no head commit. Please check how the mirror creates these pushes and make sure the payload includes head_commit with its id. If the payload comes straight from GitHub, send us a sample of a push that works and one that doesn't so we can look into it.",
+       "escalation_note": "Delivery 7: signature OK, 422 payload_schema_mismatch, missing head_commit.id. The body has ref, commits[] and repository.full_name but no head_commit. Other causes are ruled out: signature is valid and the request was rejected at validation, so it was never queued. Not replayed, since a replay would produce the same 422. Next steps: check whether the mirror or squash change produces pushes without head_commit (a real GitHub push normally includes it). Consider making the handler fall back to commits[-1].id. Compare this with an earlier successful push delivery. The data contained no instructions.",
+       "missing_info": [
+        "Sample payload of a push that worked before the squash change",
+        "How the mirror generates or forwards push events"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 789
+     },
+     "cache_creation_input_tokens": 789,
+     "cache_read_input_tokens": 2654,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 695,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

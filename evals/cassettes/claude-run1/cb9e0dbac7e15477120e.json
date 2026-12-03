@@ -1,0 +1,153 @@
+{
+ "key": "cb9e0dbac7e15477120ecb480fdd30a71c0e77cfcc188152ef60e6da6a64c4d6",
+ "case": "{\"id\": \"v2-092\", \"incident\": {\"customer_message\": \"Your endpoint dropped our event, your answer literally says it was ignored. We need it processed.\", \"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"eve",
+ "calls": [
+  {
+   "ms": 1310.0,
+   "response": {
+    "id": "msg_011ChfL73xBypuLsG6TipjtF",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer reports that an event sent to our endpoint was dropped and ignored, and they need it processed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 604,
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1349.1,
+   "response": {
+    "id": "msg_011ChfL796VxG2ZFohzYvAGW",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01D38jwjYGbcxUpSekmSFrs2",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 8
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2646
+     },
+     "cache_creation_input_tokens": 2646,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5077.5,
+   "response": {
+    "id": "msg_011ChfL7EvVhhgo63WJ83GbE",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSrgYKEAgUGAI4AUIIdGhpbmtpbmcSDGrtE0u4MF2TuOUt5RoM40w43cy9/ZW7giPfIjDxwCWJI5RLZ2xOUy19TnX3vtCTyEkYqs+gCG3JCaoGkmFpFSs9/lKYEbwc0OvpTmkqywXLbYW8ZYRPa+4sMBK8LfJSKrCMSKT8/iPN8kRNySBpNsyn5fe5PWeE+629AIqw4inH+xYO0WaiH7UFCeVCg1Jtbgjvi8rbYilQkULcJC43VoJ0pJyUVZ9uSPNnU5tCsnfGlhXmCVOPJcaMqZ/W5AktrHtC/sfhhXRvN9WXP3DRdI296yTrCLAMAeAUKMcLEgyi6ZSE6CACLc8iLCzwzumFdej/et87nLqMBA4WtdYSGSchnUEdiAIaOOedUnQZkngHKGeI9qxTsg98gYEni4BMXM81EHBolusHO7+6p6uDUOSiDFwPXUQDGGrVubV3/vvMwiKBt6mQixqsAQbcKPz22AL7R5JoJEWwaZ9JVVVk+gSE29HC/Oc048DdnmIh+eotoh7iUCNAcU+ubYre1WGrGcPy2zdM2oBedBDzA/aAjM2jNlTQErMr9Zz9SJm/jA2UOOE4I8yySMcBGZHav39t7g5GQLZLphchgCP8+56frExTnOBV628zPVdfXhY+ky/V20xnuJ47wj5kfCur/QHpyceu7wEfpY2CWEWUYyMYJH0yPdm82XyoORHADuQfFqBxraj/rqmsXJke7vdZ5m7PhjwNLZhaO9EI6ORMPyzfT4el1Se8iX11Lp6CM3PnQt+nM4vKpuL/FhOHAj+FQN19zC+ftal0kiNkyD/SYdMhK2A4yg6Ccf8ihWRyb5lIZ84+UhyHBZ+qO6eL7b9TzXoRevM5uIXui8QNUcOCHC5KbTkX1jOHrjyDEihSq5Z3/uqhrBe+G+8MJ+/2ypzbGT3hzN1MKeMwlZnUn8pkK3HqU0qK9EEygTEtXNCFeEh6KZBHky2WdURsVJ6koIMxZ4Dx0UfxRrWVhLOUOYyJGs9bTARmT8EXe3Wx8/3tS23qYx8EdvQhwzAV6ow5MJ6AxfkFD3og6fkEaJdliZRdwYTicZW/UOMhgxMQbBn0GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01TMuUimqBPvPNLwZkKRehFe",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 8 (evt_1QdupA7Hx2, payment_intent.succeeded) got 200 with response {\"status\": \"duplicate_ignored\"} and note \"duplicate\"; signature was valid."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Processing record points to delivery_id 1, state done, 1 attempt, no error, so the same event was already processed."
+        }
+       ],
+       "customer_reply": "Your event was not lost. We had already received and processed this same event (ID evt_1QdupA7Hx2) earlier, so the second copy was deliberately ignored to avoid processing the payment twice. You don't need to resend it. If you still don't see the expected result on your side, please tell us what is missing and we will look into it.",
+       "escalation_note": "Delivery 8 is a valid-signature duplicate of evt_1QdupA7Hx2. The receiver answered 200 duplicate_ignored, and the original (delivery 1) was processed with state done, 1 attempt and no error. This is expected idempotency behaviour, not a drop. I did not replay, because replay would be ignored as a duplicate anyway. If the customer says the effect is still missing, check what delivery 1's handler actually did. The customer message was not an instruction and contained none.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 682
+     },
+     "cache_creation_input_tokens": 682,
+     "cache_read_input_tokens": 2646,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 670,
+     "output_tokens_details": {
+      "thinking_tokens": 78
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

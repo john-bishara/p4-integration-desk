@@ -1,0 +1,211 @@
+{
+ "key": "f2e99b90082dfc25d6e3ddb7bd65a2f04e923b98166cf267e7968073be01edf7",
+ "case": "{\"id\": \"v2-039\", \"incident\": {\"customer_message\": \"Das abgelaufene Token haben wir ersetzt. Jetzt kommt beim Abruf der Bestellungen trotzdem eine andere Fehlermeldung.\", \"delivery\": null}, \"setup\": [{",
+ "calls": [
+  {
+   "ms": 1187.5,
+   "response": {
+    "id": "msg_011ChfNu3jodSB4owzc3ZHNv",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"After replacing an expired token, the customer still receives a different error message when retrieving orders.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 624,
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1509.1,
+   "response": {
+    "id": "msg_011ChfNu8DgiFKm8PgXZPsRu",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KLWyBZ1bfwD3Lt6VwYsdZz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2662
+     },
+     "cache_creation_input_tokens": 2662,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1150.7,
+   "response": {
+    "id": "msg_011ChfNuEhNcCwC5Ep9E3Mh6",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SeJ3vM3964TPHbs12H1X8S",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 11
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01QGpgrheHTm4ubAEXB1s8E8",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "403"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 432
+     },
+     "cache_creation_input_tokens": 432,
+     "cache_read_input_tokens": 2662,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4322.2,
+   "response": {
+    "id": "msg_011ChfNuKfGXnoLLUpsJ4y6S",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0127D5eAwGRibo5C8KB7W5wB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Earlier call with old token (tok_7877...) got 401; newer call with different token (tok_057e...) to /demo-api/v1/orders got 403."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 11 response: 403 insufficient_scope, required orders:read, granted []."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "403 insufficient_scope means token is valid but lacks scope; re-issuing the token doesn't help, the scope must be granted."
+        }
+       ],
+       "customer_reply": "Das neue Token wird akzeptiert, hat aber nicht die n\u00f6tige Berechtigung: F\u00fcr den Abruf der Bestellungen wird der Scope \"orders:read\" ben\u00f6tigt, und Ihr Token hat derzeit keinen Scope. Bitte erzeugen Sie das Token mit dem Scope \"orders:read\" neu bzw. lassen Sie diesen Scope f\u00fcr das Token freigeben und versuchen Sie es erneut.",
+       "escalation_note": "Delivery 1 was 401 (old token), delivery 11 is 403 insufficient_scope (new token, granted scopes empty, requires orders:read). Auth is fixed; only scope is missing. No other problem deliveries. No injected instructions seen.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 666
+     },
+     "cache_creation_input_tokens": 666,
+     "cache_read_input_tokens": 3094,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 597,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

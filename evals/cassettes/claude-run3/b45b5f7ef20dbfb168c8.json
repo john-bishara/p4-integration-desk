@@ -1,0 +1,221 @@
+{
+ "key": "b45b5f7ef20dbfb168c8e76b309ed75944e3d37ee980cf7601e1c99112943baa",
+ "case": "{\"id\": \"v2-019\", \"incident\": {\"customer_message\": \"Stripe payment events coming from our nightly replay job get refused by your side; the normal live ones are fine.\", \"delivery\": null}, \"setup\": [{\"fa",
+ "calls": [
+  {
+   "ms": 1158.5,
+   "response": {
+    "id": "msg_011ChfNe4qcV9rwcsWUN8kHT",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Stripe payment events sent from the customer's nightly replay job are being refused, while normal live events are accepted.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 599,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1980.4,
+   "response": {
+    "id": "msg_011ChfNe9HWU1ZwynML6s2Vb",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015aLdScKn7k4bqRZ5n2Syo3",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2644
+     },
+     "cache_creation_input_tokens": 2644,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2029.9,
+   "response": {
+    "id": "msg_011ChfNeHpyLAMnRAHmS4yrc",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Delivery 65 matches; delivery 1 is a different problem (typo path). Check 65.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01NVmctALKZHtd6h6CpabHiX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 65
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01Rx6cVC4A9USH1NsAuuUAip",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 400
+     },
+     "cache_creation_input_tokens": 400,
+     "cache_read_input_tokens": 2644,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 162,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6992.6,
+   "response": {
+    "id": "msg_011ChfNeSVMaExHGxxeShgjy",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSkgYKEAgUGAI4AUIIdGhpbmtpbmcSDAe0TkEromSHgYdh1BoM1Mo8QyKqbjoX1YmxIjAF5T4bEWlrATSusqcGBlXRBP7O7AdHreElsnfl2eIyEWPJ9aozLXGXlfao3ohjUg4qrwU1jOSXAC3pZCttwO21LzMk4yDptfiTk5Za6Got+VpeSilTrFbN1Oq+HRPWSI5Iq5xNC4iditu+rJPyILXserJqhNZ1cDi03T6NhZY3XlPzpgZ1CorsIrzbhEijLa79Qo3fGYfJgZGJbB7/uDBYzxWv4n3JmDzpXqnb4UN8z1o7PYonK4k6YkkUO9YtBvGElJ5Zb8BGsdHYqqiktUbnES8533FgJqnd2zwddEqn+tjQrHT6ctlhOifbl/7vZI6NTt9kJWgBllpwoReWNxmfnZPHbTsj5OA0seqt1kUZFXGuv/WCAmTCR1Ci5M0U4bjte+7G8nR/jniBFJW1aB2wcbAi+pHHaoSESCK2iw/wKCxd5FGPOYbUqXYClTjEiPT+AuTdKSSWX870jqfEQIG9pV2CMq5JBCLHB7FsdIFeyQ1AsoJRhWq9vHEK3cKFQs4hERPPrnUkuHcSyrK/+3mSZvWZNTh9uYsZp5/6AKGmPVeMLR7mrFPGEG+5adAbYLMuu0hOauwruY+y8kNGRCOyI14rdCkDVr9+vqsXGw7VwULgSvO+lVQB8mpPqHOEXc8R1oNoR20XSCyUzmLoh/pXYNq6sLaN1B+9CQ+z71arizezEtfZmSwn92j5m65Fcp9pJrnsVu8LmaR4xe5Vt4CNTjkoxcOLEKeVtAYMNonjL3+tRHA08gOt86YFkf1yfZ3lPQFhL1LTrk/alpjSvlBNaBmlc0Gxue6kx+CUMBeb7QkmwdtHxXlBQziAN7eOuPUUsFBRJ6nl7i43OClt73X3Z9r1XWbh21455t0+FnMA2WMpv22tbD4Ia06w9qIkxcqyAo2xEfDz4uIiG6QDvOK2OaQo5PBBVQ4tCB7giZfE4yrzWCV02k7UKmQz4R8zEAzaymdYeO96hDQcoeD6cvRmwnMYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01U922b1vpTN91DgQgbkwbKU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 65 on /webhooks/stripe was rejected with 400, sig_reason timestamp_too_old. The other problem, delivery 1, is a 404 on the mistyped path /webhook/stripe and is unrelated."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 65 response was {\"error\":\"signature_timestamp_too_old\"}. The stripe-signature header has t=1796326240, but the event 'created' is 1796327440, which is 1200s (20 min) later. The signed timestamp is far outside the 5-minute tolerance."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe signatures with a timestamp older than the tolerance (default 5 min) are rejected to block replay attacks. Stripe's own retries are re-signed with a fresh timestamp."
+        }
+       ],
+       "customer_reply": "Your nightly replay job is re-sending stored events with their original Stripe signature. That signature carries a timestamp, and we reject any signature more than about 5 minutes old, which is a protection against replayed requests. Live events are signed fresh, so they pass. Please change the replay job to sign each request again with the current time and your webhook secret before sending. Alternatively, trigger a resend from Stripe, which signs the event again.",
+       "escalation_note": "Delivery 65: 400 timestamp_too_old. The signed t is 20 min before the event's created time, which fits a replayed stored request carrying its original signature. Ruled out: a wrong secret (the reason is the timestamp, not a signature mismatch) and a server clock issue (live events pass). Delivery 1 (404 on /webhook/stripe, a path typo) is a separate, unrelated problem. I did not replay, because the original signature was invalid. Next step: confirm with the customer that their replay job reuses old Stripe-Signature headers. Do not widen the tolerance, as that weakens replay protection.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 962
+     },
+     "cache_creation_input_tokens": 962,
+     "cache_read_input_tokens": 3044,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 886,
+     "output_tokens_details": {
+      "thinking_tokens": 70
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

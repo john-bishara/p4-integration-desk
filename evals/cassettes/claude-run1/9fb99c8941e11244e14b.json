@@ -1,0 +1,199 @@
+{
+ "key": "9fb99c8941e11244e14bcd563c7d91a5b7de3c0ec2b8cc210c99821b5f88f8a0",
+ "case": "{\"id\": \"v2-099\", \"incident\": {\"customer_message\": \"Im Stripe-Dashboard taucht ein Zahlungsereignis von heute mit zwei Zustellversuchen auf. Wurde das bei uns doppelt verbucht?\", \"delivery\": null}, \"se",
+ "calls": [
+  {
+   "ms": 1171.4,
+   "response": {
+    "id": "msg_011ChfLCA99AeQKAU3ExVmvx",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer sees two delivery attempts for a payment event from today in the Stripe dashboard and asks whether the event was booked twice on their side.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 628,
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2092.7,
+   "response": {
+    "id": "msg_011ChfLCFU7oagHCQSn7xXvN",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01LVpkkZztfbcSJTJZmDr6FD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2683
+     },
+     "cache_creation_input_tokens": 2683,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 822.5,
+   "response": {
+    "id": "msg_011ChfLCPY3mvXttHy5KAAiJ",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Let me check delivery 63 for how the duplicate was handled.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01EK5cV4XXsaMrX3QZAcpCrP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 63
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1651
+     },
+     "cache_creation_input_tokens": 1651,
+     "cache_read_input_tokens": 2683,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4443.7,
+   "response": {
+    "id": "msg_011ChfLCT2eyTMYqbQTu1poX",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_011ZHdLH9t77aCZKMmhH4Yvk",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 62 and 63 both carry event evt_1QdupF8Nv6 (payment_intent.succeeded), both signature ok and answered 200; 63 is flagged duplicate, 62 was processed normally (job done)."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 63 response was {\"status\":\"duplicate_ignored\"}; its processing points to delivery_id 62, so the event was processed only once."
+        }
+       ],
+       "customer_reply": "Stripe hat dasselbe Zahlungsereignis zweimal zugestellt, bei uns ist es aber nur einmal verbucht worden. Der zweite Zustellversuch wurde als Duplikat erkannt und ignoriert, es gibt also keine doppelte Buchung. Sie m\u00fcssen nichts unternehmen.",
+       "escalation_note": "Event evt_1QdupF8Nv6 (pi_7b3e3d4cd5, 49.00 EUR) arrived twice within about 1 ms (deliveries 62, 63). Both signatures were valid. 62 was queued and its job is done. 63 returned 200 with duplicate_ignored and was not processed again. Idempotency works, so no action is needed. We did not check the Stripe dashboard's retry reason. The two arrivals being 1 ms apart is odd for a retry, but it is harmless.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 708
+     },
+     "cache_creation_input_tokens": 708,
+     "cache_read_input_tokens": 4334,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 633,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}
