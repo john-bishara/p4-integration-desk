@@ -6,7 +6,7 @@ import base64
 import binascii
 import re
 
-_CRED_KEY = r"(?<![A-Za-z0-9_\-])((?:[A-Za-z0-9]{1,30}[_\-]){0,4}(?:token|api[_\-]?key|access[_\-]?key|password|passwd|secret))"
+_CRED_KEY = r"(?<![A-Za-z0-9_\-])((?:[A-Za-z0-9]{1,30}[_\-]){0,4}(?:token|api[_\-]?key|access[_\-]?key|password|passwd|pass|secret))"
 
 _PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\b(?:sk|pk|rk)_(?:test|live)_[A-Za-z0-9]{6,}"), "[REDACTED_API_KEY]"),

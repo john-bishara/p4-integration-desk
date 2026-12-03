@@ -175,13 +175,28 @@ def test_secret_across_the_display_cut_is_not_half_shown(app, client):
         assert "sk_test_51" not in client.get(f"/deliveries/{did}").text
 
 
+def _stream(data: bytes, size: int = 65536):
+    """A generator body: httpx sends it chunked, without Content-Length, so the receiver must read it."""
+    for i in range(0, len(data), size):
+        yield data[i:i + size]
+
+
+def _straddling(prefix_edge: int) -> str:
+    """A token that collapses when masked, then secrets that straddle `prefix_edge` in the raw text."""
+    head = "Bearer " + "A1" * ((prefix_edge - 15) // 2) + " "
+    return head + "4242 4242 4242 4242 sk_test_51Habc123XYZ jane.doe@example.com tail"
+
+
 def test_oversized_body_stub_is_masked_before_the_cut(app, client):
     from desk.receiver import MAX_BODY_BYTES
-    body = b"a" * 990 + b"4242 4242 4242 4242 sk_test_51Habc123XYZ " + b"a" * MAX_BODY_BYTES
-    r = client.post("/webhooks/stripe", content=body, headers={"Stripe-Signature": "t=1,v1=abc"})
+    body = _straddling(2200).encode() + b" " * (MAX_BODY_BYTES + 10)
+    r = client.post("/webhooks/stripe", content=_stream(body), headers={"Stripe-Signature": "t=1,v1=abc"})
     assert r.status_code == 413
     stored = bytes(app.state.db.get_delivery(int(r.headers["X-Desk-Delivery-Id"]))["body"]).decode()
-    assert "4242 4242" not in stored and "sk_test_51" not in stored
+    assert stored, "the stub must be stored, or this test checks nothing"
+    assert "[REDACTED_TOKEN]" in stored
+    for fragment in ("4242 424", "sk_test_", "jane.doe"):
+        assert fragment not in stored
 
 
 def test_pasted_text_is_masked_before_the_cut(app, client):
@@ -204,15 +219,18 @@ def test_bearer_with_colon_is_masked(text):
 def test_collapsing_token_cannot_pull_unmasked_text_into_the_cut(app, client):
     from desk.masking import mask_cut
     from tests.test_web import csrf
-    jwt = "eyJ" + "a" * 3000 + ".eyJ" + "b" * 3000 + ".sig" + "c" * 10
-    text = "Bearer " + jwt + " " + "y" * 4000 + " card 4242 4242 4242 4242 key sk_test_51Habc123XYZ"
+    text = _straddling(10200)
     out = mask_cut(text, 5000)
-    assert "4242 4242" not in out and "sk_test_51" not in out
+    assert "[REDACTED_TOKEN]" in out
+    for fragment in ("4242 424", "sk_test_", "jane.doe"):
+        assert fragment not in out
     client.post("/incidents", data={"csrf": csrf(client), "pasted_text": text, "engine": "offline"})
-    row = app.state.db.one("SELECT pasted_text FROM incidents ORDER BY id DESC LIMIT 1")
-    assert "4242 4242" not in row["pasted_text"] and "sk_test_51" not in row["pasted_text"]
-    from desk.receiver import MAX_BODY_BYTES
-    body = ('{"t": "' + jwt + '", "c": " 4242 4242 4242 4242"}').encode() + b" " * MAX_BODY_BYTES
-    r = client.post("/webhooks/stripe", content=body, headers={"Stripe-Signature": "t=1,v1=abc"})
-    stored = bytes(app.state.db.get_delivery(int(r.headers["X-Desk-Delivery-Id"]))["body"]).decode()
-    assert "4242 4242" not in stored
+    stored = app.state.db.one("SELECT pasted_text FROM incidents ORDER BY id DESC LIMIT 1")["pasted_text"]
+    assert "[REDACTED_TOKEN]" in stored
+    for fragment in ("4242 424", "sk_test_", "jane.doe"):
+        assert fragment not in stored
+
+
+def test_short_pass_key_is_masked():
+    assert "hunter2" not in mask("db pass=hunter2 ok")
+    assert mask("all tests passed") == "all tests passed"
