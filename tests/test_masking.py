@@ -324,3 +324,25 @@ def test_run_together_header_names_are_masked_in_tool_results_and_pages(app, cli
 def test_digit_suffixed_and_oauth_names_are_sensitive(name):
     from desk.masking import is_sensitive_name
     assert is_sensitive_name(name)
+
+
+@pytest.mark.parametrize("name, sensitive", [("db_pass", True), ("x-pass", True), ("page_access_token", True),
+                                             ("pageAccessToken", True), ("page_secret", True),
+                                             ("is_authenticated", False), ("nextPageToken", False)])
+def test_pass_page_and_login_flag_names(name, sensitive):
+    from desk.masking import is_sensitive_name
+    assert is_sensitive_name(name) is sensitive
+
+
+@pytest.mark.parametrize("obj, leaked", [
+    ({"log": "line1\npassword=hunter2xyz"}, "hunter2xyz"),
+    ({"log": "a\tapi_key: abcd1234efgh"}, "abcd1234efgh"),
+    ({"raw": "GET /\r\nCookie: session=abc123def456"}, "abc123def456"),
+])
+def test_keys_after_escaped_newlines_in_stored_json_are_masked(obj, leaked):
+    assert leaked not in mask(json.dumps(obj))
+
+
+def test_value_ending_in_escaped_backslash_does_not_swallow_the_next_field():
+    out = mask(json.dumps({"payload": json.dumps({"password": "x" + chr(92), "amount": 500})}))
+    assert "amount" in out and "500" in out

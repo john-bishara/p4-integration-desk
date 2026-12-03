@@ -6,7 +6,7 @@ import base64
 import binascii
 import re
 
-_CRED_KEY = r"(?<![A-Za-z0-9_\-])((?:[A-Za-z0-9]{1,30}[_\-]){0,4}(?:token|api[_\-]?key|access[_\-]?key|password|passwd|pass|secret|cookie|session[_\-]?id|sid|(?:php)?sessid|jsessionid))"
+_CRED_KEY = r"(?:(?<![A-Za-z0-9_\-])|(?<=\\[nrt]))((?:[A-Za-z0-9]{1,30}[_\-]){0,4}(?:token|api[_\-]?key|access[_\-]?key|password|passwd|pass|secret|cookie|session[_\-]?id|sid|(?:php)?sessid|jsessionid))"
 
 _PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\b(?:sk|pk|rk)_(?:test|live)_[A-Za-z0-9]{6,}"), "[REDACTED_API_KEY]"),
@@ -30,10 +30,12 @@ _PATTERNS: list[tuple[re.Pattern, str]] = [
     # at least 3 mask characters, so codes like "xx-1234" stay readable
     (re.compile(r"(?<![*•xX])(?<![*•xX]{2}[ \-])[*•xX]{3,}+(?:[ \-][*•xX]{2,}+)*+[ \-]?\d{4}\b"), "[CARD_LAST4]"),
     # generic credentials, also with a prefix: "client_secret": "...", access_token=..., password: ...
-    # quotes may be escaped (\"), as in JSON stored inside a JSON string
-    # The value runs to the same quote that opened it; escape sequences (é, \\) are part of the value.
+    # A key may also follow a literal \n, \r or \t (a multi-line log stored as JSON text).
+    # A quoted value runs to the same quote that opened it; escape sequences (é, \\) are part of the value.
     # every pair on a raw "Cookie:" header line (only at the start of a line, so prose and JSON stay readable)
     (re.compile(r"(?im)^([ \t]*(?:set-)?cookie[ \t]*:[ \t]*)[^\n]+"), r"\1[REDACTED]"),
+    # the same after a literal \n in JSON-stored text; the value stops at the next \r, \n or closing quote
+    (re.compile(r"(?i)(?<=\\n)([ \t]*(?:set-)?cookie[ \t]*:[ \t]*)(?:[^\n\\\"]|\\(?![rn\"]))+"), r"\1[REDACTED]"),
     # plain quotes: "password": "ab\"cd" (an escaped quote is part of the value)
     (re.compile(_CRED_KEY + r"([\"']?\s*[:=]\s*)([\"'])(?:[^\"'\\\n]|\\[^\n]|(?!\3)[\"'])+(\3)", re.I),
      r"\1\2\3[REDACTED]\4"),
@@ -57,10 +59,10 @@ def is_sensitive_name(name: str) -> bool:
     words = [w.lower() for w in _NAME_WORD.findall(str(name))]
     if words[-2:] == ["idempotency", "key"]:  # a retry id, not a credential; support needs to see it
         return False
-    if "page" in words or any(w.endswith("pagetoken") for w in words) or words == ["authenticated"]:
+    if words[-2:] == ["page", "token"] or (words and words[-1].endswith("pagetoken")) or "authenticated" in words:
         return False  # pagination cursors and login flags are evidence, not secrets
     words = [w.rstrip("0123456789") for w in words]  # "token2"
-    words = [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in words]  # "secrets", "cookies"
+    words += [w[:-1] for w in words if len(w) > 3 and w.endswith("s")]  # also "secrets" -> "secret"
     return any(w in _SENSITIVE_WORDS or w.endswith(_SENSITIVE_ENDINGS)
                or (w.startswith("auth") and not w.startswith("author")) for w in words)
 
