@@ -8,7 +8,7 @@ import httpx
 
 from desk.app import create_app
 from desk.signatures import sign_stripe
-from desk.worker import drain, handle_event
+from desk.worker import LEASE_FACTOR, MAX_ATTEMPTS, RETRY_DELAYS_S, drain, handle_event
 from tests.conftest import STRIPE_SECRET, stripe_event
 
 
@@ -23,21 +23,56 @@ def _orders(app, event_id: str) -> int:
 
 
 def test_crash_between_claim_and_completion_does_not_lose_the_event(settings):
-    """A worker claims a job, runs the side effect, then the process dies before marking it done."""
+    """A worker claims a job, runs the side effect, then the process dies before marking it done.
+    A fixed clock (`now=`) makes the lease expiry exact instead of sleeping."""
+    t0 = 1_000_000.0
+    lease = settings.handler_timeout_s * LEASE_FACTOR
     app = create_app(settings)
     event = stripe_event("evt_crash1")
     app.state.db.enqueue("stripe", "evt_crash1", "payment_intent.succeeded", json.dumps(event))
-    job = app.state.db.claim_next(lease_s=0.3)
+    job = app.state.db.claim_next(lease_s=lease, now=t0)
     asyncio.run(handle_event(app.state.db, "stripe", job["event_type"], json.loads(job["payload"]), None))
     app.state.db.conn.close()  # the process dies here: the job is still 'processing'
 
     restarted = create_app(settings)  # same database file
-    assert asyncio.run(drain(restarted)) == 0  # the lease has not run out yet: nobody steals a live job
-    time.sleep(0.35)
-    assert asyncio.run(drain(restarted)) == 1  # lease expired: the job is picked up again
+    assert asyncio.run(drain(restarted, now=t0 + lease - 1)) == 0  # lease still live: nobody steals the job
+    assert asyncio.run(drain(restarted, now=t0 + lease + 1)) == 1  # lease expired: the job is picked up again
     job = restarted.state.db.job("stripe", "evt_crash1")
     assert job["state"] == "done" and job["attempts"] == 2
     assert _orders(restarted, "evt_crash1") == 1  # ran twice, one order: the handler is idempotent
+
+
+def test_failed_job_is_retried_with_backoff_then_dead(app):
+    """The provider already got its 200 and will not re-send, so the worker retries by itself."""
+    t = 2_000_000.0
+    app.state.settings.demo_faults = True
+    app.state.db.register_fault("stripe", "evt_retry", "crash")
+    app.state.db.enqueue("stripe", "evt_retry", "payment_intent.succeeded", json.dumps(stripe_event("evt_retry")))
+    for attempt, delay in enumerate(RETRY_DELAYS_S, start=1):
+        assert asyncio.run(drain(app, now=t)) == 1
+        job = app.state.db.job("stripe", "evt_retry")
+        assert job["state"] == "failed" and job["attempts"] == attempt
+        assert job["not_before"] == t + delay and "KeyError" in job["last_error"]
+        assert asyncio.run(drain(app, now=t + delay - 1)) == 0  # not due yet
+        t += delay
+    assert asyncio.run(drain(app, now=t)) == 1  # the last attempt
+    job = app.state.db.job("stripe", "evt_retry")
+    assert job["state"] == "dead" and job["attempts"] == MAX_ATTEMPTS
+    assert asyncio.run(drain(app, now=t + 10**6)) == 0  # dead jobs wait for a person
+    app.state.db.execute("DELETE FROM injected_faults")  # the bug is fixed; a replay gives it a fresh go
+    assert app.state.db.enqueue("stripe", "evt_retry", "payment_intent.succeeded", "{}") == "requeued"
+    assert app.state.db.job("stripe", "evt_retry")["last_error"] is None
+
+
+def test_late_result_from_a_worker_that_lost_its_lease_is_discarded(app):
+    db = app.state.db
+    db.enqueue("stripe", "evt_fence", "payment_intent.succeeded", json.dumps(stripe_event("evt_fence")))
+    slow = db.claim_next(lease_s=5, now=100.0)
+    fresh = db.claim_next(lease_s=5, now=106.0)  # the first worker's lease ran out: taken over
+    assert fresh["attempts"] == 2
+    assert db.finish_job(slow, "failed", "TimeoutError: late") is False  # fenced off
+    assert db.finish_job(fresh, "done") is True
+    assert db.job("stripe", "evt_fence")["state"] == "done"
 
 
 def test_provider_retry_after_failure_requeues_and_duplicate_after_success_does_not(client, app):

@@ -7,7 +7,7 @@ The original plan was for me (John) to write this part by hand. In this version 
 | File | What it does | Tests |
 |---|---|---|
 | `desk/signatures.py` | `verify_github`, `verify_stripe`, `sign_github`, `sign_stripe` | `tests/test_signatures.py` |
-| `desk/receiver.py` | `receive()`: size limit, signature, JSON, required fields, idempotency claim, handler with timeout, store every delivery | `tests/test_receiver.py` |
+| `desk/receiver.py` | `receive()`: size limit, signature, JSON, required fields, store every delivery, enqueue (idempotency) and answer 200; the handler runs later in `desk/worker.py` | `tests/test_receiver.py` |
 
 Both test files are marked `@pytest.mark.handwritten`.
 

@@ -135,7 +135,7 @@ async def _diagnose_delivery(run: _Run, delivery_id: int) -> Diagnosis:
             return _result(run, "payload_schema_changed", "high", ["delivery", "payload contract"],
                            ["signature (valid)", "endpoint (correct)"])
     job = d.get("processing") or {}
-    if code == 200 and job.get("state") == "failed":
+    if code == 200 and job.get("state") in ("failed", "dead"):
         error = job.get("last_error") or ""
         run.note("get_delivery", f"acknowledged with 200, then the job failed after {job.get('attempts')} "
                                  f"attempt(s): {error[:80]}")
@@ -148,7 +148,7 @@ async def _diagnose_delivery(run: _Run, delivery_id: int) -> Diagnosis:
         replay = await run.call("replay_delivery", delivery_id=delivery_id)
         again = (replay.get("processing") or {}).get("state")
         run.note("replay_delivery", f"replay -> job {again or replay.get('error')}")
-        confidence = "high" if again == "failed" else "medium"
+        confidence = "high" if again in ("failed", "dead") else "medium"
         return _result(run, "handler_error", confidence, ["delivery", "job state", "replay"],
                        ["signature (valid)", "payload contract (accepted)"])
     if code == 200 and d.get("note") == "duplicate":

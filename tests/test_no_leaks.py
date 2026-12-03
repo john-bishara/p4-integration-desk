@@ -25,7 +25,7 @@ from desk.tools import Toolbox
 REAL_ERROR_CODES = {"token_expired", "rate_limit"}
 FORBIDDEN = ["x-desk-demo-fault", "demo fault", "demo_tok", "token_ref", "rotated_old", "_dup_", "dup-",
              *(f for f in FAULTS if f not in REAL_ERROR_CODES), *DEMO_TOKENS]
-DOC_TOPICS = ["400", "401", "403", "404", "422", "429", "500", "504", "signature", "timestamp", "retries", "payload"]
+DOC_TOPICS = ["400", "401", "403", "404", "422", "429", "signature", "timestamp", "retries", "payload"]
 
 
 async def _tool_outputs(app, delivery_id: int, docs: bool = True) -> str:

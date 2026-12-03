@@ -93,7 +93,7 @@ Working code · README with results, GIF and video · `docs/DEMO_SCRIPT.md` · `
 - [ ] **O. Claude gate in CI.** CI replays the recorded Claude runs and fails if held-out accuracy drops below a
   threshold or a recording is stale.
 - [x] **P. Ack then queue.** The receiver verifies, stores and answers 2xx before the handler runs; a worker
-  processes events from a durable queue with `received / processing (lease) / done / failed` states. A crash
+  processes events from a durable queue with `queued / processing (lease) / done / failed (retried with backoff) / dead` states. A crash
   between claim and completion does not lose the event (restart test). A burst test reports p95 ack latency.
 - [x] **Q. Background diagnosis.** `POST /incidents` returns at once with a job; diagnosis runs in the background
   and the page shows its status.

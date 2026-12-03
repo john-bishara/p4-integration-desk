@@ -28,7 +28,7 @@
       <td>{{ r.provider }}</td>
       <td class="mono">{{ r.method }} {{ r.path }}</td>
       <td class="mono small">{{ r.event_type or '' }}</td>
-      <td>{% if r.note == 'duplicate' %}<span class="tag">duplicate</span>{% elif r.sig_ok == 0 %}<span class="tag bad">signature {{ r.sig_reason.replace('_',' ') }}</span>{% endif %}{% if r.replay_of %}<span class="tag">replay of #{{ r.replay_of }}</span>{% endif %}</td>
+      <td>{% if r.note == 'duplicate' %}<span class="tag">duplicate</span>{% elif r.sig_ok == 0 %}<span class="tag bad">signature {{ r.sig_reason.replace('_',' ') }}</span>{% endif %}{% if r.job_state in ('failed', 'dead') %}<span class="tag bad">job {{ r.job_state }}</span>{% elif r.job_state in ('queued', 'processing') %}<span class="tag">job {{ r.job_state }}</span>{% endif %}{% if r.replay_of %}<span class="tag">replay of #{{ r.replay_of }}</span>{% endif %}</td>
       <td class="num">{{ '%.0f' % r.latency_ms }}</td>
     </tr>
   {% endfor %}

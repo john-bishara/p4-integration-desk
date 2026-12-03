@@ -201,6 +201,7 @@ def walkthrough(d: Director, marks: dict) -> None:
     d.caption(4, "Diagnose: the engine calls investigation tools (max 5)")
     d.click(page.get_by_role("button", name="Diagnose this delivery"), 0.9)
     d.caption(4, "Root cause: one answer from a fixed list. Here: signature mismatch")
+    page.wait_for_selector(".verdict h1", timeout=60_000)  # diagnosis runs in the background; the page refreshes
     d.spot(page.locator(".verdict h1"), 3.2)
     d.caption(4, "Evidence: each fact names the tool call that produced it")
     d.spot(page.locator("ul.evidence"), 3.0)
@@ -238,6 +239,7 @@ def walkthrough(d: Director, marks: dict) -> None:
                 'GitHub API 403: {"message": "You have exceeded a secondary rate limit."}', delay=12)
     d.click(page.get_by_role("button", name="Diagnose", exact=True), 0.5)
     d.caption(7, "A status-code rule says “permissions”. The desk reads the message: rate limit")
+    page.wait_for_selector(".verdict h1", timeout=60_000)
     d.spot(page.locator(".verdict h1"), 3.4)
     d.unspot()
 

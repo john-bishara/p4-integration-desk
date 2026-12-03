@@ -5,13 +5,21 @@ new secret format in a new field would slip through. So payloads are redacted fi
 - SHOWN_KEYS: ids, types, states, amounts and other structural fields. Shown (strings still pass the masker).
 - FREE_TEXT_KEYS: human-written text (descriptions, titles, messages). Shown through the masker, because it is
   often the evidence (and where prompt injections hide).
-- Every other string value: replaced by "[hidden: N chars, #abc123]". The short hash lets you see that two
-  values are equal without seeing either. Numbers, booleans and nulls are kept; key names are always kept, so
-  a renamed field (amount -> amount_cents) is still visible.
+- URLs (url, *_url, compare): scheme, host and path shape only; userinfo, query and long path segments hidden.
+- `name`: shown under a repository, label or organization; anywhere else it is likely a person, so hidden.
+- Everything under `metadata` (merchant-defined, anything can be in there) is hidden, numbers included.
+- Every other string value: replaced by "[hidden: N chars, #abc123]". The short hash (an HMAC with a key made
+  at start-up) lets you see that two values are equal without seeing either. Numbers, booleans and nulls are
+  kept; key names are always kept, so a renamed field (amount -> amount_cents) is still visible.
+- A key whose name says secret (password, token, cvc, ...) is "[REDACTED]" whatever its value's type.
 Bodies that are not JSON fall back to the regex masker.
 """
 import hashlib
+import hmac
 import json
+import re
+import secrets
+from urllib.parse import urlsplit
 
 from desk.masking import is_sensitive_name, mask
 
@@ -32,23 +40,60 @@ SHOWN_KEYS = {
     "content_type", "insecure_ssl",
 }
 FREE_TEXT_KEYS = {"description", "title", "body", "message", "statement_descriptor", "reason", "failure_message",
-                  "name", "comment", "note"}
+                  "comment", "note"}
+# `name` is a repository or label name under these parents, but a person's name anywhere else (billing details)
+NAME_PARENTS = {"repository", "organization", "label", "labels", "milestone", "hook", "installation"}
+HIDE_ALL_UNDER = {"metadata"}  # merchant-defined key/values: anything can be in there, so every value is hidden
+MAX_PATH_SEGMENT = 24  # longer URL path segments are often tokens (signed links, reset links)
+_PATH_SEGMENT_OK = re.compile(r"^[A-Za-z0-9._~-]*$")
+_HASH_KEY = secrets.token_bytes(16)  # per process: the short hash shows equality within a view, and cannot be
+                                     # brute-forced back to a short value (a phone number) offline
 
 
-def _hidden(value: str) -> str:
-    digest = hashlib.sha256(value.encode()).hexdigest()[:6]
-    return f"[hidden: {len(value)} chars, #{digest}]"
+def _hidden(value) -> str:
+    text = str(value)
+    digest = hmac.new(_HASH_KEY, text.encode(), hashlib.sha256).hexdigest()[:6]
+    return f"[hidden: {len(text)} chars, #{digest}]"
 
 
-def redact_value(key: str | None, value):
-    if isinstance(value, dict):
-        return {k: redact_value(k, v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [redact_value(key, v) for v in value]
-    if not isinstance(value, str):
-        return value  # numbers, booleans, null
+def safe_url(value: str) -> str:
+    """Scheme, host and the shape of the path. Userinfo, query strings, fragments and long segments are hidden."""
+    try:
+        parts = urlsplit(value)
+        host = parts.hostname or ""
+        port = f":{parts.port}" if parts.port else ""
+    except ValueError:
+        return _hidden(value)
+    if not parts.scheme or not host:
+        return _hidden(value)
+    segments = [seg if len(seg) <= MAX_PATH_SEGMENT and _PATH_SEGMENT_OK.match(seg) else "[hidden]"
+                for seg in parts.path.split("/")]
+    url = f"{parts.scheme}://{host}{port}{'/'.join(segments)}"
+    return url + ("?[hidden query]" if parts.query else "")
+
+
+def _is_url_key(key: str | None) -> bool:
+    return key is not None and (key == "url" or key.endswith("_url") or key == "compare")
+
+
+def redact_value(key: str | None, value, parent: str | None = None, hide_all: bool = False):
     if key is not None and is_sensitive_name(key):
-        return "[REDACTED]"
+        return "[REDACTED]"  # whatever the type: a numeric card code or a nested credentials object
+    hide_all = hide_all or key in HIDE_ALL_UNDER
+    if isinstance(value, dict):
+        return {k: redact_value(k, v, key, hide_all) for k, v in value.items()}
+    if isinstance(value, list):
+        return [redact_value(key, v, parent, hide_all) for v in value]
+    if value is None or isinstance(value, bool):
+        return value
+    if hide_all:
+        return _hidden(value)
+    if not isinstance(value, str):
+        return value  # numbers: amounts, counts, timestamps
+    if _is_url_key(key):
+        return safe_url(value)
+    if key == "name" and parent in NAME_PARENTS:
+        return mask(value)
     if key in SHOWN_KEYS or key in FREE_TEXT_KEYS:
         return mask(value)
     return _hidden(value)

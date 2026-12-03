@@ -28,6 +28,37 @@ def test_equal_hidden_values_have_equal_hashes():
     assert out["a"] == out["b"] != out["c"]
 
 
+def test_sensitive_keys_are_redacted_whatever_the_value_type():
+    out = json.loads(redact_body(json.dumps({"cvc": 123, "card": {"number": "4242424242424242", "exp_year": 2030},
+                                              "api_key": None})))
+    assert out["cvc"] == "[REDACTED]" and out["api_key"] == "[REDACTED]"
+    assert "4242" not in json.dumps(out)
+
+
+def test_urls_keep_only_scheme_host_and_path_shape():
+    out = json.loads(redact_body(json.dumps({
+        "url": "https://user:pw@shop.example.com:8443/hooks/stripe?token=abc#frag",
+        "receipt_url": "https://pay.example.com/receipts/rcpt_Kz8f2Lq9Xw3Vb7Nm1Pq5Rs6Tu0Yz",
+        "html_url": "not a url"})))
+    assert out["url"] == "https://shop.example.com:8443/hooks/stripe?[hidden query]"
+    assert out["receipt_url"] == "https://pay.example.com/receipts/[hidden]"
+    assert out["html_url"].startswith("[hidden: ")
+
+
+def test_name_is_shown_for_repositories_but_hidden_for_people():
+    out = json.loads(redact_body(json.dumps({"repository": {"name": "shop-api"},
+                                              "billing_details": {"name": "Erika Mustermann"}})))
+    assert out["repository"]["name"] == "shop-api"
+    assert "Erika" not in json.dumps(out)
+
+
+def test_everything_under_metadata_is_hidden():
+    out = json.loads(redact_body(json.dumps({"metadata": {"order_ref": "A-1", "loyalty_no": 99887766,
+                                                          "nested": {"note": "call +49 151 2345678"}}})))
+    assert "99887766" not in json.dumps(out) and "2345678" not in json.dumps(out)
+    assert set(out["metadata"]) == {"order_ref", "loyalty_no", "nested"}  # key names stay visible
+
+
 def test_non_json_falls_back_to_the_masker():
     assert redact_body("token=abcdef123456 from a@example.com") == "token=[REDACTED] from [EMAIL]"
 

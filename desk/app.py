@@ -27,6 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         """Start the queue worker with the server; it also picks up jobs a crashed process left behind."""
+        web.sweep_stale_diagnoses(app)
         stop = asyncio.Event()
         task = asyncio.create_task(worker.run_forever(app, stop))
         yield
