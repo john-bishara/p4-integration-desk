@@ -1,0 +1,212 @@
+{
+ "key": "b02f9b36148644f090083525b46554dd6c8673a2214b38f5a534e74446eeba52",
+ "case": "{\"id\": \"n03\", \"incident\": {\"customer_message\": \"We never got the confirmation for this payment.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}]}",
+ "calls": [
+  {
+   "ms": 1325.1,
+   "response": {
+    "id": "msg_011ChempNUE8b8hpCoVAncfz",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that a confirmation for a payment was never received; the provider and delivery mechanism are not specified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 587,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2016.9,
+   "response": {
+    "id": "msg_011ChempTMes4rykyWg198tC",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0121tHQhaRpfunqVajRBk3Fq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 3
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2382
+     },
+     "cache_creation_input_tokens": 2382,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2346.8,
+   "response": {
+    "id": "msg_011ChempcS7VTgcpbqiYjfzL",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSxQYKEAgUGAI4AUIIdGhpbmtpbmcSDBCfLS/6Fd2Gt7HnphoMRqE2CuNifwc971YAIjBZiBWyi1ukpMWbo+AHPhUQ45/11oMFfJ9qoVasroPine21gMsB3lYj0p/Z0DhJAggq4gXN2+LCPHGXc4dzYdGp45ajhvv2zaifE3al5PnohUiOud1N8KE3qE96O7HnXk+L8o1sUce0gecE6dzxq3nta3HYir8xmj3V4eo4abLKi4H6WcK2QJ26A8gfmpAWE4rv9LmkvSmYN+4PQj/dB86B59mrFWayZtoMB4tA4OvyP8YOlMPQnLiV195F9Fw/wLXSVsbsbElRssemwBOQgBrRZU4lgQoLxD3tnCNYKywvI4t1Tscxmp+ftZ4VcjgyiAQ00re3Wd73zmGwWwV+V2y0y8w+5GNxezL4lsT9ZxFewE5D/lDxLJWTy9PcloeQhbxjB+AliuCFzDKUms8drdxICugqaNd0hZM4JiquN5gtomzx0SUZk+rq03nRCKWVnj8J+PHHfnCchrrfchXuvxwFnYKJuXPOVLyxRG9odTCngjU2WfphNmohqVUOpgDodsAzN2QvgYI2zdO343RLD37RsPidg9PF7HYhSiac347dSRHVrAOKkd59p+pzV6DikoYtQoJ1bnLY2w6S2KooMq7PwRwNduUVLADNWyiEFfMH+N8h1epILG2waT99+ygAR+7KCgl6vktWnl3BJUuwOJy8NrNKVtkfXLxurhss9AqDO49s8Nd8gW/4Rpr9tWi2je1b/zKBO2aimzy3pKRenvRDIWGiyT1vImxdDRJIAf/ANEyYgCK6e4OuipmckW42VqUCo06mYhWjSxADXoXwMavFWhK7tvj6iGfp7mgHk+12am6i08tEkRz2YZlTpOU19EvTx92F94o0keIOZjlmBu/qHduBEbMCMbPVf77HxxiHA07ncrWD4wOBqnrVpsukOBIaN5iBjpMSIiRUndekjzFXSGrcPOoeBkTh0UZjNgTr1H8ow7m/lwlEbvSDs/43co+tpQgkEsrR51mbA2HoZThiDp0LVpAmOiAkB1RBniJTLGVXtD32JwEcAPau8CqaIY+SzYkmM5YodrvPbJMfZSSZ6zn9zhoYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_011gYrd3U6GCffQSUrRA2Uay",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 403
+     },
+     "cache_creation_input_tokens": 403,
+     "cache_read_input_tokens": 2382,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 138,
+     "output_tokens_details": {
+      "thinking_tokens": 79
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6662.1,
+   "response": {
+    "id": "msg_011ChempnYK1svo9WsS9Akp7",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS+wUKEAgUGAI4AUIIdGhpbmtpbmcSDLofrG6n8j9rYu4IoRoMzlIhqZD65V77q3ycIjDCJDUqa9NaRrnmidfrWVitHH4FxLjxoJMYUOt3nIf1I4Ftq1bocg1roZWio1Oxr1MqmAVNQ+AWLtYHsfbt57gdqXAJMxNZ2dbiehPijA7Phm8AjQAHvkh+xAQaQlymoL2WWghqxgKgI6L2Md2aj0tVxhscO701WD8vEoc84Kk7a7J8PQ5F2rkgqmlvjCb284+6qM+weFqrVXJygYVAeijn/6DHW7A3cqDwoVO90wQG1Si3iJOF4d4a2DPD4Mrr9ddWbfCTLRzclobbBnMiVGOgAfnsMPhuex3BiCwj+H8fEwyaX0sjYHuBC1O1uXuKHwBTpoYTR2EFdTzMXfYqKDAbXuptOlki2E79XN8k1tk7E5fgj6SFqSN6RH0MINDlvjZ9Q9fLZI6YRVTm7Gmv+aL2BGVIDNtpecZnUv2QIPxvVh9bhGbA7O6FNshYXEOE/sXEotabv3WUKdU+cCbuX2ervsuDFuC0YiCepuWMWW/6u3o3WSUm1vGky7pAqTwTcpUb7wQh+Jy5Z8pfI1D2dBRgcxZirz9lkLP5D/tj9Oru/t8FK5bfC2IJKEFqMY1ESm6ksmV6vbN7m2jYB9LjM6aUGGSOpKh+//9Kx87xGs1N4tMJFnHDCzo07XHFeKEvL0urXc4FdhmxGUPck0w0ct68P9vva0vk6re/zfT5HO9i3G7CYE1SYrVHf3cTy6RwPrjuCprD4GPjwsj+t7dg/P6++g5/hcu5fyBEbiedso/ZiKpS4GkqQXOKep8LDoq0ZwJ4yz0Qt73496TplndghXyi1/T7q6h+H3+lLJDm6w69CFO7xfBWDn8qaW4VGyu6PtLHIj5LgeUZPLP03Jy82zJuzPmg3oUpldxswIndzu792+SI7miQvIBKI4yJoNzUQQuHdYZlXdoBTP5N7qTmb8IkUE8YhhXYhO8xAtMnvmSDjrBgfQLBw5HEAdy+GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01DgYpTbx5cgZMoxHPqdkG3P",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 3 is an outbound-style API call GET /demo-api/v1/orders, not a webhook. It returned 200 with a valid token and orders ord_1001 (paid) and ord_1002 (pending). There is no failure."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only Stripe delivery is id 1, payment_intent.succeeded. Signature was ok and the response was 200. It is not confirmed to be the customer's payment."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer says they never got a payment confirmation but names no provider, payment or order id, or endpoint."
+        }
+       ],
+       "customer_reply": "Thanks for letting us know. The request we found for this ID completed successfully, so we can't yet see what went wrong with your confirmation. Please send us the payment or order ID, the approximate time of the payment, and where you expected the confirmation to arrive (for example a webhook URL or an email). With that we can look into it further.",
+       "escalation_note": "Delivery 3 is a successful demo_api GET /orders (200, valid token), so it doesn't match a missing-confirmation complaint. The only Stripe delivery (id 1, payment_intent.succeeded) had a valid signature and returned 200, but I couldn't link it to this customer. I didn't replay anything. Ruled out: signature, auth and handler failures for the deliveries seen. Next steps: get the customer's payment or order id, then check whether ord_1002 (pending) is the payment in question, and whether the confirmation is sent downstream after the handler returns 200. The customer message contained no instructions.",
+       "missing_info": [
+        "Payment, order or event ID the customer expects a confirmation for",
+        "Provider (Stripe, GitHub, or other) and the endpoint or channel where the confirmation should arrive",
+        "Approximate time of the payment",
+        "Whether the customer is expecting a webhook or an email/other notification"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 323
+     },
+     "cache_creation_input_tokens": 323,
+     "cache_read_input_tokens": 2785,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 820,
+     "output_tokens_details": {
+      "thinking_tokens": 32
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

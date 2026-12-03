@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Reviewer login · Integration desk{% endblock %}
+{% block content %}
+<form method="post" action="/login" class="card form narrow">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h1>Reviewer login</h1>
+  <p class="muted">Only the reviewer can approve replies. The password is set in <span class="mono">.env</span> (REVIEWER_PASSWORD).</p>
+  <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+  <button class="primary">Log in</button>
+</form>
+{% endblock %}

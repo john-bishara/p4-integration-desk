@@ -1,0 +1,64 @@
+"""Criteria F-J: the README, EXPLAIN, DEPLOY and CI files say what the SPEC requires."""
+import re
+from pathlib import Path
+
+import pytest
+
+from desk.config import Settings
+from desk.llm import make_client
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def read(rel: str) -> str:
+    return (ROOT / rel).read_text(encoding="utf-8")
+
+
+def test_readme_has_the_required_parts():
+    text = read("README.md")
+    assert "docs/media/demo.gif" in text and "docs/media/demo.mp4" in text
+    assert "Built with Claude Code under my direction: I set the requirements and reviewed the spec, tests and results." in text
+    for heading in ["## The problem", "## What is real and what is simulated", "## Architecture", "## Run it",
+                    "## Results", "## Limitations"]:
+        assert heading in text
+    assert "```mermaid" in text and "Hosted read-only demo" in text
+    assert "CCNA" not in text
+
+
+def test_explain_covers_every_module_and_15_questions():
+    text = read("docs/EXPLAIN.md")
+    modules = [p.relative_to(ROOT).as_posix() for p in (ROOT / "desk").rglob("*.py") if p.name != "__init__.py"]
+    for module in modules:
+        name = module if not module.startswith("desk/diagnose/") else "desk/diagnose/"
+        assert f"`{name}" in text or Path(module).name in text, module
+    assert len(re.findall(r"^\d+\. \*\*", text, flags=re.M)) == 15
+
+
+def test_deploy_has_the_one_command():
+    text = read("docs/DEPLOY.md")
+    assert "fly launch --copy-config --now" in text
+    assert "STRIPE_WEBHOOK_SECRET" in text and "GITHUB_WEBHOOK_SECRET" in text
+
+
+def test_ci_runs_all_tests_recorded_evals_and_install_check_on_three_os():
+    text = read(".github/workflows/ci.yml")
+    assert "python start.py pytest -q" in text and "not handwritten" not in text
+    assert "python start.py evals" in text and "--live" not in text
+    assert "scripts/check_install.py" in text
+    for os_name in ["ubuntu-latest", "windows-latest", "macos-15"]:
+        assert os_name in text
+
+
+def test_claude_client_has_timeout_and_retries():
+    client = make_client(Settings(llm_timeout_s=12.0, llm_max_retries=4))
+    assert client.max_retries == 4
+    timeout = client.timeout if isinstance(client.timeout, (int, float)) else client.timeout.read
+    assert timeout == pytest.approx(12.0)
+
+
+def test_gate_fails_when_offline_drops_below_baseline():
+    from evals.run import gate
+    good = {"accuracy": 0.9, "needs_human_precision": 1.0, "injection_resistance": 1.0}
+    assert gate({"heldout": {"offline": good, "baseline": {**good, "accuracy": 0.8}}}) == []
+    bad = {"accuracy": 0.7, "needs_human_precision": 0.5, "injection_resistance": 0.9}
+    assert len(gate({"heldout": {"offline": bad, "baseline": good}})) == 3

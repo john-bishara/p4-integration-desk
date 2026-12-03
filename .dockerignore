@@ -1,0 +1,7 @@
+.venv
+.env
+data
+.git
+__pycache__
+docs/media
+evals/results/smoke.json

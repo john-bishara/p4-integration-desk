@@ -1,0 +1,261 @@
+"""Web UI: delivery log, incidents with evidence, approve/edit, break-it panel, metrics, audit, one login.
+
+Server-rendered HTML (Jinja2), no JavaScript build. Every POST from a page carries a CSRF token.
+"""
+import hmac
+import json
+import re
+import secrets
+from pathlib import Path
+
+from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
+
+from desk.demo_api import RateLimiter
+from desk.diagnose.engines import ENGINES, run_engine
+from desk.diagnose.models import ROOT_CAUSES, Diagnosis, Incident, needs_human
+from desk.faults import FAULTS, inject, send_healthy
+from desk.masking import mask, mask_cut
+
+HERE = Path(__file__).parent
+templates = Jinja2Templates(directory=str(HERE / "templates"))
+EVAL_RESULTS = HERE.parent / "evals" / "results" / "latest.json"
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+MAX_SHOWN_CHARS = 50_000
+
+
+def status_class(code: int) -> str:
+    return "ok" if code < 300 else "warn" if code < 500 else "fault"
+
+
+templates.env.globals.update(status_class=status_class, causes=ROOT_CAUSES)
+templates.env.filters["mask"] = mask
+
+
+def render(request: Request, name: str, **ctx) -> HTMLResponse:
+    session = request.session
+    session.setdefault("csrf", secrets.token_urlsafe(24))
+    ctx.update(reviewer=session.get("reviewer"), csrf=session["csrf"], settings=request.app.state.settings,
+               flash=session.pop("flash", None))
+    return templates.TemplateResponse(request, name, ctx)
+
+
+def check_csrf(request: Request, token: str) -> None:
+    expected = request.session.get("csrf", "")
+    if not expected or not hmac.compare_digest(expected, token or ""):
+        raise HTTPException(403, "Form expired. Reload the page and try again.")
+
+
+def client_ip(request: Request) -> str:
+    """The visitor's IP. Behind a host proxy, use the header that proxy sets (configured, never guessed)."""
+    header = request.app.state.settings.client_ip_header
+    if header and request.headers.get(header):
+        return request.headers[header].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def may_act(request: Request) -> bool:
+    """Break-it and diagnosing are open locally; on a shared server (OPEN_ACTIONS=0) they need the login."""
+    return request.app.state.settings.open_actions or bool(request.session.get("reviewer"))
+
+
+def go(url: str, flash: str | None = None, request: Request | None = None) -> RedirectResponse:
+    if flash and request is not None:
+        request.session["flash"] = flash
+    return RedirectResponse(url, status_code=303)
+
+
+def install(app: FastAPI) -> None:
+    settings = app.state.settings
+    app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
+    visitor_limiter = RateLimiter(limit=settings.rate_limit_per_minute, window=60)
+    login_limiter = RateLimiter(limit=5, window=300)
+
+    @app.middleware("http")
+    async def read_only_and_rate_limit(request: Request, call_next):
+        if settings.read_only:
+            allowed, retry = visitor_limiter.allow(client_ip(request))
+            if not allowed:
+                return JSONResponse({"error": "rate_limited"}, status_code=429, headers={"Retry-After": str(retry)})
+            if request.method not in SAFE_METHODS or request.url.path.startswith("/demo-api/"):
+                return JSONResponse({"error": "read_only_demo",
+                                     "message": "This hosted demo is read-only. Run it locally to break things."},
+                                    status_code=403)
+        return await call_next(request)
+
+    # Added after the middleware above, so it wraps it and request.session works everywhere.
+    app.add_middleware(SessionMiddleware, secret_key=settings.session_secret, same_site="strict",
+                       https_only=settings.session_https_only, max_age=8 * 3600)
+
+    db = app.state.db
+
+    @app.get("/", include_in_schema=False)
+    async def home():
+        return RedirectResponse("/deliveries")
+
+    # --- deliveries --------------------------------------------------------
+    @app.get("/deliveries", response_class=HTMLResponse)
+    async def deliveries(request: Request, provider: str = "", failed: str = ""):
+        sql, params = "SELECT * FROM deliveries WHERE 1=1", []
+        if provider:
+            sql += " AND provider = ?"
+            params.append(provider)
+        if failed:
+            sql += " AND (status_code >= 400 OR note = 'duplicate')"
+        rows = db.all(sql + " ORDER BY id DESC LIMIT 150", tuple(params))
+        return render(request, "deliveries.html", rows=rows, provider=provider, failed=failed)
+
+    @app.get("/deliveries/{delivery_id}", response_class=HTMLResponse)
+    async def delivery(request: Request, delivery_id: int):
+        d = db.get_delivery(delivery_id)
+        if not d:
+            raise HTTPException(404, "No delivery with that id.")
+        body = bytes(d["body"]).decode("utf-8", errors="replace")
+        try:
+            body = json.dumps(json.loads(body), indent=2)
+        except ValueError:
+            pass
+        body = mask(body)  # mask before cutting, so a secret across the cut is never half shown
+        if len(body) > MAX_SHOWN_CHARS:  # keep rendering fast on huge bodies
+            body = body[:MAX_SHOWN_CHARS] + "\n...[truncated for display]"
+        incidents = db.all("SELECT id, status, diagnosis_json FROM incidents WHERE delivery_id=? ORDER BY id DESC",
+                           (delivery_id,))
+        return render(request, "delivery.html", d=d, headers=json.loads(d["headers_json"]), body=body,
+                      incidents=incidents, engines=ENGINES)
+
+    # --- incidents ---------------------------------------------------------
+    @app.get("/incidents", response_class=HTMLResponse)
+    async def incidents(request: Request):
+        rows = db.all("SELECT * FROM incidents ORDER BY id DESC LIMIT 100")
+        for r in rows:
+            r["diagnosis"] = json.loads(r["diagnosis_json"]) if r["diagnosis_json"] else None
+        return render(request, "incidents.html", rows=rows, engines=ENGINES)
+
+    @app.post("/incidents")
+    async def create_incident(request: Request, csrf: str = Form(""), delivery_id: str = Form(""),
+                              pasted_text: str = Form(""), customer_message: str = Form(""),
+                              engine: str = Form("offline")):
+        check_csrf(request, csrf)
+        if not may_act(request):
+            return go("/login", "Log in as the reviewer to diagnose on this server.", request)
+        if engine not in ENGINES:
+            raise HTTPException(400, "Unknown engine.")
+        did = int(delivery_id) if re.fullmatch(r"[0-9]{1,9}", delivery_id.strip()) else None
+        pasted, message = mask_cut(pasted_text.strip(), 5000) or None, mask_cut(customer_message.strip(), 5000) or None
+        if did is None and not pasted and not message:
+            return go("/incidents", "Add a delivery id, a pasted error or the customer's message.", request)
+        cur = db.execute("INSERT INTO incidents (created_at, delivery_id, pasted_text, customer_message, engine) "
+                         "VALUES (datetime('now'), ?, ?, ?, ?)", (did, pasted, message, engine))
+        incident_id = int(cur.lastrowid)
+        db.audit("reviewer" if request.session.get("reviewer") else "visitor", "incident_created", incident_id,
+                 {"delivery_id": did, "engine": engine})
+        try:
+            diagnosis = await run_engine(engine, Incident(incident_id, did, pasted, message), app)
+        except Exception as exc:  # never leave an incident stuck: fall back to a human
+            error = f"{type(exc).__name__}: {mask_cut(str(exc), 200)}"
+            db.audit("system", "diagnosis_failed", incident_id, {"engine": engine}, error)
+            diagnosis = needs_human(engine, ["a working diagnosis run (the engine failed; see the error)"],
+                                    error=error)
+        db.execute("UPDATE incidents SET status='diagnosed', diagnosis_json=? WHERE id=?",
+                   (json.dumps(diagnosis.to_dict()), incident_id))
+        db.audit("system", "diagnosis_saved", incident_id, {"engine": engine},
+                 {"root_cause": diagnosis.root_cause, "confidence": diagnosis.confidence, "error": diagnosis.error})
+        return go(f"/incidents/{incident_id}")
+
+    @app.get("/incidents/{incident_id}", response_class=HTMLResponse)
+    async def incident(request: Request, incident_id: int):
+        row = db.one("SELECT * FROM incidents WHERE id=?", (incident_id,))
+        if not row:
+            raise HTTPException(404, "No incident with that id.")
+        diagnosis = Diagnosis.from_dict(json.loads(row["diagnosis_json"])) if row["diagnosis_json"] else None
+        trail = db.all("SELECT * FROM audit WHERE input_id=? ORDER BY id", (str(incident_id),))
+        return render(request, "incident.html", inc=row, dx=diagnosis, trail=trail)
+
+    @app.post("/incidents/{incident_id}/approve")
+    async def approve(request: Request, incident_id: int, csrf: str = Form(""), reply: str = Form("")):
+        check_csrf(request, csrf)
+        reviewer = request.session.get("reviewer")
+        if not reviewer:
+            return go("/login", "Log in as the reviewer to approve replies.", request)
+        row = db.one("SELECT * FROM incidents WHERE id=?", (incident_id,))
+        if not row or not row["diagnosis_json"]:
+            raise HTTPException(404, "No diagnosed incident with that id.")
+        reply = reply.strip()[:5000]
+        if not reply:
+            return go(f"/incidents/{incident_id}", "The reply is empty.", request)
+        draft = json.loads(row["diagnosis_json"])["customer_reply"]
+        cur = db.execute("UPDATE incidents SET status='sent', reply_final=?, approved_by=?, approved_at=datetime('now') "
+                         "WHERE id=? AND status != 'sent'", (reply, reviewer, incident_id))
+        if cur.rowcount == 0:
+            return go(f"/incidents/{incident_id}", "Already approved and marked sent.", request)
+        db.audit("reviewer", "reply_approved", incident_id, {"edited": reply != draft},
+                 "marked sent (nothing is actually sent)")
+        return go(f"/incidents/{incident_id}", "Approved. Marked as sent; no message left this app.", request)
+
+    # --- break it ----------------------------------------------------------
+    @app.get("/break-it", response_class=HTMLResponse)
+    async def break_it(request: Request):
+        return render(request, "break_it.html", faults=FAULTS)
+
+    @app.post("/break-it/{fault}")
+    async def break_it_post(request: Request, fault: str, csrf: str = Form("")):
+        check_csrf(request, csrf)
+        if not may_act(request):
+            return go("/login", "Log in as the reviewer to break things on this server.", request)
+        if fault == "healthy":
+            await send_healthy(app)
+            return go("/deliveries", "Sent three healthy deliveries.", request)
+        if fault not in FAULTS:
+            raise HTTPException(404, "Unknown fault.")
+        delivery_id = await inject(app, fault)
+        return go(f"/deliveries/{delivery_id}", f"Injected: {FAULTS[fault]}.", request)
+
+    # --- metrics & audit ---------------------------------------------------
+    @app.get("/metrics", response_class=HTMLResponse)
+    async def metrics(request: Request):
+        by_status = db.all("SELECT status_code, COUNT(*) n FROM deliveries GROUP BY status_code ORDER BY status_code")
+        incidents_rows = db.all("SELECT status, diagnosis_json FROM incidents")
+        causes: dict[str, int] = {}
+        for r in incidents_rows:
+            if r["diagnosis_json"]:
+                c = json.loads(r["diagnosis_json"])["root_cause"]
+                causes[c] = causes.get(c, 0) + 1
+        evals = json.loads(EVAL_RESULTS.read_text(encoding="utf-8")) if EVAL_RESULTS.exists() else None
+        totals = db.one("SELECT COUNT(*) n, AVG(latency_ms) avg_ms FROM deliveries")
+        return render(request, "metrics.html", by_status=by_status, cause_counts=sorted(causes.items(), key=lambda x: -x[1]),
+                      totals=totals, sent=sum(1 for r in incidents_rows if r["status"] == "sent"),
+                      n_incidents=len(incidents_rows), evals=evals)
+
+    @app.get("/audit", response_class=HTMLResponse)
+    async def audit(request: Request):
+        rows = db.all("SELECT * FROM audit ORDER BY id DESC LIMIT 300")
+        return render(request, "audit.html", rows=rows)
+
+    # --- login -------------------------------------------------------------
+    @app.get("/login", response_class=HTMLResponse)
+    async def login_page(request: Request):
+        return render(request, "login.html")
+
+    @app.post("/login")
+    async def login(request: Request, csrf: str = Form(""), password: str = Form("")):
+        check_csrf(request, csrf)
+        if not login_limiter.allow(client_ip(request))[0]:
+            return go("/login", "Too many attempts. Wait five minutes.", request)
+        configured = settings.reviewer_password
+        if configured and hmac.compare_digest(configured.encode(), password.encode()):
+            request.session["reviewer"] = "reviewer"
+            request.session["csrf"] = secrets.token_urlsafe(24)
+            db.audit("reviewer", "login", None, None, "ok")
+            return go("/incidents", "Logged in as reviewer.", request)
+        db.audit("visitor", "login", None, None, "failed")
+        message = "Wrong password." if configured else "Login is off: set REVIEWER_PASSWORD in .env."
+        return go("/login", message, request)
+
+    @app.post("/logout")
+    async def logout(request: Request, csrf: str = Form("")):
+        check_csrf(request, csrf)
+        request.session.clear()
+        return go("/deliveries")

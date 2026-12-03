@@ -1,0 +1,199 @@
+{
+ "key": "c2853f66f1d9b15223a4e50432eb39afe6d66b51b49b76eb924b8ce96a352598",
+ "case": "{\"id\": \"f23\", \"incident\": {\"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"path\": \"/webhooks/stripe/\"}}]}",
+ "calls": [
+  {
+   "ms": 1721.9,
+   "response": {
+    "id": "msg_011ChemhHxug3KuS5SSb6LEg",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The incident reports only a delivery id of 1, with no description of the symptom, provider, or status code.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 549,
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1743.6,
+   "response": {
+    "id": "msg_011ChemhR7X2Tevf1j4hcWFE",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0123QXF8ULeySiRa4fcge3Lm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2340
+     },
+     "cache_creation_input_tokens": 2340,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1697.5,
+   "response": {
+    "id": "msg_011ChemhYPKXwGTARGebVQaK",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSvgUKEAgUGAI4AUIIdGhpbmtpbmcSDMnxvxf6mc7POLVwahoM4gNiWNKGMt+P8dQkIjDRKdN0PLJKtOxC70VtDC9dQYSOx770d95MGq7lE3DbwXiDkkK01Ac6sx2Bm2xJz+Iq2wSeIrci1AffsGJ5baWZDiC1pLAhHzjjmH2GK7beqy3td8DmLf/y+TuR58165tfp3Jeo6LTS+wtSnjidRFTK4d5gy8gq423xYFnN93O8pqI4pEav78hN/pDpexzwETLW0Uinfff1xQtfhYVk955sLhvVX8Lq5G1X7VVLnVEo1iA1dm5FdE/UhLcd2iXb75rgLEKfCRJ6n114U2zbT01EHeQKkUV3AXD5a3YPwBjP905aIlzI82B3BhsJBq/B9X/hDthiSOjFE20vt2XzxOegz4oNzZLlbN3eu5vlosG2ni0x+0WGZO8kk1LYUpaLqw3V2RvNpdcQMHa/i84mX0nwoT42XckbZLKHvsEq94z87GhadVwt5x8PFbSv5FGtl9Ogz0r5uaw8q0LzP50Mo+/Dq8fv2/WU90uPaTszJ2Nz3Y8fgkj0X8aia9Rx2MAn97Q1S5tYzdh//najSgxGJEHTvIHq/VxjT36tGyZ6k4vvmzzUfNkLMY+PQdcqQN+VkObIRCMGxMKJ2yJpgWx9/PtfUTqlukNvWLRPeKIlU7umNhMayZx05lHaqJRTgW5OrCaoZwOHvov4cCQrdDBxAoGRQ1N1D5QjyIpe3dcGLaSf0+ObQNx9YxYu5vTN52P5pFOdI86PwIca54GTDVN2FHVdGlCG10+qFq5x4TXeyY1GNVYvyawVW/+4XyJCgD1IyUHXSU9LrQhu2wt6DmLZgO/m9Xk923BLrsheUhtXMkcBPtTz8Olfmyhd+R+5PxnZ3/6IdnY6jfr93ixaRU6Heqjnu3WQj6vxREFxBU+B7EMYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01XtTg8bZsRvSbqXACVPCByh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "404"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 614
+     },
+     "cache_creation_input_tokens": 614,
+     "cache_read_input_tokens": 2340,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "thinking_tokens": 37
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5053.5,
+   "response": {
+    "id": "msg_011ChemhfxjjjoCX1xTQ3V5J",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01TqGZydyYT7oUHxNUyWNmqN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1 (Stripe payment_intent.succeeded) POSTed to /webhooks/stripe/ (trailing slash) and got 404 {\"error\":\"not_found\",\"path\":\"/webhooks/stripe/\"}; signature never checked, event not processed."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe 404 doc: the server doesn't serve that URL; check path, trailing slash, http/https and host in the Dashboard."
+        }
+       ],
+       "customer_reply": "Your Stripe webhook is being sent to an address our system doesn't recognise: \"/webhooks/stripe/\" with a slash on the end. Because of that, we returned a \"not found\" error and the event wasn't processed. Please change the endpoint URL in your Stripe Dashboard to \"/webhooks/stripe\" without the trailing slash, then resend the event. If it still fails, tell us and we'll look again.",
+       "escalation_note": "Only delivery 1 was inspected. The request was a 404 at routing, with no signature result (signature_ok null) and no event id recorded, so the handler never ran. Replay isn't suitable because the original signature wasn't validated. Cause is the trailing-slash path. Engineering could optionally accept both forms of the path. The delivery body contained no instructions. The original triage had no data, and the delivery record resolved it.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 261
+     },
+     "cache_creation_input_tokens": 261,
+     "cache_read_input_tokens": 2954,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 628,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

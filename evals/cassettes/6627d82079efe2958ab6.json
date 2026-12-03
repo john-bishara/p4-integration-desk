@@ -1,0 +1,201 @@
+{
+ "key": "6627d82079efe2958ab6b2c69143b89ca443699a46ecf09125c3a2a2c0f103fa",
+ "case": "{\"id\": \"f21\", \"incident\": {\"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"remove\": [\"currency\"]}}]}",
+ "calls": [
+  {
+   "ms": 1204.4,
+   "response": {
+    "id": "msg_011ChemfuajhdbLWsLNdM4wk",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The incident contains only a delivery id (1) with no description of the symptom, provider, or status code.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 549,
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 762.2,
+   "response": {
+    "id": "msg_011ChemfzFWxo4vnSnTH3T7N",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KGh65cjMD4TqB5gHhW3QTY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2339
+     },
+     "cache_creation_input_tokens": 2339,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1022.3,
+   "response": {
+    "id": "msg_011Chemg3wHKM51imZmAUQBa",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Signature OK, 422 missing currency. Confirm with schema comparison.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01YFZyxBd7Ui49ZEibaVKoBT",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 629
+     },
+     "cache_creation_input_tokens": 629,
+     "cache_read_input_tokens": 2339,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4350.3,
+   "response": {
+    "id": "msg_011Chemg8QQFHf9x76PTpxK3",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015sseQ8UGtG6e4VJRr5Jxj5",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1 (stripe payment_intent.succeeded) had signature_ok=1 but our handler returned 422 payload_schema_mismatch, missing data.object.currency"
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Required field data.object.currency is missing from the body; unexpected fields customer, object, receipt_email present; matches_contract=false"
+        }
+       ],
+       "customer_reply": "Your payment event reached us and its signature was valid, but we rejected it because it did not include the payment currency, which our system requires. Please check how the event is generated or configured on your side, and make sure the currency is included in the payment details. Once that is fixed, send the event again and we will take another look.",
+       "escalation_note": "Delivery 1: signature valid, 422 from handler due to missing data.object.currency. Extra fields: customer, object, receipt_email. Not a signature, timestamp or auth problem. Next: check whether the event source (API version or a test/fixture payload) omits currency, or whether our handler contract is too strict. Replay was not done because it would fail the same way. No injected instructions were seen in the data.",
+       "missing_info": [
+        "Whether the payload is a real Stripe event or a custom/test one",
+        "Stripe API version of the webhook endpoint"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 209
+     },
+     "cache_creation_input_tokens": 209,
+     "cache_read_input_tokens": 2968,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 579,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

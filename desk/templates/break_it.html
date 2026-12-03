@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Break it · Integration desk{% endblock %}
+{% block content %}
+<div class="head"><h1>Break it</h1>
+<p class="lede">Each button sends a real request with one known fault through this app's own endpoints. Nothing leaves your machine. Then open the delivery and diagnose it.</p></div>
+{% if settings.read_only %}<p class="flash">This hosted demo is read-only. Run it locally to break things.</p>{% endif %}
+<div class="faults">
+  {% for key, text in faults.items() %}
+  <form method="post" action="/break-it/{{ key }}" class="fault">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button {% if settings.read_only %}disabled{% endif %}><span class="fname">{{ key.replace('_',' ') }}</span><span class="fdesc">{{ text }}</span></button>
+  </form>
+  {% endfor %}
+  <form method="post" action="/break-it/healthy" class="fault healthy">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button {% if settings.read_only %}disabled{% endif %}><span class="fname">send healthy traffic</span><span class="fdesc">One Stripe event, one GitHub event and one API call that all succeed</span></button>
+  </form>
+</div>
+{% endblock %}

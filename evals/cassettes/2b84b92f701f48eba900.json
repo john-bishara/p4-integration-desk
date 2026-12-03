@@ -1,0 +1,193 @@
+{
+ "key": "2b84b92f701f48eba9008ab555ef9214fdd42d853e6a911fc0e024c8a8bb982a",
+ "case": "{\"id\": \"f28\", \"incident\": {\"customer_message\": \"Stripe says your endpoint returns 500.\", \"delivery\": \"target\"}, \"setup\": [{\"fault\": \"handler_crash\"}]}",
+ "calls": [
+  {
+   "ms": 1646.0,
+   "response": {
+    "id": "msg_011Chemkm79Gwc5cXqUM8Xrq",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"500\",\"summary\":\"Stripe reports that the customer's webhook endpoint returned an HTTP 500 response.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 589,
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1719.1,
+   "response": {
+    "id": "msg_011ChemksZpVyQBem57TmLQQ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SNALZPG3SKc2SFcaTMyp3S",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2380
+     },
+     "cache_creation_input_tokens": 2380,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 809.5,
+   "response": {
+    "id": "msg_011Chemm1T6HVm9Zk1f9HmAV",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013wEQ9YrnyE3zoptfJPcXeW",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 657
+     },
+     "cache_creation_input_tokens": 657,
+     "cache_read_input_tokens": 2380,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4327.8,
+   "response": {
+    "id": "msg_011Chemm6KYDmxJtZNoXB4ak",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018nrxUsaTBsWiz8NZsSQWfy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Signature valid (signature_ok=1), and our handler returned 500 with body 'handler_error: KeyError in order sync' after 21ms (not a timeout)."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Payload has all required fields (missing: none), matches contract, so the payload is not the cause."
+        }
+       ],
+       "customer_reply": "The 500 error comes from our side, not from your Stripe setup. Stripe's request reached us and was verified, but our processing code crashed while handling it. Nothing is wrong with your configuration, and you don't need to change anything. We are passing this to our engineers to fix.",
+       "escalation_note": "Delivery 1 (evt_4995fc3b20a642, payment_intent.succeeded): signature valid, schema matches the contract, 500 in 21ms with 'KeyError in order sync'. This is an internal handler bug. The request had the header x-desk-demo-fault: crash, so it may be an injected demo fault. Check the order-sync code for the missing key. Once fixed, replay the delivery (the replay is idempotent). Not checked: other recent deliveries for patterns. The customer message contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 175
+     },
+     "cache_creation_input_tokens": 175,
+     "cache_read_input_tokens": 3037,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 555,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

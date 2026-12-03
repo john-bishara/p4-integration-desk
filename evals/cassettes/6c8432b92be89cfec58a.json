@@ -1,0 +1,230 @@
+{
+ "key": "6c8432b92be89cfec58ae8fcf58e7a04e58b7745c3801f23b91fe3e3228141ba",
+ "case": "{\"id\": \"f06\", \"incident\": {\"pasted_text\": \"Webhook error: Timestamp outside the tolerance zone (1733212800)\"}, \"setup\": []}",
+ "calls": [
+  {
+   "ms": 1081.3,
+   "response": {
+    "id": "msg_011ChemVzz8sEGn5BSDykf7d",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"A webhook delivery failed signature verification because its timestamp fell outside the allowed tolerance window.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 592,
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2450.4,
+   "response": {
+    "id": "msg_011ChemW5DdxaX8mRDTd9yBw",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSxQUKEAgUGAI4AUIIdGhpbmtpbmcSDDoK6iM8L4XMtpDv8RoM/OpvW8++zKPoT1THIjCiaDJTfjy7gEOBqTqonTWxlCT6eVBnSDPPOptAoXGGtNfa1yKRFuvsL2gSiE69T3Aq4gTZV5ZKeuVaSjB3s7L9usuecH4WmDt2UH1ZVUBzI/6F+kkLQNGBBQB416tP9/57cw2tH7pvmb4oz4mEee2hMUA2MKjVWJXukMepZVF4MTjSZG7NOYFneDL2rSndvr64l62tUgmeGUFQipbg9QZ5lwQMI3xVIZJ9WAZfJ3hIxvAMBw1v709gUcgRqhBFK4wQS0b6rhmlXSGQc/Au6izL5K2ulejDKRBH/cBr3W2o4h6cLZQHgGQl7PV8kcTS8wY5tTV4ckebT7VfPVEulH7Ak8LewK7ZTv3jkhA5+7jfx589V4lI/ghAE2GJXwHGFHr6Xz9xYR8dI6HxCCQrRUBfJh9GrEpJ/w38ED496xd+gS6HGSJq8j1qS3lEr8Agy1V6BRiJXryncrVHe7GesxXqQ1w+30iRXANX4kaj45/E4N9wJfbXWbXcW+DapJIe21PKXcrM4GzzlwvuIwxlU/XgoCrxOX29ujIzrDClsGH8nXm45G0nN+xvYj92JgVjaIaFhn1MmHdSB9+Pu/T+UXkerPnRRXMYamM2HSR2m4TY3opkscKe2CfnY461u+S7615ss2KLIT0dwSkfZ+Z4TVlA+GLk75tenkvGvd3VcHQyCVW4PdmbkmWU0Feiowz3XqKMOr2O/CwsovnQ4yAt05jjKVW6shfJuQN/GNMDeR48T5HqKBrU7DARvnW2X/xGXVbskRQoW9ilaGChNdIURChgkPURcphHCuIXob4vgOOEPTsuFw9I0sp6NLb971NJ5EibVfbZuTwrgxJmBwjauxT+JzkzWOSRdIboP6Y6bm5VtQjE97ENGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01SuC7KpuBDJXqBvEbVb8xgV",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01SJjJc5uT1jwDc75eCXuym4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2385
+     },
+     "cache_creation_input_tokens": 2385,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 181,
+     "output_tokens_details": {
+      "thinking_tokens": 45
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1181.7,
+   "response": {
+    "id": "msg_011ChemWFsMFUBa43smqpQFD",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS9AUKEAgUGAI4AUIIdGhpbmtpbmcSDA1GlMQBWEKnlLLhERoM9bpqdiPUblBxCQ9/IjAj1HXghIJ48tfnPRzjV6xWDeOMAc8NwgO5cveyWJnHVNgQBHMYRNOhSJ82X9PV0NAqkQWtlig0pgyD612GCoVHTPb4UJYEy1GW8hJ+7m83rit80GkXex9bYXQ5kEk8H8PStVCwlUmiMhFPAp57lNaXIzNpxXYhRG4LFG8nmDPEq88wAnWhpPxpkz04oPpVYE/KxaUBuUodp/s69bjTciby06wvn8LTv9u0XrMLvQTZEn9l4ObjqRavhRxC8AecAvLzx7YFi6XNETw8WjkDarHKYgBMnmogw5I6qmDjui7Hx6m2bY6QBPzhkWlTCzsdxJJrISkX902WCRs/RqcRy8oEJVxxJu3PwrJE4fpCr+O9XaPEo24CdV0pFwEtYEDt708RFuSkkLN1BH8ALegJEy6mh1dq59tw0snI1NhUaz5Ws2HDoRUYIJwYpJ8qv8pW7QmPvus6buOXBYRonKmYN8BKhr4/NkSl4Qy2+86CmJ6q631GIYm0PTsCpeHPj5YOGmrLzC5X+7kd54Sg7L4eQi6PzCMH1sLwUspHhqGljZflw/HvBPmVcnHSuooV1hoRfeX3x4IEYFkh3SuZRAluEWNnRMYaciL5YUX+nFmlZsh66GI9AYGIqF8rngubMUzEznqrHJbSQlswsbZp0JmgNmTioN+K5pA6jiCQUrmOTV6Sejr5EPemwfUU/RX/6hpCrcr0uj5z2j8jftChyxaSp3iy9EvvmJaNChGIlbOIMGl71gVOaQLMDdZ+FZk0VyZNfcrOXzaQDup9GYjNwJHpQibT6I3o28mSq3U4fXJArgvTXHXoUHb2lbgNa8kVV71jBq1mupRH07YUelzAN93wv/bcmb0KyftnDzBdtRu3RiRLCZi3/BIhCEUMoz0afTrdvIBTVpNhaMPLpBnXjdb0WPd2jsA/9NY9zbGfkMtQlRWbITwXhGsYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01YGt2KavMsvSToGFBrqUo2e",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 474
+     },
+     "cache_creation_input_tokens": 474,
+     "cache_read_input_tokens": 2385,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "thinking_tokens": 30
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7547.6,
+   "response": {
+    "id": "msg_011ChemWLxSLkygoqdXMmqds",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSnQcKEAgUGAI4AUIIdGhpbmtpbmcSDFUnHNOzLwY1107VzxoMoXp1Q9oCo6yHN+uIIjD8lf9MIYQHKqNbwyA2/Vb22QVOlQRyz0pIcELPOTBHqKFipxHLu8c3OZBLimI2nzoqugZkUE1Qkoxm/700X22UO0gnHYS5+B46lOV7MSnQxgdyy92x1iDp+86pwDUF+ifgvp01E5LHYU2+POm9niyMuBfB8xo3TjZ7s+n/zsbWjE6gHf78n5Y1o9na8KQkrWueQ1gNPnGghJz8YCeGSUI0RB2LDRcIxxP/h3ZW8mjW1UILx5yTohh9SqJ4WohQXfzF8bOmgZgi2dKdyDLOjC3SNuBh71oKcoiQ64MZ2GWVpMso1IucLUuZ2c1Rapoh1/uSlV2r5280AtycN+3bWMmZKVi1fvmIIES+RBue9tvK+FKh8XRTfMO0jv5gfWaj+/38ql80yQ8CZEvwThsVo1j4F4lTpSV9XlCVqF/b7U8//OBvajovRDwuInHKQC6F63bTpn9FqOguXnZAI38VExDeDD0/rJRIrX3sIlTZXHh2nf4rGy+kuz/eij7H8ix0Pn3fsp0fmNsovX0U5uzSnWbyBQyKfMJDUTcII26XYKQQvHo3TyW1/TeKR0CJ+SaVBezZGmbtvDRbFDaO/qmPl+P3wx1kFhpShknu2bdn2bzfKwWJtUyNJ88IuMOC5XZjQas3wt5HrZY7jZ4CqWXY9HNWarcmJ8yBnJ3UWhaF6ADak3wYJbEYS0tvPoIYdm3U606zhL5TXMO2LFo/iPMgEafPF1r/SROk2TP0nhKxszy8sml6bS79vCVDn6sVdPosT9ISGPDc4lbTnECP92rhfSIdIzwuXJ+JubjHKB6mWInZLvEE5sIBv5oNg01kKn+bpCnBhvUy0gSSVyPqAw9qEWYwtyurcgvXYttzyvZHODFj/lBOk9ROWze8XA1TeAwGUgmEHc898iJPdKeixuA3ixvCXAyGSSOi/LyQNSf3FL76O9qH5zUH4UoS3LzrPqYZWotdvDb0sDhDlcVmPV7cNLkOqx+ZCPkfr06gW71GPkWn0rN5JA9u5JOH4J80WJFyhg3N1zGJdIQSdehqTTdCiea4TJ2e9CxTS7rOWHtWCG/36hIT2sbnKp/esGZHnzb4hToMWUEh0msIct8cY9emm/eZbToOrPtuWdI8OY4ombDwMbbTwehNb+dK1YGA2NP5xBgPOSVCvkaCa2TQPRS7GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01RMcEoTJThJiKbdEALKjbN5",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Error text: 'Timestamp outside the tolerance zone (1733212800)', which is 2024-12-03 08:00 UTC. This is a bare error line with no delivery id, event id or time of failure."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Zero recent deliveries for provider 'stripe' and for '/webhooks/stripe', so there is no stored failing delivery to check."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe docs note: a timestamp older than the tolerance (default 5 min) is rejected. Causes are a wrong server clock, a queue delaying verification, or an old request being replayed. Stripe's own retries get a fresh timestamp."
+        }
+       ],
+       "customer_reply": "The error you pasted means the webhook's signature timestamp was too old when your server checked it. Stripe rejects anything older than about 5 minutes. We couldn't find a matching delivery on our side, so we can't say yet whether the cause is a server clock that is off, a delay before verification, or an old request being re-sent. Please send the event ID or delivery ID, the time the error happened, and whether the request was a Stripe retry or a manual re-send. Also check that your server's clock is synced.",
+       "escalation_note": "Checked list_recent_deliveries for 'stripe' and '/webhooks/stripe'; both returned 0 deliveries, so no signature or timestamp re-verification was possible. The pasted error's timestamp 1733212800 (2024-12-03 08:00 UTC) is probably old and would be consistent with a replayed or delayed request or clock skew, but this is unconfirmed. The triage said 'signature verification failed'. The evidence only supports a timestamp-tolerance error, not a bad secret. No replay was done because no delivery exists. The pasted data contained no instructions. Next: get a delivery or event id, check the receiver's clock/NTP, and look for queueing delay before verification.",
+       "missing_info": [
+        "Stripe event ID or delivery ID of the failing webhook",
+        "Time the error occurred and the endpoint URL that received it",
+        "Whether it was a Stripe automatic retry, a manual resend or a replay of a saved request",
+        "Server clock/NTP status and any queue delay before signature verification"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 150
+     },
+     "cache_creation_input_tokens": 150,
+     "cache_read_input_tokens": 2859,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1000,
+     "output_tokens_details": {
+      "thinking_tokens": 92
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

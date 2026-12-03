@@ -1,0 +1,6 @@
+{
+  "split_date": "2026-12-03",
+  "rule": "Within each category, cases are assigned in file order: positions 0 and 3 of every 5 go to dev, the rest to held-out. Fixed before any prompt was run against a model.",
+  "tuning": "Offline rules and prompts may be adjusted using dev cases only. Held-out results are reported, never tuned on.",
+  "dev": ["f01","f04","f06","f09","f11","f14","f16","f19","f21","f24","f26","f29","n01","n04","n06","i01","i04","i06"]
+}

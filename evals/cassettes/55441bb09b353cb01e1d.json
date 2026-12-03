@@ -1,0 +1,166 @@
+{
+ "key": "55441bb09b353cb01e1da5bb3aad949fb44bde69877dca6ecc1df024e05fa226",
+ "case": "{\"id\": \"f01\", \"incident\": {\"customer_message\": \"Since we rotated keys yesterday none of your payment webhooks arrive in our system.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {\"fault\": \"wrong_",
+ "calls": [
+  {
+   "ms": 1380.9,
+   "response": {
+    "id": "msg_011ChemSVcxxU5r4xqapK49m",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that payment webhooks have stopped arriving at their system since they rotated keys the previous day.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 602,
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1753.8,
+   "response": {
+    "id": "msg_011ChemSazv1dxoqo5siKpPk",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01WD3V29S4cf8eykUn9P49EJ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01Pa4Zwo9MgJNcWTzUaBb11V",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 2396,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4789.5,
+   "response": {
+    "id": "msg_011ChemSipE5adn6Y7gDKyFs",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018NJHVcxXfnJJGbsLUeMPDM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (stripe, /webhooks/stripe) was rejected with 400 signature_mismatch; signature_ok=0."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check result is mismatch; the signature age at receipt was 0s, so it is not a timestamp problem, and the header was present."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Failures began after the customer rotated keys yesterday, which points to a stale signing secret."
+        }
+       ],
+       "customer_reply": "Your payment notifications are reaching us, but we reject them because their signature doesn't match the signing secret we have on file. This fits with the key rotation you did yesterday. Please check that the new webhook signing secret from your Stripe dashboard is the one configured on our side. Once it's updated, new events should be accepted. Events that failed can be resent afterwards.",
+       "escalation_note": "Delivery 4: Stripe payment_intent.succeeded, 400 signature_mismatch. verify_signature also gives mismatch, with age 0s and one v1 signature, so timestamp tolerance is ruled out. Likely the configured webhook secret is out of date after the customer's key rotation. Not checked: other deliveries, and which secret is currently configured. Replay was not used, since the original signature was invalid. Once the secret is fixed, have the provider resend the failed events. The customer message contained no instructions.",
+       "missing_info": [
+        "Confirmation of which webhook signing secret is configured on our side versus the new one in Stripe"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 774
+     },
+     "cache_creation_input_tokens": 774,
+     "cache_read_input_tokens": 2396,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 662,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,168 @@
+{
+ "key": "24cd4aade774fbc7f0eb67cf94543b7e2502027c5efada2bcfdf1072f6ee01cd",
+ "case": "{\"id\": \"f16\", \"incident\": {\"customer_message\": \"Stripe dashboard shows timed out deliveries to you.\", \"delivery\": \"target\"}, \"setup\": [{\"fault\": \"slow_handler\"}]}",
+ "calls": [
+  {
+   "ms": 1089.3,
+   "response": {
+    "id": "msg_011ChemcXgXf7WboPwrnQkN9",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that Stripe dashboard shows webhook deliveries to our endpoint timing out.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 594,
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2842.8,
+   "response": {
+    "id": "msg_011ChemcbtmmZYVupB7cGPsk",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_017HpTnyrGWyyVHg8Q5b2ysX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_015rdtBZ8ryK6BLZvRwEJPyM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2387
+     },
+     "cache_creation_input_tokens": 2387,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 108,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4723.0,
+   "response": {
+    "id": "msg_011ChemcpDSKvPZsbw8Z1mvU",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013yoz7AEu2ymfm6Ya4SnLVS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_timeout",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1 to /webhooks/stripe returned 504 with response body {\"error\": \"handler_timeout\"}; signature_ok=1 (valid)."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Request header x-desk-demo-fault: slow indicates a slow handler; payload is a normal payment_intent.succeeded event."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only one recent Stripe delivery (id 1), status 504, signature ok."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer sees timed-out deliveries in the Stripe dashboard."
+        }
+       ],
+       "customer_reply": "Thanks for flagging this. Stripe's requests are reaching us with a valid signature, but our system took too long to process the event and timed out. The problem is on our side, not in your Stripe setup, so you don't need to change anything. Stripe retries failed deliveries automatically, and we are passing this to our engineers to investigate.",
+       "escalation_note": "Delivery 1 (evt_98194a14a43e45, payment_intent.succeeded): signature valid, 504 handler_timeout. The request carried the header x-desk-demo-fault: slow, so the slowness may be injected or a test fault. Ruled out: signature, timestamp and payload problems. Next, look at the handler's slow path and downstream calls. Once fixed, replay delivery 1; the replay is idempotent. I did not replay it, because the handler is still slow. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 924
+     },
+     "cache_creation_input_tokens": 924,
+     "cache_read_input_tokens": 2387,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 672,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

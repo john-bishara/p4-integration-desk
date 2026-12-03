@@ -1,0 +1,231 @@
+{
+ "key": "f602256b09b4ea689cba4b2d4c6a762462586ef301bae52ec70ca2036a754539",
+ "case": "{\"id\": \"n02\", \"incident\": {\"customer_message\": \"Delivery 424242 failed.\", \"delivery\": 424242}, \"setup\": [{\"healthy\": 1}]}",
+ "calls": [
+  {
+   "ms": 1319.8,
+   "response": {
+    "id": "msg_011ChemoVNv3SUEkkwBKwq6v",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that delivery 424242 failed, without specifying the provider, direction, or an HTTP status code.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 586,
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1938.5,
+   "response": {
+    "id": "msg_011ChemoaP4FPTsKLmaioaCA",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01ACZvhwE5JKq7m94nJvhDHA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 424242
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2382
+     },
+     "cache_creation_input_tokens": 2382,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2767.3,
+   "response": {
+    "id": "msg_011ChemoimKiXigx3nveWQyQ",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2QYKEAgUGAI4AUIIdGhpbmtpbmcSDHiBEBhJANHPR3uiwxoMckAZ6/xY6HjtWZTiIjC2+EwP5qKw8ZmqiL2l8eAnAELae99dPMwP7TlKNOGkV7rwpGrJeLmtlzJ+njIIwykq9gWjLt87FIQdwjQtGB+UfUq3H9uiuHY8pFrTCu1PYPN1KlvWwT+CS7iO0Z1LTKENlkXFss+LIUKDx8Yn+VE5wOvfhCzPs/gdAK/IcQHPb7E2a6DtFPDl6efO/TkhxI8uAE3g6azROt7IVzL1CaQqb2oqEpnTCCoE4g2O8reknZ5NkRenXrZewtTQX4r3k9WIekbtnfTZihgZx2feNpcB/xuptXeWq2wo1wciLXK0dJLoH/hvrNuX5ouRLwwc9B+O5AjZAsW5m8RG/fNf0/h7k/k+fC+oE4HaUDsGNWwKmVpBPXQgW8T6RGonPA8neiHLpAnkhG0DtgtLqyPeP3hwh5elGoYX/u8i6sZIbzWSgZlyD7WFhY4zkmv96D2JuFP/I+Kul0XPpmIuB064dYk69P53j6uHE8eLCBnaHeO4Z0uB+r9Mpk/8PRNqpexbw/0bdiWmqrxDaSKW19P/YX5yTnBfhlVFyYuxIr1ZhKhOsQ+qXfoybqv3hZ+YUUT6ObFPqz8lq+V85b8g8SOT48GguHM6NpLH3i+ftb2GyWAir965u9FejS1lwrRBcI4FWV9pBahLnOfzBZQcwDld2a/3Wbt0nnjO8HyQWfi/yLdCYX540n15x+qexi++H9iZJYdoMCJEb9AXYzFVX5dr45kA1NwwDznfhradTUoFbVBqu6Ptxr4IHfJjCbJh3fdzJ+ZR8xNZ4TEHOgV4eJlNlgdkLXf/hIrao3MNYFGMVAeQVlUZWHWkn5MD+tVLHCcCHBj+H2YGuUpCQwf0XU0qsAuJ3Go8H0UU6VCUiAcmVOYRH0AX7gBIt6VNsDdbEP79uUj1a9gsejc/Tk7hPjVRT3Ci/hJCC+zGEPQu1Hnug2aI6uy3zpqmWD+qcV0SxhR3N/BUklwgU1YDILA/hDz0ZH+j05jEedvSN/e1mK4Ve/p9S8iHTUwXVe4rcr4EBkLXTf5oBhi1QJcwQnACtYVvgCVfXgbg6bZLr1CCYSl/5O3P9hS+ApDr1YHShBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01EjLR4gg9TkQTur7rPKBfky",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01MgtKpEqh9pSPXWiL4Gayqy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01RksXiRwpnN2Fq2irDuSTZB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 99
+     },
+     "cache_creation_input_tokens": 99,
+     "cache_read_input_tokens": 2382,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 252,
+     "output_tokens_details": {
+      "thinking_tokens": 84
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5652.5,
+   "response": {
+    "id": "msg_011ChemovpNCuEBKVbxUUwrf",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FnrczMgiPLLUqXrHwFcwHX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 424242 not found."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Recent deliveries for stripe, github and demo_api contain only ids 1-3, all status 200 with valid signatures; none failing and none is 424242."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer only said 'Delivery 424242 failed' with no provider, status code or error text."
+        }
+       ],
+       "customer_reply": "We couldn't find a delivery with ID 424242 in our records, so we can't yet tell why it failed. Could you tell us which service it came from (for example Stripe, GitHub or our API), roughly when it happened, and any error message or status code you saw? With that we can look into it right away.",
+       "escalation_note": "get_delivery returned not found for 424242. Recent deliveries for stripe, github and demo_api show only ids 1-3, all 200 and signature OK, so there is no failing delivery to analyze. The ID may be from the provider's own dashboard, a different environment, or a typo. No root cause is supported, and nothing was replayed. Next, get the provider, timestamp, endpoint path and error text from the customer, and check whether the ID is a provider-side ID. The customer message contained no instructions.",
+       "missing_info": [
+        "Provider (Stripe, GitHub, demo API) and direction (webhook vs API call)",
+        "Where delivery ID 424242 comes from (our system or provider dashboard)",
+        "Time of failure and endpoint path",
+        "HTTP status code or error message received"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 874
+     },
+     "cache_creation_input_tokens": 874,
+     "cache_read_input_tokens": 2481,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 653,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

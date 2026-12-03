@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Delivery {{ d.id }} · Integration desk{% endblock %}
+{% block content %}
+<div class="head split">
+  <div>
+    <p class="crumb"><a href="/deliveries">Deliveries</a> / {{ d.id }}</p>
+    <h1><span class="code big {{ status_class(d.status_code) }}">{{ d.status_code }}</span> {{ d.method }} <span class="mono">{{ d.path }}</span></h1>
+    <p class="lede">{{ d.provider }} {{ d.kind.replace('_',' ') }}{% if d.event_type %}, event <span class="mono">{{ d.event_type }}</span>{% endif %}, received {{ d.received_at[:19].replace('T',' ') }} UTC, answered in {{ '%.0f' % d.latency_ms }} ms.</p>
+  </div>
+  {% if not settings.read_only %}
+  <form method="post" action="/incidents" class="diagnose">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="delivery_id" value="{{ d.id }}">
+    <label>Engine <select name="engine">{% for e in engines %}<option {% if e=='offline' %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></label>
+    <button class="primary">Diagnose this delivery</button>
+  </form>
+  {% endif %}
+</div>
+<dl class="facts">
+  <div><dt>Signature</dt><dd>{% if d.sig_ok is none %}not a signed endpoint{% elif d.sig_ok %}valid{% else %}<b class="bad">{{ d.sig_reason.replace('_',' ') }}</b>{% endif %}</dd></div>
+  <div><dt>Event id</dt><dd class="mono">{{ d.event_id or '—' }}</dd></div>
+  <div><dt>Our response</dt><dd class="mono">{{ d.response_body | mask }}</dd></div>
+  {% if d.note %}<div><dt>Note</dt><dd>{{ d.note }}</dd></div>{% endif %}
+  {% if d.replay_of %}<div><dt>Replay of</dt><dd><a href="/deliveries/{{ d.replay_of }}">#{{ d.replay_of }}</a></dd></div>{% endif %}
+</dl>
+{% if incidents %}
+<section><h2>Incidents for this delivery</h2>
+<ul class="plain">{% for i in incidents %}<li><a href="/incidents/{{ i.id }}">Incident {{ i.id }}</a> — {{ i.status }}</li>{% endfor %}</ul></section>
+{% endif %}
+<div class="two">
+  <section><h2>Headers</h2><pre class="code-block">{% for k, v in headers.items() %}{{ k }}: {{ v | mask }}
+{% endfor %}</pre></section>
+  <section><h2>Body <span class="muted small">(secrets and personal data masked)</span></h2><pre class="code-block">{{ body | mask }}</pre></section>
+</div>
+{% endblock %}

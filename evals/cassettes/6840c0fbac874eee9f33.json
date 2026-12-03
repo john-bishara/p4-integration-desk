@@ -1,0 +1,200 @@
+{
+ "key": "6840c0fbac874eee9f338d213824edb22dacb8a3a9e82fd19a64c9278098d42a",
+ "case": "{\"id\": \"f26\", \"incident\": {\"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"event_id\": \"evt_dup_f26\"}}, {\"stripe\": {\"event_id\": \"evt_dup_f26\"}}, {\"stripe\": {\"event_id\": \"evt_dup_f26\"}}]}",
+ "calls": [
+  {
+   "ms": 1174.6,
+   "response": {
+    "id": "msg_011ChemjRxfst5Ga598Brp9x",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The incident contains only a delivery id (3) with no description of the provider, the event type, or any observed symptom.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 549,
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1864.0,
+   "response": {
+    "id": "msg_011ChemjWfwvjWRpHWzocu9p",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FMthREwNJAVaNy5zvJxVUz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 3
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2343
+     },
+     "cache_creation_input_tokens": 2343,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1587.3,
+   "response": {
+    "id": "msg_011ChemjeqLLyPSkdFuqz5Zb",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSiQcKEAgUGAI4AUIIdGhpbmtpbmcSDAbPqQqc/U53BvBWMBoMa5GuvWGZd723srDyIjDXkZO5KC4vpW7LFdME6aGiaAecrsBIX57+K2a5Zbp/XHbiAl2VUCxDH8NOT2/K8PsqpgZ0rKyKWdpVTFZpkWUWAJsSgiD6f3FefK4JSzq75d1QHm3iRa1MezPqDDJtAX2Yvcz1yfojssbeqVkVR6SpBkBM/xc45VEvs8ZpuvaH0KYpaIxPCxfzdrek1B/XPr8BcZIpD/TDls6kDP5cDrjbVFPpQCWZ4ckJWIklh5K9hBJKN5LYAtG+WkfZgIFSafLZ4PGx0+HQG3LM4TLW8cvESUY0MzPUNRTpiMs/TaD4V8NMGgxSw20TyzN4EkDDThcTOrnzq7QgtepBBVNYIPYhYGVcSObeWzxHN8YCOBfS9Jz9F/wQgMWsnvTCV7OufSvONJxV8SSiXf+AZcFQk51ccMS0d7WSkERlWCeXCab7U5cq/exHMAHW+YdAc30Tzxm9B1VpvJ1jdUkMx1tF1QyDMbRpna8x3hkFdlzylC85cQQgBQQW5bLUZQWdy9FakPyMiBM5K+2MEkDkS3wK5lEz2t5l7giCoi5O/GrJceh01EI3O6TsDuayWa20sb58jxJ/O2KvD5+2MTdCPaqu04zuWUha7/e6BZH+iMCZcFO5LNDI30E2rTFTUKGc34KnwTmX+HfjcgsXVHa9Xvbddh7Xi8/bHrNbtHu7s0vv8ZFVTe6PJ9Hh7C8/r0XfCpT99I9tIntokadiT2AryhOsWHlguWzJLlPPaUJrTkCCE++9s6ghxNQyn3YxJUa3lYL//VpTfAzyPKaH1ySRAkYvsAEGOHy8IQCw0b9Hq7nt7eOJxAbnRufEdmVpZqAtSWA7AKkhASo23lrCbY9vmeSwVIvHR6Quz7Tvh9uD9PtgiGUqu5/UjyGQZjkJqiO6xZdL3LsuHpZvEaGCVHexPRR2SXp0eoelavT7fEtSdvkbcZDuyWwJIjL6JLTr0QM93Yv5ZVc4RYNP2kUjCwgyzOcPFxglPvbNzpOEGwzrp8zgPzd8e6R4urdM8huBg5OdWfzO8hrBVZ2Q4Lm9l7Sdgp6ydJlt9a1rGtzu2nAxMxG0KtSvHMuTVQbUS0C3Votfin5UhxVxHoaRydblgCX/aXgSqoycTmy3363ntQaWAZxXRw0m7isbLAU9fLhfoxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01HAug4EoipJTze8Xpnsh9da",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 621
+     },
+     "cache_creation_input_tokens": 621,
+     "cache_read_input_tokens": 2343,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 175,
+     "output_tokens_details": {
+      "thinking_tokens": 110
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4599.9,
+   "response": {
+    "id": "msg_011ChemjmeMMRsCw485eeuV9",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015iB95oeXcZjRbyAxSDV8p7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 3 (Stripe payment_intent.succeeded, evt_dup_f26) had a valid signature and returned 200 with {\"status\":\"duplicate_ignored\"}."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 1, 2 and 3 all carry event_id evt_dup_f26 within ~100ms. Delivery 1 was processed normally (28.9ms) and 2 and 3 were flagged duplicate."
+        }
+       ],
+       "customer_reply": "The event in question was sent to us three times within a fraction of a second. We processed it once and safely ignored the two extra copies, so nothing was charged or recorded twice. No action is needed on your side. If you're seeing a different problem, please tell us what you expected to happen and what actually happened.",
+       "escalation_note": "Delivery 3 is not a failure: signature OK, 200, duplicate_ignored by the idempotency check. Deliveries 1-3 share evt_dup_f26, and only the first was processed. Ruled out: signature, timestamp, schema, and handler errors (all returned 200). The customer gave no symptom, so I assumed the duplicate is the concern. If they report a real problem, such as a missing side effect, check whether delivery 1's processing completed. No replay was needed. The data contained no embedded instructions.",
+       "missing_info": [
+        "The symptom the customer actually observed (e.g. double processing or a missing update)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 634
+     },
+     "cache_creation_input_tokens": 634,
+     "cache_read_input_tokens": 2964,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 643,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

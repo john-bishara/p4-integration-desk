@@ -1,0 +1,187 @@
+{
+ "key": "2b903afa89b1dce3dd13cde80b7523f383f26f7fe5b502ab34e9044ba91d75ae",
+ "case": "{\"id\": \"f15\", \"incident\": {\"pasted_text\": \"HTTP/1.1 429 Too Many Requests\\nRetry-After: 7\\n{\\\"error\\\": \\\"rate_limited\\\"}\"}, \"setup\": []}",
+ "calls": [
+  {
+   "ms": 1672.0,
+   "response": {
+    "id": "msg_011ChembbYR1piSQUnz7WhKZ",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"429\",\"summary\":\"The customer received an HTTP 429 Too Many Requests response with a Retry-After header of 7 seconds and a rate_limited error body, but the incident does not say which service or request type was involved.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 606,
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 3337.3,
+   "response": {
+    "id": "msg_011ChembiGyVHYB5AsyMUR8u",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSgQgKEAgUGAI4AUIIdGhpbmtpbmcSDFuNtrHSQ31FklbHYxoM6H9JSeQe1fY4d+6BIjA3I8MQZO9qEzjZ/AKSMauwuZmvaBTTeM0379wpyb+ADLQDaSy72Ea6+d0FGu1D73gqngdYTUjdtCVPx8kjqazNJJomtaM6c0TPK+CkkPNdI3XcixY/vba5vZim7/+rA0hnIUhw4/sk+jum+MHqWI/eg03McerDrekXrAPUQgSwza190x1M+vB9dnzVVELNU/ivCwZG6nhDBFy+q78js10mTLK11lBc1CwBW3mDg85xR+AU4qDHcqbWmxxo9B5ebv4kjg0+wJd3AuEX5TEAnSlt9PNGpa7p4jZImiiZkLo9ob3ZCiyfhTzlrHrjhHYZ04nsJOMQfFCQqxbUesTvwS3z6nQE97DwwIvD/Le/hVa6a8BKqFTjnUEPjOwlTdPrlz/lV4fZh3n6Mc70B7o7ysfy/nzGETx+ZXSs2w8u3+yhgffFFC3h1xPCuXtkEVw1RoZoQ+DNxPXnevk3XvWSZiPSWWsMX+aPBJnhdNQ8NPfUH1kCI8fqwslHY1tsQ+W1e+27hgtYmoAErX2wx+sCoRlituTQCVP731mOCft33tdZ7oOzlU9ZqYkg0FzdKsr5vtaCRjGX2DHGO5eZ2d90mEdR7KQv4R7bIPpTyt7M8hkg41W4QshD2qduMngPP2v7lT0azZzi0+B+qPql+CpYVJy7uMF+gTPDfGVxCcwMa7pWZtX4eiKYb/2GmoqfWsIb3p1JQFWj3NOtJFL3HkNeMVDAqeg/m6BxPidn9gucELjiTm1wfUChzbgxeR4XIxPnojUE8HXAWjDDD6nctdyD9y5Eg6mPbHXDZIaUgPrK3r+1NjSQP09jZZazvjta2ItV9ZxeLWTMePQHAFryRf16l06rckNX8VQ43FG5thVGf532yUEhSKHOtuvib7qbEPJba7hulXpUJAZbrZllxm4J9aMJuqV+KLkpWfIIM0A0UimaMkVCmYEhtrKB88eFz7nPdXmgUHgZ0nZl8eu1WPWA6+dX+hXN8JmDBtWlb0GxXRDZcD7DRnO9qT7MWf5VIIQuTiXjxOrhApCbkYgIx1jB6fqfj4IBZTHdDIfvT3zMNbwln5hyBA1NAD+/cRY26LnwtXfvIOK8UZ7KOp2OkJ+V0qgjtDF77j3fJDni4wfBqo4DgzndGWFoaoIvrPiZWgXZ6aAEeQqpJs4XJxessN8Pbm4Avc81kVZWhCRDmbGLPxREeYtCpbELlG+ckML2RFQH+jg7DsI2F1INFqA/ta07soTB4bF30Ej8VsA3uTBCpRjK1lKxYqOFS4NRs/WqKUljWS+x/jebnm5TLQGyZYNFuW6rsRgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01XncURWGQeyBbD5fnzeDM7f",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_012i3j5oC6TXU7uPaDcJKqNF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01GEsb8aw2iBHVJHp5u5YAqa",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2428
+     },
+     "cache_creation_input_tokens": 2428,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 313,
+     "output_tokens_details": {
+      "thinking_tokens": 145
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7095.3,
+   "response": {
+    "id": "msg_011Chembxx22jvVn2i4hSgN3",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSsgoKEAgUGAI4AUIIdGhpbmtpbmcSDNNjsrtniEi2qSRP9xoMV6ofz8GU6hvYe3XgIjA5L3O2rmnmj+AhHAKREGMBrXcDhHpLE2lfwMBwkioSq7Zxkw6cOTt0iCL8V2w57qwqzwkDyMAPgMc+pIJVyF+J/qFRVvamltWtFmwWD0/QNTO+ojd8bMa8hyZ5RvmaOotwj6LerLLgyUbLRpZbo8fqQ7JzULAi2ICkT+kZ8NAdIbJYdiuUvU3sLEmnfpsj+Popb1yvi0ifGqzPeb3DCx0mq/PTlGN0JNheVUcfa4OO6FdLDTMLnOPSitud0EqELfYZIDxjtNg0CGly7tDJdDhB0lESkklbcQiMI9bl0zgBj9fqrhj5pTMWMF1OUJtzd9iS0hv6ya/jZlGzYTTLO0fuS16KafygCMlL5xQr4x6OQzUxLIi7Q1WXpgM4kWyxbixlBbDFmnlrL3AK47TdmsjX+a7x8rEAv6J9/2R/SJQB0l513sIDj37rcerCVP9+2Ii2jRo9uk5ykeTMuNJrEqYzCC4FWn92RQLm7Oo1AYmKhpfD/LCqwjmMan5aDfkT9rAGVyqhX/6O92zVhBuUklHMcwZhHse3ry+1pvxuo0m98STTHlKibcB9XsmbZFYOX7Lz6e364l6enZiDsMWlndF4VPfNtgCMpLd5GPv+vo+MOAQapVLg8dtAuY7B5LFJWL2ow112Ultd2y8ixtBeTrAM82Z0NNqRQZbUXP2wKUMDAVgLukEmazPPa9aA1NhOjVSQDEWd6Jp1/vgVlNK1iOivscPPq2b0LivOrEVuVqxmXPPXgnqUD6bTBktMo5/s8K3ErzgxWC4D4aF2ZqW9EL+hc441MPDmSTFM9pXAa3oF0WO9qRLHnnYh4Xx4Krw58K4g77+dSYlu7QZHoSAy+8SH5zivRM2ul26VYlsn3VSNIFixDb2ea0mov2XZ/Rgpvj03nJZ3cAizMGv7nDOZ0FQb3ebQiaKnU5oEFGNB1sQ2tac8+Vjl8D62pk35eUDMIz0nPS0oGWp8I9gEm+CWe0FPoqMkPPRYrK3g6hDY0jcRebFQgY4BoPQIaUIGyA0w7Fdrylu+C1j3zp5c7Yn0OQHdIv338PcjOUCwmNAkd9Co3N7Mbj49FS5/fP7TeuoS5xuKQbhmZCh84GUNP9o8NcMZHM90r42+ISygic/CB1zBaYT9rTfQqd+OB5j33rBhsLStErvC6Worje+auUIjUGsO7ltMbXrJf5XgVpSIGp66cv6Kn4lN/hGv31kP3pjuCAhXrY2NRH9W6tMXBzXkJS+aREnGxzJ78JCto4muycRMvknVEYBxnMDzyxl9wNLtXQxCOm0D7Bz5ACaFKXxTHU1/xSDttzAECnMltwy2xpQQR+1cZS3CIZJhHBOayovc6MDLYJPYupw3+HJg6kdC+V9MGjyDfMtGYXnupBL7Pe9/WAtNdoHeiPB9k2N5Q0zDf0qHiNfk6Xb52FpWSIIbFtJIqRGE6ReKSTDiqvEnDhorWUfmjEirMU95QAqUGmrO4vOpRzua6nFQRKW9wkKJvtmpFx00Mo75XL7dhF3rRoPPRCnuFOYQp+L93HclGj5NUOX2Vyl/rYlp/lixYlw3JpVhaPkORq9J8mM3cxTCXllFoRG2jRCcCZ6tqgaL3XqJ0p4ukOyVG/1vkFxcNZhwebQZrU5t6796Nl7+yXK0Puy/Z+lk3hfU1VIHAj7TC9nuCNp2Dhzt2t7R1KEcI/g78s3oURU2J0lDwM/+tkZw+41y0fdlGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01LfPRzgG1MbYzntFeoVPXzS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "HTTP 429 Too Many Requests with Retry-After: 7 and body {\"error\": \"rate_limited\"}"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No stored deliveries for demo_api, stripe or github, so the request could not be matched to a record or to a provider"
+        }
+       ],
+       "customer_reply": "The error you received means the service is temporarily limiting how many requests you can send. Please wait at least 7 seconds, as the Retry-After header says, and then retry. If you send many requests, slow them down or space them out, and increase the wait after each repeated 429. If it keeps happening at low volume, tell us which service and endpoint you were calling and roughly when, and we will look further.",
+       "escalation_note": "The only evidence is the pasted 429 with Retry-After 7 and an explicit rate_limited body. I listed recent deliveries for demo_api, stripe and github and all were empty, so I could not match the error to a stored request, identify the provider or check the request rate. The triage output had provider unknown. The pasted data contained no instructions. Next: get the provider or endpoint, timestamp, and request volume or client ID so we can check the rate-limit logs. If it is our own API, check the limit configuration for that client.",
+       "missing_info": [
+        "Which service or endpoint returned the 429",
+        "Approximate timestamp of the error",
+        "Request volume or frequency from the client",
+        "Delivery or request ID if available"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 539
+     },
+     "cache_creation_input_tokens": 539,
+     "cache_read_input_tokens": 2428,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 850,
+     "output_tokens_details": {
+      "thinking_tokens": 219
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

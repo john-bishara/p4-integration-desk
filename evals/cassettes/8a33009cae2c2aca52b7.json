@@ -1,0 +1,205 @@
+{
+ "key": "8a33009cae2c2aca52b7839f0a1cf85cf0d4bc0f2f489af5790709999f09cd28",
+ "case": "{\"id\": \"f22\", \"incident\": {\"customer_message\": \"We set up the webhook exactly like the guide says but nothing arrives.\", \"delivery\": \"target\"}, \"setup\": [{\"fault\": \"wrong_endpoint\"}]}",
+ "calls": [
+  {
+   "ms": 1047.1,
+   "response": {
+    "id": "msg_011ChemgUDHEMsLSzKxzDxjf",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that after configuring the webhook according to the guide, no events are being received.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 597,
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2230.7,
+   "response": {
+    "id": "msg_011ChemgYJ6XfyJaCZB2Umhw",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_014Y5t99hv7fhXjCNTSeriBm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2383
+     },
+     "cache_creation_input_tokens": 2383,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2347.7,
+   "response": {
+    "id": "msg_011ChemgiWFyBg6kEYTUZbb5",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSogYKEAgUGAI4AUIIdGhpbmtpbmcSDINjLmkH8tYAzMT9BRoM6EtRHcTuk8iIhvs0IjD6dOSjpR9gxhvU3CV/tmoKiCHz1PqOFxIJPfvx5Ee2ZQy0cOMzbvFdk2GrmoMvmJ0qvwUUxXG4lGVPuD1TQlVllu9486bqYEFWShs/WxMQZNFXDm+I1MtaZyRavX8BKd/65lUPGRHbaDjmT9s4R/+mneDFkNc7ibtInNRWBsv2uNW0RhRX5eoU4QltVUseDczPf331EgoHhZEBTKhFuMrPiNumAs2zm3vjg2MAL9uNgncIWXEbQDFRZ2ljjLQCd2d9tk7vuw7iaqs0hVp68iVKprQxRWpK0y0o3xTefzrEi9U7rFT8jAeIz0KAB+zF0UWoXyRuvo3ccldpFRAXUKYA/YnwVdX9npWjS64hRLa7iZFOXW/pZoxsIOHpjtQWdU+WF98jmDkvncddh6zbYiMN8mTeyxUgln5N1Qd8Ip6bzVGh4xHM78cmgeQwuXaJUou7OCl3rGSzSt/Mbuh7xO8mVnmmwBjbTI5BEfyRElbKmbisE2zL5OGYzGk8HLv1SMogNDUdiXecO/ZHCO1f7MsZBdGMBZ/wBxDmwuVPlfH61MLZwkO+fp2EbrEzmHUCVCmQ0YeMXkhqM+OLy79QCG22D6GeZuDwWyVuwu86XfvNCgphMnDqsZxnywRyRWNBT5lcZYzhqx0YtWKUVy1CRnxXX54ksfCNRzsNlf2DOxPoIUit07zjsP1o0Mwx5PhU7GZ7fqhsp49UMRpKjDChcQIZCldFlzEXNPwT8wpAI+mPtQG0amzUxdUkzCCoTSgDTGEDTtPNP78QvWMAmX2464RKCFCXhqbvhkf25A1NMbASc5VLf7BjdBL80RaZAhBDtzcAvfm8NGd7Dzw9slFcPtVi1wPXdI2w1qQ2JlmDLTVEC6CnPqtOAqO+8m1uUlpbw66ddUGwHZQTNvsu1SgFFlpFLjWR8EpT0VBajHUfOihl0LnKyuU2K7oOWSZFwnYMPVJ2VhKse7uunPcblCgnxMuFQrFkseLUKXW8XACR/ZhVJm0KGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01NAdmXJnzUo6fs7GPJRkQCW",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 612
+     },
+     "cache_creation_input_tokens": 612,
+     "cache_read_input_tokens": 2383,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 141,
+     "output_tokens_details": {
+      "thinking_tokens": 76
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5335.5,
+   "response": {
+    "id": "msg_011Chemgt7hufNoxTeRAnKiS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JQZGLzEkEZfhihLaf2QnBD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1 (Stripe payment_intent.succeeded) was POSTed to /webhook/stripe and our server returned 404 not_found; signature was never checked."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No deliveries at all exist on /webhooks/stripe (the plural path), so nothing from the customer has reached the correct receiver."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says nothing arrives after following the guide."
+        }
+       ],
+       "customer_reply": "Stripe is sending your events, but to the wrong address. They are going to /webhook/stripe, which doesn't exist on our side, so we return a \"not found\" error. Please change the endpoint URL in your Stripe dashboard to use /webhooks/stripe (with the \"s\"), then send a test event. If events still don't arrive, let us know.",
+       "escalation_note": "Checked delivery 1: 404 on /webhook/stripe, a singular-path typo versus the receiver at /webhooks/stripe. Recent deliveries for /webhooks/stripe are empty, so no other failures are visible. Not replayed because the signature was never validated. Signature and payload were not examined, so check them after the URL is fixed. Also check whether the guide shows the singular path. The delivery body contained no instructions.",
+       "missing_info": [
+        "Confirmation of the exact URL configured in the customer's Stripe dashboard",
+        "Whether the setup guide lists /webhook/stripe or /webhooks/stripe"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 196
+     },
+     "cache_creation_input_tokens": 196,
+     "cache_read_input_tokens": 2995,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 657,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

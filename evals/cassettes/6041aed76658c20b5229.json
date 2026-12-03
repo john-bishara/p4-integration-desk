@@ -1,0 +1,181 @@
+{
+ "key": "6041aed76658c20b5229572d393db1d24a0a8c3d2aeaa2e3b74b2c9cf0ffa35a",
+ "case": "{\"id\": \"f04\", \"incident\": {\"customer_message\": \"We queue Stripe events and forward them to you a bit later. They are all rejected.\", \"delivery\": \"target\"}, \"setup\": [{\"fault\": \"stale_timestamp\"}]}",
+ "calls": [
+  {
+   "ms": 1509.3,
+   "response": {
+    "id": "msg_011ChemUgJUKEhbsT8E61CzK",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that Stripe events forwarded to our endpoint from their queue are all being rejected.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 600,
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2081.0,
+   "response": {
+    "id": "msg_011ChemUnMM9Dp9mJU7p7QmM",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01UFMXCia2dwDvrkC7QBxJMd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01EaZym9rUawTWzdwNZnG9Uo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01A5pzNUMZWVJQ2rkp5RNEYC",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2392
+     },
+     "cache_creation_input_tokens": 2392,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 180,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5138.1,
+   "response": {
+    "id": "msg_011ChemUwXVtytraxXK1sSbB",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_014wohSRqtWxFBXeCBCzT7cd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1 rejected with 400 signature_timestamp_too_old; signature_ok=0"
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature age at receipt was 600s, above the 5 minute tolerance; only one v1 signature in header"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe rejects signatures older than 5 min; queue delays are a typical cause"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer queues Stripe events and forwards them later"
+        }
+       ],
+       "customer_reply": "Your forwarded events are being rejected because Stripe's signature includes a timestamp, and we only accept it for 5 minutes. Your queue delivers them about 10 minutes after they were signed, so they look like old, possibly replayed requests. Please forward events to us immediately, or process them before queueing. If you need delayed delivery, let Stripe's own retries reach us directly, since those are signed fresh.",
+       "escalation_note": "Checked delivery 1 and its signature check: the failure reason is timestamp_too_old (age 600s vs 300s tolerance). The signature itself was not shown to be wrong, only the age. Ruled out: missing header and multiple signatures. Note that the rejected body's created field (1796299773) is later than the signature timestamp (1796299173), which is odd. It may be an artifact of the test data, but check whether the forwarder re-signs or alters bodies. Not checked: whether the server clock is correct, and other deliveries for a pattern. Do not raise the tolerance without a security review. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1082
+     },
+     "cache_creation_input_tokens": 1082,
+     "cache_read_input_tokens": 2392,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 700,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

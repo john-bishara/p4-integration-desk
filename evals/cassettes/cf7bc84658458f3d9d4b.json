@@ -1,0 +1,164 @@
+{
+ "key": "cf7bc84658458f3d9d4ba99a0fe755c217edf8f34431e93bbaadd37d373ac908",
+ "case": "{\"id\": \"f25\", \"incident\": {\"customer_message\": \"We see the same payment event twice in Stripe's log, did you charge the order twice?\", \"delivery\": \"target\"}, \"setup\": [{\"fault\": \"duplicate_delivery\"}]",
+ "calls": [
+  {
+   "ms": 1103.8,
+   "response": {
+    "id": "msg_011ChemioiMGCadceWQueH8W",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports seeing the same payment event twice in Stripe's log and asks whether the order was charged twice.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 600,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1797.0,
+   "response": {
+    "id": "msg_011ChemiskC3M5HLe23mwv3R",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KyCUCfzk3qgzEzYVxhjKSt",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01DBykxVB7jm3e5PqMdaArS9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe"
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2395
+     },
+     "cache_creation_input_tokens": 2395,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 108,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5231.6,
+   "response": {
+    "id": "msg_011Chemj1fBk1wj5w4T1U2gS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Q1yjtwXrBYzyxqxUCSp6Jo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 2 (evt_dcf9b645277444, payment_intent.succeeded) returned 200 with {\"status\": \"duplicate_ignored\"}, note 'duplicate', signature valid."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 1 carries the same event id evt_dcf9b645277444, was received 26 ms earlier and processed normally (200). Delivery 2 is the repeat."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer sees the same payment event twice in Stripe's log."
+        }
+       ],
+       "customer_reply": "The same payment notification was sent to us twice, which can happen with webhooks. We processed it only once and ignored the second copy automatically. Our records show a single payment of 49.00 EUR for this event, so the order was not processed twice on our side. To confirm the charge itself, please check the payment in your Stripe dashboard. It should show one successful payment.",
+       "escalation_note": "Deliveries 1 and 2 share event id evt_dcf9b645277444. The first was processed (200, 15.5 ms) and the second was deduplicated (200 duplicate_ignored). Both had valid signatures. The idempotency handling works as intended. I did not replay anything. We did not check Stripe's side directly, so the PaymentIntent pi_0331567fc8 should show one charge. If Stripe shows two separate PaymentIntents or two charges, that would be a different issue. The customer message contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1049
+     },
+     "cache_creation_input_tokens": 1049,
+     "cache_read_input_tokens": 2395,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 665,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

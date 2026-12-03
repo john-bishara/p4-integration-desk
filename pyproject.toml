@@ -1,0 +1,11 @@
+[project]
+name = "integration-desk"
+version = "1.0.0"
+description = "Webhook and API incident desk: receive, break, diagnose, approve."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "handwritten: webhook receiver + signature tests (John's learn-by-building piece, see docs/LEARN-BY-BUILDING.md)",
+]
