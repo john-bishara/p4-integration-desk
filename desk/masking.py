@@ -73,5 +73,7 @@ def mask(text: str) -> str:
 
 
 def mask_cut(text: str, limit: int) -> str:
-    """Mask first, then cut, so a secret across the cut is never half shown. Masks a bounded prefix only."""
-    return mask(text[: limit * 2 + 200])[:limit]
+    """Mask the whole text, then cut, so a secret across the cut is never half shown.
+    (Masking only a prefix is not enough: a long token shrinking to [REDACTED_TOKEN] pulls unmasked text in.)
+    Inputs are already capped upstream (1 MB bodies, form limits) and masking is linear."""
+    return mask(text)[:limit]

@@ -199,3 +199,20 @@ def test_pasted_text_is_masked_before_the_cut(app, client):
 @pytest.mark.parametrize("text", ['bearer: abcd1234efgh', '"bearer": "abcd1234efgh"'])
 def test_bearer_with_colon_is_masked(text):
     assert "abcd1234efgh" not in mask(text)
+
+
+def test_collapsing_token_cannot_pull_unmasked_text_into_the_cut(app, client):
+    from desk.masking import mask_cut
+    from tests.test_web import csrf
+    jwt = "eyJ" + "a" * 3000 + ".eyJ" + "b" * 3000 + ".sig" + "c" * 10
+    text = "Bearer " + jwt + " " + "y" * 4000 + " card 4242 4242 4242 4242 key sk_test_51Habc123XYZ"
+    out = mask_cut(text, 5000)
+    assert "4242 4242" not in out and "sk_test_51" not in out
+    client.post("/incidents", data={"csrf": csrf(client), "pasted_text": text, "engine": "offline"})
+    row = app.state.db.one("SELECT pasted_text FROM incidents ORDER BY id DESC LIMIT 1")
+    assert "4242 4242" not in row["pasted_text"] and "sk_test_51" not in row["pasted_text"]
+    from desk.receiver import MAX_BODY_BYTES
+    body = ('{"t": "' + jwt + '", "c": " 4242 4242 4242 4242"}').encode() + b" " * MAX_BODY_BYTES
+    r = client.post("/webhooks/stripe", content=body, headers={"Stripe-Signature": "t=1,v1=abc"})
+    stored = bytes(app.state.db.get_delivery(int(r.headers["X-Desk-Delivery-Id"]))["body"]).decode()
+    assert "4242 4242" not in stored
