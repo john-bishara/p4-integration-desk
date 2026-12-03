@@ -1,0 +1,25 @@
+# Read-only hosted demo (recorded/offline mode, rate limited). Deploy steps: docs/DEPLOY.md
+app = "p4-integration-desk-demo"
+primary_region = "fra"
+
+[build]
+
+[env]
+  DEMO_READ_ONLY = "1"
+  DEMO_FAULTS = "0"
+  DESK_ENGINE = "offline"
+  RATE_LIMIT_PER_MINUTE = "60"
+  SESSION_HTTPS_ONLY = "1"
+  # Fly's proxy sets Fly-Client-IP to the real visitor address (clients cannot forge it through Fly).
+  CLIENT_IP_HEADER = "Fly-Client-IP"
+
+[processes]
+  app = "sh -c 'python -m desk.seed && python start.py'"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
