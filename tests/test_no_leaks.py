@@ -25,7 +25,7 @@ from desk.tools import Toolbox
 REAL_ERROR_CODES = {"token_expired", "rate_limit"}
 FORBIDDEN = ["x-desk-demo-fault", "demo fault", "demo_tok", "token_ref", "rotated_old", "_dup_", "dup-",
              *(f for f in FAULTS if f not in REAL_ERROR_CODES), *DEMO_TOKENS]
-DOC_TOPICS = ["400", "401", "403", "404", "422", "429", "500", "504", "signature", "timestamp", "retries", "payload"]
+DOC_TOPICS = ["400", "401", "403", "404", "422", "429", "signature", "timestamp", "retries", "payload"]
 
 
 async def _tool_outputs(app, delivery_id: int, docs: bool = True) -> str:
@@ -58,7 +58,8 @@ def test_no_leak_in_any_eval_case_setup(app):
     for case in load_cases():
         with tempfile.TemporaryDirectory() as tmp:
             case_app = create_app(Settings(db_path=str(Path(tmp) / "c.db"), stripe_secret="whsec_t",
-                                           github_secret="gh_t", session_secret="s" * 32, handler_timeout_s=0.2))
+                                           github_secret="gh_t", session_secret="s" * 32, handler_timeout_s=0.2,
+                                           demo_faults=True))
             try:
                 asyncio.run(build(case_app, case["setup"]))
                 ids = [r["id"] for r in case_app.state.db.all("SELECT id FROM deliveries WHERE replay_of IS NULL")]
@@ -85,7 +86,7 @@ def test_token_fingerprint_is_visible_and_stable(app, client):
 def test_replay_of_a_crashing_event_still_crashes_without_the_header(app):
     delivery_id = asyncio.run(inject(app, "handler_crash"))
     result = asyncio.run(Toolbox(app).run_tool("replay_delivery", {"delivery_id": delivery_id}))
-    assert result["status_code"] == 500
+    assert result["status_code"] == 200 and result["processing"]["state"] == "failed"
     assert "fault" not in json.dumps(result).lower()
 
 

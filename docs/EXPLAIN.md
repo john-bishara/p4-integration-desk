@@ -12,11 +12,15 @@
 
 **`desk/signatures.py`**: verifies webhook signatures. GitHub sends `sha256=<HMAC of the raw body>`. Stripe sends `t=<time>,v1=<HMAC of "time.body">` and the time must be under 5 minutes old. Both use HMAC-SHA256 with a shared secret. Comparison uses `hmac.compare_digest`, so the time taken does not reveal how many characters matched.
 
-**`desk/receiver.py`**: the two webhook endpoints. Order: size limit, then signature, then JSON, then required fields, then idempotency claim, then handler with a timeout. Every request is stored, even failures, because the failures are what support needs to see. A catch-all stores POSTs to wrong URLs as 404s.
+**`desk/receiver.py`**: the two webhook endpoints. Order: size limit, then signature, then JSON, then required fields, then the event goes into the job queue and the provider gets 200 at once (or `duplicate_ignored`). Every request is stored, even failures, because the failures are what support needs to see. A catch-all stores POSTs to wrong URLs as 404s.
 
 **`desk/demo_api.py`**: a pretend customer-facing REST API with fake bearer tokens. It returns 401 for a missing, unknown or expired token, 403 for a missing scope and 429 when you go over 5 requests per 10 seconds, so the desk has real API errors to diagnose.
 
-**`desk/db.py`**: SQLite with four tables: deliveries, processed_events (one row per event id, the idempotency guard), incidents and audit. One connection behind a lock; simple and enough for one process.
+**`desk/db.py`**: SQLite (WAL mode) with deliveries, events (the job queue: one row per event id, which is also the idempotency guard), orders (the handler's side effect), injected_faults, incidents and audit. One connection behind a lock; simple and enough for one process.
+
+**`desk/worker.py`**: the queue worker. It claims the oldest queued job with a lease, runs the handler with a time budget and marks it done or failed. A job whose lease ran out (its worker died) is claimed again. Runs right after each 200 and in a loop started with the app.
+
+**`desk/redact.py`**: allowlist redaction of webhook bodies. Known structural fields are shown, free-text fields are shown through the masker, and every other string is replaced by `[hidden: N chars, #hash]`.
 
 **`desk/masking.py`**: regexes that replace API keys, webhook secrets, GitHub tokens, bearer tokens, emails and card numbers (Luhn-checked) before text reaches the model or the screen.
 
@@ -64,7 +68,7 @@
    Honour `Retry-After`, back off exponentially with jitter, and cut request volume by batching or caching. Retrying immediately makes it worse.
 
 8. **What is idempotency here and how is it built?**
-   Processing the same event twice must have the same effect as once. Before running the handler we insert `(provider, event_id)` into `processed_events`; the primary key makes the insert fail for a repeat, so a duplicate is acknowledged with 200 and skipped. If the handler fails, the claim is removed so the provider's retry can still succeed.
+   Processing the same event twice must have the same effect as once. The receiver puts `(provider, event_id)` into the `events` queue; the primary key makes a repeat a no-op, so a duplicate is acknowledged with 200 and skipped. The provider already got its 200, so it will not send a failed event again: the desk retries the job itself, waiting longer each time (10 s, 1 min, 5 min, 30 min). After 5 tries it gives up, marks the job `dead` and shows it as a problem until someone fixes the bug and replays it. The handler itself is idempotent too (`INSERT OR IGNORE` keyed by event id), so even a job that runs twice after a crash makes one order.
 
 9. **Why answer 200 to a duplicate instead of an error?**
    An error makes the provider retry again and again. The duplicate was handled correctly, so the honest answer is "received".
@@ -94,4 +98,12 @@
 **What changed.** The header is no longer saved. The app remembers "this event should crash" in a separate table that no tool reads, so a replay still crashes the way a real bug would. Tokens now have neutral names, and the log keeps only a short keyed fingerprint (`key_fp=tok_…`). That is enough to see "the same token every time", but not which one. The crash now looks like a real bug (`KeyError: 'shipping_address'`).
 **The honest yardstick.** The receiver itself writes error codes such as `signature_mismatch` or `rate_limited`, as real APIs do. A new "lookup" engine just reads that field through a 14-line table and scores 96% on the held-out set, the same as Claude's old number. So the old set could not show what the model adds. The next step is a harder set where a lookup table is not enough.
 **How it is checked.** `tests/test_no_leaks.py` injects every fault and builds every eval case, runs all six tools on every delivery, and fails if a fault name, the header or a token name appears. Two fault names are also real error codes the API returns (`token_expired`, `rate_limited`), so those are allowed, and so is attacker text that an injection case planted in a payload.
+
+### Reliability (PR 2 of round 2)
+**Answer first, work later.** Stripe or GitHub only waits a few seconds for a reply. Before, our handler ran inside that wait, so a slow database or a bug looked like "your endpoint timed out" and the provider kept retrying. Now the receiver only checks the signature, saves the event in a queue table and says "200, got it". A worker does the real work a moment later.
+**Not losing events in a crash.** When the worker takes a job it gets a lease, like a library loan with a due date. If the program dies mid-job, nobody returns the book, the due date passes, and the next worker takes the job again. The work itself is written so that doing it twice changes nothing (`INSERT OR IGNORE` keyed by the event id), so "at least once" becomes "exactly once" in effect. A test kills the worker halfway, restarts, and checks that there is exactly one order.
+**Bursts.** 500 webhooks, 50 at a time, against a real server: half were answered within 0.2 s and 95% within 0.5 s, with all work done after 3.4 s. The fix that mattered was SQLite's WAL mode: before it, every save waited for the disk.
+**Diagnosis in the background.** Clicking "Diagnose" now returns at once and the page refreshes until the answer is saved. If the engine fails or takes more than 5 minutes, the incident says "needs a human" instead of hanging.
+**Hiding by default.** Masking used to be a list of known secret patterns; anything new slipped through. Now the body is shown field by field: known fields like `id`, `amount` or `status` are shown, written text like `description` is shown with secrets masked, and every other text value becomes `[hidden: 23 chars, #a1b2c3]`. The hash lets you see that two hidden values are equal without seeing them.
+**Safe defaults.** The "make the handler crash on purpose" switch is now off unless you turn it on. It is on automatically only when you run the app on your own machine.
 

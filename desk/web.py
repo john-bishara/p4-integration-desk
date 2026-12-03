@@ -2,6 +2,7 @@
 
 Server-rendered HTML (Jinja2), no JavaScript build. Every POST from a page carries a CSRF token.
 """
+import asyncio
 import hmac
 import json
 import re
@@ -12,6 +13,7 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.background import BackgroundTask
 from starlette.middleware.sessions import SessionMiddleware
 
 from desk.demo_api import RateLimiter
@@ -19,6 +21,7 @@ from desk.diagnose.engines import ENGINES, run_engine
 from desk.diagnose.models import ROOT_CAUSES, Diagnosis, Incident, needs_human
 from desk.faults import FAULTS, inject, send_healthy
 from desk.masking import mask, mask_cut
+from desk.redact import redact_body
 
 HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=str(HERE / "templates"))
@@ -68,6 +71,39 @@ def go(url: str, flash: str | None = None, request: Request | None = None) -> Re
     return RedirectResponse(url, status_code=303)
 
 
+async def diagnose_job(app: FastAPI, engine: str, incident: Incident, budget_s: float = 300.0) -> None:
+    """Background job: run the engine with a wall-clock budget and save the result. Never leaves it stuck."""
+    db = app.state.db
+    diagnosis = None
+    try:
+        diagnosis = await asyncio.wait_for(run_engine(engine, incident, app), budget_s)
+    except Exception as exc:  # includes the time budget: fall back to a human
+        error = f"{type(exc).__name__}: {mask_cut(str(exc), 200)}"
+        db.audit("system", "diagnosis_failed", incident.id, {"engine": engine}, error)
+        diagnosis = needs_human(engine, ["a working diagnosis run (the engine failed; see the error)"], error=error)
+    finally:  # also on cancellation (the server is stopping): never leave the incident 'diagnosing'
+        if diagnosis is None:
+            diagnosis = needs_human(engine, ["a new diagnosis run (the server stopped during this one)"],
+                                    error="cancelled")
+        db.execute("UPDATE incidents SET status='diagnosed', diagnosis_json=? WHERE id=?",
+                   (json.dumps(diagnosis.to_dict()), incident.id))
+        db.audit("system", "diagnosis_saved", incident.id, {"engine": engine},
+                 {"root_cause": diagnosis.root_cause, "confidence": diagnosis.confidence, "error": diagnosis.error})
+
+
+def sweep_stale_diagnoses(app: FastAPI) -> int:
+    """At start-up: an incident still 'diagnosing' belongs to a process that died (power loss, kill -9)."""
+    db = app.state.db
+    stale = db.all("SELECT id, engine FROM incidents WHERE status='diagnosing'")
+    for row in stale:
+        d = needs_human(row["engine"] or "unknown", ["a new diagnosis run (the server stopped during this one)"],
+                        error="interrupted")
+        db.execute("UPDATE incidents SET status='diagnosed', diagnosis_json=? WHERE id=? AND status='diagnosing'",
+                   (json.dumps(d.to_dict()), row["id"]))
+        db.audit("system", "diagnosis_interrupted", row["id"], {}, "marked needs_human at start-up")
+    return len(stale)
+
+
 def install(app: FastAPI) -> None:
     settings = app.state.settings
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
@@ -99,13 +135,16 @@ def install(app: FastAPI) -> None:
     # --- deliveries --------------------------------------------------------
     @app.get("/deliveries", response_class=HTMLResponse)
     async def deliveries(request: Request, provider: str = "", failed: str = ""):
-        sql, params = "SELECT * FROM deliveries WHERE 1=1", []
+        # the job state comes from the queue: a 200 whose handler later failed is still a problem
+        sql = ("SELECT d.*, e.state AS job_state FROM deliveries d LEFT JOIN events e ON e.delivery_id = d.id "
+               "WHERE 1=1")
+        params: list = []
         if provider:
-            sql += " AND provider = ?"
+            sql += " AND d.provider = ?"
             params.append(provider)
         if failed:
-            sql += " AND (status_code >= 400 OR note = 'duplicate')"
-        rows = db.all(sql + " ORDER BY id DESC LIMIT 150", tuple(params))
+            sql += " AND (d.status_code >= 400 OR d.note = 'duplicate' OR e.state IN ('failed', 'dead'))"
+        rows = db.all(sql + " ORDER BY d.id DESC LIMIT 150", tuple(params))
         return render(request, "deliveries.html", rows=rows, provider=provider, failed=failed)
 
     @app.get("/deliveries/{delivery_id}", response_class=HTMLResponse)
@@ -113,18 +152,14 @@ def install(app: FastAPI) -> None:
         d = db.get_delivery(delivery_id)
         if not d:
             raise HTTPException(404, "No delivery with that id.")
-        body = bytes(d["body"]).decode("utf-8", errors="replace")
-        try:
-            body = json.dumps(json.loads(body), indent=2)
-        except ValueError:
-            pass
-        body = mask(body)  # mask before cutting, so a secret across the cut is never half shown
+        # allowlist redaction (unknown fields hidden, the rest masked) before cutting: never a half secret
+        body = redact_body(bytes(d["body"]).decode("utf-8", errors="replace"), indent=2)
         if len(body) > MAX_SHOWN_CHARS:  # keep rendering fast on huge bodies
             body = body[:MAX_SHOWN_CHARS] + "\n...[truncated for display]"
         incidents = db.all("SELECT id, status, diagnosis_json FROM incidents WHERE delivery_id=? ORDER BY id DESC",
                            (delivery_id,))
         return render(request, "delivery.html", d=d, headers=json.loads(d["headers_json"]), body=body,
-                      incidents=incidents, engines=ENGINES)
+                      incidents=incidents, engines=ENGINES, job=db.job(d["provider"], d["event_id"]))
 
     # --- incidents ---------------------------------------------------------
     @app.get("/incidents", response_class=HTMLResponse)
@@ -147,23 +182,15 @@ def install(app: FastAPI) -> None:
         pasted, message = mask_cut(pasted_text.strip(), 5000) or None, mask_cut(customer_message.strip(), 5000) or None
         if did is None and not pasted and not message:
             return go("/incidents", "Add a delivery id, a pasted error or the customer's message.", request)
-        cur = db.execute("INSERT INTO incidents (created_at, delivery_id, pasted_text, customer_message, engine) "
-                         "VALUES (datetime('now'), ?, ?, ?, ?)", (did, pasted, message, engine))
+        cur = db.execute("INSERT INTO incidents (created_at, delivery_id, pasted_text, customer_message, engine, status) "
+                         "VALUES (datetime('now'), ?, ?, ?, ?, 'diagnosing')", (did, pasted, message, engine))
         incident_id = int(cur.lastrowid)
         db.audit("reviewer" if request.session.get("reviewer") else "visitor", "incident_created", incident_id,
                  {"delivery_id": did, "engine": engine})
-        try:
-            diagnosis = await run_engine(engine, Incident(incident_id, did, pasted, message), app)
-        except Exception as exc:  # never leave an incident stuck: fall back to a human
-            error = f"{type(exc).__name__}: {mask_cut(str(exc), 200)}"
-            db.audit("system", "diagnosis_failed", incident_id, {"engine": engine}, error)
-            diagnosis = needs_human(engine, ["a working diagnosis run (the engine failed; see the error)"],
-                                    error=error)
-        db.execute("UPDATE incidents SET status='diagnosed', diagnosis_json=? WHERE id=?",
-                   (json.dumps(diagnosis.to_dict()), incident_id))
-        db.audit("system", "diagnosis_saved", incident_id, {"engine": engine},
-                 {"root_cause": diagnosis.root_cause, "confidence": diagnosis.confidence, "error": diagnosis.error})
-        return go(f"/incidents/{incident_id}")
+        # Answer at once; the diagnosis runs after the response is sent and the page polls until it is saved.
+        response = go(f"/incidents/{incident_id}")
+        response.background = BackgroundTask(diagnose_job, app, engine, Incident(incident_id, did, pasted, message))
+        return response
 
     @app.get("/incidents/{incident_id}", response_class=HTMLResponse)
     async def incident(request: Request, incident_id: int):
@@ -210,6 +237,8 @@ def install(app: FastAPI) -> None:
             return go("/deliveries", "Sent three healthy deliveries.", request)
         if fault not in FAULTS:
             raise HTTPException(404, "Unknown fault.")
+        if fault in {"slow_handler", "handler_crash"} and not settings.demo_faults:
+            return go("/break-it", "Handler faults are off on this server (DEMO_FAULTS=0).", request)
         delivery_id = await inject(app, fault)
         return go(f"/deliveries/{delivery_id}", f"Injected: {FAULTS[fault]}.", request)
 
@@ -225,9 +254,10 @@ def install(app: FastAPI) -> None:
                 causes[c] = causes.get(c, 0) + 1
         evals = json.loads(EVAL_RESULTS.read_text(encoding="utf-8")) if EVAL_RESULTS.exists() else None
         totals = db.one("SELECT COUNT(*) n, AVG(latency_ms) avg_ms FROM deliveries")
+        jobs = db.all("SELECT state, COUNT(*) n FROM events GROUP BY state ORDER BY state")
         return render(request, "metrics.html", by_status=by_status, cause_counts=sorted(causes.items(), key=lambda x: -x[1]),
                       totals=totals, sent=sum(1 for r in incidents_rows if r["status"] == "sent"),
-                      n_incidents=len(incidents_rows), evals=evals)
+                      n_incidents=len(incidents_rows), evals=evals, jobs=jobs)
 
     @app.get("/audit", response_class=HTMLResponse)
     async def audit(request: Request):

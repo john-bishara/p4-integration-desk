@@ -11,6 +11,7 @@ from fastapi import FastAPI
 
 from desk.demo_api import TOKEN_EXPIRED, TOKEN_NO_SCOPE, TOKEN_VALID
 from desk.signatures import sign_github, sign_stripe
+from desk.worker import drain
 
 FAULTS: dict[str, str] = {
     "wrong_secret": "Stripe event signed with an old, rotated signing secret",
@@ -18,11 +19,11 @@ FAULTS: dict[str, str] = {
     "token_expired": "API call with an expired access token (401)",
     "missing_scope": "API call with a token that lacks the orders:read scope (403)",
     "rate_limit": "Burst of 6 API calls in a few seconds (429 on the last)",
-    "slow_handler": "Our handler takes longer than the timeout (504)",
+    "slow_handler": "Our handler takes longer than its time budget (200 to the provider, then the job fails)",
     "changed_payload": "Provider renamed a field our handler needs (amount -> amount_cents, 422)",
     "wrong_endpoint": "Webhook configured to /webhook/stripe instead of /webhooks/stripe (404)",
     "duplicate_delivery": "The same Stripe event delivered twice",
-    "handler_crash": "Our handler throws an exception (500)",
+    "handler_crash": "Our handler throws an exception (200 to the provider, then the job fails)",
 }
 
 ROTATED_OLD_SECRET = "whsec_rotated_old_secret_demo"  # fake value used only to break things
@@ -94,6 +95,7 @@ async def inject(app: FastAPI, fault: str) -> int:
             r = await send_stripe(c, s.stripe_secret, event)
         else:  # handler_crash
             r = await send_stripe(c, s.stripe_secret, stripe_payment_event(), fault="crash")
+    await drain(app)  # the worker normally runs right after the 200; make sure the job has finished
     delivery_id = _delivery_id(r)
     app.state.db.audit("demo", "fault_injected", f"delivery:{delivery_id}", {"fault": fault}, {"status": r.status_code})
     return delivery_id

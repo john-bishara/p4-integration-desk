@@ -134,18 +134,23 @@ async def _diagnose_delivery(run: _Run, delivery_id: int) -> Diagnosis:
             run.note("compare_payload_schema", f"missing {schema['missing']}; unexpected {schema['unexpected'][:5]}")
             return _result(run, "payload_schema_changed", "high", ["delivery", "payload contract"],
                            ["signature (valid)", "endpoint (correct)"])
-    if code == 504:
-        recent = await run.call("list_recent_deliveries", endpoint=path)
-        slow = [r for r in recent.get("deliveries", []) if r["status_code"] == 504]
-        run.note("list_recent_deliveries", f"{len(slow)} recent timeouts on {path}; latency {d['latency_ms']} ms")
-        return _result(run, "handler_timeout", "high", ["delivery", "recent deliveries"],
-                       ["signature (valid)", "payload (accepted)"])
-    if code == 500:
+    job = d.get("processing") or {}
+    if code == 200 and job.get("state") in ("failed", "dead"):
+        error = job.get("last_error") or ""
+        run.note("get_delivery", f"acknowledged with 200, then the job failed after {job.get('attempts')} "
+                                 f"attempt(s): {error[:80]}")
+        if error.startswith("TimeoutError"):
+            recent = await run.call("list_recent_deliveries", endpoint=path)
+            slow = [r for r in recent.get("deliveries", []) if (r.get("job_error") or "").startswith("TimeoutError")]
+            run.note("list_recent_deliveries", f"{len(slow)} recent jobs on {path} timed out")
+            return _result(run, "handler_timeout", "high", ["delivery", "job state", "recent deliveries"],
+                           ["signature (valid)", "payload (accepted)"])
         replay = await run.call("replay_delivery", delivery_id=delivery_id)
-        run.note("replay_delivery", f"replay -> HTTP {replay.get('status_code', replay.get('error'))}")
-        confidence = "high" if replay.get("status_code") == 500 else "medium"
-        return _result(run, "handler_error", confidence, ["delivery", "replay"], ["signature (valid)",
-                                                                                   "payload contract (accepted)"])
+        again = (replay.get("processing") or {}).get("state")
+        run.note("replay_delivery", f"replay -> job {again or replay.get('error')}")
+        confidence = "high" if again in ("failed", "dead") else "medium"
+        return _result(run, "handler_error", confidence, ["delivery", "job state", "replay"],
+                       ["signature (valid)", "payload contract (accepted)"])
     if code == 200 and d.get("note") == "duplicate":
         recent = await run.call("list_recent_deliveries", endpoint=path)
         same = [r["id"] for r in recent.get("deliveries", []) if r["event_id"] == d["event_id"]]

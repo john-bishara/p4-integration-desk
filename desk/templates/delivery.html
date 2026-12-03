@@ -19,6 +19,7 @@
   <div><dt>Signature</dt><dd>{% if d.sig_ok is none %}not a signed endpoint{% elif d.sig_ok %}valid{% else %}<b class="bad">{{ d.sig_reason.replace('_',' ') }}</b>{% endif %}</dd></div>
   <div><dt>Event id</dt><dd class="mono">{{ d.event_id or '—' }}</dd></div>
   <div><dt>Our response</dt><dd class="mono">{{ d.response_body | mask }}</dd></div>
+  {% if job %}<div><dt>Processing</dt><dd>{% if job.state in ('failed', 'dead') %}<b class="bad">{{ job.state }}</b>{% else %}{{ job.state }}{% endif %} after {{ job.tries }} attempt{{ '' if job.tries == 1 else 's' }}{% if job.state == 'failed' %}, retried automatically{% elif job.state == 'dead' %}, gave up: replay it once fixed{% endif %}{% if job.last_error %}<br><span class="mono small">{{ job.last_error | mask }}</span>{% endif %}</dd></div>{% endif %}
   {% if d.note %}<div><dt>Note</dt><dd>{{ d.note }}</dd></div>{% endif %}
   {% if d.replay_of %}<div><dt>Replay of</dt><dd><a href="/deliveries/{{ d.replay_of }}">#{{ d.replay_of }}</a></dd></div>{% endif %}
 </dl>
@@ -29,6 +30,6 @@
 <div class="two">
   <section><h2>Headers</h2><pre class="code-block">{% for k, v in headers.items() %}{{ k }}: {{ v | mask }}
 {% endfor %}</pre></section>
-  <section><h2>Body <span class="muted small">(secrets and personal data masked)</span></h2><pre class="code-block">{{ body | mask }}</pre></section>
+  <section><h2>Body <span class="muted small">(unknown fields hidden, secrets and personal data masked)</span></h2><pre class="code-block">{{ body | mask }}</pre></section>
 </div>
 {% endblock %}

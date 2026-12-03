@@ -80,9 +80,9 @@ Working code · README with results, GIF and video · `docs/DEMO_SCRIPT.md` · `
 `docs/LEARN-BY-BUILDING.md` · `docs/DEPLOY.md` · `.env.example`
 
 ## 10. Upgrade round 2 (2026-12-03): acceptance criteria from three independent critiques
-- [ ] **K. No leaked answers.** No tool output contains the injected fault's name, the demo-fault header or a demo
+- [x] **K. No leaked answers.** No tool output contains the injected fault's name, the demo-fault header or a demo
   token name (`tests/test_no_leaks.py`). Faults are remembered server-side by event id, so replays still reproduce them.
-- [ ] **L. Lookup baseline.** A no-model engine maps the receiver's own error field to a cause and is reported next
+- [x] **L. Lookup baseline.** A no-model engine maps the receiver's own error field to a cause and is reported next
   to every other engine.
 - [ ] **M. Harder benchmark.** 120–150 cases: pasted-text-only, customer messages that do not name the cause,
   English and German, noisy logs with unrelated failures, more than 3 cases per cause. The held-out scenarios are
@@ -92,14 +92,14 @@ Working code · README with results, GIF and video · `docs/DEMO_SCRIPT.md` · `
   interval). Each run has its own recordings. A hard spend stop in the runner keeps the total under $30.
 - [ ] **O. Claude gate in CI.** CI replays the recorded Claude runs and fails if held-out accuracy drops below a
   threshold or a recording is stale.
-- [ ] **P. Ack then queue.** The receiver verifies, stores and answers 2xx before the handler runs; a worker
-  processes events from a durable queue with `received / processing (lease) / done / failed` states. A crash
+- [x] **P. Ack then queue.** The receiver verifies, stores and answers 2xx before the handler runs; a worker
+  processes events from a durable queue with `queued / processing (lease) / done / failed (retried with backoff) / dead` states. A crash
   between claim and completion does not lose the event (restart test). A burst test reports p95 ack latency.
-- [ ] **Q. Background diagnosis.** `POST /incidents` returns at once with a job; diagnosis runs in the background
+- [x] **Q. Background diagnosis.** `POST /incidents` returns at once with a job; diagnosis runs in the background
   and the page shows its status.
-- [ ] **R. Allowlist redaction.** Known payload fields are shown; unknown string fields are masked by default, so a
+- [x] **R. Allowlist redaction.** Known payload fields are shown; unknown string fields are masked by default, so a
   new secret format in an unknown field is hidden without a new regex.
-- [ ] **S. Safe defaults and green CI.** `DEMO_FAULTS` is off unless set (on in local dev via `start.py`), and CI is
+- [x] **S. Safe defaults and green CI.** `DEMO_FAULTS` is off unless set (on in local dev via `start.py`), and CI is
   green on every runner it lists.
 - [ ] **T. Real network faults.** An outbound sender delivers webhooks to real local endpoints that fail for real
   (TLS, DNS, redirect, timeout, refused connection) and disables an endpoint after repeated failures. A

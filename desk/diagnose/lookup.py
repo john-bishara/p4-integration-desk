@@ -15,8 +15,8 @@ ERROR_TO_CAUSE = {
     "signature_malformed_header": "signature_mismatch",
     "signature_timestamp_too_old": "timestamp_too_old",
     "payload_schema_mismatch": "payload_schema_changed",
-    "handler_timeout": "handler_timeout",
-    "handler_error": "handler_error",
+    "job_timeout": "handler_timeout",
+    "job_exception": "handler_error",
     "not_found": "wrong_endpoint",
     "missing_token": "auth_missing_or_expired",
     "invalid_token": "auth_missing_or_expired",
@@ -37,7 +37,11 @@ def error_code_for(incident: Incident, db) -> str | None:
             response = json.loads(d["response_body"] or "{}")
         except ValueError:
             return None
-        return response.get("error") or response.get("status")
+        code = response.get("error") or response.get("status")
+        job = db.job(d["provider"], d["event_id"]) if d["kind"] == "webhook" else None
+        if code == "queued" and job and job["state"] in ("failed", "dead"):  # the error the worker recorded after the 200
+            return "job_timeout" if (job["last_error"] or "").startswith("TimeoutError") else "job_exception"
+        return code
     text = (incident.pasted_text or "").lower()
     return next((code for code in ERROR_TO_CAUSE if code in text), None)
 

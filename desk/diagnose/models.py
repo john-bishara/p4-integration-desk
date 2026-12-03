@@ -38,11 +38,11 @@ ROOT_CAUSES: dict[str, dict[str, str]] = {
     },
     "handler_timeout": {
         "label": "Our webhook handler is too slow (timeout)",
-        "reply": "The events reached us, but our side took too long to confirm them, so they were marked as failed "
-                 "and may be retried. This is on our side; we have asked engineering to look at it. No action is "
-                 "needed from you.",
-        "engineering": "Handler exceeded the timeout. Move slow work to a background job and acknowledge with 2xx "
-                       "first.",
+        "reply": "The events reached us and were accepted, but our processing took too long and stopped before it "
+                 "finished. This is on our side; we have asked engineering to look at it. No action is needed "
+                 "from you.",
+        "engineering": "Handler exceeded its time budget in the worker (job failed with TimeoutError). Find the slow "
+                       "dependency, then replay the failed deliveries.",
     },
     "payload_schema_changed": {
         "label": "Payload no longer matches our handler (field changed)",
@@ -64,11 +64,11 @@ ROOT_CAUSES: dict[str, dict[str, str]] = {
         "engineering": "None; idempotency worked. Check why the provider retried (slow 2xx?).",
     },
     "handler_error": {
-        "label": "Our webhook handler crashed (500)",
+        "label": "Our webhook handler crashed (job failed)",
         "reply": "The events reached us correctly, but an error in our own processing stopped them. This is on our "
                  "side and has been escalated to engineering. Once fixed, the events can be replayed; no action is "
                  "needed from you.",
-        "engineering": "Handler raised an exception (see response detail). Fix, then replay the failed deliveries.",
+        "engineering": "Handler raised an exception (see the job's last error). Fix, then replay the failed deliveries.",
     },
     "needs_human": {
         "label": "Needs a human: not enough evidence",

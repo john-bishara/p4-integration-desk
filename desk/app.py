@@ -1,9 +1,11 @@
 """Build the FastAPI app. `create_app()` is used by start.py, the tests and the MCP server."""
+import asyncio
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 
-from desk import demo_api, receiver, web
+from desk import demo_api, receiver, web, worker
 from desk.config import OFFLINE_DEMO_GITHUB_SECRET, OFFLINE_DEMO_STRIPE_SECRET, Settings, load_settings
 from desk.db import Db
 
@@ -22,7 +24,17 @@ def warn_if_demo_secrets(settings: Settings) -> None:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
-    app = FastAPI(title="Integration incident desk", docs_url=None, redoc_url=None)
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        """Start the queue worker with the server; it also picks up jobs a crashed process left behind."""
+        web.sweep_stale_diagnoses(app)
+        stop = asyncio.Event()
+        task = asyncio.create_task(worker.run_forever(app, stop))
+        yield
+        stop.set()
+        await task
+
+    app = FastAPI(title="Integration incident desk", docs_url=None, redoc_url=None, lifespan=lifespan)
     app.state.settings = settings
     app.state.db = Db(settings.db_path)
     app.state.api_limiter = demo_api.RateLimiter()

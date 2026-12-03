@@ -29,7 +29,8 @@ def test_get_delivery_is_masked(app, tb):
     did = run(inject(app, "changed_payload"))
     out = run(tb.run_tool("get_delivery", {"delivery_id": did}))
     assert out["status_code"] == 422
-    assert "customer@example.com" not in out["body"] and "[EMAIL]" in out["body"]
+    # receipt_email is not on the allowlist, so the whole value is hidden (stricter than the [EMAIL] mask)
+    assert "customer@example.com" not in out["body"] and '"receipt_email": "[hidden: ' in out["body"]
 
 
 def test_verify_signature_distinguishes_mismatch_and_old_timestamp(app, tb):
@@ -46,7 +47,7 @@ def test_replay_goes_only_to_own_receiver_and_is_idempotent(app, tb):
     assert out["sent_to"] == "/webhooks/stripe"
     assert out["response"] == {"status": "duplicate_ignored"}
     event_id = app.state.db.get_delivery(did)["event_id"]
-    assert app.state.db.one("SELECT COUNT(*) n FROM processed_events WHERE event_id=?", (event_id,))["n"] == 1
+    assert app.state.db.one("SELECT attempts FROM events WHERE event_id=?", (event_id,))["attempts"] == 1
     assert app.state.db.get_delivery(out["new_delivery_id"])["replay_of"] == did
 
 
@@ -65,7 +66,8 @@ def test_replay_refuses_api_calls_and_unknown_providers(app, tb):
 def test_replay_limit(app, tb):
     did = run(inject(app, "handler_crash"))
     for _ in range(3):
-        assert run(tb.run_tool("replay_delivery", {"delivery_id": did}))["status_code"] == 500
+        out = run(tb.run_tool("replay_delivery", {"delivery_id": did}))
+        assert out["status_code"] == 200 and out["processing"]["state"] == "failed"  # same bug, same failure
     assert run(tb.run_tool("replay_delivery", {"delivery_id": did}))["error"] == "replay_limit_reached"
 
 

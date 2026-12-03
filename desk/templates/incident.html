@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Incident {{ inc.id }} · Integration desk{% endblock %}
+{% block head_extra %}{% if inc.status == 'diagnosing' %}<meta http-equiv="refresh" content="2">{% endif %}{% endblock %}
 {% block content %}
 <p class="crumb"><a href="/incidents">Incidents</a> / {{ inc.id }}</p>
-{% if not dx %}<p>No diagnosis yet.</p>{% else %}
+{% if inc.status == 'diagnosing' %}<p>Diagnosing in the background with the {{ inc.engine }} engine. This page refreshes every 2 seconds.</p>
+{% elif not dx %}<p>No diagnosis yet.</p>{% else %}
 <div class="verdict {{ 'human' if dx.root_cause == 'needs_human' else '' }}">
   <p class="by">{{ dx.engine }} engine · {{ dx.tool_calls|length }} of 5 tool calls · {{ '%.0f' % dx.latency_ms }} ms{% if dx.usage.cost_usd %} · ${{ '%.4f' % dx.usage.cost_usd }}{% endif %}</p>
   <h1>{{ causes[dx.root_cause].label }}</h1>

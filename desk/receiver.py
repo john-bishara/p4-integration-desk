@@ -1,19 +1,22 @@
-"""Webhook receiver: verify the signature, store the delivery, run the handler once per event.
+"""Webhook receiver: verify the signature, store the delivery, queue the event once, answer at once.
 
 Response codes (what the provider sees):
-  200 processed / duplicate ignored   400 bad signature or bad JSON   413 body too large
-  422 payload missing a field our handler needs   500 handler crashed   504 handler too slow
+  200 queued / duplicate ignored   400 bad signature or bad JSON   413 body too large
+  422 payload missing a field our handler needs
+The handler itself runs later in the worker (desk/worker.py), so a slow or crashing handler never makes the
+provider time out; its result is in the events table (state done / failed, with the error).
 """
-import asyncio
 import json
 import time
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
+from starlette.background import BackgroundTask
 
 from desk.masking import is_sensitive_name, mask_cut
 from desk.payload_schema import missing_fields
 from desk.signatures import verify_github, verify_stripe
+from desk.worker import process_one
 
 MAX_BODY_BYTES = 1_000_000
 FAULT_HEADER = "x-desk-demo-fault"
@@ -45,15 +48,6 @@ def respond(request: Request, *, provider: str, body: bytes, status: int, result
     db.audit("system", f"{kind}_received", f"delivery:{delivery_id}", {"provider": provider, "path": request.url.path},
              {"status": status, **({"error": result["error"]} if "error" in result else {})})
     return JSONResponse(result, status_code=status, headers={"X-Desk-Delivery-Id": str(delivery_id)})
-
-
-async def handle_event(provider: str, event_type: str | None, payload: dict, fault: str | None) -> None:
-    """Our business logic stand-in. Demo faults make it slow or crash on purpose."""
-    if fault == "slow":
-        await asyncio.sleep(30)
-    if fault == "crash":
-        order: dict = {"id": payload.get("id"), "lines": []}
-        _ = order["shipping_address"]  # a realistic handler bug: KeyError: 'shipping_address'
 
 
 async def read_limited(request: Request, limit: int = MAX_BODY_BYTES) -> tuple[bytes, bool]:
@@ -111,39 +105,22 @@ async def receive(request: Request, provider: str) -> JSONResponse:
                        result={"error": "payload_schema_mismatch", "missing": missing}, started=started, **fields)
 
     db = request.app.state.db
-    # Demo faults are looked up before the claim, so a failing lookup can never leave an event claimed.
-    fault = None
     if settings.demo_faults:  # remembered by event id, so a replay of the event fails the same way
         fault = request.headers.get(FAULT_HEADER)
         if fault in DEMO_FAULT_KINDS:
             db.register_fault(provider, event_id, fault)
-        else:
-            fault = db.injected_fault(provider, event_id)
-    # Claim the event first (atomic insert) so two concurrent copies cannot both be processed.
-    claim_key = event_id
-    if not db.mark_processed(provider, claim_key, 0):
+
+    # Acknowledge first: the event is stored in the job queue, then the worker runs the handler.
+    outcome = db.enqueue(provider, event_id, fields["event_type"], body.decode("utf-8"))
+    if outcome == "duplicate":
         return respond(request, provider=provider, body=body, status=200, result={"status": "duplicate_ignored"},
                        started=started, note="duplicate", **fields)
-
-    done = False
-    try:
-        await asyncio.wait_for(handle_event(provider, event_type, payload, fault), settings.handler_timeout_s)
-        done = True
-    except asyncio.TimeoutError:
-        return respond(request, provider=provider, body=body, status=504, result={"error": "handler_timeout"},
-                       started=started, **fields)
-    except Exception as exc:  # the handler crashed
-        return respond(request, provider=provider, body=body, status=500,
-                       result={"error": "handler_error", "detail": mask_cut(f"{type(exc).__name__}: {exc}", 200)},
-                       started=started, **fields)
-    finally:
-        if not done:  # timeout, crash or cancellation: release the claim so the provider's retry is processed
-            db.execute("DELETE FROM processed_events WHERE provider=? AND event_id=?", (provider, claim_key))
-
-    response = respond(request, provider=provider, body=body, status=200, result={"status": "processed"},
-                       started=started, **fields)
-    db.execute("UPDATE processed_events SET delivery_id=? WHERE provider=? AND event_id=?",
-               (int(response.headers["X-Desk-Delivery-Id"]), provider, claim_key))
+    response = respond(request, provider=provider, body=body, status=200, result={"status": "queued"},
+                       started=started, note="requeued after failure" if outcome == "requeued" else None, **fields)
+    db.execute("UPDATE events SET delivery_id=? WHERE provider=? AND event_id=?",
+               (int(response.headers["X-Desk-Delivery-Id"]), provider, event_id))
+    # One job right after the 200 has been sent (usually this one); the worker loop handles anything left over.
+    response.background = BackgroundTask(process_one, request.app)
     return response
 
 
