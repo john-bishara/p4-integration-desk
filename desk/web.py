@@ -118,7 +118,8 @@ def install(app: FastAPI) -> None:
             body = json.dumps(json.loads(body), indent=2)
         except ValueError:
             pass
-        if len(body) > MAX_SHOWN_CHARS:  # keep masking and rendering fast on huge bodies
+        body = mask(body)  # mask before cutting, so a secret across the cut is never half shown
+        if len(body) > MAX_SHOWN_CHARS:  # keep rendering fast on huge bodies
             body = body[:MAX_SHOWN_CHARS] + "\n...[truncated for display]"
         incidents = db.all("SELECT id, status, diagnosis_json FROM incidents WHERE delivery_id=? ORDER BY id DESC",
                            (delivery_id,))

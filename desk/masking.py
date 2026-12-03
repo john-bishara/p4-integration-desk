@@ -2,6 +2,8 @@
 
 Order matters: specific token formats first, then generic patterns.
 """
+import base64
+import binascii
 import re
 
 _CRED_KEY = r"(?<![A-Za-z0-9_\-])((?:[A-Za-z0-9]{1,30}[_\-]){0,4}(?:token|api[_\-]?key|access[_\-]?key|password|passwd|secret))"
@@ -23,7 +25,8 @@ _PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"(?i)\b(ending(?: in)?|ends(?: in| with)?|last[ _\-]?4(?: digits)?|last four(?: digits)?)([ \t]{0,3}[:=]?[ \t]{0,3})"
                 r"\d{4}\b"), r"\1\2[CARD_LAST4]"),
     # written so it cannot backtrack exponentially on long runs of "*" or "x"
-    (re.compile(r"(?<![*•xX])[*•xX]{2,}(?:[ \-][*•xX]{2,})*[ \-]?\d{4}\b"), "[CARD_LAST4]"),
+    # (possessive quantifiers and a start-of-chain lookbehind keep it linear; needs Python 3.11+)
+    (re.compile(r"(?<![*•xX])(?<![*•xX]{2}[ \-])[*•xX]{2,}+(?:[ \-][*•xX]{2,}+)*+[ \-]?\d{4}\b"), "[CARD_LAST4]"),
     # generic credentials, also with a prefix: "client_secret": "...", access_token=..., password: ...
     (re.compile(_CRED_KEY + r"([\"']?\s*[:=]\s*)([\"'])[^\"'\n]+([\"'])", re.I), r"\1\2\3[REDACTED]\4"),
     (re.compile(_CRED_KEY + r"([\"']?\s*[:=]\s*)(?![\"'\[])[^\s\"',;]{4,}", re.I), r"\1\2[REDACTED]"),
@@ -47,9 +50,22 @@ def _mask_card(match: re.Match) -> str:
     return "[CARD]" if 13 <= len(digits) <= 19 and _luhn_ok(digits) else match.group(0)
 
 
+_BASIC = re.compile(r"(?i)\b(basic)\s+([A-Za-z0-9+/]{4,}={0,2})(?![A-Za-z0-9+/=])")
+
+
+def _mask_basic(match: re.Match) -> str:
+    """'Basic <b64>' is a credential when it decodes to 'user:password'; plain words stay readable."""
+    try:
+        decoded = base64.b64decode(match.group(2), validate=True).decode("utf-8")
+    except (binascii.Error, ValueError):
+        return match.group(0)
+    return f"{match.group(1)} [REDACTED_TOKEN]" if ":" in decoded else match.group(0)
+
+
 def mask(text: str) -> str:
     if not text:
         return text
     for pattern, replacement in _PATTERNS:
         text = pattern.sub(replacement, text)
+    text = _BASIC.sub(_mask_basic, text)
     return _CARD.sub(_mask_card, text)

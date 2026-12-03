@@ -139,3 +139,37 @@ def test_delivery_page_with_markdown_divider_is_fast(client):
     started = time.perf_counter()
     assert client.get(f"/deliveries/{r.headers['X-Desk-Delivery-Id']}").status_code == 200
     assert time.perf_counter() - started < 2.0
+
+
+@pytest.mark.parametrize("unit", ["xx ", "** ", "**-", "x xx ", "* ** "])
+def test_separated_mask_groups_are_linear(unit):
+    import time
+    started = time.perf_counter()
+    mask(unit * 17000)
+    assert time.perf_counter() - started < 1.0
+
+
+@pytest.mark.parametrize("text", ["Amex **** 4242", "* **** 4242", "x xxxx-4242", "**** **** **** 4242"])
+def test_masked_card_groups_still_hide_last4(text):
+    assert "4242" not in mask(text)
+
+
+def test_short_basic_credentials_are_masked_but_words_are_not():
+    assert "dXNlcjpwYXNz" not in mask("Authorization: Basic dXNlcjpwYXNz")
+    assert mask("Basic authentication required") == "Basic authentication required"
+
+
+def test_secret_across_the_display_cut_is_not_half_shown(app, client):
+    import asyncio
+    import json
+
+    from desk import web
+    from desk.tools import MAX_BODY_CHARS, Toolbox
+    for limit in (MAX_BODY_CHARS, web.MAX_SHOWN_CHARS):
+        pad = "a" * (limit - 5)
+        body = json.dumps({"p": pad, "k": "sk_test_51Habc123XYZ"}).encode()
+        r = client.post("/webhooks/stripe", content=body, headers={"Stripe-Signature": "t=1,v1=abc"})
+        did = int(r.headers["X-Desk-Delivery-Id"])
+        result = asyncio.run(Toolbox(app).run_tool("get_delivery", {"delivery_id": did}))
+        assert "sk_test_51" not in result["body"]
+        assert "sk_test_51" not in client.get(f"/deliveries/{did}").text

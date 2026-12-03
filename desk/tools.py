@@ -95,7 +95,7 @@ class Toolbox:
         d = self.db.get_delivery(int(delivery_id))
         if not d:
             return {"error": f"delivery {delivery_id} not found"}
-        body = bytes(d["body"]).decode("utf-8", errors="replace")
+        body = mask(bytes(d["body"]).decode("utf-8", errors="replace"))  # mask before cutting: no half secrets
         return {
             "id": d["id"], "received_at": d["received_at"], "provider": d["provider"], "kind": d["kind"],
             "method": d["method"], "path": d["path"], "headers": json.loads(d["headers_json"]),
