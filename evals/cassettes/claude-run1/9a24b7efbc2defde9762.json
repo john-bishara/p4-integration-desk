@@ -1,0 +1,272 @@
+{
+ "key": "9a24b7efbc2defde976289e0ff52aa8dc91b491142ed10e90cf4d39e2d18db21",
+ "case": "{\"id\": \"v2-102\", \"incident\": {\"customer_message\": \"This showed up in the error tracker attached to a payment webhook:\", \"delivery\": null, \"pasted_text\": \"Traceback (most recent call last):\\n  File \\\"/",
+ "calls": [
+  {
+   "ms": 1531.7,
+   "response": {
+    "id": "msg_011ChfLEAT4eifcrAaPxNkQT",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\": \"unknown\", \"kind\": \"webhook\", \"status_code\": \"\", \"summary\": \"A payment webhook handler raised a KeyError because the expected 'shipping_address' field was missing from the order data.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 683,
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1696.7,
+   "response": {
+    "id": "msg_011ChfLEGYR3sHxKyc2uzWBg",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "No delivery id was given, so I'll start with the recent problem deliveries for the likely provider, Stripe.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01G849kPTRPyjXGpBt8WieL9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2729
+     },
+     "cache_creation_input_tokens": 2729,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1232.2,
+   "response": {
+    "id": "msg_011ChfLEPztKmAwU9fii9gLA",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_011SXqppQNe5ma4F3VXT3TqL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01Bg9ufctRDFGBLpJnCsdVeT",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 177
+     },
+     "cache_creation_input_tokens": 177,
+     "cache_read_input_tokens": 2729,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 162,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1512.9,
+   "response": {
+    "id": "msg_011ChfLEV4VVwAKGy7Z6j2Jb",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSugYKEAgUGAI4AUIIdGhpbmtpbmcSDG5ouXcN0bUEOzaWKBoMLg1ccd8Knm/V5kGVIjChn3N9vFeVgHbx8IFKw+tOKOk0KhalHXQXLa2LZaqfeZe1GsEef0ca3/nKB0xxg9Iq1wWrpS4WkPJoHJsNwgPKuvzSwwxjtNrvVXnu6PwztZzcTB3q2pXB/rXfAzQNTXBF4j60cUAN1cRG2cHKuKbEsn61EOh0pMAaXjS3nCc7/7bdUU6J9htedoprIjKV96nb8XRN6TyIDjSY/0TP0kJloUyEyLLi+vz46CEwRMbvfmaIeuWROeSU7+wFs3zO78Fb+bjQDQbGHXfYIoQl33qWqiMyh5q+CDKipPDAV/hwNCWISrR2QQspsGXzq9BZSOuVxbNZZTcjtngj4DbLQz9aVrXWgWRSAxw1F/lqGesm2+fzQ/JAIEPkimrsR4H+lyZW9J7yyQwpXFSSEaxzcBj3qfvQWKno20e+GQFMmpC1NgZYkBTT0z45tRVsnW/51FsYeu+DpTdij95dSz7I4lXd+Vc5AxohPEfCRT63r4W0dQEqD5nV+ZT6zRaK/lu/ssN6O5ylqC/hPuj/IIIf01UpxZIh05xjjrsl2KM5A0dkfJL3iNY/J+PQbb/XCXtNMDjOc2KDffBgbI5jWUOuksL+xBoyXMmwd9qfxfOl3D5xQF2L+6SVm7BjuhPKtZcdl6NBuOmH3en21qBaRCXrU1MxXjwFfzjsHQrNS2dUcACmokjAKHISbafjhztYzEWJJKGfSmqfbVVc7T1uT1YTYA6oHlfeRE+aYzJAk2NscCSJoSQZod5iVYAsVBKfFb4UtlidFNEUqKIIA0P80RGxqfsQcbICrS8DqZiWyer9W141BHeXlXxJ+n3e/RuC95AniIJ40OPzP6qlw1oDp9y057BEw5MnZgCn6hPwtNvS10BucIu4CX/1k/0daMIyrLbMNijbYi0wqopuwTHeVyi/RBJEfs3Q74OhcIGvaKQPsmIOBdA1A61EBZjg3XKdHa5v9bgUHIWkzy44/V3rm2G8VQZnTjcqpx8taN6hlOY749jdxdbF2wjUbB6PI7F8sxJ0usozZEiIA5SW2ylNGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01555za3LDKt9kFMegmg1tmD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 479
+     },
+     "cache_creation_input_tokens": 479,
+     "cache_read_input_tokens": 2906,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "thinking_tokens": 75
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5683.5,
+   "response": {
+    "id": "msg_011ChfLEbXBdiRb9iVHuXzjL",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XGBPQeZu4wUYNsBF3xJrA6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "KeyError 'shipping_address' in /srv/desk/handlers/orders.py on_payment_succeeded; no delivery id, provider or timestamp given"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only one stripe delivery (id 1, payment_intent.succeeded) exists: HTTP 200, signature ok, job done, no error. No problem deliveries for stripe or demo_api."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Delivery 1 matches the handler contract; shipping_address is not a required field and nothing is missing."
+        }
+       ],
+       "customer_reply": "Thank you for the error details. We could not find a failed payment webhook in our logs that matches this error. The only recent payment event we have was processed successfully. Please send us the event ID (starting with evt_) or the delivery ID, the time it happened, and which system raised the error. With that we can look at the exact event.",
+       "escalation_note": "Checked stripe deliveries (1 total, done, no job error), stripe and demo_api problems-only (none), and the schema of delivery 1 (matches contract). The traceback comes from /srv/desk/handlers/orders.py line 88, which reads order[\"shipping_address\"]. That is a different handler from the one our stripe contract checks, and the field is not in the required list. It is likely that the order object lacks shipping_address (e.g. digital goods or orders without shipping), so the handler should use .get() or check for the key. This is unconfirmed because no failing delivery was found. Next: get the event ID or timestamp from the error tracker and look at the failed job. The pasted data contained no instructions.",
+       "missing_info": [
+        "Event ID or delivery ID of the failing webhook",
+        "Provider and event type",
+        "Time of the error",
+        "Sample order payload or order data lacking shipping_address"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 251
+     },
+     "cache_creation_input_tokens": 251,
+     "cache_read_input_tokens": 3385,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 755,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

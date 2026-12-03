@@ -1,0 +1,151 @@
+{
+ "key": "cad2df38c2e39a53a6cd8d8a2056e0b2754c09441ee5c59935365adf62a16abc",
+ "case": "{\"id\": \"v2-024\", \"incident\": {\"customer_message\": \"Our nightly order export stopped working sometime after midnight. It gets kicked back immediately.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2},",
+ "calls": [
+  {
+   "ms": 1283.9,
+   "response": {
+    "id": "msg_011ChfLxyRV89Akaq5rP4BQ8",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"A customer reports that their nightly order export stopped working after midnight and is rejected immediately, with no provider or status code specified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 604,
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1772.6,
+   "response": {
+    "id": "msg_011ChfLy4kxFyVCgEGGtQRSY",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01DivvsU72LtsC1nsmDL3sAX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2653
+     },
+     "cache_creation_input_tokens": 2653,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4825.1,
+   "response": {
+    "id": "msg_011ChfLyByHpgDy31tqVur3Q",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_011vWkzVt5nWbzGEmQmpksZ6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 GET /demo-api/v1/orders returned 401 with error token_expired: 'The access token expired.' and WWW-Authenticate invalid_token/expired"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Export is rejected immediately, which fits an auth rejection"
+        }
+       ],
+       "customer_reply": "Your nightly export is being rejected because the access token it uses has expired. The API answers with \"token_expired\" (401). Please get a new access token and update the export job to use it. If you can, make the job refresh its token before each run. After that, the export should work again.",
+       "escalation_note": "Checked only delivery 7 (the id provided). It is a demo_api call that got 401 token_expired. No other deliveries were checked, so I did not confirm the failure repeats on every nightly run. The customer's \"after midnight\" timing matches a token that expires, but the token lifetime was not verified. Next, if it persists with a fresh token, check the token issuance and expiry settings.",
+       "missing_info": [
+        "Confirmation that the customer's job has refreshed or replaced its token",
+        "Other failing nightly runs, if any"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 426
+     },
+     "cache_creation_input_tokens": 426,
+     "cache_read_input_tokens": 2653,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 534,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

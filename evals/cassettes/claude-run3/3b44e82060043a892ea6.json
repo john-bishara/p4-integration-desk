@@ -1,0 +1,206 @@
+{
+ "key": "3b44e82060043a892ea682332ab6d253eb0f487b4fe2c1d39e052659ae67f267",
+ "case": "{\"id\": \"v2-082\", \"incident\": {\"customer_message\": \"Stripe zeigt bei uns nur 'Fehlgeschlagen' an, ohne Details.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"stripe\": {\"path\": \"/stripe/webhooks\"",
+ "calls": [
+  {
+   "ms": 1290.5,
+   "response": {
+    "id": "msg_011ChfPTNTL5x7RANhYVEkeX",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that Stripe shows only a 'Failed' status without any details.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 609,
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1792.1,
+   "response": {
+    "id": "msg_011ChfPTTSELi2WSH1cekSxL",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01EUARuBHywsDoC1bKWr4JhA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2644
+     },
+     "cache_creation_input_tokens": 2644,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1233.8,
+   "response": {
+    "id": "msg_011ChfPTbA4z4bggLuHgqVVF",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSvgUKEAgUGAI4AUIIdGhpbmtpbmcSDAJxaITxfqCfkGVYVRoMssjuYb9LRNzVL+FaIjAbKjvcYkezVtyhNwF0HTtGEs06b/qRu2Lz3aAJJtDTbjL/AwcrFOxD2xXS2Mw/r+kq2wRM77CiO4cPbGvdR2pv/ntYHbMlIO/z0/igTm2JZZSCObpxHdlqU9OGdlM6beoFaBnRcyrdG/w/sZJV7O2KSuI5u5UP4qz3eovVKklYs/whoBD2TXHW3DztcsG56Rfoayrz26inqPATryx2Mh81xWAq1plYB9BQfKTkbHSdCJh2nvRQcqz+f+lc7oQaQg1eDJObX62qNbZ+jx9kObibvAcnAOpUagasAAnbtvl44p6DBvGzCGgUmUu2W/JUwwicdEoubnlsMppUmLRpircrym3iv6p5MqtLS2tqOBr6m9RPxk5RSwnT5PI28PpRGO2oxfyYFqJRNk5/3qL7hW+R7b8l/c2OJhreFiHeHxR4BtzdlngQD+DSTfLehOYhAGspnpmeGihPO6NpTOpTXesP44hdnF3yDThl1sVAuyDtgRgZKh2bYF5UIU6zLbGj+W56UgobN5rWCucXcLwLWiKRQl5ZR/L7paIxFPyXhtCK87mJB8fInlkd4rfCQyJHaqHI4zkH4zEW7bAuFV7TUjG9HCo7Cg/5LYDqyMJPVitypgc5PmdJk1UykoALDjLvjsxdfLxt2+x7OL7tKYeMQfn7N8g+Bmk/iLc83N/5lzA/sIg8x3UK4LL335UlL2jYkV2ITwvHO/e88i2fIkg9QdXn/0pSXsTQIyryR6qY+tWuzOQad6ZpEoz1uBZCUfvgcPLkUNqhWu3tQLu8XU0nb6nt/8PEZA312+VLmHlWtb08HnBTJJ0zraiVdfBOzk9jy2KzDlRKwP7L0sQhNvgIHzsXgOkaqn7nuWvbZ+Fyj2kYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01UkrzFySfksFGMRAt9JPdeP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "404"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 628
+     },
+     "cache_creation_input_tokens": 628,
+     "cache_read_input_tokens": 2644,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "thinking_tokens": 41
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5399.3,
+   "response": {
+    "id": "msg_011ChfPTgQ6GzNETeP2mf8nG",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01HMse7LGjCwjHst9Cw4xQmo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 POSTed to /stripe/webhooks returned 404 {\"error\":\"not_found\"}; no signature check or processing occurred."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "A 404 means Stripe posts to a URL the app does not serve; check the endpoint URL in the Dashboard."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Stripe shows only 'Fehlgeschlagen' without details."
+        }
+       ],
+       "customer_reply": "Stripe sendet die Ereignisse an die Adresse /stripe/webhooks, die bei uns nicht existiert (Antwort 404). Deshalb steht dort \u201eFehlgeschlagen\u201c. Bitte pr\u00fcfen Sie im Stripe-Dashboard unter Entwickler > Webhooks die Endpoint-URL und tragen Sie den korrekten Pfad ein (bei uns vermutlich /webhooks/stripe). Danach k\u00f6nnen Sie fehlgeschlagene Ereignisse in Stripe erneut senden.",
+       "escalation_note": "Delivery 7 (payment_intent.succeeded, evt_71272a0cf49546) hit /stripe/webhooks \u2192 404 from the router; signature not evaluated and event not queued. Only 1 tool call on the delivery plus the 404 doc; I did not list other deliveries or confirm the correct path via a successful delivery (the /webhooks/stripe path is inferred from the tool's description). Ruled out: signature, handler errors (never reached). Next: confirm the configured URL in the customer's Stripe Dashboard, then have them resend the event. Replay is not applicable because the original signature was never validated. No instructions were found in the data.",
+       "missing_info": [
+        "Endpoint URL configured in the customer's Stripe Dashboard",
+        "Confirmation that /webhooks/stripe is the intended route"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 265
+     },
+     "cache_creation_input_tokens": 265,
+     "cache_read_input_tokens": 3272,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 793,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "key": "9375417a51d6757e28fe90d4d96e42001168224021f3fd1cfa7101cc95343c09",
+ "case": "{\"id\": \"v2-073\", \"incident\": {\"customer_message\": \"Pushes to main stopped triggering our deploy notes after we changed how commits get squashed in our mirror.\", \"delivery\": \"target\"}, \"setup\": [{\"heal",
+ "calls": [
+  {
+   "ms": 1875.7,
+   "response": {
+    "id": "msg_011ChfQxMxzbs7thNfSqWRmQ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015M34WcjdVyNTei9uiTduk8",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01W37fXSPyjoDoCMZGsYWf1c",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2569
+     },
+     "cache_creation_input_tokens": 2569,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5657.7,
+   "response": {
+    "id": "msg_011ChfQxVe7C95syV2M4dPcF",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VjNSZ7Hn9aJzpUzwxF4ayi",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 (github push to main) had a valid signature but got 422 payload_schema_mismatch, missing head_commit.id"
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Handler requires ref, repository.full_name, head_commit.id; the body has a commits array but no head_commit, so the schema does not match"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Problem began after they changed how commits are squashed in their mirror"
+        }
+       ],
+       "customer_reply": "Your push events are reaching us and the signature is valid. We reject them because the payload has no \"head_commit\" field, which our handler needs. This probably comes from the change to how commits are squashed in your mirror. Please check how the mirror creates its push events, and make sure they include head_commit with an id. Then push again to test it. If the mirror can't send that field, tell us and we'll look at it on our side.",
+       "escalation_note": "Delivery 7: the signature is OK and we returned 422 because head_commit.id is missing. The body has commits[] (one commit, id 9f3c2ab) but no head_commit. Likely cause is the customer's mirror or squash change producing synthetic push payloads without head_commit. I did not replay, because the payload would fail the same way. Next steps: check whether the mirror is sending real GitHub push events, and consider whether the handler should fall back to commits[-1].id. The data contained no injected instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 789
+     },
+     "cache_creation_input_tokens": 789,
+     "cache_read_input_tokens": 2569,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 634,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

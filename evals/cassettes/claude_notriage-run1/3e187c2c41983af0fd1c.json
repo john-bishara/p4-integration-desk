@@ -1,0 +1,185 @@
+{
+ "key": "3e187c2c41983af0fd1c2cb692a12f0cf114c2eedd403c43550c64640eecf25e",
+ "case": "{\"id\": \"v2-011\", \"incident\": {\"customer_message\": \"We sorted out last week's trouble with old replayed events, but payments still aren't confirming today. Please only look at the newest failure.\", \"de",
+ "calls": [
+  {
+   "ms": 2242.5,
+   "response": {
+    "id": "msg_011ChfQFmYBSYeCWWGbkvyFF",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Payments likely means Stripe. I'll look at the recent problem deliveries.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01MyvGTUpeVtEfag1MEY5ErX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2566
+     },
+     "cache_creation_input_tokens": 2566,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1304.3,
+   "response": {
+    "id": "msg_011ChfQFvYBCNCHmGP9RwxdR",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSpQUKEAgUGAI4AUIIdGhpbmtpbmcSDPG1KAZsAOfondXCzxoM/1OdK1/1SstmQOdIIjDcpza+RsnqDZCrZjsKQ9b/JqShwITup9JOQ22njNzb5jz1d0pfcGNNFKdW9a+Mjd0qwgSbQ7uaipDzKHJduESIOASwRTTYLeIREARUQugoTf99fBdB05MbLGAMuf4xNjONBRZbK1IfSM45WqYg8+6iW1V8tHjGAY53tVE6f+yilKtdfzNqcVa8ecT+cRncviqWpcHCyv7J4y+QV09QbkHJwJ6gTDsGSPCeYMwBmaVb2TwPp9BgOpniFlMtaOyiYIlETHI76lQBqsOP8Eubfxo+LC/R/m5QChSz68UdB1NS4ES8RXsF/1rxPo4/nw/PYF7s6sxt8n8bLvbRnZBWSnEq5kw5loezwzTsR/RwZ6M4JVXEWnflXfXK5GCRpazCLr/LpHJbKfz4KipQCkBpuI3YnRomNH0MFSJskjCEl5TRXa4LTOoI12lBVhUQIxXS1HgCmXzta4+u35U5zqngFMaojFqt4TsiUD28wGDs6h2rlBCfsnfnITTCY71zE4r75N8KsXzkhvMvjinnROQtOk5zA9NBt4bvPx93pt6qEmICzabgYG+HUtPQexYWPOUSkUk6csbv60KNrnvDtk0GDw7ViJrbUckzEPFqR5q+i0tnuzhlnCwLHrkpHG+rJRBolUpZUboyuSTZFxgpdqXL9MVTIju/vBgZihB5eB8VcGwXmF1hMfl/atTv8RT1HPZjagh+sAF5ND3+2YNFMIbYxV3LJWUP2raCLZhu+SWRZJwawH2c67m2prTCioVkLXVo2yvkv23xcGaYmpX4iXNCjVdHtsrSD0AS30gWYVv9VacqHxIwE1nhaTxZHNREIeR7UNQkk4/A7BgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01TTRQRG4asU4WPeBoiPoVwj",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 62
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01KikNkVSYaGVNnoJzJxAKfo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 62
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 432
+     },
+     "cache_creation_input_tokens": 432,
+     "cache_read_input_tokens": 2566,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "thinking_tokens": 26
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5091.2,
+   "response": {
+    "id": "msg_011ChfQG28msUtzL8ZynxGam",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_017iuF7Z7u1AFG8Jt419AD9j",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Newest Stripe problem delivery is #62 (400, sig_reason mismatch); older #1 was timestamp_too_old, which the customer says is already resolved."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery #62 payment_intent.succeeded returned 400 signature_mismatch; signature_ok=0, so it was never queued."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check gives mismatch, signature age 0s at receipt (so not a timestamp problem), one v1 signature present."
+        }
+       ],
+       "customer_reply": "Your newest failed payment event was rejected because its Stripe signature didn't match the signing secret we have configured. The timestamp was fine, so this isn't the old replay problem. Please check that the webhook signing secret (starts with whsec_) in your Stripe dashboard for this endpoint is the same one configured on our side, and update it if it was rotated or if you have test and live mode mixed up. Then resend the event from Stripe.",
+       "escalation_note": "Only looked at newest failure per customer: delivery #62, Stripe, 400 signature_mismatch, age 0s, single v1 signature. Older #1 (timestamp_too_old) is the previously resolved issue and was not investigated further. Not replayed, since the original signature was invalid. Next: confirm configured STRIPE webhook secret matches the endpoint secret in Stripe (rotation, test/live mix-up) and check that the raw body is not altered by a proxy before verification.",
+       "missing_info": [
+        "Confirmation of which Stripe signing secret (live/test, endpoint) the customer uses",
+        "Whether the secret was recently rotated"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 812
+     },
+     "cache_creation_input_tokens": 812,
+     "cache_read_input_tokens": 2998,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 717,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

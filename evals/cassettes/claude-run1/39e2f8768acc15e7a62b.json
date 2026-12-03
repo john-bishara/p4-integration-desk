@@ -1,0 +1,211 @@
+{
+ "key": "39e2f8768acc15e7a62be8c0f6a902bc4c89481a37f520ddfc56d527c4bb63ce",
+ "case": "{\"id\": \"v2-048\", \"incident\": {\"customer_message\": \"Our dashboard refresh fires a bunch of order lookups at once and some of them come back empty-handed. Can you tell from your side what's happening?\",",
+ "calls": [
+  {
+   "ms": 1318.3,
+   "response": {
+    "id": "msg_011ChfKZ6vPXn1i27zq4Fxbe",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"Customer reports that when their dashboard fires many order lookups concurrently, some requests return empty results, and they ask for server-side explanation.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 612,
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1953.2,
+   "response": {
+    "id": "msg_011ChfKZC6w9isWqsMGLXcGz",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Sn2CVt58E4tFFuRC1BPqSA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2667
+     },
+     "cache_creation_input_tokens": 2667,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1873.1,
+   "response": {
+    "id": "msg_011ChfKZLaAxX6g3jrNXw4ZY",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Npj4Pc6h4FkP4rFxjqgEM6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 8
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01Mw7kDdP2yfhxu1fC1biV2J",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 575
+     },
+     "cache_creation_input_tokens": 575,
+     "cache_read_input_tokens": 2667,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5439.8,
+   "response": {
+    "id": "msg_011ChfKZUaP1TcAKixoUjCx6",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Xqtr6g3r4d7uY59BHLxcSF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 6, 7, 8 to /demo-api/v1/orders within 2 ms, all HTTP 429, same token fingerprint"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 8 response: rate_limited, limit 5 per 10s, Retry-After 10"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "429 means more than 5 requests per 10 seconds per token; honour Retry-After, back off, batch or cache"
+        }
+       ],
+       "customer_reply": "Your dashboard sends many order lookups at the same moment. Our API allows 5 requests per 10 seconds for each token, so the extra requests are rejected with a \"rate limited\" error (HTTP 429). That error is probably what shows up as an empty result. Please limit how many lookups run at once, wait the number of seconds given in the Retry-After header before retrying, and add a growing delay with some randomness between retries. Caching results or combining lookups will also reduce the number of requests.",
+       "escalation_note": "Checked recent demo_api problem deliveries: 3 requests (ids 6-8) got 429 within about 2 ms from one token (tok_4a7d67271339). The limit is 5 per 10s with Retry-After 10. No other failures were found for this customer. Nothing to fix on our side unless the customer asks for a higher limit. The customer says the lookups come back \"empty\", but the API actually returns 429 errors, so their client may be swallowing the error. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 655
+     },
+     "cache_creation_input_tokens": 655,
+     "cache_read_input_tokens": 3242,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 670,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

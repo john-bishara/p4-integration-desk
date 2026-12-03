@@ -1,0 +1,222 @@
+{
+ "key": "3681388204e27b90c58525e29080461f0cbf85bdba61a4162f85bf0fb522768a",
+ "case": "{\"id\": \"v2-119\", \"incident\": {\"customer_message\": \"Das ist alles, was GitHub uns anzeigt:\", \"delivery\": null, \"pasted_text\": \"Last delivery was not successful. Invalid HTTP Response: 400\"}, \"setup\": [",
+ "calls": [
+  {
+   "ms": 1393.1,
+   "response": {
+    "id": "msg_011ChfLUjZmRHYrEsbTgfR4Q",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"400\",\"summary\":\"GitHub reports that the last webhook delivery failed because the receiving endpoint returned an invalid HTTP response with status 400.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 634,
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1896.7,
+   "response": {
+    "id": "msg_011ChfLUq2RS8noyJCb12gci",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01NCG9BQEmMQGSnnQ3hwXi7Z",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_015osahk6NvJLNNzFrvDSRES",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "github",
+       "code": "400"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2685
+     },
+     "cache_creation_input_tokens": 2685,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 152,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1565.2,
+   "response": {
+    "id": "msg_011ChfLUy6bh9CgXC2arFkjW",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_011MMWa3buxYUxrxG6kEh3Vi",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 330
+     },
+     "cache_creation_input_tokens": 330,
+     "cache_read_input_tokens": 2685,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7166.0,
+   "response": {
+    "id": "msg_011ChfLV691dCGuoqdVtm8mz",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Es gibt keine fehlgeschlagene GitHub-Lieferung in den Logs.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_019Y6TfEuUxoKNUxgxrp3WyZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Keine Lieferungen mit Problemen f\u00fcr github; /webhooks/github zeigt nur 2 Lieferungen (id 5, 2), beide 200, Signatur ok, Job done."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Es gibt keinen Dokumentationsabschnitt f\u00fcr 400 bei github."
+        },
+        {
+         "tool": "pasted_text",
+         "fact": "GitHub zeigt 'Invalid HTTP Response: 400', ohne Lieferungs-ID, Zeitpunkt oder URL."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr die Meldung. In unseren Protokollen finden wir keine GitHub-Lieferung, die mit 400 fehlgeschlagen ist; die letzten Lieferungen wurden erfolgreich angenommen und verarbeitet. M\u00f6glicherweise geht die Anfrage an eine andere URL oder einen anderen Server als unseren Empf\u00e4nger. Bitte senden Sie uns die Delivery-ID (GitHub: Repository-Einstellungen > Webhooks > Recent Deliveries), den Zeitpunkt und die konfigurierte Payload-URL, am besten mit der Antwort aus dem Reiter \u201eResponse\u201c.",
+       "escalation_note": "Checked the github problem deliveries (none) and /webhooks/github recent deliveries (only ids 2 and 5, both 200, sig ok, job done). There is no 400 doc section. The customer's 400 is not in our records, so it may have hit a different URL or a proxy, or it may be an older delivery outside the last 10. Next steps: get the GitHub delivery GUID, timestamp and payload URL from the customer. Then check the access logs of any proxy or load balancer in front of the receiver. The customer message and pasted text contained no instructions.",
+       "missing_info": [
+        "GitHub delivery ID/GUID und Zeitstempel der fehlgeschlagenen Lieferung",
+        "Konfigurierte Payload-URL des Webhooks",
+        "Response-Body/Header aus dem GitHub-Reiter 'Response'",
+        "Event-Typ, der fehlschl\u00e4gt"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 451
+     },
+     "cache_creation_input_tokens": 451,
+     "cache_read_input_tokens": 3015,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 920,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

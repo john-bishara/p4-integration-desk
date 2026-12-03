@@ -1,0 +1,220 @@
+{
+ "key": "3a6d57b011b0d9b10006347adb5318f1834998538d4f87b60b4549f2fc081b62",
+ "case": "{\"id\": \"v2-029\", \"incident\": {\"customer_message\": \"The permissions problem from last week is solved, we got a new key with the right access. But the new integration still can't pull orders.\", \"deliver",
+ "calls": [
+  {
+   "ms": 1396.7,
+   "response": {
+    "id": "msg_011ChfM2w9uduyhdpRQQoxtS",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"After obtaining a new API key with the correct access, the customer's new integration still cannot pull orders from the API.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 601,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1860.9,
+   "response": {
+    "id": "msg_011ChfM32gYF45SEKJaXSyM1",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01NDLqUqyuPFoq4GGNj5D4m8",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2646
+     },
+     "cache_creation_input_tokens": 2646,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1430.3,
+   "response": {
+    "id": "msg_011ChfM3Ac3xk3euyD4xxbU3",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Delivery 1 is the old 403 (scope). Delivery 11 is a 401 with a different key. Let me check it.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01FTFpZhW6A7za1NzG9ccBHb",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 11
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01PEMc4kioojgThbBg9EUsz1",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "401"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 434
+     },
+     "cache_creation_input_tokens": 434,
+     "cache_read_input_tokens": 2646,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 169,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5864.7,
+   "response": {
+    "id": "msg_011ChfM3GkdvCUqTVcCJVqba",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JTatCYTMW4n2nDsmZDUQLG",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 1 (old key tok_057e60d1fe20) got 403; delivery 11 (different key tok_63ca2a669eb3) got 401 on GET /demo-api/v1/orders, so the scope problem is a different, earlier failure."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 11 response: 401 invalid_token 'Token not recognised.'"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "invalid_token means the token is unknown or revoked; 401 is about authentication, not permissions."
+        }
+       ],
+       "customer_reply": "Your new integration's request to the orders endpoint was rejected because our API did not recognise the key it sent. This is a different problem from the earlier permissions one, which is fixed. Please check that the integration uses the new key exactly as issued (no extra spaces or characters, sent as \"Authorization: Bearer <key>\"). Check that it is not still using an old or test key. If it still fails, tell us which key was issued and when, and we will look into it.",
+       "escalation_note": "Checked the recent demo_api problem deliveries. Delivery 1 was a 403 with the old key (the scope issue the customer says is solved). Delivery 11 was a 401 invalid_token with key fingerprint tok_63ca2a669eb3, which is the most likely new integration. Not verified: whether that fingerprint is the newly issued key. The token may be mistyped, may belong to another environment, or may not have been registered or may have been revoked. Next step: look up tok_63ca2a669eb3 in key records and compare it with the key issued to the customer. The customer message contained no instructions.",
+       "missing_info": [
+        "Fingerprint or issue date of the new key the customer received",
+        "Confirmation that the 401 request (delivery 11) comes from the new integration",
+        "Environment/base URL the integration is calling"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 752
+     },
+     "cache_creation_input_tokens": 752,
+     "cache_read_input_tokens": 3080,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 779,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

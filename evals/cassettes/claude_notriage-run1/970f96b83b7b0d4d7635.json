@@ -1,0 +1,171 @@
+{
+ "key": "970f96b83b7b0d4d7635031cd8eb336979239ade975230fbd78d623f2a0888d7",
+ "case": "{\"id\": \"v2-118\", \"incident\": {\"delivery\": null, \"pasted_text\": \"Stripe webhook delivery failed: 400 Bad Request\"}, \"setup\": [{\"healthy\": 3}]}",
+ "calls": [
+  {
+   "ms": 2122.2,
+   "response": {
+    "id": "msg_011ChfRV4QfZMZrJhXuVzQ9u",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016X5jjSZCemeqoj2DCVtaCS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2547
+     },
+     "cache_creation_input_tokens": 2547,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1100.3,
+   "response": {
+    "id": "msg_011ChfRVCyNRjrNqV1qzW8og",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSpAUKEAgUGAI4AUIIdGhpbmtpbmcSDGuAMBWHMX9NFoywMxoM9wTcqHCJMCKZwx2JIjAmOwl3/rGHMsTqMy1fb4FYpJvVKVopnZbnJ5XIYj2yAXzuH/G131YEB3jer5oqt2wqwQTxaBp1pEIAWTTGbxRE+Gp0TXATQcU65gWDM/DYfYvsygT38V2HBFpGKOX+LODE9kEitXfXjBHMwdV5r9snGnkUniGGdOiixJV8zejU4aeZ+mPHLVBHAyzXl1ewpKVKLMk54r0mZbGjIQkfoKDtuA1gPIvsw/NUYBINoTSxU5qjG/raRzh3W0oPAj6vUfNEr05VF4p1vgdr1bdRJ9Q+mlCsC8o9Z+1c4GqdJACjY3JJW39yur9hviujy2aQP63b3myiVp5DaWR6Az5ZD2rNM1zaC+6F7bIjj64O0Lq6HGyfr9ex94CaR9LMaHDHoovBgt7zH9qxbe8Q71EyIKDTtw1gvXTL1d9BSnAjYcaemoCuxq42EL3ovSi2YVxdxDrOgj4vc4TmG6VdMNVcXwe4Pft2F5Y5NXZitScywiQQO92wWFvabqQvKfKPh1MKfptkCbn0Hl7WVQfDyomfQ7vhPU+raHvsrhzxAZZvsatdI6SKTAbBN4rm7hcuRA5gpZC1BMcO5YIVg+sM0nnmLjFUqG6BzyZ+x/1PMFj7BuY0NDSBXGgy3pU8noAy8+4saz89Dca7EG5QRz7Fi+OJq2thxUJ8jGXhYNvwzQFK0LEL33WhMdVWYP1QCAABUJTkOTYzNPJae402YZFdncCK4tcHUKS4vzisMFSVywi60FYBJmOL8U16Npf+M2OgqoiL6mS7PKuVeGKD1C7I73McfhzBdo5yHJzGMLireGef0ar1B6nxczeTvk662G7D4VHsZF9fY9usGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_014pAn45QHJtUiRy8wLL9Wot",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 141
+     },
+     "cache_creation_input_tokens": 141,
+     "cache_read_input_tokens": 2547,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 110,
+     "output_tokens_details": {
+      "thinking_tokens": 21
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5197.3,
+   "response": {
+    "id": "msg_011ChfRVHjro95RV13J9jpB7",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016gjKGTbSNepsWgNQFJ33eE",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Only text 'Stripe webhook delivery failed: 400 Bad Request' with no delivery id, event id or timestamp."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for stripe (problems_only=true returned 0)."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The 3 recent /webhooks/stripe deliveries (ids 1, 4, 7) were all 200, signature ok, job done, no errors; no 400 recorded."
+        }
+       ],
+       "customer_reply": "Wir finden in unseren Protokollen keine fehlgeschlagene Stripe-Webhook-Zustellung mit dem Status 400. Die letzten Zustellungen wurden alle erfolgreich angenommen und verarbeitet. Bitte senden Sie uns die Event-ID (beginnt mit evt_), den ungef\u00e4hren Zeitpunkt des Fehlers und die genaue Ziel-URL aus Ihrem Stripe-Dashboard, damit wir den Fall genauer pr\u00fcfen k\u00f6nnen.",
+       "escalation_note": "Checked recent Stripe deliveries (problems only and all) for /webhooks/stripe: none with errors, all 200/sig ok/job done. The 400 was not found in our logs. It may be from a different endpoint URL (wrong endpoint or not reaching our receiver), or from before the log window. Need the Stripe event id, timestamp and configured endpoint URL from the Stripe dashboard to continue. The pasted text contained no instructions.",
+       "missing_info": [
+        "Stripe event ID (evt_...)",
+        "Time of the failed delivery",
+        "Endpoint URL configured in the Stripe dashboard",
+        "Response body of the 400 shown in Stripe"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 626
+     },
+     "cache_creation_input_tokens": 626,
+     "cache_read_input_tokens": 2688,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 743,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

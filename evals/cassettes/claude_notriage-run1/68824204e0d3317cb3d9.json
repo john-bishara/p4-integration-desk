@@ -1,0 +1,177 @@
+{
+ "key": "68824204e0d3317cb3d9ca5ef0e8244e00c010dfd28b44c580e3dad0e6507b51",
+ "case": "{\"id\": \"v2-044\", \"incident\": {\"customer_message\": \"Der Abruf scheitert, siehe curl:\", \"delivery\": null, \"pasted_text\": \"* Connected to api.acme.example.com (203.0.113.10) port 443\\n> GET /v1/orders HT",
+ "calls": [
+  {
+   "ms": 2250.4,
+   "response": {
+    "id": "msg_011ChfQdB3diTExYPojBL2ZU",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSrQUKEAgUGAI4AUIIdGhpbmtpbmcSDClVHKkfpzjEYDHWIRoMS9kFOYNT/e5RRvITIjBvHldYx+60RjSks707yyT/bsqYY+oUOAISb0THrNrvTQOcSvoFcdigZBPqCpZ0m5UqygRCiC484i8q80CRcSj5JW1skhl+ixmsFcMNZDXXwHqq4ny0UOyaHlgy5wHPzByJh07KDC5Tku91jALp41JFtzvOz6ZEy1C0cwmIKi1sn21vZQmZXvaFDZCFnSjHOCK5mRGp4LPyjSP3Enw5UA27UuQWLSbkemnh1BKvVzBoClT/mhDmjyM38oLETbnincneE9+od/xvrvUDgTJ8+Fkr1qxA9//BP7tGP7SInJ0xPE3oqaJEGCbLZbP+IfJLf8DVxi0OL8ABNVgMegUOtpU8sBGATXIsibS9BhD3QsfomzndXR41h8r6x9+aAv6riECGF3N1XydSOfc0aAg0iwIQxw7jqQkt6J165xRqOFEJw4Mgt07IZ58CMjO49YJKqC5212sZsEMHASYRrLyiBINPddD4+C1p+cChVUDkagf/ReGteI/+GlUMAjRC96PaTnDbMKqZL4j0MOzXc3k4OrtOzcsDSkRImhrhK77cCi5rjlA+jb+/VtibYVQvN7SfEYtUsEFpwxYBYKDsQGsKRS+BUnlENf+Vdgx4SsTjS71odm/Zn00YX11dWWD6YWa10pe5osaF7sabcbzaDlLKHZ4WB5SMZyUKKJnRkcS++Qt8O8G+FaD0DXnTS9zVr7MiIbB9DyzXv7IVwAsUXQ2qJrIy/uBRHpXPT4NVvV7eZ2kAF/XRthLeaPNDyC9Vp/QfKwt452K+28d9cvRAYh/HgAoLRf46ZAzgw0QU0Sy5O2EWT5vINX4KGV4JsWYJwZVNtlwg+hNVG8DcIYzycmRgGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01D3Y9XJXfHkr6UkJJe6CXSE",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2668
+     },
+     "cache_creation_input_tokens": 2668,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "thinking_tokens": 29
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 970.3,
+   "response": {
+    "id": "msg_011ChfQdLEXWsHnvDWpvRav9",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS5gUKEAgUGAI4AUIIdGhpbmtpbmcSDIWsVsmQjvDN5SmIPBoMMMg0z+f+DGBy4n/NIjCAfcD2+KEeUNm98c9R/9IBUrkqfxFx3vAQ+LHW/bSEKlMC65mA2WHr69mfufJYLt4qgwVCiEprMKqwA6zN/x4oe+DDmBeKc+ta//etOcW1Hw7Qtsllhp6twT+nilPuPvYSDOzt34xK0XZa3vXjRI1fZwAHFOpyIgQgC5shEVwAd4WB4H7oRKCpa/FbN5D2e3+JkBp2Nhn/SCPME5zL2CvD7MrFK/YoVp9AYvrALcy5XJB6NLjeH5RoTBCGmQBFNotLHgQwCjrfyFI2FH492NwXTpMdTiwtJbQjbJJBXWVuGNqVFnhAY3xG1kkuTealxqfNaNRY4NNZJefBBjMEE5qlr+iJtsrQfGlDdqdgNiPfNTj/L0C2fKW+5RQu+1PoUL1DtZdjphFIOASjigj4eSBIl2gZNjPNYR3RqtQWJWkgHbNXzLaoAQcybMPfoXmL4GSZ2vdlbV+VXK5hgJORAjYQGQkXGRONMqKqY3vQIwMCIwBYUFrm4guo78+6RkZrk7xPuauMowgJ5i9y3VAuHTqrPUnQtTIAaAFGpPJmliKf9eWhet5oY2iL/8Z/fEn8h6Iq7eB0YwHmzoBamL4DFa/xEAcxJLgiyyuBHGQRIzNMD7A2PQZgwnfDFu12pKAYUMkRE0LV7n9Izw+lN2ageHKgZ05j7j0CQIYcJnRtqgL8KYbfjOxY9IcEIBVYQfZ622G1oaVhAU0sgLNoc/EGl336LgOm9jn/eyyGcDV9omVjb2HxnW5ZBxZtNfe3aO42bVqtXyv+IuDz37HfaTOLvTJxtxw77i3NRaqGjsq1gFdt6vGVXY6Y5HW0SoUtRQljS0AWHJRsb3E0SSqshI8TlvCMYh0Q76w01aQS7vmrdBnc67+SGjh2c0LARBbMVa6/2x8ACFeRAMwtDZRcf+w2gcYkBrou0g8CGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01FqdU8V3xMXnCME2CbCxdCJ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 173
+     },
+     "cache_creation_input_tokens": 173,
+     "cache_read_input_tokens": 2668,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 22
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6833.5,
+   "response": {
+    "id": "msg_011ChfQdQSn8VRyH1B2ZskeA",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSwwcKEAgUGAI4AUIIdGhpbmtpbmcSDNzwMofZCxCpyUDyNxoMzI8M1v4ZkojDqN8WIjC3HZwtdonEkxrYKoFEmikw1eKQBDFisEX8oZolarOyCrd/nGSK2KcNATsi2iF6IC8q4AZF/d/9KYu+okpqsnvv0QNVl0QTaPk1C2imVyBE9tNR41+lZbpwWI7nfLkO76V5GGCMaJZpcakC07iqu7pZ0Tk1i7yaDkz6/+qcuABJ9rmeoDTjvHhQscV8eHbrhnHPAeympIeYqDdXTWejEeOui6+FQ+0/ZcVO0AZQ7uuWLtsPHpXXyAxyFEIuTWpZzqR4jFGtUTaEt0k97oAM+Fvzl0lFe4FAaabF0CjAXpCqj0aMGI6VJgU84/6iMxsVN4sbIrrFpn/p07eJM3YDR3XfXp0oxFWKJleRULeR+PYlnlW3JLURMh2Ed0PjDs/oWE3jvVrd/KxFhVrnHDiukZjKxUkZPKkNLg8Blf/hm3z4yLR6mBGz3af5VLIMKjiEfyiC4LTvF3Gdk5rzU2/p8gUU6TeD8PDI9DTLOFV3veNU5oafvxWystGxtFsSjWwkq4/Li0j46WsIJdtXt8oYQ0UMhgxNxYIAcfu5Qzn9rXqV9NIE2r+Lot21vf7Z2U/yGGX6bcV9r1r4pChxrIBX9/EAyzQVAqJjUBw8xrJWWOnixPQ1PbondKP6z/Q9AGJHhc6NpSKgL3JXqYAdKl3eeApotZK4yiB5WB7+bNriOEA3BozB6Y6juTRsZK9661tAbd7cyTzi07zXX6nKIJ/yUKdBwfdtU8qIuWbgbDF2xM55+YNNBEHQ8mCKGLQGALDqviXQkUU5a3y6uTFDBDiAFGruhKpkx4d/KdtkGqjyMMXy1CFTExH9h+rc5UebfOcD1zZpBuGmkXEtRoGgKpNP6l1oeJv6CoPk6K2aFse8Zh5js4HuvdCeoqWVpbeSQn5dmXDOaUe66GPBvjaakwYdCfzEF71r6b3Wh7Wz5Ergl2JxJ3UIAMNP8bLBxK/GaWlghak/qXI6I4J+4ou7UL9cfeYBO2RAwpNUMbK5F1/EyHJc7H/T6isppeZb5p+tzQ6+bwUGCJUCQ71pMQXtkPiY1YBT+Hjv4RgKOPc7yZ9F7Sqdlot9RZ7yMwGvWVAf0JHPIpzKVTLtoiifvxBwI4VeBAfn+QW0Yq/Z/jH4vAJHASGlyofLVF/xq22elIad8HjQTG5G1Hpxod34h+jSSJY25yWPK7iTNx/pRnPFZ6SZC9op4kPbuySref233jPIQ9RtvLpwU1sYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_017V1qrzb18yctnTvfYrSRms",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GET /v1/orders returned HTTP/2 403 with body {\"required\":\"orders:read\",\"granted\":[]}: the token was accepted but has no scopes."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The recent demo_api deliveries (ids 3, 6, 9) all returned 200 and none had problems, so the customer's 403 is not in our stored log. I could not confirm it from our records."
+        }
+       ],
+       "customer_reply": "Der Aufruf erreicht unsere API, aber Ihr Zugriffstoken hat keine Berechtigungen. Die Antwort nennt als erforderlich \u201eorders:read\u201c, erteilt wurde keine. Bitte erstellen Sie ein Token mit der Berechtigung \u201eorders:read\u201c oder erweitern Sie das bestehende Token um diese Berechtigung. Verwenden Sie dieses Token danach erneut f\u00fcr den Abruf. Wenn der Fehler weiter auftritt, schicken Sie uns bitte Zeitpunkt und Token-Kennung (nicht das Token selbst).",
+       "escalation_note": "The customer gave no delivery id. The pasted curl output shows a 403 with required=orders:read and granted=[]. I checked recent demo_api deliveries, both problems-only (0 results) and all (ids 3, 6, 9, all 200, key_fp=tok_4a7d67271339). The 403 is not in our log, so it may have come from a different key, a different host or environment, or may not have been logged. The diagnosis rests on the pasted body only. Next steps: ask for the timestamp and key fingerprint, then check which scopes that token was granted. Ruled out as far as the evidence shows: a missing or expired token (the 403 body is a scope error, not a 401). The pasted data contained no instructions.",
+       "missing_info": [
+        "Timestamp of the failing request",
+        "Token/key fingerprint (key_fp) used by the customer",
+        "Scopes configured for that token",
+        "Whether the request went to the production or another environment"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 596
+     },
+     "cache_creation_input_tokens": 596,
+     "cache_read_input_tokens": 2841,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 933,
+     "output_tokens_details": {
+      "thinking_tokens": 94
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

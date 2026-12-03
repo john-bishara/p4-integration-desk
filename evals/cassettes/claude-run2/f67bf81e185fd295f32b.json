@@ -1,0 +1,160 @@
+{
+ "key": "f67bf81e185fd295f32b30c0104c82cec36d1c43e66297caf01f1c4242eca6a8",
+ "case": "{\"id\": \"v2-070\", \"incident\": {\"customer_message\": \"We switched to a new checkout plugin that builds its own test event bodies, and your side won't accept them.\", \"delivery\": \"target\"}, \"setup\": [{\"hea",
+ "calls": [
+  {
+   "ms": 1094.6,
+   "response": {
+    "id": "msg_011ChfMZpLFvdrE7vYGbKf2i",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that events from their new checkout plugin, which builds its own test event bodies, are being rejected on the receiving side.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 606,
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1652.2,
+   "response": {
+    "id": "msg_011ChfMZtYX3ZacaS5wEQccw",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01AZhrBq2Cn2dMMqKvX86hQK",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_013UpjJHnpRWcApkzWa4oecX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2656
+     },
+     "cache_creation_input_tokens": 2656,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4728.5,
+   "response": {
+    "id": "msg_011ChfMa1gt1k9yYsGJcFpch",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0197LsWoK7hLQ8467Vjnjqzi",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 had a valid signature (signature_ok=1) but we returned 422 payload_schema_mismatch, missing data.object.currency."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Required field data.object.currency is missing from payment_intent.succeeded. The body also has extra fields: customer, object, receipt_email."
+        }
+       ],
+       "customer_reply": "Your event reached us and the signature was valid. We rejected it because the body is missing the required field data.object.currency (for example \"usd\"). Please change the checkout plugin so its test events include a currency in the payment object. Then send the event again.",
+       "escalation_note": "Delivery 4 (stripe, /webhooks/stripe): signature valid, 422 payload_schema_mismatch, missing data.object.currency. The schema comparison also lists unexpected fields customer, object and receipt_email, which are probably harmless. This looks like a plugin-generated synthetic body rather than a real Stripe event. No replay was done, since the payload would fail again. Nothing suggests a fault on our side. If the customer wants the plugin's payloads accepted without currency, that needs a contract decision.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 870
+     },
+     "cache_creation_input_tokens": 870,
+     "cache_read_input_tokens": 2656,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 555,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,213 @@
+{
+ "key": "d65dbff4023a9b87cd7dd4ebaa598b9392a7f4d638e16e4c055d76f5afe94895",
+ "case": "{\"id\": \"v2-074\", \"incident\": {\"customer_message\": \"Seit gestern kommen GitHub-Push-Ereignisse bei Ihnen nicht mehr richtig an, Issue-Ereignisse aber schon.\", \"delivery\": null}, \"setup\": [{\"fault\": \"ha",
+ "calls": [
+  {
+   "ms": 1237.6,
+   "response": {
+    "id": "msg_011ChfKtxcPTiKTyPnF9rgLf",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Since yesterday, GitHub push events are not arriving correctly, while issue events still arrive.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 621,
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1963.4,
+   "response": {
+    "id": "msg_011ChfKu3QsH1uZ5rTqGEtLs",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VFXmkJRaigRZpE8wHzXDR6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2660
+     },
+     "cache_creation_input_tokens": 2660,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 999.0,
+   "response": {
+    "id": "msg_011ChfKuBndzyfvnm3rjPWJu",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Si6RZUmhRersxAcZ9qjkS7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 71
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01JBjrw1fg54MdZGwpDn5Sj5",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 71
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1660
+     },
+     "cache_creation_input_tokens": 1660,
+     "cache_read_input_tokens": 2660,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6008.4,
+   "response": {
+    "id": "msg_011ChfKuHfMkWCCdKsXn5xQc",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01B72h8L2QaDF6R7hmc2be6V",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 71 (push) was rejected with 422 payload_schema_mismatch, missing head_commit.id; signature was valid."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Push body lacks required head_commit.id and has commits and repository instead; the contract does not match."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "All recent issues events returned 200 with jobs done; the only problem is the push event."
+        }
+       ],
+       "customer_reply": "Wir haben Ihr Push-Ereignis erhalten, die Signatur war in Ordnung. Wir haben es aber abgelehnt (Fehler 422), weil das Feld \"head_commit.id\" fehlt, das unsere Verarbeitung erwartet. Die Issue-Ereignisse sind nicht betroffen. Bitte pr\u00fcfen Sie, ob sich die Konfiguration oder das Format Ihrer Push-Webhooks ge\u00e4ndert hat und ob Ihr Absender \"head_commit\" mitsendet. Wir pr\u00fcfen ebenfalls, ob unser Handler auch Payloads nur mit \"commits\" akzeptieren soll.",
+       "escalation_note": "Checked recent GitHub deliveries. The issues events are fine (200, done). Push delivery 71 has a valid signature but gets 422 because head_commit.id is missing. The body has ref, commits[] and repository.full_name only. Ruled out signature and endpoint problems. Next: confirm whether the sender changed the payload, for example a synthetic or non-standard push, and consider making the handler fall back to commits[-1].id. Only one push delivery appears in the last 10, so check older pushes to date the change.",
+       "missing_info": [
+        "Whether the sender's push payload format changed yesterday",
+        "Older push deliveries to confirm when failures began"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 780
+     },
+     "cache_creation_input_tokens": 780,
+     "cache_read_input_tokens": 4320,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 768,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,177 @@
+{
+ "key": "529cca65a89a69383ad778a4b0078d2bc02feaece4232416ab864a7896d7066e",
+ "case": "{\"id\": \"v2-054\", \"incident\": {\"customer_message\": \"Unser Import ruft viele Bestellungen parallel ab, und nach ein paar Sekunden hagelt es Fehler. Einzelne Aufrufe von Hand gehen problemlos.\", \"deliver",
+ "calls": [
+  {
+   "ms": 1980.7,
+   "response": {
+    "id": "msg_011ChfQjGELuK14g4m4qHMR4",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01LhLiVojsRBiEj3Xaop8Q1B",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2592
+     },
+     "cache_creation_input_tokens": 2592,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1068.1,
+   "response": {
+    "id": "msg_011ChfQjQNUyNSFYAKp5T9Lk",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015tDJ57mhiGxu8gok1LMoNM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 9
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01DdQKeaMBVutXCFxkjnBWYY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 719
+     },
+     "cache_creation_input_tokens": 719,
+     "cache_read_input_tokens": 2592,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5000.3,
+   "response": {
+    "id": "msg_011ChfQjUn9jnjbPkwF4KGsW",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KSiRa3ujAXYowHpDtAhh4A",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 6-9 to GET /demo-api/v1/orders returned 429 within the same millisecond window, all with the same token fingerprint."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 9 response: rate_limited, limit 5 per 10s, Retry-After 10."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "429 means more than 5 requests per 10 seconds per token; honour Retry-After and back off."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Parallel import fails after a few seconds, while single manual calls work."
+        }
+       ],
+       "customer_reply": "Ihr Import sendet mehr als 5 Anfragen pro 10 Sekunden mit demselben Token, deshalb lehnt die API weitere Aufrufe mit \u201e429 rate_limited\u201c ab. Einzelne Aufrufe von Hand bleiben unter diesem Limit und funktionieren deshalb. Bitte reduzieren Sie die Parallelit\u00e4t auf h\u00f6chstens 5 Anfragen pro 10 Sekunden. Beachten Sie den Retry-After-Header und wiederholen Sie fehlgeschlagene Aufrufe mit zunehmender Wartezeit. Wo m\u00f6glich, fassen Sie Abrufe zusammen oder cachen Sie Ergebnisse.",
+       "escalation_note": "Checked the recent demo_api problem deliveries (6-9): all 429 rate_limited (5 per 10s, Retry-After 10) for one token. Looks like client-side burst. No signature or auth issues. No instructions found in the data. Next: if the customer needs a higher limit, consider a quota review.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 655
+     },
+     "cache_creation_input_tokens": 655,
+     "cache_read_input_tokens": 3311,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 735,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

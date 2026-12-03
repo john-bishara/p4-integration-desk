@@ -1,0 +1,207 @@
+{
+ "key": "cb616e5ca9bd7087f50dbac9b5e81aff812d7a214b774e5ab3898831cda0b88c",
+ "case": "{\"id\": \"v2-104\", \"incident\": {\"customer_message\": \"Seit dem Release heute Mittag legt der Shop keine Bestellungen mehr an, obwohl Stripe die Zahlung meldet.\", \"delivery\": \"target\"}, \"setup\": [{\"health",
+ "calls": [
+  {
+   "ms": 1117.7,
+   "response": {
+    "id": "msg_011ChfLGCbr6fx98qNwzFPV7",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Since the release this afternoon, the shop no longer creates orders even though Stripe reports the payment as successful.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 624,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1355.6,
+   "response": {
+    "id": "msg_011ChfLGGuJVxG34b4qygQgy",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015fG1WBFetaoH8DCNgDJGjD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2669
+     },
+     "cache_creation_input_tokens": 2669,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 803.1,
+   "response": {
+    "id": "msg_011ChfLGNgZtyoQMJtoTnXkV",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Likely payload schema; check.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01UHFGavp9G3GvFMNYQtdzv6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 697
+     },
+     "cache_creation_input_tokens": 697,
+     "cache_read_input_tokens": 2669,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6053.0,
+   "response": {
+    "id": "msg_011ChfLGS7C1xxGJ3YF6xXU6",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSnAYKEAgUGAI4AUIIdGhpbmtpbmcSDDyhKhGG6qLB1zRl6xoMPA+FD1wFXcC7PctDIjBkU2gv/K0ibj3RwtT2nHRTZK/l3PTLGoyE1g9y/EVa+GCG7zLdiBncRqvYRW9VQKEquQXT+zoTGyDUsgPdQ6AFfAKRF5ob/wlNhXWdivT6GnFpjfwvbd4G5jLhquU1155GQ2IBDAvDY9sb4PYvbUKT7Cnx0cuk83PjX0DfcPLpcnVopERfFRKvkPEIiaHsVn73rK9i/dUg0om36KSrymJQdxaNP2j2hwd6W2xLhtHOtZis1YgYJKk0L3bzVna9lnuv9kDWanJKqMpaAOsdZtMVrXR94gKPX3Gota8ye5JKjcIt0tB8HPwW0w62Dk0DGzPiEEd+yvZnFOLdSqVbSyUcn4HpPX763p+B6jHbClgY4cOWwdDtas8DixjTusT4vUfWauHU2bhTNOsZzRPz8k+cc0Cbm0n+K4wL/0a2t3Rib8JoCiTmGE+4fmSOdb/5WLp23AB8QGj4MTaI799XkKKh8pZHfzA+p3JJYDOmiBRUo5OyuzHb7ie8paZobIC4AGa5w1VgGbyY4MwFZMxSb1WGsFNC0YZOWSPUALGNPodiTuhPBTwiXeDbjCJHjGN2m0H9vvzDcZyF68CJBactRc1DEDSIedd/TWamzcRIWnBwb9cvNuaAzbxwf4PpLCGB4fucpHs5oOFxygKPnUD3gmm5psAFRXkACzY6ogn1VxDAJVt6Un9mZxqBwA+34T3riey793qFOTr2qbGcNybeuy6WiMjvHw/9ocXkvZJgQ+FhPZrgKCuiom4ySvBedIZw4dUByd7fO8hANWg/xlgFRwAn/IFACjKOZOsTHoDMz8ZCD7Pz9lmKwMWhSHea4t2zXyf/iYoX8ljX4DnL3s4hsHVBCVko5AD1LpyApKqHo+jGiA9mNO9EVSnOR7G7ZCsBMX+Rcb6EbrjJH9Q5atm7NghVCY1gyDP+YAb3gwj8XhxyXZtlOds5Ao0JYM3lwI9jz+C5VBOmZes+h45dSDTezljreMYC+NdxB3ebR0DMGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01CtzgTAtvkNo3zR8YM2Qz3n",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (payment_intent.succeeded) had a valid signature and got 200 queued, but the job state is failed with last_error \"KeyError: 'shipping_address'\"."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Payload matches the handler contract (no missing required fields), so the body is not the problem. The handler reads 'shipping_address', which is not in the contract."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer says orders stopped being created after today's release, although Stripe reports the payment as successful."
+        }
+       ],
+       "customer_reply": "Die Zahlung bei Stripe ist korrekt eingegangen und wurde bei uns angenommen. Beim Anlegen der Bestellung tritt aber ein Fehler in unserer Verarbeitung auf: Ein Feld (Lieferadresse) wird erwartet, das nicht mitgeschickt wird. Das Problem liegt auf unserer Seite, nicht bei Ihnen oder bei Stripe. Wir haben es an unser Entwicklungsteam weitergegeben. Bitte unternehmen Sie vorerst nichts weiter.",
+       "escalation_note": "Delivery 4 (evt_1a62b4b837d440, payment_intent.succeeded): signature OK, 200 queued, worker job failed with KeyError: 'shipping_address' (1 attempt). The schema comparison shows the payload satisfies the declared contract, so the sender is not at fault. The handler most likely accesses payload['shipping_address'] without a guard, probably introduced in today's release. Next: check the release diff for the order-creation handler, make the access optional or fetch the address from the PaymentIntent/Checkout session, then replay the failed jobs (replay is idempotent). I did not replay yet, since the bug would reproduce. I did not check other failed deliveries beyond this one. The tool data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 186
+     },
+     "cache_creation_input_tokens": 186,
+     "cache_read_input_tokens": 3366,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 860,
+     "output_tokens_details": {
+      "thinking_tokens": 50
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

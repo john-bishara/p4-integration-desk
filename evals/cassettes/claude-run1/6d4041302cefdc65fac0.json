@@ -1,0 +1,160 @@
+{
+ "key": "6d4041302cefdc65fac048b5b2891c1849fe9e1aa3f3d700ddd20f86cebe394f",
+ "case": "{\"id\": \"v2-016\", \"incident\": {\"customer_message\": \"Events that sit in our retry queue for an hour or so never make it through. Fresh ones are fine.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {",
+ "calls": [
+  {
+   "ms": 1404.1,
+   "response": {
+    "id": "msg_011ChfK8s4nASn4WRzth97dW",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Events that remain in the retry queue for about an hour are never delivered, while newly sent events are delivered successfully.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 606,
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1785.6,
+   "response": {
+    "id": "msg_011ChfK8xafoRUekHfx9xgm3",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01S88BgaeYUxYxxp3aXu8QNP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2652
+     },
+     "cache_creation_input_tokens": 2652,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5969.0,
+   "response": {
+    "id": "msg_011ChfK96FJ3vkr5bVEivEfW",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSqAYKEAgUGAI4AUIIdGhpbmtpbmcSDHzXpJrC+5zCQIxODRoMTod+Xgp3a+ikAXuFIjDaoFKLd3N7bFUrvCtxeEfe5ICh9FWpiGhIqhfdxN2wBBE6WJ4mIROvVDvxT+Lx3SEqxQXzLtfUqDb41LFJUB5h1KX/tT37M/kU2AZwLXzS5pzn2RQ8gJBF/xRA7cA0Zkh6NZknGeA0RLTRwZ54ruXetIy/AB0OU4T0BLDuwkuB6NvIXUMNb8rTn2BYPI9mA4Zd5i0ox4WibOWIMoAjKMy/Bi0PP4VBh4rALos4jY2IzYJ26y7v1+68qgvjBULKXVSz1NgmSTKWS41pxS7cfRNewHaZwjtQJGa1adl64dbZtk0NHdr+RBjwVvcpEmME/56TJtcZjuMIHpbS6mmjYaPAO32xEA8LNN4dj/6iry9RLfunz4J+t99OarhbPDzUrH0rYIDfR4pTb6Ms7ZOzJ2myKESjtzqYX685iVtYAwzWvBty/UY4ufo+0ZHM8o9QbNE6WaySxM0aGyQNq2+JkIaKmwbNChtaF1hPKgwy8wYCyUqpEEJ3iR4oC4yEFz4nKuyPjnvRMtrcNVJEzZ/9EFyUiFLG30SaFuYv0+3ovdBKfsCu5EF6FFTZb1W9rEJ/Pm+uox6My5qO8MPnWwEOGlu/00i0EQvwcuhn6/vctlrak4YrnSiEp4DiaQJal59458vTDOOO8lu6NvQPotjsAYPXxM4JExX92/n9KK4Gjea12z3+fdXmazK8unoSwHq+ICArNBcTvXfKWNq8k+JGaroI4ahePEXNGQLR6D/N/lCZPBVW/NAM4QtTnXSluB0YBpYSorhnyFpUhs/w9Wx065BrmAsOXyUDyDYepOAccCTWMCDsL/Sty7WSnQfGYB60FaKafLvmRn/aGtKCmwlzGhdwDMeTJF4ZOJHBc/KjNdNcUie9n0IQRFE2QJbMV99H7wQ+s8mxh/OHiFfQGP/9igwaXoTyf+Z/A5Q15cosiiTnwQs2Wd+BpyX92SFJIzLdiTp4l47HVfsPfUoN6iV0K1TxlGkh4Rjjs7Z7AN/DTi57BWttLg912Z+1GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01USmykPWKNuNbsRUZxPNzuq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 on /webhooks/stripe was rejected with 400 signature_timestamp_too_old; signature_ok=0, signature_reason=timestamp_too_old."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The stripe-signature header has t=1796321084, which is 3600s (1 hour) before the event's created time of 1796324684 and the receive time. That fits the report that events retried after about an hour fail."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Events that wait about an hour in the retry queue fail, while fresh events succeed."
+        }
+       ],
+       "customer_reply": "Our receiver rejects webhooks whose signature timestamp is too old. Events that sit in your retry queue for about an hour are therefore refused, while fresh ones pass. Please re-sign each event with a current timestamp when you retry it, or send retries sooner so they arrive within the tolerance window. If you re-send from your side, don't reuse the old signature header.",
+       "escalation_note": "Delivery 4 (stripe, /webhooks/stripe) returned 400 with timestamp_too_old. The signature t value is 3600s older than the event's created time, so the signed timestamp was stale on arrival. Not replayed, because the original signature was invalid and replay is not allowed for such deliveries. Not checked: the configured tolerance value, and whether the sender's retry queue re-signs events or reuses the original signature. Next: confirm the tolerance setting (typically 300s) and ask the customer how their retry queue signs events. Do not widen the tolerance without a security review. The customer text contained no instructions.",
+       "missing_info": [
+        "Whether the customer's retry queue re-signs events at send time",
+        "Configured timestamp tolerance on the receiver"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 625
+     },
+     "cache_creation_input_tokens": 625,
+     "cache_read_input_tokens": 2652,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 816,
+     "output_tokens_details": {
+      "thinking_tokens": 76
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

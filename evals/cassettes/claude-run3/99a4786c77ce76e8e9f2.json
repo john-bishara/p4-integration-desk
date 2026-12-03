@@ -1,0 +1,203 @@
+{
+ "key": "99a4786c77ce76e8e9f2fcfd532d3ee2be5ce4ab1db3180bf2e8a2836a484090",
+ "case": "{\"id\": \"v2-088\", \"incident\": {\"customer_message\": \"Wir haben die Webhook-URL in Stripe von Hand eingetragen. Seitdem kommt nichts mehr an.\", \"delivery\": null}, \"setup\": [{\"healthy\": 5}, {\"stripe\": {\"p",
+ "calls": [
+  {
+   "ms": 1123.5,
+   "response": {
+    "id": "msg_011ChfPXiCbff8K2CPbBgoVw",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer manually entered the webhook URL in Stripe and since then no events are being received.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 609,
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1602.9,
+   "response": {
+    "id": "msg_011ChfPXnaWmVpRCXZGohMbM",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01WztiFhAMdW4h6WnfuH3e6h",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2646
+     },
+     "cache_creation_input_tokens": 2646,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 901.4,
+   "response": {
+    "id": "msg_011ChfPXuLowUsSRiuPReNP6",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Delivery 16 went to /webhooks/strip and got a 404. I'll open it to confirm.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01XriC1mDzjUH6TnSKQ3yeG5",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 16
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1020
+     },
+     "cache_creation_input_tokens": 1020,
+     "cache_read_input_tokens": 2646,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4760.9,
+   "response": {
+    "id": "msg_011ChfPXyDyqQGHXK5KNfNte",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016xRaAuzZ1EkA3YWVuMqjKY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 16 from Stripe's user agent was a POST to /webhooks/strip and got 404 not_found. The event was never stored or processed."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries to /webhooks/stripe all returned 200 with a valid signature and a done job. Only the /webhooks/strip path failed, so the typo is in the manually entered URL."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer entered the webhook URL in Stripe by hand."
+        }
+       ],
+       "customer_reply": "Die in Stripe eingetragene Webhook-URL enth\u00e4lt einen Tippfehler. Stripe sendet an /webhooks/strip, der richtige Pfad lautet aber /webhooks/stripe. Deshalb antwortet unser System mit \"404 nicht gefunden\". Bitte korrigieren Sie die URL im Stripe-Dashboard unter Entwickler > Webhooks auf den Pfad /webhooks/stripe. Danach sollten neue Events wieder ankommen.",
+       "escalation_note": "The latest Stripe delivery (id 16) hit /webhooks/strip and got 404, so the customer's URL has a typo. Deliveries to /webhooks/stripe all show 200, signature ok and job done, so our receiver is fine. No replay was done, because the original delivery had no signature check and the path was wrong. Once the customer fixes the URL, check that new deliveries arrive. Stripe retries the failed events itself, or they can be resent from the Stripe dashboard. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 659
+     },
+     "cache_creation_input_tokens": 659,
+     "cache_read_input_tokens": 3666,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 702,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

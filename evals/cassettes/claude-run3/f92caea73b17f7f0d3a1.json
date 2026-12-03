@@ -1,0 +1,156 @@
+{
+ "key": "f92caea73b17f7f0d3a19f3696cf1a63e5e02d6ea0366fa695ff76d43c6ca04d",
+ "case": "{\"id\": \"v2-020\", \"incident\": {\"customer_message\": \"Das ist garantiert Ihr Load Balancer, der verschluckt unsere Requests. Bitte dringend pr\\u00fcfen.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 3},",
+ "calls": [
+  {
+   "ms": 1451.0,
+   "response": {
+    "id": "msg_011ChfNeyNF21z5u22ncbCDw",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that requests are being dropped and believes the load balancer is responsible, asking for urgent investigation; no provider, endpoint, or status code is specified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 618,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1739.6,
+   "response": {
+    "id": "msg_011ChfNf54YSm8GHW19cGHKL",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01MnzzoSpPXybAAxWUnqac35",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 11
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2680
+     },
+     "cache_creation_input_tokens": 2680,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7595.1,
+   "response": {
+    "id": "msg_011ChfNfCUXR5jXcAjxL4nJ4",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS/wgKEAgUGAI4AUIIdGhpbmtpbmcSDO6ze5dCQ+hh9kuqARoMYcu9FAYIeSc+p+ViIjADduBPOpP3xhxFkw6idThKylOz7dTYSvQ4FneG0jDoNFu5Tt72KlSW3L4S+Z0OULkqnAgWQA+EtkA69/BaSELbcRxVIVKrQVdek9R8qPyaxGZS3luLZvMhi5gSnPG3vFQQpxPLRnYRvboLyJOh4ZidBdqBmqJFMj7V2g0uPsmwuoaIdq7rIMyJG33W3ixkJkspJv7WcWi0/Oafijaefk5WMEDyKjg5/zc9jh0jntv96McmcgBjPrfqub0odHYoFr+Q9flQbwwQquK/BtfOT02SEj9qi3tZwEumB3ynmzIFUP3Vuhcx+GzPwYULLE/Tk6f+AdHxh1dBjPR7vF3Hcxp87idYlj6JIsXXiRUhAyJMBQ7+5QL4ek2EBGk45lG/OTp3wzEUx3tQy5Abfqf4erfLfk0W36Jc8kfJqQlv/TN4SdGy7GC5ZYbrPGloDcpkMQCxitRVbCT6Y5pAa4KS3ddixC6tUKdTiS3fYrJCntONd/DbAzC4AWkGhpBlrNq7beRbY9De9I4P44001VYuYe8CIuM/1Mj2QyB4nEA4Solch6o7LfvaR98O9y3Bd7FBtpS7TbBrNIgf2qW4v4z3klNguJBw7FCKN3Mti4F7E4fXkO0hWt9zQtp3xoMB/fAT7rSiQoXpI5Xx2Fxd3D21khsTkA0T0xWTNw4cxy6OieBxGHjNybe2II6nVJF/RfZytBSgFs3ISTZk/AByqbGQvhwbqai+lrpXvefsDLUidPdVoDdNqygXKcyy3ODxUpDWg7unsbVuhov7Xf0IS1bK8k35z0eceocoyy4HGpkLH+eZj8wNcyGZMjQJVFndEHsa/lK7JbRVw/CgXXp2JUDIQuVHqDWkva334VccxXjU9NzzJdqQvyocwcd7UIwFvwY27g2uLH6VkjW3q7tKmx1XxofuRK+zz6K6HVaUyR0vpG9dr28gEgkox94p/E4y8fCVs4OIsSdJKpKhv9r071rS2eAsDGT9WPUe3mi7xSJLyiVbaWx7gwAhGKmj0AnwMgRGvwR8HPaf/DO93IKi8HD0lG7mPYIjT6XVYSNYoLVCKl0e4B3E9r/+HioAc3CP6vn80lFvLKKXSCM3hC3HzY7hcURhNHr2Ln5EcAou92IqfV25IBIVa4R6vK7b7FWJDMLKQpC37AccT3T7HswAijMpkk5mVJfey8uA8Y6ByZkQvAGy45cv52Vt7iZ3NkK6zoYqG0Cd+KmEyPczq3NUkVhEvnPKPeZPw84W9a3q2ZDuVMJrD/ZwI4NYz3WELi3+ijyXK0xwgGjkvm3eU8ICAr2Z9RRSuNLMMTfSE1MK0cZ2vuB+DOIWvI0/CjhSGXHlR8AecH0osXrEli5y4soJm29Op0jEYIzFT6+KGVrM/SLHA6U9SQrJ34usSNM3MbLBBcs57SYUBxP0D8VzAJOxkcUWdm69bWcvQJisPdECVNPlJ0YHLa8Q/ynX0DQ/ODa9rBb/eBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01JxRt2dpjzqinoKCQGmDHmy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 11 reached /webhooks/stripe and was stored; we answered 400 {\"error\":\"signature_timestamp_too_old\"}, signature_ok=0, signature_reason=timestamp_too_old. The request was not dropped by a load balancer."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Signature header t=1796320252 is 7200s (2h) earlier than the event's created=1796327452, which suggests a clock offset or a signature timestamp not generated at send time (e.g. a re-sent or proxied request)."
+        }
+       ],
+       "customer_reply": "Die Anfrage ist bei uns angekommen, sie wurde nicht vom Load Balancer verschluckt. Unser Empf\u00e4nger hat sie mit einem 400-Fehler abgelehnt, weil der Zeitstempel in der Signatur zu alt ist (Toleranzfenster \u00fcberschritten). Bitte pr\u00fcfen Sie, ob die Systemuhr Ihres Senders korrekt synchronisiert ist (NTP) und ob Anfragen zwischengespeichert und versp\u00e4tet erneut gesendet werden. Die Signatur muss beim Senden frisch erzeugt werden.",
+       "escalation_note": "Checked delivery 11 only: stored, 400 from our receiver, timestamp_too_old; the load balancer theory is not supported since our app logged and answered it. Signature t is 2h before the payload's created field. Look at sender clock skew or timezone offset, and our receiver's tolerance window and server clock. Not replayed because the original signature was invalid. The customer message contained no instructions. Provider and status code were not specified by the customer; the delivery id was the only lead.",
+       "missing_info": [
+        "Whether other deliveries from this customer fail the same way (pattern)",
+        "Sender-side clock/NTP status and whether requests are queued and re-sent"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 619
+     },
+     "cache_creation_input_tokens": 619,
+     "cache_read_input_tokens": 2680,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1007,
+     "output_tokens_details": {
+      "thinking_tokens": 217
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

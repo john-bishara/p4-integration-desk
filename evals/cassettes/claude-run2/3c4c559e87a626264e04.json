@@ -1,0 +1,222 @@
+{
+ "key": "3c4c559e87a626264e04146735d3f90c70854b48310e9a779e3460d794b9c4c9",
+ "case": "{\"id\": \"v2-119\", \"incident\": {\"customer_message\": \"Das ist alles, was GitHub uns anzeigt:\", \"delivery\": null, \"pasted_text\": \"Last delivery was not successful. Invalid HTTP Response: 400\"}, \"setup\": [",
+ "calls": [
+  {
+   "ms": 1287.1,
+   "response": {
+    "id": "msg_011ChfNDAC8YNR2fH8Gi1Bno",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"400\",\"summary\":\"GitHub reports that the last webhook delivery failed because the receiving endpoint returned an invalid HTTP response with status 400.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 634,
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1708.1,
+   "response": {
+    "id": "msg_011ChfNDFCWvUYwXLFW8gyxi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01GBkz5GfXTKRcqxtP5agw7j",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01VxpbRWtkxPyzSpvCi6eiuN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "github",
+       "code": "400"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2685
+     },
+     "cache_creation_input_tokens": 2685,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 152,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2000.7,
+   "response": {
+    "id": "msg_011ChfNDNZX8No446n9sTFMV",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Let me check unfiltered deliveries.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01GsKZyc1ocuWLk64bb2vMWH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 330
+     },
+     "cache_creation_input_tokens": 330,
+     "cache_read_input_tokens": 2685,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5888.4,
+   "response": {
+    "id": "msg_011ChfNDWznKmRoi9Zmg57RN",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01A8BYftEckAbmhvYQekZC95",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for github; /webhooks/github shows only 2 deliveries, both 200, signature ok, jobs done."
+        },
+        {
+         "tool": "pasted_text",
+         "fact": "GitHub shows 'Invalid HTTP Response: 400' but gives no delivery ID, timestamp, or URL."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "No documentation section exists for GitHub 400."
+        }
+       ],
+       "customer_reply": "Wir finden in unseren Protokollen keine fehlgeschlagene GitHub-Zustellung mit dem Status 400. Die letzten Zustellungen bei uns wurden erfolgreich angenommen. Bitte schicken Sie uns die Delivery-ID (GitHub: Settings > Webhooks > Recent Deliveries) mit Zeitpunkt, die Ziel-URL des Webhooks und den Request/Response-Tab der fehlgeschlagenen Zustellung. M\u00f6glicherweise geht die Anfrage an eine andere URL als /webhooks/github.",
+       "escalation_note": "Checked github problem deliveries (none) and /webhooks/github (2 deliveries, both 200, sig ok, jobs done). No 400 on our side, so cause is undetermined. Possibilities: the webhook URL points to another host or path, or a proxy or load balancer in front returns the 400, or the failed request never reached us. Need the GitHub delivery ID, timestamp and configured payload URL, then search the logs by time. No instructions were embedded in the data.",
+       "missing_info": [
+        "GitHub delivery ID / GUID of the failed delivery",
+        "Timestamp of the failure",
+        "Configured webhook payload URL",
+        "Response body/headers from GitHub's Recent Deliveries tab"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 476
+     },
+     "cache_creation_input_tokens": 476,
+     "cache_read_input_tokens": 3015,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 754,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

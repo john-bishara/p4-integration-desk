@@ -1,0 +1,164 @@
+{
+ "key": "4907886c5c4c14dba284e97773486708401d808ae9c08b9903ac92615005b908",
+ "case": "{\"id\": \"v2-122\", \"incident\": {\"customer_message\": \"Our API calls are failing. We have several integrations hitting you and aren't sure which one is ours.\", \"delivery\": null}, \"setup\": [{\"healthy\": 3},",
+ "calls": [
+  {
+   "ms": 1500.9,
+   "response": {
+    "id": "msg_011ChfQ15Nour7YZ7EZDdAnW",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"Customer reports that API calls are failing across several integrations and is unsure which integration is affected, with no status code given.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 596,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2156.8,
+   "response": {
+    "id": "msg_011ChfQ1BKzd1AJVuDgoeKi4",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "The report is vague, so I'll look at recent problem deliveries for the Acme Orders API (demo_api).",
+      "type": "text"
+     },
+     {
+      "id": "toolu_0131gehB9vXXxeM9U8zs8qFd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2641
+     },
+     "cache_creation_input_tokens": 2641,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6306.5,
+   "response": {
+    "id": "msg_011ChfQ1LYdbHWcb3pfMCS94",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSiQYKEAgUGAI4AUIIdGhpbmtpbmcSDPqiDxXkoiUxXZekIRoMVAqCIZGqjx3868kBIjAipfjIeeWCs+CwkMwp/8xW2Tigyf8nJ86KMO2qwxro0mGdauO+rsFMg9ahwZVG1skqpgUcMuRRydbpXdV4hwdaqIIFUazgx84C/cM9lKNg27x1S3iykEFGCJtJ8sQQbQDDy4w6Sq3JBODq7oMXkjsYr6IxKM7bARz47zWyfQjmtPTSHOqTi/6QcoUJbgAvKIj9Gd0bK87WX2xsr5KwQKojNfscd5O3T910J4EecKu5mn/iL1O2KnpQNzCPEAo9lXUkWNOkL3Cjr++WgPn1VEtX9HDMApL9PraxBcvxELF9bEDFbYKodVJu2XlYA8CVxc8NvfWG55Mc4uZEB0N1u4zUYQedwq5meWvVGRAHsNhzSUBvhibqrISUcgaoUSfKLcwmNduCoHvYbndBoeRV2egjnXtmSuRrq6XBrqweBhjAN6+OpiOMyQIB/dwSfv2tcIPwPUxOjlGVlCQTI9fNQfZvYgaJZ+L2w2EkCWk9tzZ5mttODNM+nDU6JAc9GWiTdPkkqujORkAO8/s8XwaU4jeBt8WC/NRjyWT12RXA4mrbb4ZEL4bQcQYlw9md4FADmKAz13llFBr/hd7Ypm91Ilj+bm6v0TecuTkPA0pGDqMCxw34LFpNBOBZIf1w0GJa1eHmY4fCMZN6Pjnhwq9qHrb+mi85DWjtVUBrVF7pn5LO0vSi5VH0IXzzB8Wk2/M1hRatfKj+SNYRsg2a3+Kv/jEnaFzkJWgZAhOGmqoA5zOoJgylhSiUVGgt44qZa/oWoEGXJN4MzZryqRlW5AwvvgwpxRWQslvy/n9IYrIz0k9rohLflJqZWz4VBWJNRiKqTaoo9+91UNaipj2f7r3UQqbtKzm0Dp6QeSXh/KztdzVjMEL8wMAHJj6imLodjFMKnVgg9cmk9ZZbtuTxaPry5UHmsCxso+Dw5KuNPwGmNuxwhXhl+cGduDIwuco/xuF0pA2ayQCL88dWJvkYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01G1mYpvEfXrb2sqkvxVoRUp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Customer says API calls fail across several integrations and does not know which one is theirs; no status code, endpoint or delivery id given."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Two recent demo_api problems on /demo-api/v1/orders: delivery 10 returned 401 (key_fp=tok_7877d17f631b) and delivery 11 returned 403 (key_fp=tok_057e60d1fe20). They are different keys with different causes, and nothing links either one to this customer."
+        }
+       ],
+       "customer_reply": "Thanks for your report. In our logs we can see failed calls to the Orders API from two different API keys. One was rejected with 401, which means authentication is missing or invalid. The other was rejected with 403, which means the key lacks permission. We can't tell which of these are yours. Please send us the exact HTTP status code and error text, the approximate time of a failed call, and the first and last 4 characters of the API key you use, never the full key. Then we can identify the cause.",
+       "escalation_note": "Only checked list_recent_deliveries for demo_api with problems_only. Found delivery 10 (401, key tok_7877d17f631b) and 11 (403, key tok_057e60d1fe20), both on POST/GET /demo-api/v1/orders at 2026-12-03T20:08:32. Neither can be attributed to the customer. I did not open the deliveries in detail or reach a root cause. A 401 would point to auth_missing_or_expired and a 403 to insufficient_scope. Next step: get the customer's key fingerprint or account and match it to those two key_fps. No instructions were embedded in the data.",
+       "missing_info": [
+        "Exact HTTP status code and error body the customer sees",
+        "Which API key (last 4 characters or fingerprint) or integration is affected",
+        "Timestamp of a failing call",
+        "Endpoint and method being called"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 468
+     },
+     "cache_creation_input_tokens": 468,
+     "cache_read_input_tokens": 2641,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 828,
+     "output_tokens_details": {
+      "thinking_tokens": 55
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

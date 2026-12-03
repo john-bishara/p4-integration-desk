@@ -1,0 +1,215 @@
+{
+ "key": "32f80d50c24a725e0e7a04904e623d600bb7cca1271704d1d6c9fc723afa249a",
+ "case": "{\"id\": \"v2-051\", \"incident\": {\"customer_message\": \"Order sync worked again once we had the new token, but during busy periods a chunk of the API calls still get refused.\", \"delivery\": null}, \"setup\": ",
+ "calls": [
+  {
+   "ms": 1542.4,
+   "response": {
+    "id": "msg_011ChfMJbZ9Ezqu6QgCtXHP5",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"After an updated token restored order sync, some API calls are still refused during busy periods.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 599,
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2019.3,
+   "response": {
+    "id": "msg_011ChfMJg9i9W1sQbYu98yJj",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01TALnJG52rcBevXk1ZX5iUa",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2635
+     },
+     "cache_creation_input_tokens": 2635,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1787.2,
+   "response": {
+    "id": "msg_011ChfMJpocayurYRTKFmX3Q",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_019YePdtKeasZUcZVPVakiwS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 68
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01JdtQWQGFrfGGFCTihWNzHy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 431
+     },
+     "cache_creation_input_tokens": 431,
+     "cache_read_input_tokens": 2635,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5721.4,
+   "response": {
+    "id": "msg_011ChfMJxTVbgMXhLTfnpPm1",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01ChgztmAZBAdaohjnVEdCuw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 68 GET /demo-api/v1/orders returned 429 rate_limited, limit 5 per 10s, Retry-After 10"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "429 means more than 5 requests per 10 seconds for one token; honour Retry-After and back off"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The 429 is on the new token (tok_4a7d...). The only other problem is an older 401 on a different token (tok_7877...), which is the old token problem and is already fixed."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Refusals happen during busy periods after the new token fixed auth"
+        }
+       ],
+       "customer_reply": "Your new token works. The remaining refusals come from a rate limit: each token may make at most 5 requests per 10 seconds, and busy periods go over that. Please slow your sync down. When you get a \"429\" response, wait for the time in the Retry-After header (10 seconds) and then retry, with a growing delay between attempts. Fewer, batched requests or caching order reads will also help.",
+       "escalation_note": "Checked recent demo_api problem deliveries. #68 is a 429 (5 per 10s, Retry-After 10) on the new token. #1 is a 401 on a different token fingerprint, which is the earlier expired-token issue and is unrelated now. There is no sign of a server-side fault. If the customer needs higher throughput, consider whether a limit increase is appropriate. I did not check the full request volume pattern.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 655
+     },
+     "cache_creation_input_tokens": 655,
+     "cache_read_input_tokens": 3066,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 670,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

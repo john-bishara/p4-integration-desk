@@ -1,0 +1,165 @@
+{
+ "key": "5b73ef6c3f317a2c107cd58353e9abf380089ecf83ba1aa303d255cc387134a9",
+ "case": "{\"id\": \"v2-078\", \"incident\": {\"customer_message\": \"We re-created the Stripe webhook in the dashboard yesterday after cleaning up old endpoints. Nothing has come through since.\", \"delivery\": \"target\"},",
+ "calls": [
+  {
+   "ms": 1719.2,
+   "response": {
+    "id": "msg_011ChfKx1gWuxEpq6uU5HPSJ",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"After re-creating the Stripe webhook endpoint in the dashboard, no events have been received since.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 617,
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2017.6,
+   "response": {
+    "id": "msg_011ChfKx8VHSXL8GMYWVWaxz",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XLHwavkCXto4DNBAbUPNQZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_011QEhRddJytRrwvncL7VSaX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2658
+     },
+     "cache_creation_input_tokens": 2658,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5305.2,
+   "response": {
+    "id": "msg_011ChfKxH8wYrhkAzBVgv5ur",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0162dW1Z7Zihev5nf7jsgTZh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 posted to /webhook/stripe (singular) and got 404 not_found; no signature check or queueing happened."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 1 and 4 to /webhooks/stripe (plural) returned 200, signature ok, job done."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer re-created the Stripe endpoint in the dashboard, so the URL may have been entered differently."
+        }
+       ],
+       "customer_reply": "Stripe's events are reaching us, but the re-created endpoint points to the wrong URL. It uses /webhook/stripe, and the correct path is /webhooks/stripe (with an \"s\"). In the Stripe dashboard, change the endpoint URL to the correct path. Then send a test event to check it. Also check that the signing secret in the new endpoint matches the one we have configured, because a re-created endpoint gets a new secret.",
+       "escalation_note": "Delivery 7 (/webhook/stripe) returned 404 from the router. Deliveries on /webhooks/stripe are fine (200, sig ok, done). The cause is a URL typo in the customer's re-created endpoint. I did not replay it, because it has no valid signature. A new endpoint has a new whsec. After the URL is fixed, confirm the configured secret matches, since signature failures would show up next. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1237
+     },
+     "cache_creation_input_tokens": 1237,
+     "cache_read_input_tokens": 2658,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 635,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

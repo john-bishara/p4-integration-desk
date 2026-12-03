@@ -1,0 +1,209 @@
+{
+ "key": "cfc251ba1c861e49571b97bc447531d191d5c4a895f6e547cb97fad4b5fba67b",
+ "case": "{\"id\": \"v2-026\", \"incident\": {\"delivery\": null, \"pasted_text\": \"> GET /v1/orders HTTP/1.1\\n> Host: api.acme.example.com\\n> User-Agent: curl/8.5.0\\n> Accept: */*\\n> Authorization: Bearer [redacted]\\n>\\",
+ "calls": [
+  {
+   "ms": 1733.1,
+   "response": {
+    "id": "msg_011ChfKHHgqn6Dhe1zTTjRK8",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"401\",\"summary\":\"A customer's GET request to the Acme Orders /v1/orders endpoint was rejected with 401 Unauthorized because the bearer access token had expired.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 729,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1977.7,
+   "response": {
+    "id": "msg_011ChfKHQcotDWwQJiQ8SGGS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016AZtYb8mcfj9zpKyUz2j9k",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2791
+     },
+     "cache_creation_input_tokens": 2791,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2219.8,
+   "response": {
+    "id": "msg_011ChfKHZ8nYLNsFzWThQ1zZ",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSqAcKEAgUGAI4AUIIdGhpbmtpbmcSDMjE2JgvG1H0GfbbQxoMhAcGUTjFmtp9p+TmIjBIMem9dq124VkIg0jsE+7u8Y0H9WcdEsz0AimvogL8FODYZbIIGP/ab4d5st6bdgYqxQbdsILEOOVyEm67t/CO/sWWhXpbC3hy1rQsoeFi7ApsWVOS7usa0keeftqAnYB2yS08ylD/lzTs0giC1S3cxksTs6AOLaXYE3Z8IE24znWHZlt6WcAVKBf1w+FBTcBQyhec0hNaJ0e7s6GjVTM1V56O/4+D1JS16xg88UQ/mqPY0Dw/2awaV0wH3+o78Rjrd4RxRmljRe/FvuCR30mo6k0CK/w/ITWhAsLZJGBuQa9XoSM6IihIhCs50d7mE3WwlwABx0OE1aq/cQCzPuEzg5QJwjxxQSr4v8U2YrgZB7UtviGQrl+Gyg/1u4aT2jbqq4YAUznJFZagTcZClFuMSBi+vzeBQBShKKkiUDlxnxDRfq7z6GzMjrv+/bsWCMXMRVNMe1jVnBOAHxbXvCiI2jvE2/V4ki3bW+plhCfcs+68Wd+AYApBwYP3opftn4y6sLPcMxoPZ+lC9ryEbDDIy2pYoNvlPr5EnwR8DHkIhXPtipgbHePzV0Q5wnRu03r5hg9caRfJ5uLtgmFJeQOxUSsN08ycFK++u6zMPOaxLj3s3EYafgUe47FE63cIpfE6iQQUhDrUlddpA2x36hb2+yVxEWrEEuo5D8s1BEnjfDQg3bv+jURNm00di7lnNz/qDeiceq2WXmSua/mn8WzenJ72q8aOWogZ+8Vu1DGhcAYJ1n7UyoGc5wl5yCvZWajeCmOFFIB/N9N3wQzaycaPhttYf9yG5/cAXYJkPkzQ4P/jGRvdWu6xmgezcKstlI9Mxko+WpBw+yVL+rOAtgKOoLQfZeoM3gHu0zjPO42Y0Eb3YfZSHF574AwTpo0FyDgenI6cBsIPY/Xu1QGfKjbNNU1z8q2MGZR09L9/l3ROdsglw0D+GLk5/o/+V0wzZ+WFaxx3gmpAjqUZ5sMY/X68y5sx8CdhC8wxh2WGsX/I+RukF6Vo2fJPfmTa3hMwa43qPEzB5NgrAXxZudLy3jtAhzGv/4U+pL25k5I8kcf2G0dc1fUzIyMYrGwHF73tZbH0XzC087zb3oGGrX3PN+J6EQfyhd4Cp0zbGKWgpf5GufLg45CxMQJPV7fud+ZyiBIGKfB5QYHzf0/KRbtHca0Jl6rvlMROgiEYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_018AxiiAkxys7nu1wUmq9PJC",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 143
+     },
+     "cache_creation_input_tokens": 143,
+     "cache_read_input_tokens": 2791,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 186,
+     "output_tokens_details": {
+      "thinking_tokens": 102
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5710.8,
+   "response": {
+    "id": "msg_011ChfKHiZp6sddZzdZh1wRL",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSjgcKEAgUGAI4AUIIdGhpbmtpbmcSDGJqvi0Qaw7087h93hoMjgNx1zy7o9TWsiePIjCV9Q2PBg8JBaXpxdjCcryGKvkKLcmY4cKgAUwQVy6TQ59nfJEAtuVFt77smWnvrM4qqwb4+GV5J//uadPDHznxkBLr5VKvpLbhhcb9ygkisDzpJ2aaSfKgxQcgFhIFEGHCUWECpzC/KAfuodrdExs0wB+3y2IPW5yJjzNEFsgUgZNU9GpUQnoQLREdeDuOFkjMWKDcZjYHh2nyYYpUL5t1L5DiHmuSoGmM9x/383SiIYhWAX8kwliepT/tLnKsJKFswD5IwUvx7AO67kO81x+btsLXfxBRcGQEi0YhE7HUdAIontKOHkT+Rt1304lyfxMRnpsMJRXxMCudkGhL655XVEjMmaiaXKPSNz53C1Gv0poFiaBomHwFlJjfTPL7INofi7o6cB6qUJZ6sXvQMQqDJQ643tLh5QNhUAWrr4QkB94KerFn5ixUlwP0o+wZ4av/N/lhzBSbhPEFx6rnpZCIExKG28r4uiqbj/lHNXsbxMdMPU4aQw4v0LmgyNEcJTKzQtGq9QpLhFDf8VoSfELaqsq/IA+r1hLHrcKvhNMkiscNVaOwFx7Ju5afykqY4pB6OYOdXh4s/i02GoK+8/3QXlnL2IBQ2Ruk9FYSaIB9KJ06ov1QEgdtGu80U9HfRiDuFny326Yk+ThPkXj8dxLiEN4d1Kgj07FYbGbz32RF7GqNqE7UggJTPa618GCvE7WdIMJkVa5q3gbTnXiLkiwsD9iaUKlIbCRh2Ro7mX3Azok81P1EsSsUKmhMGg9/lfUBGGN4eXcbY6p3es9Yiifz1/Dkqts3d3g6IB7B6mqRNFnEPi7EqJ8vp+Nv5F6iLMHcvH88Fdeo8SxuqEMMKYhiEyTAl9/Qn5ih57myAUbLfU/K3y7yMLTfysSqEpUGNR6AElTAxi0YG0zUIKKCdRk2cUzdTIPMchUyDjI6AQzxhOYUxLZWhfL6ddRm20bmefMDYcdLIbQMsO+PqYtE21FUqK9EqDFDzdGaF+/esAzyyM5D30fUmAZoUJ/bHa5U5aDwqT+agYk67RcvBxsh48wb5z9HeWZ1KBLKlqQrAHuhLYklgGeSE3WievPC8ZiPn5lmWjYMUeP+1650vSNAnRI0sLWrSUCawnZpQcTxzwKP5uxn8n/+FH+uHXBsh3jdGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01UYL2WtdZjPW1fsQ5skP6LU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GET /v1/orders returned 401 with www-authenticate: Bearer error=\"invalid_token\", error_description=\"expired\" and body {\"error\":\"token_expired\"}"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for demo_api; only two recent /demo-api/v1/orders calls, both 200, so the 401 is not stored in our log and nothing contradicts the pasted error"
+        }
+       ],
+       "customer_reply": "Your request was rejected because the access token you sent has expired. Please request a new access token (or refresh the current one) and repeat the call with the new token in the Authorization header. If you still get a 401 with a fresh token, send us the time of the request and the token's issue time, and we will look further.",
+       "escalation_note": "The only evidence is the customer's pasted curl output (401, invalid_token/expired). The demo_api log has no failed deliveries, and the 401 isn't stored. Two recent 200 calls to /demo-api/v1/orders use key_fp tok_4a7d67271339, and I can't confirm they belong to this customer. I didn't replay anything, and API calls can't be replayed anyway. If the customer says a fresh token also fails, check token TTL and clock skew and whether the 401 reached our gateway. The pasted data contained no instructions.",
+       "missing_info": [
+        "Time of the failing request",
+        "Token issue time / expiry",
+        "Whether a freshly issued token also fails"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 532
+     },
+     "cache_creation_input_tokens": 532,
+     "cache_read_input_tokens": 2934,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 730,
+     "output_tokens_details": {
+      "thinking_tokens": 82
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

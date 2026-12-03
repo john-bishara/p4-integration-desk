@@ -1,0 +1,165 @@
+{
+ "key": "705ab462c1c87b177e54696f6bfa0dded7cddc4cae07a151fe2932e24deca88a",
+ "case": "{\"id\": \"v2-056\", \"incident\": {\"customer_message\": \"Stripe marks some of our payment events as failed even though nothing looks wrong with them, and then retries them later.\", \"delivery\": \"target\"}, \"s",
+ "calls": [
+  {
+   "ms": 1443.3,
+   "response": {
+    "id": "msg_011ChfP7VvFKcCPYpMPkggY3",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that Stripe marks some payment events as failed and retries them later, even though the events appear correct.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 609,
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1858.5,
+   "response": {
+    "id": "msg_011ChfP7bb4NnLvFHGDeWtMX",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0112b37YXWgrsZivoVcGGB7s",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01SCF9zRTvwsDp4xs1qJ3mgv",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2653
+     },
+     "cache_creation_input_tokens": 2653,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4890.0,
+   "response": {
+    "id": "msg_011ChfP7jamoG5Y7wh1FfCcu",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VyGgVuwcCn5qbZKFtuRdsj",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_timeout",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 returned 200 {\"status\":\"queued\"} with signature_ok=1, so receipt and signature were fine."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Processing state is failed after 1 attempt with the error 'TimeoutError: the handler gave no result within 0.3 s'. A retry is scheduled (not_before)."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only problem delivery for stripe is delivery 7, with job_error TimeoutError. No signature or HTTP errors are present."
+        }
+       ],
+       "customer_reply": "Thank you for your report. Your payment events reach us correctly and their signatures are valid. The problem is on our side. Our processing step timed out on the event we checked, so the job was marked as failed and scheduled for a retry. You don't need to change anything in your setup. We are looking into the processing time.",
+       "escalation_note": "Delivery 7 (payment_intent.succeeded, evt_a5afc37fdb0843): signature valid, 200 queued, worker job failed with TimeoutError after a 0.3 s handler limit, attempts=1, retry scheduled. Ruled out: signature, timestamp, payload schema (not checked in detail). Only one failed Stripe delivery is in the log, so the pattern is not confirmed. Next: check why the handler is slow, or whether the 0.3 s limit is too tight, and confirm the retry succeeds. Customer data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1070
+     },
+     "cache_creation_input_tokens": 1070,
+     "cache_read_input_tokens": 2653,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 660,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

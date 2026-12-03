@@ -1,0 +1,194 @@
+{
+ "key": "3f4200c5183a408ba5ee5fc655895da9b7c575c3b577f510739fd58a775d8736",
+ "case": "{\"id\": \"v2-052\", \"incident\": {\"customer_message\": \"Im Log unseres Sync-Jobs steht bei einigen Aufrufen nur 'Request failed'. Keine weiteren Details.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, ",
+ "calls": [
+  {
+   "ms": 1105.4,
+   "response": {
+    "id": "msg_011ChfP4CRCmBMRgnyRDzLJj",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer's sync job log shows only a generic 'Request failed' message for some calls, with no further details.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 622,
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1590.8,
+   "response": {
+    "id": "msg_011ChfP4GciCn1mJVQtrfGci",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01T1crqRov5nUaREmBUsZD1A",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 9
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2664
+     },
+     "cache_creation_input_tokens": 2664,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1429.8,
+   "response": {
+    "id": "msg_011ChfP4PSxxnA7cvHtwBbzp",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JQqtC85xEBTFbB8YJaV76i",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 392
+     },
+     "cache_creation_input_tokens": 392,
+     "cache_read_input_tokens": 2664,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5178.3,
+   "response": {
+    "id": "msg_011ChfP4VYLp5R7NDnNmb8HK",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013HEkzCJJaRFw6BPpRHkkRd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 9 GET /demo-api/v1/orders returned 429 with body error rate_limited, limit 5 per 10s, Retry-After 10"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "demo_api 429: more than 5 requests per 10 seconds per token; honour Retry-After and back off with jitter"
+        }
+       ],
+       "customer_reply": "Die Aufrufe Ihres Sync-Jobs werden abgelehnt, weil zu viele Anfragen in kurzer Zeit gesendet werden. Erlaubt sind 5 Anfragen pro 10 Sekunden je Token. Die API-Antwort nennt dies deutlich (Status 429, \"rate_limited\"), Ihr Job zeigt aber nur \"Request failed\". Bitte protokollieren Sie den Statuscode und die Antwort. Beachten Sie den Retry-After-Header (hier 10 Sekunden) und warten Sie mit exponentiell steigenden Pausen, bevor Sie es erneut versuchen. Fassen Sie Abfragen nach M\u00f6glichkeit zusammen oder cachen Sie sie.",
+       "escalation_note": "Delivery 9 was a 429 rate_limited response (5 per 10s, Retry-After 10) for token key_fp tok_4a7d67271339. I did not check other deliveries, so I haven't confirmed that all of the customer's \"Request failed\" entries are 429s. The vague log line comes from the customer's own client, which hides the error body. If other failures show up, check them separately. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 218
+     },
+     "cache_creation_input_tokens": 218,
+     "cache_read_input_tokens": 3056,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 704,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

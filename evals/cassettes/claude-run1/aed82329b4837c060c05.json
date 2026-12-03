@@ -1,0 +1,186 @@
+{
+ "key": "aed82329b4837c060c05639654498643f44c23aa50c617854555df72496ff4c2",
+ "case": "{\"id\": \"v2-129\", \"incident\": {\"customer_message\": \"A customer says their order confirmation email never arrived. Is that on you?\", \"delivery\": null}, \"setup\": [{\"healthy\": 2}]}",
+ "calls": [
+  {
+   "ms": 1230.8,
+   "response": {
+    "id": "msg_011ChfLcHPt2TNYtmVepbDVr",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that their order confirmation email was never received and asks whether the company is responsible.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 587,
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 3145.4,
+   "response": {
+    "id": "msg_011ChfLcNAshDBpWW95fonJW",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS1gYKEAgUGAI4AUIIdGhpbmtpbmcSDKXH9Sy0dMselmzGzRoMJmooxTO6gBIMCUOkIjA3+OSTGBuiaHi8OU89EQjgzyUpb0RVVSTn1RGvoL5JPg7Zz5isKmneq8N+KYnM+pwq8wWuUwrEG1QmvqO6rwGzWY3NigitiwjEI8A4gmv31RRYyYthHlarw5AeX0I0N5eN3DcsAST2udj85QG4EVtIqNfEy8zovfks+RxpXtNWBdAKs4KKk5lKbMdbBP+QT36lLDuvp/e0E/tfpu0Beu/bwsPSo3PM0Xght5RfjfCkIQhZ8xqxUuGEQrtSVITD7qhXsSBBiSrgiDXqclmMqnM7u3affUYWAwNkJqIQps9RwsIY5qLUnw5DlI85GfinOVdIm+5VPwpKul2ycVOxNLeBGGLwReksku4p1I7+1OUdlNEkknoVECZKmUmrKpIz5kfVRSasvoRrIvEcnkSF7I7gPQTimR4NfVkVKYf2sWCPEQHYF9ktsI0xTsLxQnltdDe80HQMecGpIy2AqPxd0TI66zM6hKYeCnr5K9f5gyahCFaClWCCfXFoJIM39PGtpvUEySB8R2BsO69xYfN+qFg/V3LgH/aiDYnUhxHQg2vR1iUbMEnLwbYIAf8QVcqkuy/jjzrPth4yrIp9DNgjykA6TyoNtJsrj7UujROUMxLP/GMdmaBOM4VkkYaeJj2wEAsowX4ReHLT4CdK9GkfilP9y3jkTjTVnOECLObhtK/I8OOEcwQsXQIMeQ9HlP4E6jHTorOuCS+INMkP5oTRbdTesPZwyfJjl2RjrB1B73Gq7qcBS8RTo8kzodbIZqDrLvHAgfXqh1vGkoNzYkhsti7yM8aw4sVIgjnKYeFYdEYBWIKUCOo1GJ5KGKR09Qd/Dig7S8zCKipmr6+7KlN6wlWMOZwSzeyRhyJoE2VmGw2fr9FKXqlADD7z5hTpX2pvubT9p9zScTj9G0xkSj5zxiB++MB27VOARhKtsK3wuc1qshPjiZxMMbT9M7quUAFg61PkRP8ECH4WV969xZcjJv4dGAhu5Lx/g48F9faJv6V/6yQzAUKVPtCylYjB89AWT2xdPZwLliRaXsVyQmOf29GaziP6vu7K5MPo88a/E2rmw+Dvf3I/QRgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01JcrxipibNJUtX4hM9BFdUB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01Ecz6qvtc8ya6HSvrf5fRxy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_015GLzv39q21Z2hLB65fbyR8",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2625
+     },
+     "cache_creation_input_tokens": 2625,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 333,
+     "output_tokens_details": {
+      "thinking_tokens": 93
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4390.0,
+   "response": {
+    "id": "msg_011ChfLcbbkjhYTepSfxfT59",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_019kutzc1hu4ZvfZD3H9y4mo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Customer only says an order confirmation email never arrived; no delivery id, provider, error or timestamp."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries (HTTP>=400, failed job, duplicate) found for stripe, demo_api or github."
+        }
+       ],
+       "customer_reply": "Thank you for reporting this. We couldn't find any failed webhook or API activity that explains the missing email, so we can't yet say where the problem is. Please send us the order number, the email address the confirmation should have gone to, and the approximate time of the order. Please also check the spam folder. With that information we can look into it further.",
+       "escalation_note": "Vague report. I checked recent problem deliveries for stripe, demo_api and github, and all were empty. I did not check the desk provider, and I did not look at unfiltered deliveries. I can't rule out a failure in email sending itself, a wrong recipient address, or spam filtering. Next steps: get the order id and time from the customer, find the matching delivery, and check its processing state and last error. Also check the email provider's send logs.",
+       "missing_info": [
+        "Order number or delivery id",
+        "Customer email address (recipient)",
+        "Time of the order",
+        "Which system/provider triggers the confirmation email",
+        "Whether the email is in spam"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 583
+     },
+     "cache_creation_input_tokens": 583,
+     "cache_read_input_tokens": 2625,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 575,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

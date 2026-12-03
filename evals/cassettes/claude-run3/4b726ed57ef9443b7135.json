@@ -1,0 +1,210 @@
+{
+ "key": "4b726ed57ef9443b713565d867a8638af7bc03d60c14848af6e96e9205624843",
+ "case": "{\"id\": \"v2-071\", \"incident\": {\"customer_message\": \"Stripe zeigt uns diese Antwort Ihres Endpunkts:\", \"delivery\": null, \"pasted_text\": \"HTTP-Statuscode: 422\\nAntwort:\\n{\\\"error\\\": \\\"payload_schema_mism",
+ "calls": [
+  {
+   "ms": 1142.9,
+   "response": {
+    "id": "msg_011ChfPKD2aHrYWN8xb6BaZP",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"422\",\"summary\":\"Stripe reports that our endpoint returned HTTP 422 with a payload_schema_mismatch error, indicating the field data.object.currency is missing from the webhook payload.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 669,
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1637.5,
+   "response": {
+    "id": "msg_011ChfPKHMXiecofTyPmQ42A",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FG8wi9vXqREub3hEMZNshu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2737
+     },
+     "cache_creation_input_tokens": 2737,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1779.9,
+   "response": {
+    "id": "msg_011ChfPKQQwUYnfiFDiFPBAy",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQStwUKEAgUGAI4AUIIdGhpbmtpbmcSDE04/wC8E7/xuDcR0RoM8eQbHuH97Ga2hSSTIjASXAdEg6m0o5xbTpBq7EZ02U3IgpJP+gv2IJl2jy76pQaqkEEbbEISzxzAUeHo9d8q1AQ976MypWMaIlKH/Z9d3YtmFD8BvPcXhZQQGCjcl8vNvYLQu530uZJvNiRatpvg2IuGIELXhYJzPewFYU7Lp5Npxap4YTJywn+WTbbJ3tr6u6DDnGZAICTOlqEv9ZJFsTL/ZmiIc0HZmetx0sxofAp2IpgMbRJzXDc/ipuFkYg+QJJmx2M3eU445h8jh0/XRSjGtjPS6LRdjcz4K/7SR2HTsXm0kq1mrjMEQhLwAOKmmPvtuS3BjX1hvujGNf3YUio2KBOs9WiuS73/xvod70U4sbAQpMoZfuvt34jDSGwWyC9XDV3BnIsCVL5JanCdpVt+X7F4qMlXwUSypFB197KZN7VWhbkxjTugHWehVkG8HWrIIPXphYJn0PN7ZQAqyHmheq+siy7lhmJyCG97LKnDLLUzqwcMBZcbXpvPn8jOqggs/GBIjg29+NGXc8r7WLHwaoPsPcjoihcbOwF66os8AKAmFgH5I/LolLdupO02aJZ7c6BgNaDy2500Cc3A4Ka38T9B2oi0ryWCaFWFn9JiYM2u5lg67y7Kn3DLTmrmL0Ce3rKcWHsj0PlXWFz1htHam5Gig6USyvnn8CzMUi+eUg9N2+MJGZ4HCUu8NmAfoQixG5ZZJZY97K7hQOTB95B1tkh9pimxEx60TW93qrLEI8RsjrShA+eW8AL572T6MZIZ+x2ub/QlckqwzvqVRmQiwb+u/KsQ3yzD6VavrOy+gMcDLvHjmAWSZLycpCKKAVZIK/pijGMLDnmIdkjuajpgTpRqGWT/rvPXYI7lIWK2SitTJBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_018btZiQh97GWUD5TnqQvgDP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 141
+     },
+     "cache_creation_input_tokens": 141,
+     "cache_read_input_tokens": 2737,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 120,
+     "output_tokens_details": {
+      "thinking_tokens": 31
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6102.2,
+   "response": {
+    "id": "msg_011ChfPKY1akaykgXVHpGiuE",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSzAUKEAgUGAI4AUIIdGhpbmtpbmcSDMboqBkdrYOb8bAHyhoMLl+3/CstwtJR+U20IjB4AGnyNuj2jTcQST0MCrzmEZIAb3CNvS+BZCYeV9eVN9eKLMcJqzV6syiEJGN7shQq6QTeGFS2knXj5IwllisIcz/flay4qb46G7oDtjpqML1aQY/N6sfiIRWEv68j/PBYgyO2Utwm3SsmpfKW2C7ZMnCd2BtAdm4ZtsdV6dzpE+AWJtL+KEgAU875qFkGAJTt+lD50LcXEQLEovwM3K3DBc5uaH57+H30kwAaC5av0lgfVlip3Py36ZESzdQSyDqJCdDr7EkJdssE+J/gY8vClHtq7xBTqN9ExNdFf5vs3pCkz8tQ23ecVekUuZ+5zMNGyD3gsT4VefnD1MmdiXcHzroMHz0ch386K6UuBDvSWSShVMnYarmDlTCPjyvMizvINaNIxoGic6MkRVyJyNYTfbD4+aOqCbL742RUhsB5CtDLlk8pa/Fk5xk0QDd2iIL3xIM8hK1pl6SJc0A2h5MkISz8Ty1WRgqYkicxNHnppDjAIJmpeJDnbM/3KET6ScTarwW4jnpVg9mw//vzjjEB6lWGmMZMP/95Q06bOCm0Wu2v+gy8ItpT5DEbp6OG+pODNU5l3U9hOYJ9F8YVYYJmhgrqMG8oKugFQmtGMyF4Z5cXuqQA/ue9Ssp57VsKYyIcJWFktopswpbW7dIp4iCNLq3Klx4FxBOwNTdJLPMDGp/oyS+a7T/nCxN+JUQNqxwS8+UHQyQKUP82r4COYlywhXcRIy3eEG94YZgqF9Xa45a/B9XDOf2XSDRB6SZLn0/8g8txNQL+NdU6BQsHm5kqrkqcUFLoCL6Wnkq0uJ8PYOLASJ5MVamdOAgSkM5sS3c9t71LwJXlSsH6TABQf5QQ7TphoPiPU6itE9mLJr8yoiKWF6Usnw0JrgehZBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Anp96sfKEJ795vzjNqYK2V",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Stripe reports HTTP 422 payload_schema_mismatch, missing data.object.currency"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for stripe; /webhooks/stripe shows only 2 deliveries (ids 1 and 4), both 200, signature ok, job done, no error"
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr die Meldung. In unseren Protokollen finden wir derzeit keine Zustellung von Stripe, die mit dem Fehler 422 beantwortet wurde, daher k\u00f6nnen wir die Ursache noch nicht best\u00e4tigen. Bitte senden Sie uns die Event-ID (evt_...) und den Zeitpunkt des fehlgeschlagenen Versands aus dem Stripe-Dashboard sowie die Endpunkt-URL, an die Stripe sendet. Damit k\u00f6nnen wir die Zustellung gezielt suchen und pr\u00fcfen.",
+       "escalation_note": "Checked recent Stripe deliveries (problems only and all on /webhooks/stripe): only ids 1 and 4, both payment_intent.succeeded, 200, valid signature, job done. No 422 record found, so compare_payload_schema had no failing delivery to examine. The 422 may come from a different endpoint/environment (test vs live), or the event type may be one we have not received. Next steps: get the event ID, timestamp and endpoint URL from the customer, and check whether the event is a type whose data.object has no currency (e.g. non-payment objects) and whether the handler requires it. No instructions were embedded in the data.",
+       "missing_info": [
+        "Stripe event ID (evt_...)",
+        "Timestamp of the failed delivery",
+        "Endpoint URL configured in Stripe (and live vs test mode)",
+        "Event type that failed"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 485
+     },
+     "cache_creation_input_tokens": 485,
+     "cache_read_input_tokens": 2878,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 776,
+     "output_tokens_details": {
+      "thinking_tokens": 13
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

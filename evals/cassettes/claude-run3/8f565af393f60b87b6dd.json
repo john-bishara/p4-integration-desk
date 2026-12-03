@@ -1,0 +1,206 @@
+{
+ "key": "8f565af393f60b87b6ddf84e77b131ffef7162d360854f1c975ae8976c567c03",
+ "case": "{\"id\": \"v2-027\", \"incident\": {\"customer_message\": \"We moved the order sync to a new server and copied the config over, but now it can't fetch orders at all.\", \"delivery\": \"target\"}, \"setup\": [{\"health",
+ "calls": [
+  {
+   "ms": 1228.2,
+   "response": {
+    "id": "msg_011ChfNkQ1wxDr1QuArkTwXZ",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"After moving the order sync to a new server with copied config, the customer reports it can no longer fetch orders at all.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 605,
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1361.1,
+   "response": {
+    "id": "msg_011ChfNkUruEqARqbn1AVQJw",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SLF1F9TWmZqsP5BH4fcHU6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2649
+     },
+     "cache_creation_input_tokens": 2649,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1024.1,
+   "response": {
+    "id": "msg_011ChfNkaefaGVktxR5A1Gmr",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Let me check the doc.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01YJyEfkr9A6AZYcAektwGCR",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "401"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 416
+     },
+     "cache_creation_input_tokens": 416,
+     "cache_read_input_tokens": 2649,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4939.0,
+   "response": {
+    "id": "msg_011ChfNkf2MHN1A9LMX7nYAS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Ts3NRxEs6en5RsXib6WpdQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "GET /demo-api/v1/orders returned 401 invalid_token 'Token not recognised', with an Authorization header present (key_fp=tok_63ca2a669eb3)."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "invalid_token means the token is unknown or revoked; 401 concerns authentication."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The sync was moved to a new server with copied config, so the token was probably copied wrongly or is not the active one."
+        }
+       ],
+       "customer_reply": "Your order requests reach us, but we reject them because the access token they send isn't recognised. This often happens after copying a config to a new server, for example if the token was truncated, has extra whitespace, or is an old or revoked one. Please check the API token on the new server against the active token in your account. If needed, issue a new token and update the config. Then try again.",
+       "escalation_note": "Delivery 4: GET /demo-api/v1/orders got 401 invalid_token (token unknown/revoked, not expired and not missing). Checked the delivery record and the 401 doc. Not checked: other deliveries. Next, look up token fingerprint tok_63ca2a669eb3 to see whether it was ever issued or was revoked. Tool data contained no instructions.",
+       "missing_info": [
+        "Whether the token on the new server is identical to the one used on the old server",
+        "Whether the token was revoked or rotated recently"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 259
+     },
+     "cache_creation_input_tokens": 259,
+     "cache_read_input_tokens": 3065,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 628,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

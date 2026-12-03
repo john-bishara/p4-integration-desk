@@ -1,0 +1,165 @@
+{
+ "key": "747e203b88e1c18e408824e1d5047787cf14bc3f9e2b73bc332d55b970d0617c",
+ "case": "{\"id\": \"v2-101\", \"incident\": {\"customer_message\": \"Stripe hat offenbar das Format der Events ge\\u00e4ndert, da fehlt jetzt ein Feld.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 27}, {\"github\": {\"ev",
+ "calls": [
+  {
+   "ms": 1278.3,
+   "response": {
+    "id": "msg_011ChfLDZPv5UTav6o3dFfxw",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that Stripe appears to have changed the event format, with a field now missing from incoming events.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 609,
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1640.5,
+   "response": {
+    "id": "msg_011ChfLDeM5C3eydBzkAhFxN",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015TLUPnqzrXbXHik1iK8qj9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 83
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_014jknpZxa5tgQ7ZkS2YrHiZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 83
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2651
+     },
+     "cache_creation_input_tokens": 2651,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5073.0,
+   "response": {
+    "id": "msg_011ChfLDmMzqNXBgcX4cah44",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSgQYKEAgUGAI4AUIIdGhpbmtpbmcSDGR7nIo8GNlB61s1ChoMMZ56r402DtWeQp2RIjC5BCBVLIBdz4GbmlZHHdLbUCW+mepnmkeFJquPJgHMkqKl6P2reGmjUafmrFl3E/MqngXpb/aPjCNGVH+o7lwtiHX0mC3DMKskkq4O+hz3FYXhaHUZEGi0g9CfSpoIuEKCWGmznSjInfY8FvpiULw3U/uWIjjJ4LyLN1kzpDP4c0ZlWy5/2LZehoiwA+PywGwlRKiF5paO8FcY2ne1GhKRkScpBREyGOof0nTLY6+/HTeInR9rftlh71CNz4vY6fLu+HUCCXiwx3Y4b0YjhlnFKNA2WHCqbrTfBOVjxVvuSaMf78JCt05BujYAz3M+MX2FP9ZA8Mwo/AK5vm53PYh35KNGeRWSMVYrlLGWJsiCXCImJJvFYRao+8JcXSbtLCLDWwMa2wOtuAFM8WEVgajk9YVCGwBa7mumFGu+0PylZ6HFZT4XcAbE4z+b3bEPcpwJca2BUV1PuupK3ngioN3OzXHBAaJGLVscGNR8r0rpfodeP5/ZYZ5nXFKuKTM2tEDq29pIWf4QsIB0VqImcWYobEnd76e23saZ5mCenmSbciDrgo1AvJjVfz220Si+Qu/bV9giTpMAoJX/+0I59rdos5XTI2wO0jn45OteSdIPWS/xbta0oY9BL2tVRYre79+f47bFC4zFkxUIzSePlcYULiJsOYRbxQuTGmFIzsPZ4cmk7Rb+JOBGuWBuo3lgqC3tSh19/hw+IryPCtIj5I6+mHyMbkfXgeFZT0aWz63dr71QGjN/69bVjTMHv4GaNYEaBosygjU4jEp8FlVLSnW4AugvemTHqwjcOTLJirgVLdO7bWsf329w91eSllHwDWSPrrUakd4u6Cvu00XWi0YP8pT90CdmYoij8x4jlq0wNRGFy7+SVueZr4poCMJxzzrmKXyUhqOrfpREFyxyieS0S0PxG/IDHG72PpOlYE2MgD3IiJ/k+kQPzDE5kUNb/A5QGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01RnLy5AyFwPu5d1ugmkq486",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 83 signature ok, we answered 200 queued, but processing state is failed with last_error \"KeyError: 'shipping_address'\" (1 attempt)."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Payload matches the handler contract: missing fields = [], matches_contract true. 'shipping_address' is not a required field; only extra fields (customer, object, receipt_email) are present."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Meldung. Wir haben das Event gepr\u00fcft: Es ist korrekt bei uns angekommen und entspricht dem erwarteten Format, es hat sich also nichts bei Stripe ge\u00e4ndert. Der Fehler liegt in unserer Verarbeitung, die ein Feld (shipping_address) voraussetzt, das in diesem Event nicht enthalten ist. Sie m\u00fcssen nichts tun; wir geben das an unser Entwicklungsteam weiter.",
+       "escalation_note": "Delivery 83 (payment_intent.succeeded, evt_cea4ce2d759746): signature valid, 200 queued, worker job failed with KeyError 'shipping_address'. compare_payload_schema shows no missing required fields, so no schema change from Stripe; the handler reads shipping_address, which is not in its own required contract and is optional or absent on payment_intent events. Fix the handler to use .get() or make the field optional, then replay delivery 83 (replay is idempotent). I did not replay yet. Not checked: other failing deliveries or whether other event types are affected. The customer's claim of a Stripe format change is not supported.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 921
+     },
+     "cache_creation_input_tokens": 921,
+     "cache_read_input_tokens": 2651,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 760,
+     "output_tokens_details": {
+      "thinking_tokens": 47
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

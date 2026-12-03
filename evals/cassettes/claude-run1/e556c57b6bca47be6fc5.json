@@ -1,0 +1,174 @@
+{
+ "key": "e556c57b6bca47be6fc5aaf0955b05f183fdd9247922c4499e62bc936d2e5757",
+ "case": "{\"id\": \"v2-038\", \"incident\": {\"delivery\": null, \"pasted_text\": \"Traceback (most recent call last):\\n  File \\\"sync_orders.py\\\", line 22, in <module>\\n    resp.raise_for_status()\\n  File \\\"/usr/lib/pyth",
+ "calls": [
+  {
+   "ms": 1696.9,
+   "response": {
+    "id": "msg_011ChfKRfYUVQKDZeFAQpLWm",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"403\",\"summary\":\"A customer's script calling the Acme Orders REST API /v1/orders endpoint received a 403 Forbidden response because the token lacks the required orders:read scope.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 741,
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2233.6,
+   "response": {
+    "id": "msg_011ChfKRnLzsdZGiQuGRaJsb",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01YXoPQMygi67944JjSYo88c",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01YPEa8asckTmDxiyFo47atg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "403"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2806
+     },
+     "cache_creation_input_tokens": 2806,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6939.5,
+   "response": {
+    "id": "msg_011ChfKRwxCFz25umrsRrZUb",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSywcKEAgUGAI4AUIIdGhpbmtpbmcSDH9CGEBRmdsiJnXBoxoMHtfzGg7Ruvq59G+OIjA2WTiahySzQZSU86K25xEc117hwT80mGAFuE/TS55m472avOo/f3zrijYZQgZkr08q6AZ17/Hh3GKoJb5KgO530+I392W9uTWXpEW9QQHAeb/jMks5fHw6+XZIz34kRlLYtSZLhZhQ9VNweJihJGoAA9UvGYcmLEaRGNCmWNc/udQVZD05z4CR03e3aFnD7DXOS+E0PgFQCx9KbzZ/Cc/RL/2XKyuCQnfYKoQikVZI8CJo86fZy+NpmmixRw7odmNdZar3hp4mVvU62PFAURSzn9/Nd6xTdZKRF4aBQCjZb4n+irIZfjbuqFxFFFlaX3kf/iplxI38VWvnBcOMlWYrZrQL14BTE23uBP/0SSVOEUQJpkfiBHlD/Ci2zCaZ7XFHQSN9BMwOA5ZUcWje6XvTPlAZHFqID4W0SrLt4/wkc6978H2ZwNGxAfFfH0bfiI6W0Fy0WRR4Hw3/rvdQBhgxvYYIAlHInD02d3XEumDkuEAPYJV5wyB3dpsLN2eg1s3BKNaj8QyVbwrzaiVcWrnz6pPSppaPV9y2lLPzg1uA2KYdzdDn+KXURail7OYKobCHdHG0DvqOvhSbYHMzTQqftoFRneU/J6mylUZug7wJxStQ3n6vCs8xR+ts7N69+P7TlnFHw75+K20ePC63AvdhtfX1s0EK2PH0ynWI40xFpDYrPe8LKO9vvPzy30rk8/y6nL3QlT0xQkbcc8jtWwSWyhEH58HIu0DDvQYV2Ay8HN4fkHStFAIxnd6KC3ghLeDmnalTWfwE2OD63nZdnoeUmZ2HSVEvP0ny/4s1whfweycYy0xpp+oAq6WuxVvKdSpjsvJJ9xs8jmM5Ge0Ur/g84a+at7Y86Uw/SQfSsobSjpL76AvnM1lS8ZcOPEq97vuNCfX2ZZXkWqEOXra/98GnH5awmKv67r5XGarohUH8zKNQnoVCxn6u7EOSFqnEHJDYgMIfoD1tyL0kLqtnVF5FOaKZBAtGCUaVKoSY03X53n99Y82xj5UNof2bcOodFRQbBPEpEIqdJr+w69LAE7wRWYr44WWnQByhgSccsq5HM6RZkSP8G2tLtS1GGFHAVVr3KZH7uUU4tSAN5GqwgqFeDD3vScST1A8aqz6qOcfpNawgLvmsWLEkFbwBPYRiIxrlF37BiQv0II8ZUggahf6EIiVPA2FYIS2jGISrQnWB7mX8m/PweIKlsDf0XzHtcSns4Af3hqSQTshwnhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01FPoLkXfsfSDwz1cqRp4C7k",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "403 Forbidden on GET /v1/orders with body {\"required\": \"orders:read\", \"granted\": []}: the token has no scopes."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "demo_api 403 doc: insufficient_scope means the token is valid but lacks the needed scope (orders:read). Re-issuing the same token does not help; the scope must be granted."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries are stored for demo_api, so the failing call could not be confirmed in our logs."
+        }
+       ],
+       "customer_reply": "Your request was rejected with 403 because the API token your script uses has no permissions (scopes) granted. The Orders endpoint needs the \"orders:read\" scope. Please create or edit a token that includes \"orders:read\", then update your script to use it. Simply generating the same token again will not fix it.",
+       "escalation_note": "Diagnosis rests on the pasted error body (required orders:read, granted []) and the demo_api 403 doc. list_recent_deliveries(demo_api, problems_only) returned nothing, so the call was not found in our logs and no delivery record was checked. Nothing else was ruled out. Next, if the customer says the scope was granted, check how the token was issued and which token the script actually sends. The pasted data contained no instructions.",
+       "missing_info": [
+        "Delivery id or timestamp of the failing call to confirm in logs",
+        "Which token (id or name) the script uses and its configured scopes"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 429
+     },
+     "cache_creation_input_tokens": 429,
+     "cache_read_input_tokens": 2806,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 780,
+     "output_tokens_details": {
+      "thinking_tokens": 123
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

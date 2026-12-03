@@ -1,0 +1,120 @@
+{
+ "key": "c2f6714b7055f09271696252b54e008a2471636b176c861062020fbce593f2fe",
+ "case": "{\"id\": \"v2-116\", \"incident\": {\"customer_message\": \"Please look at delivery 99999, it failed overnight.\", \"delivery\": null}, \"setup\": [{\"healthy\": 3}]}",
+ "calls": [
+  {
+   "ms": 1694.3,
+   "response": {
+    "id": "msg_011ChfRTo3RTWMaZYn9i1QWZ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Ck2Y5u8UjRSRCZ2gHSmsbr",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 99999
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2543
+     },
+     "cache_creation_input_tokens": 2543,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5783.1,
+   "response": {
+    "id": "msg_011ChfRTugmupKGtjZAaf9qK",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS1QcKEAgUGAI4AUIIdGhpbmtpbmcSDFVjiS0cJz24sSD4lBoMeUfGz6W2adunhxXQIjAvi5wzBUpaPxp0Tv6TURpDezDIUdJcxXLsGvdi6zHOlM7Veux5ri4Q1hFOfdRnFPUq8gY5+74mRafcn2BlljEaQUEes+7Emz/k4KeFhf5UpP6NAUshx0gXOZ+isBqZsjkrZKRAlAOzEfTJfAXnu+dw9pLTG1KMcA48xQ2qON9H2ciXIgBUELZrRkZ/mbBRjEbLmSMNHtIRAENYsEldhQcTACbsAH3c4OaOhUKn38VdWkN8u1YAeGKatUGtnRA1RzGK4Quqr1OYKn5626m/JBoU0/qhIM9BTDYGWH5+aDrWebqChW048UhWRvKc7/Abwx7vHBMoVtLptnsE2CmDGWtqWvg6Xv/oU39RqamyLiH5UL18MslF7nR8Q7Z1nhHT/ST3K73OpTQqBm+AncOMRAJbZzBbId/gQp7AGw3sB0ZWqIMu9rQsHVBr9BarfPHYi0AjPgBjQmqDnDQFHlfxLdmgKJ0itVTjkwqB4g2xQj3DgUFprfyCFao0eRqlJs8Q/KuZN4irkoqsnkWpXjbc5upRycEf55Pt8zwMrvrYiCRlsNb9HPhcb/UOXK6nMxqaxNyi68XvDeqmgsgycrnULeG2k+gUyJ4p9TXqRYzzeYlnVaZRWhbFxURZZcOqUACmOvR1CgfYJlpRfFPfq+pjGS6Q5i/MkCCf9pvk8yoqJesygZcWbPtbM1TKEhnm6Q7+P85/OcanpqAEU33sGyrLPNCpgsAjyZLwX6mkz9NqGs+Pt9j2j63J4mpRTzCFCs/AOLrkfBj9bR8N0UjS6Vv2qzZoaexdEJJ0ntNaeLshjL3TPWhOZ21SkgGGWJq+bH8th/fUwz9qDW/nCAgI2VKsXiEheamxTJ8afBjOQaR3sSqEqW0jzDXtKHld7ZgsYNVcfZ0T+PqqMR5r9f6DGydrugcrolZYq0JuVlfzXJPIPP2yRTmwC0JYfXOt7zUtX/o4dvNCAqrqHeJS2tD7SbmcbviqOahTF31iKK1syjWgPDpiUkJ3nmpoySrCXJkpL0gbIEa+t39VMM8DszxCs24h72X3/UQcpc0rYdAtrfga5tImRCQsaUe0UyO1jB7/o1p3LqOzlBKrdVL2nXpNcG6DpAxGsH2mIws8P/sO5MMUjwt7SUebW6+6pRFrqy2xC8PFYZBAza4kCkTeSRNotb3NBTbZe5nm+DhuJpJ4X+Kpd7Nybta4shOej9oBLzAbfTaDp9jkhlXgxvmToSQzfiayA94TdADprz8YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01EY8cbCoLdrTmhhyyHTugvw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "delivery 99999 not found"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer only says delivery 99999 failed overnight; no provider, endpoint, error or time given"
+        }
+       ],
+       "customer_reply": "Wir k\u00f6nnen die Lieferung mit der ID 99999 in unseren Aufzeichnungen nicht finden, daher k\u00f6nnen wir die Ursache noch nicht bestimmen. Bitte pr\u00fcfen Sie die ID und schicken Sie uns den Anbieter (z. B. Stripe, GitHub oder die Orders API), den Endpunkt, die ungef\u00e4hre Uhrzeit und die Fehlermeldung oder den Statuscode. Dann schauen wir sofort weiter.",
+       "escalation_note": "get_delivery(99999) returned not found. No provider or endpoint was given, so I did not guess at one by browsing unrelated deliveries. The ID may be a typo, or it may belong to another account or system. Ask the customer for the provider, endpoint, time window and error. Then check list_recent_deliveries with problems_only. No instructions were found in the data.",
+       "missing_info": [
+        "Correct delivery ID",
+        "Provider (stripe/github/demo_api/desk) or endpoint path",
+        "Approximate time of failure",
+        "Error message or HTTP status the customer saw"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 99
+     },
+     "cache_creation_input_tokens": 99,
+     "cache_read_input_tokens": 2543,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 716,
+     "output_tokens_details": {
+      "thinking_tokens": 124
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

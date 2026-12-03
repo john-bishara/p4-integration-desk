@@ -1,0 +1,216 @@
+{
+ "key": "d89bb38e7674e8b39f690dd3b03c967db0d298289564ada7029f91170d84b469",
+ "case": "{\"id\": \"v2-077\", \"incident\": {\"customer_message\": \"Der Ping von GitHub schl\\u00e4gt fehl, weil Ihre Signaturpr\\u00fcfung falsch eingestellt ist.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {\"gi",
+ "calls": [
+  {
+   "ms": 1039.1,
+   "response": {
+    "id": "msg_011ChfMedkfQngkmxb1VuWA9",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer reports that the GitHub ping fails because the signature verification on our side is misconfigured.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 617,
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1598.6,
+   "response": {
+    "id": "msg_011ChfMehmWQiAaXpejrEGS7",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01QCzV4uWg9SFCcEbpXmqm4c",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01DEbPjTifqiaD9T2HeQ51Jh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2656
+     },
+     "cache_creation_input_tokens": 2656,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1089.0,
+   "response": {
+    "id": "msg_011ChfMepdFgVZyiDXBpr3HP",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Signature is fine; failure is 422 missing hook_id. Check schema.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01AdnLd59Nj9z7inaA6qtKCm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 659
+     },
+     "cache_creation_input_tokens": 659,
+     "cache_read_input_tokens": 2656,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4898.6,
+   "response": {
+    "id": "msg_011ChfMeuMGxkBKdE3pah3xs",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013cfU1SMQJUhZcSFgbZTh1v",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 signature_ok=1 (reason ok); our response was 422 payload_schema_mismatch, missing hook_id"
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature re-check result ok, header present"
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Ping requires zen and hook_id; body only has zen, so hook_id is missing"
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Meldung. Die Signaturpr\u00fcfung funktioniert bei diesem Ping korrekt, sie ist nicht die Ursache. Der Ping wurde abgelehnt, weil im Inhalt das Feld \u201ehook_id\u201c fehlt, das unsere Verarbeitung erwartet; er enth\u00e4lt nur \u201ezen\u201c. Bitte pr\u00fcfen Sie, ob der Ping tats\u00e4chlich von GitHub stammt oder manuell bzw. \u00fcber ein Tool ohne dieses Feld gesendet wurde. Wir pr\u00fcfen auf unserer Seite, ob die Anforderung an das Feld zu streng ist.",
+       "escalation_note": "Customer claimed signature misconfiguration; ruled out: signature valid (stored result and re-verify both ok). Delivery 4 got 422 payload_schema_mismatch, missing hook_id; body is {\"zen\": ...} only. Real GitHub pings include hook_id, so the sender may be a manual/synthetic test, or our contract is too strict. Check the handler's ping contract and the sender. No replay done (it would fail the same way). No embedded instructions in the data.",
+       "missing_info": [
+        "Whether the ping was sent by GitHub itself or by a manual/test tool"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 159
+     },
+     "cache_creation_input_tokens": 159,
+     "cache_read_input_tokens": 3315,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 728,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,156 @@
+{
+ "key": "a18cbd613a6567399131b0430c498949258d674e6f5f6fc0cd315e7394394439",
+ "case": "{\"id\": \"v2-020\", \"incident\": {\"customer_message\": \"Das ist garantiert Ihr Load Balancer, der verschluckt unsere Requests. Bitte dringend pr\\u00fcfen.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 3},",
+ "calls": [
+  {
+   "ms": 1451.4,
+   "response": {
+    "id": "msg_011ChfKCNvyczNGvM2NYkcmH",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that requests are being dropped and believes our load balancer is the cause, asking for an urgent check; no provider, endpoint, or status code is specified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 618,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1749.3,
+   "response": {
+    "id": "msg_011ChfKCUbnGkDpdB3ZcLB3U",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Tgm5m5rNht2MQURXzYH7nm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 11
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2679
+     },
+     "cache_creation_input_tokens": 2679,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7689.1,
+   "response": {
+    "id": "msg_011ChfKCc3GKngG8JFQFfnhz",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS5QcKEAgUGAI4AUIIdGhpbmtpbmcSDIgNHT9I4QxV50jPrRoMLSUqQ1rH8oKo9891IjDvFNTDHk2sDSTqSsqjY29leFCUDE9K1DmhOv2ehcQ50xEHLs6ub3/Ee7gjD5XppHcqggdWdYT3WQU7Zk7uk3opdJ3bgAia3iFfHOhwWYhnxh+pNTcnrujEal4FVNTpymBlnKdBy7iqEKJIQCb0g+DTHVSN8QsC85CM6gO0+2ulUDCYLrkU87PnNUQx6pByq4VuLCMig1FYCuvZ3UZ175b6wJAr5d48qP7S8DNbaDymDqNRYf2Ku5yRhPFigveNf3uhuhLjLXuLBnwdPSP686VG9t/vaR6sz4j+ObE+ien3kenrGS2LG0MsmxxCIB7ZIY16aAitEdtZqtdO/1LOs+1xAoL9miK/9sPOhrguTBjCdIaMrzcDus1SbOUnUo6+7w+zCYHGqDqjINzIfoMRfWPuOGrXtk0qJQIonktNWeZKmo9+Pt4x7nDVQOzzwJsBv1Kbv81cOyqFHp8EWcvEi4GntsRU7byFQOpvqFZXpSIXvyxW/6VIFaHCgrmOySgeGW1o9J/n/2QjzesM7e6YTH0yEde3LoOnuZ/qQ6kkW7ZC1gm2cDIATLcMtpqp9MTOcFiIb2iUWteUlG6IKtXaFVfJpL6JtvwOB5APT2ZxNm4F4Gl5R40PHoFeS9wMi8o1mFLBxn9yy5ovAB5TlQ5npP1mqnUu3wwNOYQBouNWgLAupJlwt2r5DBcVdWupn5X59aZyEVzjwA7pKRTrTC7v5CoL+rYGT1pnhgTRX6xL/dei9EEhPujuBGdbRPJjp83sj9vT+Soe++TNs7lKzDv0yDrsy5bv/OFEDFV301DwssIFZnWRekc7W+tFU7AL6gNwpjcWJX3a60FniLUYLnybs8shSe/uM8513fu/dHhWLLb8sTAOU1Hmrb59Xx25V2a3RHLCtWLm7Ewpw0qjYx4JPASquWGSs3vsFWmaLahovXKMUXTsQu5Lbo+mrZxso4AE8X+aGeD1U/eyKSVq/32Ugfarb/a5gwcIn4e35HOCatSPnFcY/OFyltMhTQDsPCxWb492a4qqN8UBBq5WHaNZssq5xdu9hrvcspAdbGwWzMQ/JFTK8cwGrOvriUmuCu3NbvT6Q1NxfjvD91AZwoiR4b80k3oR9Yeb97G+uQiZGlAPXcbqY0/5hqbsnbTf6K0ASQiIFxTgE9jxn3SCagyhjVwi53DJy/U1+54mTWre7h6NZDFeMDxBQUhwwRDIE0RZCPStNKw0RLJjuqz6xTi+KzQrf6Wf+TAyoNsnKqQV9T4uFhV75p2qGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01FQ3t1PF39SaKkAm5SkEMAz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 11 to /webhooks/stripe was rejected with HTTP 400 signature_timestamp_too_old (signature_ok=0, reason timestamp_too_old). The request reached our receiver, so it was not dropped by a load balancer."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Stripe-Signature t=1796317531 is exactly 7200 s earlier than the event's created time 1796324731 and the receive time (2026-12-03T19:05:31Z). The signature was about 2 hours old, outside the tolerance."
+        }
+       ],
+       "customer_reply": "Die Anfrage ist bei uns angekommen, sie wurde also nicht von einem Load Balancer verschluckt. Wir haben sie abgelehnt (HTTP 400), weil der Zeitstempel in der Signatur etwa 2 Stunden alt war und damit au\u00dferhalb der erlaubten Toleranz liegt. Bitte pr\u00fcfen Sie, ob auf Ihrer Seite die Systemuhr falsch geht oder ob Events mit einer alten, bereits erzeugten Signatur erneut gesendet werden (z. B. durch einen Proxy oder eine Warteschlange). Die Signatur muss beim Senden jeweils neu erzeugt werden. Danach melden Sie sich gerne mit einem neuen Beispiel.",
+       "escalation_note": "Checked delivery 11 only: Stripe webhook, 400 signature_timestamp_too_old, signature timestamp 7200 s before receipt. The request arrived at the receiver, so the load balancer claim is not supported. Not checked: other deliveries for the pattern (clock skew vs. delayed or retried sends with stale signatures); the sender's clock or a proxy/queue holding events for 2h is the likely cause. The customer's message has no instructions in it. Next: list recent /webhooks/stripe deliveries to see whether the offset is constant (2h, which suggests a timezone or clock issue) and compare the server clock. Do not replay, since the original signature was invalid.",
+       "missing_info": [
+        "Whether other deliveries show the same 2h offset",
+        "Whether the customer's sender or proxy delays or re-sends events"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 626
+     },
+     "cache_creation_input_tokens": 626,
+     "cache_read_input_tokens": 2679,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1057,
+     "output_tokens_details": {
+      "thinking_tokens": 152
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

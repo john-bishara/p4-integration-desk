@@ -1,0 +1,208 @@
+{
+ "key": "49f5688447de0c48e863b369fbc9f7e9780677997431bcc19faf9179eb522978",
+ "case": "{\"id\": \"v2-059\", \"incident\": {\"customer_message\": \"Your dedup logic is broken. Stripe sent the same event twice and you threw both copies away.\", \"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"event_id",
+ "calls": [
+  {
+   "ms": 1458.5,
+   "response": {
+    "id": "msg_011ChfMQQouNn6yALpDTyYXB",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that a duplicate Stripe event was sent twice and both copies were discarded by the webhook deduplication logic.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 605,
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1695.1,
+   "response": {
+    "id": "msg_011ChfMQWXCg1jdxNsavw9RA",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_011Frobcynk28uFAhG2eA71x",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2656
+     },
+     "cache_creation_input_tokens": 2656,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2330.7,
+   "response": {
+    "id": "msg_011ChfMQdinkDkV29sPkHLjb",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSjQYKEAgUGAI4AUIIdGhpbmtpbmcSDMqzPDHmlj2JLmb9jhoMNVVNI9XZXZ/IyvkdIjBFdw0szEyIz6blJ6Kdt1kwiOhOCZ4zBfZrEh/se2hvHQlPmO4bEfzvdTcjZT6DjukqqgXZerQYVeYUD5ltojPijdMOR3pzxpQ/f+ApEERTG/VJyTolcOVDsJL4A2PkAyUuCo421bxqMpv5TAyPIcOCbut4+pLo/JT9SM/jRY65SY4NVHkAMn1edKE7SesCGBsly0leiGSEdLYA6nTQntCMZq6cx4sPjfmicel3E6+DeBt5NTAENoUaWQNwN1hmLuIHPPSOEGwnVPHNj3HcFA1Xz++CcHhDNXJM0iPqRa+Be3LSXuP7xlJUbV3k/HYiB+jX2P5ksqm1Dd5o4ZJUdAoV3YmGQQj+2AWlebD2amEp3QN7lPXLBQRsB4zMZco5sTQBBiE4JTkH8KCcO2QnEQLNdEg0cNf3phDxh4308RWqwguux04mruIzUaJshmeu3koxydkQP0JYOpzP78gh8oGofm2D5zW3JuqQpZwCyr3MQLuKpujJv+ro9HDiWnH+7dgGiPM4CbJodRCaWcJan3iVJsWazRmB5vcrLN+H5kcUVnLihYRmFxxzI7q4YQm7ZlrS8zuSUkXwfSk10jv8KbLWHDfnjALIsgX3ZDNilbuVD+Dlpo081BeU0QxoqrkqIttzeMovMpV/e8xgT9jB+iyvIiE2cL5GmM/V9ORA+PLxz9hq9SCtCDFxo2ryeKz6sqvC4SxLCm8sradvomORjn4Y/ZfOyghzfyG1t8vP7Oay8MbqcrcNNlsyF+rx9xZ2xrJhG1f5thfuEGiEVhuZKu1+B2d5xAMfV2FEMEDt693ZV37OKV/GFUNX+P0Gpy8j+o348fTx1TeG1Lv7B5ClfnEpt0nXTLzpnJDI4x2HMrUCIuS7Q60LtocIReNfaY0uTU2SXsRr/IJeCFapsFnKCU6Y13ZGW1TGKpzoZwMauZR9MOIdieAg87m1oEMNwzkbhWEwjSD3+vp1rEkZOUoNGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Jkz8azeTrgoJFQSqTEEhtL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 712
+     },
+     "cache_creation_input_tokens": 712,
+     "cache_read_input_tokens": 2656,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 142,
+     "output_tokens_details": {
+      "thinking_tokens": 59
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6491.7,
+   "response": {
+    "id": "msg_011ChfMQojJVQ52GFkwe9osV",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSlgYKEAgUGAI4AUIIdGhpbmtpbmcSDO/0niJCOA62O7aT+hoMNTMinwWRbrQ5qYYkIjD4qD6+1vAkG6OyuOHqRkJSE+TYejBZLNdE/KiHyz/nqi/Q3KF+IAd5V9M60OLzzc8qswUY1Rh7R1ZTbkKGrNWZFo9es+sr1os1snVUNvNm00BLt2A78eWquWEN0VYlW1q1Y1P6NX1CF6XEeCjgWpfjyrVDL2mNVgKPP87F5ShyutcATq08CbfhvMeMx7BahhHjqStFHb201APjQC+jfxo55+qI+ghFz4wKSIf86hHeVxX1oIVjMkU5PNa6TcJeXg7gA+qdOqcdE68g6DH8wzs5p8FKDmkcVlRrlVNNPsFlVwjnjXGHEIkQHSsCgiPnMMw2tJCLfQ2jq9UjeUngY5+YkcZP22/mswq+cW2Q143JA/L0YjWMlY9T+dfA1rjYdgNbF1mskLqSMGlAEjYGt86LldQEGpy8+7wgQ40IZDix0Or+qOO2vhzUICYEnkQ3+wZUFrTjBQ42zX496LOV6amvadCdVKVPLqJRjBqSvTLcekJHXTXN6gNpv/VAV+Dk49lgVqKzv8CkMVpey7N/O4MG8JbJwHNXqHj+Vw/4ViUWMI4RGHrcRzHzAFs88EHc6aqq+jIZxNHI8lX3G1z50nXKiV+G/UQFuJTmjGwdeT2VxrDMgVjCFDWPs15cP6nGRD/d8h1Ev59F+pCC1fZXLG72WgG9gJjYh35xZEg+kRvKbABjbTff1cLB1d1ZaMRNP03xRCUHO87CsfSItmiERk5rXI6ewhKge+5eVNLgaoykvS6iZ+qXya2stNeSxHt4JeIcQKXtR+KMfBU0Vg/PAKmyS+DCWvgpauDdwwD/J/XtfH3VVlwbS+R0Z0eNmn/mWbGqQmlPpik/Fi7mjvKjKJjO6m9wTAf1I4nJZ54axERimPrS3R0l/KcsKjV9btYahaJy46nU5Nsuj4H+MeFOCMiEv9QQOYYgXeuN3Un9BMhFMrbhWk48J95MaB4ouU3v70YoZ28PdjQhdVTA1OKqM74cJyW3AMPGGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01YMFLNPgB8c378frQQDqLsd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_timeout",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 2 (evt_1QslowRtY7a) has signature ok, HTTP 200 queued, but processing state failed after 2 attempts with 'TimeoutError: the handler gave no result within 0.3 s'."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 1 carries the same event id and also shows job_state failed with the same TimeoutError. Neither copy is marked duplicate; both were accepted with 200 and both failed in the handler."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims both copies were discarded by dedup logic, but the records show handler timeouts, not dedup discards."
+        }
+       ],
+       "customer_reply": "Thanks for reporting this. Stripe did send the same event twice, and we received both copies correctly. Neither was dropped as a duplicate. In both cases our processing step timed out and the event was not completed. This is a problem on our side, not in your Stripe setup, and you don't need to change anything. We are passing it to our engineers to look at.",
+       "escalation_note": "Deliveries 1 and 2 share event evt_1QslowRtY7a (payment_intent.succeeded). Both have a valid signature and returned 200 queued. Both jobs failed with TimeoutError (handler limit 0.3 s); delivery 2 was requeued after failure, with 2 attempts. No delivery is flagged duplicate, so the dedup claim isn't supported. The second copy is most likely a Stripe retry or our requeue. Next: look at why the handler exceeds 0.3 s and consider raising the timeout. Then re-run the event, which is idempotent. I did not replay it in this investigation. The customer message contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 553
+     },
+     "cache_creation_input_tokens": 553,
+     "cache_read_input_tokens": 3368,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 774,
+     "output_tokens_details": {
+      "thinking_tokens": 38
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

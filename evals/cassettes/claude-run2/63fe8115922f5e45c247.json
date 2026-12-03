@@ -1,0 +1,151 @@
+{
+ "key": "63fe8115922f5e45c24739992b90a120a8a24592fcf79eaa7ed575e1f2f482ef",
+ "case": "{\"id\": \"v2-033\", \"incident\": {\"customer_message\": \"Our warehouse system can't read orders since the weekend. Nobody on our side touched anything.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 40}, {\"",
+ "calls": [
+  {
+   "ms": 1269.0,
+   "response": {
+    "id": "msg_011ChfM69KESdhbyvyqoEKX2",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"Customer reports their warehouse system cannot read orders since the weekend, with no changes made on their side.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 604,
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1723.7,
+   "response": {
+    "id": "msg_011ChfM6ELN4rX38vENXFo18",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01ME6wA7K1ESGtWdfQ7ZWRbx",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 123
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2647
+     },
+     "cache_creation_input_tokens": 2647,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5064.2,
+   "response": {
+    "id": "msg_011ChfM6MgsUWd7b9RbuJXZM",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012cmBvJ1J2WAs1HQ3EyELj9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 123 GET /demo-api/v1/orders returned 401 with error token_expired: 'The access token expired.' and WWW-Authenticate invalid_token/expired"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says the warehouse system cannot read orders since the weekend and nothing changed on their side"
+        }
+       ],
+       "customer_reply": "Ihr Warehouse-System erh\u00e4lt beim Abruf der Bestellungen die Antwort 401 \u201etoken_expired\u201c. Das Zugriffstoken ist abgelaufen, auch wenn Sie nichts ge\u00e4ndert haben. Bitte erneuern Sie das Token (oder lassen Sie es automatisch erneuern) und hinterlegen Sie das neue Token im Warehouse-System. Wenn der Fehler danach weiter auftritt, melden Sie sich bitte mit dem Zeitpunkt eines neuen Versuchs.",
+       "escalation_note": "Checked only delivery 123 (single call, 401 token_expired). Did not review other recent demo_api deliveries to confirm the failures began over the weekend or whether earlier calls succeeded with the same token fingerprint (tok_7877d17f631b). Ruled out: scope, rate limits, and endpoint problems, since the response explicitly says the token expired. Next: confirm the token's expiry time and whether the client has a refresh flow. No instructions were found in the data.",
+       "missing_info": [
+        "Confirmation that failures began over the weekend (earlier calls from the same token)",
+        "Whether the customer's client has a token refresh flow"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 426
+     },
+     "cache_creation_input_tokens": 426,
+     "cache_read_input_tokens": 2647,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 693,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

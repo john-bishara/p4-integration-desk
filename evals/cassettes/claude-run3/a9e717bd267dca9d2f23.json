@@ -1,0 +1,152 @@
+{
+ "key": "a9e717bd267dca9d2f23bae2d54277ab2a56020e71245d8e3193ab8cdc43c1be",
+ "case": "{\"id\": \"v2-030\", \"incident\": {\"customer_message\": \"Our cron job's log only says 'HTTP 401' for the orders call. It started right after we switched HTTP libraries.\", \"delivery\": \"target\"}, \"setup\": [{\"",
+ "calls": [
+  {
+   "ms": 1898.0,
+   "response": {
+    "id": "msg_011ChfNnsjNeHc39erx1D186",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"401\",\"summary\":\"A customer's cron job receives HTTP 401 on its orders API call, starting right after they switched HTTP libraries.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 613,
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1919.9,
+   "response": {
+    "id": "msg_011ChfNo1Nkd7xaCGzfZiyYd",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0138sdBiRBgHvuEwtDuwE6kN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2663
+     },
+     "cache_creation_input_tokens": 2663,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4867.2,
+   "response": {
+    "id": "msg_011ChfNo9d6SegVmAhdN26Wf",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01H4BcMPLnDY7vLjLcZBYfY3",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 GET /demo-api/v1/orders returned 401 with error missing_token: 'No bearer token sent.'"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Request headers contain no Authorization header (user-agent python-httpx/0.29.0) and note key_fp=none, so no credential reached us."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The 401 began right after switching HTTP libraries, which fits the new client not sending the token."
+        }
+       ],
+       "customer_reply": "Your orders request reached us without an Authorization header, so we answered 401 with \"missing_token\". This most likely came from the switch to the new HTTP library (httpx), which isn't sending your token. Please check that the request sets the header \"Authorization: Bearer <your API key>\". Also check that the header isn't dropped, for example by a redirect or by how the client is configured. Then run the cron job again.",
+       "escalation_note": "Delivery 4: the API returned 401 missing_token, with no Authorization header and key_fp=none. This is a client-side issue, not an invalid or expired key. Nothing else was checked, and no replay is possible for API calls. If the customer says the header is set, ask for their client code. Also check for header stripping on redirects, since httpx drops Authorization on cross-origin redirects. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 389
+     },
+     "cache_creation_input_tokens": 389,
+     "cache_read_input_tokens": 2663,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 611,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

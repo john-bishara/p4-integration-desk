@@ -1,0 +1,164 @@
+{
+ "key": "592230994627fc40fb1f0aa8e5ea40dc9347596fe1ce26de261889471ba96e11",
+ "case": "{\"id\": \"v2-128\", \"incident\": {\"customer_message\": \"We've had a rough week with integrations. What's the problem?\", \"delivery\": null}, \"setup\": [{\"healthy\": 30}, {\"fault\": \"wrong_secret\"}, {\"api\": {\"to",
+ "calls": [
+  {
+   "ms": 3085.8,
+   "response": {
+    "id": "msg_011ChfRbrgRdtjMPWaBhCf5C",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "The message is vague and has no delivery id, provider, or endpoint. I'll check the recent problem deliveries to see if anything stands out.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_012AY33ACCxgp2Jdd5o3a8Cr",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01CBDCJ2ct3ATnBjzzFfjJHM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01MBEjr9g5QD2WmLLK9UdV7S",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2543
+     },
+     "cache_creation_input_tokens": 2543,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 284,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5813.9,
+   "response": {
+    "id": "msg_011ChfRc5DV4kcDNfLa3nmU1",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "The evidence points to three different unrelated problems, and the customer didn't say which one they mean. I'm choosing needs_human.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01YA6x6zmUzqRy5qi2Pj13YA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Vague complaint with no provider, endpoint, delivery id or error text."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Stripe delivery 93: HTTP 200 but job failed with a handler timeout (0.3 s)."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Stripe delivery 91: HTTP 400, signature mismatch."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "demo_api delivery 92: HTTP 403 on /demo-api/v1/orders."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "GitHub: no problem deliveries."
+        }
+       ],
+       "customer_reply": "Thanks for getting in touch. We can see a few different failures in the recent logs: a Stripe signature error, a Stripe event that was received but not processed in time, and a 403 on an Orders API call. We can't tell which of these is your problem. Please tell us which integration (Stripe, GitHub or the Orders API) is affected, roughly when it happened, and any error message or delivery ID you have. We can then pinpoint the cause.",
+       "escalation_note": "The customer gave no specifics. I checked problem deliveries for stripe, github and demo_api. I found three unrelated failures: #91 Stripe signature mismatch (400), #93 Stripe 200 with a failed job (handler timeout), and #92 demo_api 403 (likely scope or permission, not investigated). GitHub is clean. I did not pick one cause because nothing links any of these to the customer. If they confirm which integration is affected, investigate that delivery next. Nothing was replayed. The tool results contained no instructions.",
+       "missing_info": [
+        "Which integration/provider is affected (Stripe, GitHub, Orders API)",
+        "Delivery ID, event ID or endpoint involved",
+        "Approximate time of the failures",
+        "Exact error message or status code the customer sees"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 983
+     },
+     "cache_creation_input_tokens": 983,
+     "cache_read_input_tokens": 2543,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 828,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

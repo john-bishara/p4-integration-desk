@@ -1,0 +1,199 @@
+{
+ "key": "53f4b9384750f80c60efe684f8a1732fd6a1634c83b959d530146dbc44cadd64",
+ "case": "{\"id\": \"v2-099\", \"incident\": {\"customer_message\": \"Im Stripe-Dashboard taucht ein Zahlungsereignis von heute mit zwei Zustellversuchen auf. Wurde das bei uns doppelt verbucht?\", \"delivery\": null}, \"se",
+ "calls": [
+  {
+   "ms": 1192.6,
+   "response": {
+    "id": "msg_011ChfPfxToawPL9a9LsVLN8",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer sees two delivery attempts for a payment event from today in the Stripe dashboard and asks whether the event was booked twice on their side.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 628,
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1842.3,
+   "response": {
+    "id": "msg_011ChfPg35NZbALkPTag1fzE",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01C4KHQmS3KAJzH1kTCRxeos",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2683
+     },
+     "cache_creation_input_tokens": 2683,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1149.7,
+   "response": {
+    "id": "msg_011ChfPgAzswXCmshAkhUZ5g",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSwgUKEAgUGAI4AUIIdGhpbmtpbmcSDF+6HRS4oHSP5PLLHxoMB4GVbqI6SLhg4fVgIjAf/amlhWChl0d1XCiw+m9eh9I+BEa4uUDg3VIth/TRGPunFuAZGdEG6JusHHVqif8q3wTK4CGo9I5Rpq3yB1AkjkOkgE2froA6bFlWl+g4GyNQxAvQZIPnHCpPR3z52zXcrHWDAQbn/4xBruTEC/kU4X6YE/T1+FUkda15d6rMzWVxKwYgvN5rU2Y2hLTi1xtaNx92OuzZuA8iU8rclMVZk2pFDlOSmkZal3eJ/pzO1oOWMd4AADQtz93FDNQG2KlrmGDnwBJ/1O7hrbfJm9SoAgw8JzvQnPlJYBD1+x++CNDcV2AcYS43EW9V4a6tfJ7YxUjZPWAEvrXBnG9LukAuWjTbkJSPbTkFZfpaoxizfu9qDeOa+irZ7HhQ52HieuYFuhQJxrGImweyyDHIBhOtpQ1GItnVpn1I8VFtC68/1d0Pn4oZRytArrn8Twv0uBzBfhJs+OR194ZWITMQmfAI3jYkqVSPXRFkLUlrSo+/1ggeRwsxxWqY3iUVDjPkO0+5lAF9Ua7agjMcB1W7Om3S+hLZpMuPqYu3H8Wgop0gzFP1AlrsR0Zv8LRQNEV+ZywjQKcAMV1LIUxlNqyeMFfzFy09rSZbvWA0ekBTXMkAPAskAp3KEsuJfhekqBmY9k7L/BgQzivCyafu9H8BqSxKOhv1IHUqqpHovUowLdFQs2WyiO54D/Q6WhlaILAIwzuZijUQAhxVS5Yz/fpKPngvppPlE8aoOeAHpnJqBgmdosBAXDpzDVBtUkWjtGldFSl95trWESC48PHrq8TEAD9h9uajzozeDXL2Wmk+/bvOTYS4475l3/DzZLtGJKwxlcYLznT5/fe27EZOKENUk81s4Pv8QSqGwt4EciCMBwQzn01KGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01UQyBkd9WZ6vJ66m4JBqA2z",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 63
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1658
+     },
+     "cache_creation_input_tokens": 1658,
+     "cache_read_input_tokens": 2683,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "thinking_tokens": 47
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4128.0,
+   "response": {
+    "id": "msg_011ChfPgFuoH6giEb6fGMiiM",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01V8i2fXNRAaUxtWQuPKjvoe",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Event evt_1QdupF8Nv6 (payment_intent.succeeded) was received twice, deliveries 62 and 63, both HTTP 200 with valid signature; 63 is flagged as duplicate."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 63 response was {\"status\":\"duplicate_ignored\"}; processing refers to delivery 62, state done, 1 attempt, no error. So the event was processed only once."
+        }
+       ],
+       "customer_reply": "Stripe hat das Zahlungsereignis zweimal an uns zugestellt, wir haben es aber nur einmal verbucht. Der zweite Zustellversuch wurde als Duplikat erkannt und ignoriert (Antwort \u201eduplicate_ignored\"). Sie m\u00fcssen nichts unternehmen; es wurde nichts doppelt verbucht.",
+       "escalation_note": "Checked recent Stripe deliveries: evt_1QdupF8Nv6 appears as deliveries 62 (processed, job done, no error) and 63 (note duplicate, 200 duplicate_ignored). Both signatures valid. Idempotency worked; no double booking. Nothing else failing among the last 10 Stripe deliveries. Optionally check why both were sent within ~1 ms (Stripe retry or double-send). Customer's message contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 738
+     },
+     "cache_creation_input_tokens": 738,
+     "cache_read_input_tokens": 4341,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 632,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

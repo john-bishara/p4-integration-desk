@@ -1,0 +1,174 @@
+{
+ "key": "d6dd5be6e8fcee84f8528347259161596298dadd592a4bd967d5109fd6a21ce6",
+ "case": "{\"id\": \"v2-047\", \"incident\": {\"delivery\": null, \"pasted_text\": \"WARNING urllib3.connectionpool: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken b",
+ "calls": [
+  {
+   "ms": 1230.8,
+   "response": {
+    "id": "msg_011ChfMFcVcSJRXf77SEXXuq",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"429\",\"summary\":\"Customer's client received an HTTP 429 Too Many Requests when calling the Acme Orders API orders endpoint, with a Retry-After header of 6 seconds, and the request was retried.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 707,
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2178.0,
+   "response": {
+    "id": "msg_011ChfMFhHMTRLpzB3NUhJnW",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_019mVG18pF2rfJ1e24nhQ5W8",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01J9TxV8P552q8NEZPwpHsUy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2781
+     },
+     "cache_creation_input_tokens": 2781,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6492.3,
+   "response": {
+    "id": "msg_011ChfMFrZhQiTL56Wm6JZwY",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSngcKEAgUGAI4AUIIdGhpbmtpbmcSDKh3djp/+3tIyf1aUBoMwpgvnD7qSespmjWsIjCEtq5F4+sLdhzB+Nv7WNCYeTR4knmcs8zhLLdETRp1r/1kbc56fPPMAreasro+M6Uquwbw2dpbE11EP+z6dqTfpsYA1tjh7A1unLR9rbaAXcJGzX84t/i430HIPDNcWeiFIDzQR9WwoCl7b0K/vHakas1SZZ2jiBfNcSVXOi4fr3llRIof/NQs6mA7IsMFoX74rL/M2NUxBEsve90UEyVAspVk4CuJNSkOgP7+hUUhvR+i7YDlgDMQo5D+qXvwIa+oFMw8a5ObtACbnKQ/Dn5NU7n4TAdt1GFL4kTobbhoaZIAbdpudgAhJTuTYpM+Sd/uL6ROYTmYeJ+NZJJo63dSPBc2bY2gYEHKdf/Qi3FSNVyuSZdkWRq5j/WhcaRcRvZSVnRLVZadHI31XpJbQt2ZP/wEFDn50fnqbK2ZiTKvo87GH3UC6h/uZBECRpG8VgNyYSa3+8ff6uSPMrJtFCsS/UPeJ0z/2BPsUJtN7rppgVZAZbmmO87/ej/QnYWFp1Tn2hZN8S8Tn//RG2vCfFA2jieVbTy3vU27Kh4agsjWwvIw0NOOz4R/13Qc5+P4f1I558I8EkB+JWFhRzg6xqkFDZ7sd+kfn+00Pu7Jn6Jy23Y2cDyxGmnL5GBPc44FKqk9snBXkh8QBGBQHz2T1BdSsks0afp8EEoNY2rU8HSv6joZa43/KG6I1jGmywj4WPsxrqXucWw9kdul6HIwqkYlHtoZCdi+MiqMT/Dbru1wSZJxMB65do0dlQLCXi+EDeLuoPxoYZO2ImnYu30IZ/3FaNnKWIzmdDlv2YQObKRlFV0miZfas0AvqZ74ktdSmiwpP2eTG+UQbKUitdqGmXxOZozi4fmyraIOlmXbN9m7cMV2xlxfCFlge5e7h8GyrbZd87eA5y6Pf2Kxn50HmgoWIrfU+6y9G8AYj/w6ZNFHILjZWn1dpolENwywlsHnla1aF2nFpWJSxIW7P6cGG/bERFWGpmo966RfdgixvthtfZtUHkTkj8faEmSHnK3M0Je9hJICIzNUIrmJCwEMmbmly0/nsFj2XmqWMH8aZnJLCB3VrEtQIbxQqfrc7saO57fpk61X2O5r5sFzOJyvlNDCjJLCt75HPP5kiWCKaYBKN1CPtD8TXd/zxrvjUSgxUil6qjvWxR7ralRS+6hjARgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_018JJj1fsQxk6s3Yy7HS7mPD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "HTTP 429 Too Many Requests for /v1/orders?page=7 with Retry-After: 6"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "429 means more than 5 requests per 10 seconds for one token; honour Retry-After and back off with jitter"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries stored for demo_api, so the 429 could not be matched to a stored record"
+        }
+       ],
+       "customer_reply": "Your requests are hitting the Orders API rate limit, which is 5 requests per 10 seconds per token. When you get a 429, wait for the time in the Retry-After header (6 seconds in your case) before retrying. Add exponential backoff with some random jitter. When you page through orders, slow the page requests down or cache results where you can. If you still see 429s at a lower request rate, send us the time of the request and the token's last 4 characters so we can look into it.",
+       "escalation_note": "Checked recent demo_api problem deliveries (none stored) and the 429 doc. The diagnosis rests on the pasted error (429 with Retry-After: 6 on /v1/orders?page=7) and the documented limit of 5 requests per 10 s per token. No stored delivery was found to confirm the request rate. The pasted log also shows a 'connection broken' retry warning with Retry(total=0), so the client's retry config is probably too aggressive or too thin. If the customer says they were under the limit, look at the limiter per token. The pasted data contained no instructions.",
+       "missing_info": [
+        "Customer's actual request rate / pagination loop behaviour",
+        "Timestamp of the failing request or delivery id (none found in logs)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 412
+     },
+     "cache_creation_input_tokens": 412,
+     "cache_read_input_tokens": 2781,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 833,
+     "output_tokens_details": {
+      "thinking_tokens": 115
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

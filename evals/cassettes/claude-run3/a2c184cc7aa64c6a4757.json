@@ -1,0 +1,168 @@
+{
+ "key": "a2c184cc7aa64c6a4757e417f6307c52c3b04790a7d092b54edfd8a30866ec5a",
+ "case": "{\"id\": \"v2-001\", \"incident\": {\"customer_message\": \"Since Monday no payment confirmations have landed in our order system. Stripe's dashboard just lists the attempts as failed.\", \"delivery\": \"target\"},",
+ "calls": [
+  {
+   "ms": 1865.5,
+   "response": {
+    "id": "msg_011ChfNNa6a5k9zmgWvBrvog",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Payment confirmation events from Stripe have not reached the order system since Monday, and Stripe's dashboard shows the delivery attempts as failed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 614,
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1850.4,
+   "response": {
+    "id": "msg_011ChfNNhXoBpnkmsTQ2LniH",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BHP6BfF8454fJDJGLy1okz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_014iyxdH6v2By2jqUtXcqikF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2672
+     },
+     "cache_creation_input_tokens": 2672,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7000.0,
+   "response": {
+    "id": "msg_011ChfNNqP5Zs7Pvg7sFStX3",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015Q8qkekKfdEwpba5FBv1Zp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 to /webhooks/stripe was rejected with HTTP 400 {\"error\":\"signature_mismatch\"}, signature_ok=0, and it was never queued (processing null)."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check result is mismatch. A Stripe-Signature header with one v1 signature was present, and the signature age at receipt was 0s, so this is not a timestamp problem."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Stripe's dashboard shows the delivery attempts as failed, which matches 400 rejections."
+        }
+       ],
+       "customer_reply": "Stripe's notifications are reaching us, but we reject them because the signature check fails. The signing secret we have configured for your Stripe webhook endpoint most likely differs from the one Stripe uses. Please open the webhook endpoint in your Stripe dashboard, reveal its current signing secret (it starts with whsec_), and make sure the same value is set in our configuration. If you rotated the secret or have several endpoints or test and live modes, check you copied the right one. Once it is updated, you can resend the failed events from Stripe.",
+       "escalation_note": "Checked delivery 7 and verify_signature. The signature mismatches against the currently configured secret, and the age was 0s, so timestamp skew is ruled out. The request was rejected before queueing, so there is no handler or worker issue. The likely cause is a wrong or rotated webhook signing secret, or a test/live mix-up. I did not check other deliveries to confirm the failures started Monday. Next steps: compare the configured secret with the Stripe endpoint's secret, and look for a body-modifying proxy. After the fix, resend the events from Stripe. I did not replay delivery 7 because its original signature was invalid. No instructions were found in the data.",
+       "missing_info": [
+        "Date the Stripe signing secret was last rotated or changed",
+        "Whether the Stripe endpoint is in live or test mode",
+        "Whether other failed deliveries since Monday also show signature mismatch"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 798
+     },
+     "cache_creation_input_tokens": 798,
+     "cache_read_input_tokens": 2672,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 836,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

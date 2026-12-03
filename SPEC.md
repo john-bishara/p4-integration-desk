@@ -84,13 +84,13 @@ Working code · README with results, GIF and video · `docs/DEMO_SCRIPT.md` · `
   token name (`tests/test_no_leaks.py`). Faults are remembered server-side by event id, so replays still reproduce them.
 - [x] **L. Lookup baseline.** A no-model engine maps the receiver's own error field to a cause and is reported next
   to every other engine.
-- [ ] **M. Harder benchmark.** 120–150 cases: pasted-text-only, customer messages that do not name the cause,
+- [x] **M. Harder benchmark.** 120–150 cases: pasted-text-only, customer messages that do not name the cause,
   English and German, noisy logs with unrelated failures, more than 3 cases per cause. The held-out scenarios are
   written separately from the rules, and the split is by scenario, not by position. Cases, split and prompts are
   committed before the first live run; the README cites that commit.
-- [ ] **N. Repeated runs.** Claude runs 3 times on the new set; the README reports the mean and range (and a 95%
+- [x] **N. Repeated runs.** Claude runs 3 times on the new set; the README reports the mean and range (and a 95%
   interval). Each run has its own recordings. A hard spend stop in the runner keeps the total under $30.
-- [ ] **O. Claude gate in CI.** CI replays the recorded Claude runs and fails if held-out accuracy drops below a
+- [x] **O. Claude gate in CI.** CI replays the recorded Claude runs and fails if held-out accuracy drops below a
   threshold or a recording is stale.
 - [x] **P. Ack then queue.** The receiver verifies, stores and answers 2xx before the handler runs; a worker
   processes events from a durable queue with `queued / processing (lease) / done / failed (retried with backoff) / dead` states. A crash

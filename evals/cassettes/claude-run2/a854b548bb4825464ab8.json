@@ -1,0 +1,174 @@
+{
+ "key": "a854b548bb4825464ab843192be21c1f7da993bbf9f79bc8a92552441a190ad3",
+ "case": "{\"id\": \"v2-017\", \"incident\": {\"customer_message\": \"Unser Webhook-Forwarder wirft das hier, sobald er Events aus der Warteschlange nachliefert:\", \"delivery\": null, \"pasted_text\": \"Error: Timestamp outs",
+ "calls": [
+  {
+   "ms": 1236.0,
+   "response": {
+    "id": "msg_011ChfLs8iAW8pj7LgtBc1eL",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer's webhook forwarder rejects Stripe events when replaying them from a queue, with a 'Timestamp outside the tolerance zone' signature verification error.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 752,
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1878.8,
+   "response": {
+    "id": "msg_011ChfLsDSgCdReVug6ZJTZ9",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01NB5wy9fP8KUsSyhsqH7ESk",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_012XYgZNekNd38pjLF2VaGV1",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2816
+     },
+     "cache_creation_input_tokens": 2816,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7204.5,
+   "response": {
+    "id": "msg_011ChfLsMUMxh8huW3gP2k7P",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2QYKEAgUGAI4AUIIdGhpbmtpbmcSDNG0shoBEaNAQvX9ixoMh2to0pxUqqjgalD+IjBxgqXtQn0p3ECDU8lrfE54qLiad7cfBirHht9EyCGDl8yeJI0noxn4KILfveq/mOsq9gVfAWm3tz+sYOdu2DgGJkVd9eIFlAgHaduo1IbLncHqeVYRUUJomoQmG6rivzkF/ScyZFLR87GGYQCsnbymRTPRK2UjkVu+sBcFHUEUxwt2bTm/LJHO5Vlv2daYRA5KMOad8JaABp1ZWdk2VNAKVo1zmQNcyTUqr4ExJQDyw3jKPWi7fMrMNl67G7i0uEssQ/UHFlxcTQd7QLbwlHcloW4OzgYHY5X1usCldgcwYNaHlAubnex4yA4py6Vh5QKsD2Vo7mlTE5vm4xMTp8BGc9MuZvAhZo57XuCjP/58p0YPsFwjalsz1pQK5ilJIOoenUB8tBvlmbm9lCmXvjxiBNk8tZ0fZpOSZmcZx5ZwI5WXkJ0hmLs8o0fUYPAhkw9pwZ52SVJ3CcU0XVBZ7sO6O/TgnPVxAL0p/5PMw7PsSbTF0f/6WLA+KKYY2I+ndEZWX68GC5ipRSFRrmks6iwcZGfjJjZoTt27fHuNp2WFOaZJDfoqBY7YtoxqxXrZkKr/DBicdDicb3Iu5LINH5TW6PVuzpb15+gCuEZMROg0IVV2yVE+5UWpYwzdw8onzdqgU3MWuSzKyRa8atc69K3eIkI35Kfuy4+zzPoapM3zw1sq11M8SWxQgpL+kM4qOSE5VXWi19IAl6irL7x/Nag4iuXjQXkOzgPU1JU4TpFpIdKDLoeJMgPeP7q7fRU/v6pEOfbWMYrC+kUXOhD2KgTbmztUt3iD/ucBOjte4jUvDmi5silktWBIntJ4nTEuYuHpQBldPNNlhSrwbammID79Vgf9njYy+tSOr9qBv/KbVhBJlN/YZALoamY8BnG6iNrjazP7v8rADlLRyl/atGDWxc0jly9AInuED36z7wterktAqdIZCVNBghUPGSzcZL7Ts7EzT4WFoXeCKxuVpkNxyPewWqgmSKtTDOlauEze+7lRy9g4w3/5qd0FBQe3q7lro3mU1t1SVSjnXqq1afXZCbo74X0TkZYvDXRhzjxchEFEd6f63nu/HhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01RH2D8Qz8W2GPPXw7DQRPwc",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Error 'Timestamp outside the tolerance zone' thrown by stripe constructEvent in forwarder.js when delivering events from a queue."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe rejects signatures whose timestamp is older than the tolerance (default 5 min); typical cause is a queue delaying verification or replaying old requests."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Our /webhooks/stripe receiver shows deliveries 1, 4, 7 all with sig_reason ok, status 200, job done, so no signature problem on our side."
+        }
+       ],
+       "customer_reply": "Der Fehler entsteht in Ihrem Forwarder: Stripe signiert jedes Event mit einem Zeitstempel, und die Pr\u00fcfung lehnt Events ab, die \u00e4lter als etwa 5 Minuten sind. Da Ihr Forwarder die Events erst nach einer Wartezeit aus der Warteschlange pr\u00fcft, ist der Zeitstempel dann zu alt. Bitte pr\u00fcfen Sie die Signatur direkt beim Empfang der Anfrage, bevor das Event in die Warteschlange kommt, und stellen Sie danach nur das bereits gepr\u00fcfte Event zu. Alternativ k\u00f6nnen Sie die Toleranz erh\u00f6hen, das schw\u00e4cht aber den Replay-Schutz. Pr\u00fcfen Sie au\u00dferdem, ob die Serveruhr korrekt l\u00e4uft.",
+       "escalation_note": "Checked Stripe timestamp doc and recent stripe deliveries on our receiver (ids 1, 4, 7): all signatures ok, 200, jobs done. The error comes from the customer's own forwarder (stripe SDK constructEvent), not our receiver. Likely cause: signature verified after queue delay, so the timestamp is stale. Not checked: the customer's server clock, their queue delay, and which endpoint their forwarder is verifying. No instructions were found in the data.",
+       "missing_info": [
+        "How long events sit in the queue before verification",
+        "Customer server clock sync status"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 912
+     },
+     "cache_creation_input_tokens": 912,
+     "cache_read_input_tokens": 2816,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 950,
+     "output_tokens_details": {
+      "thinking_tokens": 92
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

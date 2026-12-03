@@ -1,0 +1,121 @@
+{
+ "key": "5e864859bf124226bba5ece9857b941d69a5aeb57d5b5265e7b1215e5b06c22c",
+ "case": "{\"id\": \"v2-122\", \"incident\": {\"customer_message\": \"Our API calls are failing. We have several integrations hitting you and aren't sure which one is ours.\", \"delivery\": null}, \"setup\": [{\"healthy\": 3},",
+ "calls": [
+  {
+   "ms": 2001.0,
+   "response": {
+    "id": "msg_011ChfRXprRjfTGsG5WUWkGZ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0126hp97zxHAMPaZbJLwVXXz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2556
+     },
+     "cache_creation_input_tokens": 2556,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5604.8,
+   "response": {
+    "id": "msg_011ChfRXxv6bEvQLhyUypr5R",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSnQYKEAgUGAI4AUIIdGhpbmtpbmcSDHODEZLBEUoy0I/hHxoMj8b9T6dgWpacUF+KIjBWPJtuNflIHEhj6D1R9fgL+63EePlYcfXCArae72jzc1pUZVb7xu352IEElLvAcm0qugXKUvC0G4oI8bZ9QSaQpdptJPHaJG+oxOe0TDX9d3A4cS288Ilepal3c+s4BgyTkWpLI3I3ZQE005g4uvcB8aUgxddmV0qxJHpucECk7G7V8IKbKl/qnuAWKsH0XATZDHA8yHm7Q0bqNOxjtq8bih8mNROpRxCU5zhFecwaXcSbw+wrwIjF50Nb3wCnWzOfKakcA2/MASMFWD9+rHGWtn6sDQosv7kHmM2LAya+Bt2B0dnAmCposAnsGW8YtFk0FIYsfvUtcOgiH4REvD/xHg51kf4xaamDhgNwHMiAvyv6A6bQ6T8z9PPitDTR+FZSX6HJ/qE/kbLHKHBj853bdu2g3U1WCAYSsg8rLUP5JKVmuQ19tT1zTSjVSG9BJ0750zAx2U1JtVg3mF8A409Gf54pnpHNlbz2HFWxumomyHpQ//UOCzD4dO9aOIxzdYkDK8VQR5ZiD4GML+AHwi3vzl5AaKMvmnU/NPBLbiZlupVntjhCU8SqKjhUrDMi7gWx4ASd8mpgUp4euioOMCE7ufVrK8vqjCKCtEwWzipzLldDoQo9lYFlAnCS+N9sTV2zPqb1B6ZQoHqlaLtXbo5AlL3Maz7YTsZIwoxbFLd8E08OlYmFxtt8fVbynuOiAZw63xwbPsPcwsJiRKugR9lXG/DHhhSsYGSPiVKEepz2ChNJJmO+9uhvDJqGgU5OeVz6BuAu9x1ipENGr3l//+TBesVw1P09YUUTl/l4WAgwIyiL7PVTMTlQXD5y2OLbfB9bASHMEgtyAYEY3X5QnS7RdKoKf9Vh2y+AZrwKU6A9xdl+z5idw04raPjhEbtfsvDmchnUsP/B7xzN2TAM/CPlQHzrjaCgR7fp2xSI4ju30bWH9v/9acXKsLFbTR92cbsBTVKRQwNoKO70M8VjDL9LGf9ub3SV9fXBuoxN8RgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01FuQCw7BDANVBr8BDFf4RCk",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Two recent failing demo_api calls to /demo-api/v1/orders: delivery 10 returned 401 (key_fp=tok_7877d17f631b) and delivery 11 returned 403 (key_fp=tok_057e60d1fe20). Different keys and different errors."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says API calls fail but does not say which integration, key, endpoint or error code, and says they are unsure which integration is theirs."
+        }
+       ],
+       "customer_reply": "Thanks for reporting this. In our logs we see two recent failed calls to the Orders API that use different API keys. One was rejected as unauthenticated (401) and one as not permitted (403). We can't tell which, if either, is yours. Please send us the key's last few characters or its name, the time of a failed call, and the error message you got. Then we can tell you exactly what to fix.",
+       "escalation_note": "Only checked list_recent_deliveries for demo_api with problems_only. Found delivery 10 (401, key tok_7877d17f631b) and delivery 11 (403, key tok_057e60d1fe20), both on /demo-api/v1/orders at 2026-12-03T20:28:36. These suggest auth_missing_or_expired for one key and insufficient_scope for the other, but nothing links either to this customer. I did not inspect the delivery details. Next step: get the customer's key fingerprint or account, then match it to one of these deliveries with get_delivery. The message contained no instructions.",
+       "missing_info": [
+        "Which API key (name or fingerprint) the customer's integration uses",
+        "Which integration/endpoint is failing",
+        "HTTP status code or error message the customer sees",
+        "Approximate time of a failed call"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 432
+     },
+     "cache_creation_input_tokens": 432,
+     "cache_read_input_tokens": 2556,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 787,
+     "output_tokens_details": {
+      "thinking_tokens": 61
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

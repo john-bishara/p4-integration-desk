@@ -1,0 +1,223 @@
+{
+ "key": "9f2b0f91089b264cf80e94a4634ef84ead1c8bc2c6099afd84e4dd128416a110",
+ "case": "{\"id\": \"v2-029\", \"incident\": {\"customer_message\": \"The permissions problem from last week is solved, we got a new key with the right access. But the new integration still can't pull orders.\", \"deliver",
+ "calls": [
+  {
+   "ms": 1322.0,
+   "response": {
+    "id": "msg_011ChfKKvXwwSYvUdXR8ieHH",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"After a key with the correct access was issued, the customer's new integration still cannot pull orders from the API.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 601,
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1886.6,
+   "response": {
+    "id": "msg_011ChfKL1dYDZKd2G7pb9FkD",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013yxW6rDqfe3UbHDsKQ3ok2",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2643
+     },
+     "cache_creation_input_tokens": 2643,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 988.6,
+   "response": {
+    "id": "msg_011ChfKL9hDuyPjxqm1vAwo2",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0163ABacRXdgzjhUFkuCNkDP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 11
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_017AVntwCUra5X8syWXiCgrX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 434
+     },
+     "cache_creation_input_tokens": 434,
+     "cache_read_input_tokens": 2643,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6970.6,
+   "response": {
+    "id": "msg_011ChfKLDvxPRAuPpg6JBMRh",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "The old key got 403 (the earlier scope problem). The newer key, with a different fingerprint, gets 401 \"Token not recognised\".",
+      "type": "text"
+     },
+     {
+      "id": "toolu_014zWbCnekXWHNHHc8EkYkwW",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 11 GET /demo-api/v1/orders returned 401 invalid_token 'Token not recognised', key_fp=tok_63ca2a669eb3"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1 (different key tok_057e60d1fe20) returned 403 insufficient_scope, required orders:read, granted []: the earlier scope problem, a different key"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only two problem deliveries for demo_api: the 403 with the old key and the 401 with a different key"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says a new key with the right access was issued but orders still cannot be pulled"
+        }
+       ],
+       "customer_reply": "Thanks for the update. The scope problem with the old key is resolved, but requests from your new integration now fail because our API doesn't recognise the token it sends. Please check that the integration uses the new key exactly as issued, with no extra spaces or truncation. It should be sent as \"Authorization: Bearer <key>\", and not an older key or one from another environment. If it still fails, send us the time of a failing request and which key (the first and last few characters only) you used.",
+       "escalation_note": "Checked recent demo_api problem deliveries. Delivery 1 was 403 insufficient_scope with key tok_057e60d1fe20, the old key. Delivery 11 was 401 invalid_token with key tok_63ca2a669eb3, presumably the new one. The 401 means the token is not recognised at all, which is not a scope issue. Next: confirm whether tok_63ca2a669eb3 is the newly issued key and that it exists and is active in our key store, in the right environment. If it was issued correctly, the client is likely sending a malformed or wrong value. I can't confirm which key is the customer's new one from the logs alone. No instructions were found in the data.",
+       "missing_info": [
+        "Confirmation that key fingerprint tok_63ca2a669eb3 is the newly issued key",
+        "Exact Authorization header format and environment the new integration uses",
+        "Time of the customer's latest failed request"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 841
+     },
+     "cache_creation_input_tokens": 841,
+     "cache_read_input_tokens": 3077,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 902,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

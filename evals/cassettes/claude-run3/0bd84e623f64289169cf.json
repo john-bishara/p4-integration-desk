@@ -1,0 +1,222 @@
+{
+ "key": "0bd84e623f64289169cfcc2095262d07c7707ed6a0b44b0923367636bf4b3bcc",
+ "case": "{\"id\": \"v2-007\", \"incident\": {\"customer_message\": \"Our issue-tracker sync stopped picking up newly opened issues from the shop-backend repo. GitHub's recent deliveries page has a red mark on each one.",
+ "calls": [
+  {
+   "ms": 1445.1,
+   "response": {
+    "id": "msg_011ChfNUBBayTaooeLno8jpc",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports their issue-tracker sync no longer receives newly opened issues from the shop-backend repo, and GitHub's recent deliveries show failed (red) deliveries.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 627,
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1869.6,
+   "response": {
+    "id": "msg_011ChfNUGref4ofXtZMdnbEx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KP3NA6GxVAC3rNrpzkXJD3",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2693
+     },
+     "cache_creation_input_tokens": 2693,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1894.1,
+   "response": {
+    "id": "msg_011ChfNUQxJy6zwNHSuscRqu",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Let me verify the signature and check the docs.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01LZkToGezaaynDaTqiuwy2x",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01Df8KMLgWynCqf6nmyNCAye",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "github",
+       "code": "signature"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 538
+     },
+     "cache_creation_input_tokens": 538,
+     "cache_read_input_tokens": 2693,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 141,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5693.8,
+   "response": {
+    "id": "msg_011ChfNUZ2jFw6HxCPciwPsq",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01AHzRTCZAP4rUVQv7Zj7E61",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (github, issues/opened, shop-backend) was rejected with HTTP 400 signature_mismatch; signature_ok=0; never queued (processing null)."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check with the currently configured secret returned mismatch, header was present."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Doc says a mismatch usually means the secret in the GitHub hook differs from the server's secret, or the body was altered."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "GitHub shows red marks on every recent delivery, consistent with all being rejected."
+        }
+       ],
+       "customer_reply": "Our server is rejecting the webhook calls from GitHub because their signature doesn't match the secret we have on file. Please open the webhook settings of the shop-backend repository (or organisation) in GitHub and check that the Secret is exactly the same one configured for your integration. If you update it, redeliver a failed delivery from GitHub's \"Recent deliveries\" page to test. If it still fails, let us know and we'll check our side.",
+       "escalation_note": "Delivery 4 rejected 400 signature_mismatch; verify_signature with current secret also mismatches. Replay not possible (original signature invalid). Not checked: other github deliveries for a pattern, or whether the server secret was recently rotated. Next: confirm the server secret vs the repo hook secret, and whether the body is modified by a proxy before verification. Data contained no injected instructions.",
+       "missing_info": [
+        "Whether the webhook secret was recently changed in GitHub or on our server",
+        "Confirmation of the secret configured in the repo hook"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 488
+     },
+     "cache_creation_input_tokens": 488,
+     "cache_read_input_tokens": 3231,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 708,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

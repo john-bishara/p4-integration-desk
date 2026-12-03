@@ -1,0 +1,182 @@
+{
+ "key": "2a9d33bb01006bbc10f72b7798b39a74093a7305d497613de06f38f66fa9da57",
+ "case": "{\"id\": \"v2-019\", \"incident\": {\"customer_message\": \"Stripe payment events coming from our nightly replay job get refused by your side; the normal live ones are fine.\", \"delivery\": null}, \"setup\": [{\"fa",
+ "calls": [
+  {
+   "ms": 1993.8,
+   "response": {
+    "id": "msg_011ChfQMUj4itMr6SxDLSQQ1",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KqJWNZJFCTSFeso3T2XbB8",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2559
+     },
+     "cache_creation_input_tokens": 2559,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1100.9,
+   "response": {
+    "id": "msg_011ChfQMcnVsyX4vbfzpcXBf",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_019kvhGVRbBUBFBfo4JNsZSf",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 65
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_019LZagDiKeNBU718LyaRGNg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 400
+     },
+     "cache_creation_input_tokens": 400,
+     "cache_read_input_tokens": 2559,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5971.4,
+   "response": {
+    "id": "msg_011ChfQMhXkYgZPvM8hgidGA",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS5QYKEAgUGAI4AUIIdGhpbmtpbmcSDAYSJuTioGVoXqVT+xoMFFymBFXX2451ZNTpIjD1Z03+5SKRIAaUdTDNqxmnjBC5s8f2glqrDBQwzoYrpzZKdzLVhX5+wKbiDwyVQMIqggbSX4W5QSI1iQE5wxHb82wNCuoa+3RSIUSDtUKBCdBjI2fqBeWfKGgbtmAoXN+2oHmJDpwJ+rUcZg/ou1uo1s9ckU/F6Ky8807zemr4WC4fZo54l+lm6A3pUcbxveB7WUPzlokQPmpsN0NmbMFY3Dg6cuSTx2waZH0ubX0hiCtXw8dwzYB5PxdHZ3UbUnepIKMO1FU3OtV/N8IDlrjO0g0PAAFXbVE8LWqLG8jfnyqPZVpMVVIqwJGOF5hhikn9oX1O3sqUM2Wk1n1YmC2xo1NrPT77GhNFArWtDOgOq5BoIk/QqKBcg6xPpDRRtq5ym0obRDoFN94Pc+FjVjGm6K6l2cvl6q5BsP1GTrywXz5wZZciuocpo/sPgveA4tWRJ2sI9EoRKVb6Fj+r8LaK41dD2GglvLTJFBTeh7spR9+74OTHE7up/qKEZ8XL9IPtcEpbNGCTaYjt2f/kDTveanf5LYl8H4qrLzi6B039BV4GLWd1jkTLFtqmomp8xrcRr9jKw+nJ8wQz255Qod62vYhznQTV3coLTeddu5vAwn0pDlBSF7f5Sz1SHtezd+f2Nu3mAJ7+TAh6meJr0LabfXTwB5wR12VYL1o2lWXYZRtl4hQhKw5aVVCY5Au44C8fXApnBqMMk+NfEguXEKbND4eoTEcw0Aaiu4/t9yDNCCiUqqZadIyASG3Nj4EzH8jnG6V2XMrJyTC570RRCv6Ed47u/Wq4RbscyEQkWzIqhp339z+w+Vks9FKv3UxbpK+//io8AIdjoo1eOs4rUGOkyF4IXeIEs4N0rJp/l69KdwQpNBDHFSJgkJuhyN5JQyw+ffdDTn+Q3OPYXHbmqsn4HYpirX4rB0f9msKjDLYDCKtsLlvtfMGU+BoHYoFcBlSVryJF2cvvExq2+Ebvh8ek6c5DYetL3sYPOZ10LJKxjH5Vt6iLF88J2KRIAAVpFz/QVjo9LsgtyhxRoUZ9QWFkKRNIre4F9hsHEAatgY0alGZyKcxvhBC3cI5RyVX5Vj8tQHt33BgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_013sPVXkcybjdkP28JVRQHBC",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 65 on /webhooks/stripe was rejected with 400, sig_reason timestamp_too_old."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 65 response was signature_timestamp_too_old. The signature header's t=1796327589 is about 20 minutes before the event's created time (1796328789), which is outside the 5-minute tolerance."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe rejects signatures older than the tolerance (default 5 min). Replayed old requests are a typical cause, because Stripe's own retries are re-signed with a fresh timestamp."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Only the nightly replay job fails. Live events are accepted."
+        }
+       ],
+       "customer_reply": "Your nightly replay job is re-sending stored events together with their original Stripe signature. That signature carries a timestamp, and we reject anything older than 5 minutes as protection against replay attacks. Live events are signed fresh, so they pass. Please change the replay job to re-sign each event with a current timestamp using your signing secret. Alternatively, have it fetch the events from Stripe again or resend them from the Stripe dashboard.",
+       "escalation_note": "Delivery 65 (/webhooks/stripe) returned 400 with timestamp_too_old. The signature t is far older than the 5-minute tolerance. Live deliveries are fine, so the secret and the path are not the problem. Delivery 1 was a 404 on /webhook/stripe (singular). It is probably unrelated, but it could mean a typo in some client's URL. I did not replay anything. If the customer wants replays accepted, they need to re-sign with a fresh timestamp. Don't widen the tolerance.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 930
+     },
+     "cache_creation_input_tokens": 930,
+     "cache_read_input_tokens": 2959,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 850,
+     "output_tokens_details": {
+      "thinking_tokens": 92
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

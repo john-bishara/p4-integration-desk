@@ -1,0 +1,149 @@
+{
+ "key": "eee7dcf41c26769dda5a80a82c2a361fceadaf0d4317ab19cf97c741e77fdf24",
+ "case": "{\"id\": \"v2-091\", \"incident\": {\"customer_message\": \"Finance says one of today's payments appears twice in Stripe's delivery history. Should we worry?\", \"delivery\": null}, \"setup\": [{\"healthy\": 3}, {\"fa",
+ "calls": [
+  {
+   "ms": 1347.5,
+   "response": {
+    "id": "msg_011ChfMpYipu1EomXf6mBT4v",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that a payment appears twice in Stripe's delivery history and asks whether this is a concern.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 596,
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1517.9,
+   "response": {
+    "id": "msg_011ChfMpe5nJZgrgxaXRk9hh",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01QT7MEv3bcJeVyS9BjZjbwF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2640
+     },
+     "cache_creation_input_tokens": 2640,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 3915.9,
+   "response": {
+    "id": "msg_011ChfMpkVzJv2C9S5sNMStB",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016a8qKgwX9mgMamGWcpzW1j",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 10 and 11 share event_id evt_e579be7b473d4e (payment_intent.succeeded); both got HTTP 200 with valid signatures."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 11 is flagged note=duplicate, and both jobs show state done with no error, so the event was not processed twice."
+        }
+       ],
+       "customer_reply": "Es besteht kein Grund zur Sorge. Stripe hat dasselbe Ereignis zweimal gesendet, was bei Webhooks gelegentlich vorkommt. Unser System hat die zweite Zustellung als Duplikat erkannt und die Zahlung nicht doppelt verarbeitet. Sie m\u00fcssen nichts unternehmen.",
+       "escalation_note": "Stripe event evt_e579be7b473d4e was delivered twice (deliveries 10 and 11). The second was marked duplicate and answered 200. Both jobs are done with no errors. The other recent Stripe deliveries have unique event ids and no failures. No action needed. I did not replay anything. If finance sees a double booking, check that the handler's idempotency is keyed on the event id.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1203
+     },
+     "cache_creation_input_tokens": 1203,
+     "cache_read_input_tokens": 2640,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 570,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

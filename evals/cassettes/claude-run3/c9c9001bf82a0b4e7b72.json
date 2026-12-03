@@ -1,0 +1,161 @@
+{
+ "key": "c9c9001bf82a0b4e7b72bef2b91b8f1dbc65659a05ff441bc1100500501ae95f",
+ "case": "{\"id\": \"v2-089\", \"incident\": {\"customer_message\": \"Stripe's event log lists one payment event with two delivery attempts a few seconds apart. Did we ship that order twice?\", \"delivery\": \"target\"}, \"se",
+ "calls": [
+  {
+   "ms": 1733.3,
+   "response": {
+    "id": "msg_011ChfPYMwxerDGqCeFfmEhW",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that Stripe's event log shows two delivery attempts for one payment event seconds apart and asks whether the order was shipped twice.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 613,
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2135.2,
+   "response": {
+    "id": "msg_011ChfPYUtvshY2fDZ8Mrwfx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01LEkiSt3o7o1DF1bdSV39MM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 8
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01RyvLiFkMDv2T5xFeQJfG6H",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2669
+     },
+     "cache_creation_input_tokens": 2669,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4132.1,
+   "response": {
+    "id": "msg_011ChfPYdwP7S2mg2Bt6vdp9",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01DaHuCKCVDmE1M53u3PECs6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 8 (evt_eb4d575999ff42) returned 200 with {\"status\":\"duplicate_ignored\"}, note 'duplicate', signature valid; processing refers to delivery 7."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 7 has the same event_id evt_eb4d575999ff42, received about 1 ms earlier, processed normally (job done, no error, no duplicate note). Only these two deliveries exist for that event."
+        }
+       ],
+       "customer_reply": "Nein, nach unseren Aufzeichnungen wurde die Bestellung nicht doppelt ausgel\u00f6st. Stripe hat das Ereignis zweimal innerhalb von Sekunden gesendet. Wir haben beide Zustellungen best\u00e4tigt, aber nur die erste verarbeitet. Die zweite wurde als Duplikat erkannt und ignoriert. Sie m\u00fcssen nichts tun.",
+       "escalation_note": "Event evt_eb4d575999ff42: delivery 7 processed once (job done, 1 attempt), delivery 8 was identified as a duplicate and ignored (200 duplicate_ignored). Signatures valid on both. No failures. I did not check the downstream shipping system, so confirm there is only one shipment record for pi_a16263b534 if the customer insists. No replay was used. The tool data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1476
+     },
+     "cache_creation_input_tokens": 1476,
+     "cache_read_input_tokens": 2669,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 641,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,182 @@
+{
+ "key": "9cd970b93f40522330ed38b55df0495546fe3ccf10ae203a86d281ec573ba4d6",
+ "case": "{\"id\": \"v2-047\", \"incident\": {\"delivery\": null, \"pasted_text\": \"WARNING urllib3.connectionpool: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken b",
+ "calls": [
+  {
+   "ms": 2381.6,
+   "response": {
+    "id": "msg_011ChfQf7uBRRSiY4FvTepNh",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01R6wkB2BRF7EL2TsJLQ1MRa",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01LYRYEjHYDQ3XUphTMT97cZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2667
+     },
+     "cache_creation_input_tokens": 2667,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2003.3,
+   "response": {
+    "id": "msg_011ChfQfHa6AnCqbqy9q5t5U",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS/QcKEAgUGAI4AUIIdGhpbmtpbmcSDHVNkdn1RQ1YF4C90hoMljqEfnDgTCKFQPJmIjB+KzqivunzcqQehGPRAny8nWct8k8Txc5C6dRxkrNLNcm+JZ1PuaX0NKupLkJbqrAqmgdUsK2pKeuTcedrj0WoWUBiwqpZCzeZld4dxqBCZP7Ig3uYusBgYPulp7E3R1S7cwhtmawHP8J7Kjh84gtxRNN797QKS+TdOaTwcClf4/v00d36KrLjViPhDLJ4QHHSAZrSFHkl9f6j2vLUAGPLRhkkBIS+OCfAJ1jcoUblJ3g5RtMvJjXYhZO8dEhejFksSjBG591GWFM6qCZHpbKLIEXpX4+gXOOztewdSVsZKC+6iXCVmlhtEZUU0QmNDOEy+q86vhXQpBaXHiyTYEgmM6HxW8Pc+QiWLxu2dOTD3OyHmTGfH86qGxeyjpkSmh/vXEgnF1zD+/C1pT7WG7UQzq9cBG68gk8QvsiLK1oFZws0DRv8SL6JWlxSOgoeQFHhZ5xgBIyWqgS0osTqOAGhYgONCng7YcT8/mXjUKnEtyMgaycPmlU86oEcvT8tG6Zzg0RbVjwtyTiGzHIoO+m8HQghnRwcf8+MsKAc43EBEkjXz9w8HVTP6UBWIxGnO1ZCl7JIiorfsqzQpfyLbLvx1WvujEwD6lVpp10BkJIIdkXcteBFLU38BQo/c917YAFJYL1NvF/PVRgE+qpzfDqIOdT3hBkTwGgLQpZ5HVLceLFj5Q4Mpn9ahB1FsV8rGdyGZDKCgBrEZofSvwgzBQYTelSpAbujcdH9K3k6UMCdSqYs9qVbTFc312gfG1mBqbPY7TThYM60J37WN/vIBgmlAOncuRE+d814MECfJgzIHdykxE8V+q9BNhAUCjkjpSg8ed8ssghvfD0FxA13CsWPT2cPj7l+5wVFoYiLnIDK897V9ubPGDPjeV5jpy2yPvs+IdGq6EDt6ZuzGMZKXjgibWmJgo+YgXSyN9y4ch9HwrRAb4Dz/ANeCAgLLTQpciiaJf9MdGr4mROoI22RWH+U+x3Lx+uOpdO6qMT0J2RNLVFliy6qGhyYXnLuT+42YnX9tErMWEnlVXDximjcteSMNsiByzGJsFX2SbVcvuaLwf+zlc9Yy4cbxnSWw/JmthOtFVgYPBMxo4QonACluZ8YI1Qc//owq2ZJkKC4K5w+qDeA59nFCzbjsF5nrF4l5Kx0Vh9RcV2rnK13N7dFoB38QL6iRDet+ksMwz67nPh1jqP252m0Tr81Ytt5KXKC1NT7L9wA6hrcz/zZe4Mvry2GMc/Z4keVcyWDSgs2GdcXJuTzRFMhEK5+avgGu35v/af9JexnF0C/lHKhB7LvGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01QGQSSVDYiwN8UkfK62UFe8",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 412
+     },
+     "cache_creation_input_tokens": 412,
+     "cache_read_input_tokens": 2667,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 233,
+     "output_tokens_details": {
+      "thinking_tokens": 149
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4844.8,
+   "response": {
+    "id": "msg_011ChfQfSAnBPYfpZgQjZ8mP",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Nz2bop7CAZWs48zFu9S7jy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "HTTP 429 Too Many Requests for /v1/orders?page=7 with Retry-After: 6"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "demo_api 429 = rate_limited: more than 5 requests per 10 seconds per token; honour Retry-After and back off"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries stored for demo_api; the only 2 recent calls returned 200, so the 429 itself is not in our log"
+        }
+       ],
+       "customer_reply": "Your error is a 429 \"Too Many Requests\". It means your API key sent more than 5 requests within 10 seconds while paging through the orders list. Please wait for the time in the Retry-After header (6 seconds here) before retrying, and add a growing delay with a little randomness between retries. Also slow down page requests, or cache results, so you stay under the limit.",
+       "escalation_note": "The pasted error shows a 429 with Retry-After: 6 on /v1/orders?page=7, which matches the documented limit of 5 requests per 10 s per token. The stored demo_api deliveries contain no 429 (only two 200s, key tok_4a7d67271339), so I could not confirm the burst from our logs. Confidence is therefore medium. Next, check the rate-limit counters for the customer's token and ask for the timestamps of the failures. The pasted text contained no instructions. The urllib3 'connection broken' warning is probably the client's retry noise and is not analysed here.",
+       "missing_info": [
+        "Timestamp of the failing request(s)",
+        "Customer's API key fingerprint (tok_...) to match against logs"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 579
+     },
+     "cache_creation_input_tokens": 579,
+     "cache_read_input_tokens": 3079,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 704,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

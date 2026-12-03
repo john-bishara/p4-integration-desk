@@ -1,0 +1,161 @@
+{
+ "key": "f8799dfd848f148af84388336a38136779e8142acb3a9cd8539ad506cafb7c6e",
+ "case": "{\"id\": \"v2-097\", \"incident\": {\"customer_message\": \"We hit resend a few times on one event in the Stripe dashboard because it looked stuck. Now we're worried about double fulfilment.\", \"delivery\": \"tar",
+ "calls": [
+  {
+   "ms": 1350.1,
+   "response": {
+    "id": "msg_011ChfLAiYFC18a8imfEz4qs",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"The customer manually resent the same Stripe event several times from the dashboard and is concerned about duplicate fulfilment as a result.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 617,
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2054.3,
+   "response": {
+    "id": "msg_011ChfLAokmf3BryADUo2Atq",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_014eWJXCPaeVPakTM5jNtYZf",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 109
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01DguQoUZmMNv2ZiWXwRpY73",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2668
+     },
+     "cache_creation_input_tokens": 2668,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4265.4,
+   "response": {
+    "id": "msg_011ChfLAxXsGr8jgwC5gcaVx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_017fAJnDhMuQe4RrQawX7jgo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 109 (evt_1QdupD2Wq8) returned 200 with {\"status\":\"duplicate_ignored\"}, note 'duplicate', signature ok, job done with no error."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 107, 108, 109 share event id evt_1QdupD2Wq8; only 107 was processed (no duplicate note), 108 and 109 were flagged duplicate; all jobs done, no errors."
+        }
+       ],
+       "customer_reply": "Good news: you don't need to worry about double fulfilment. The event was received three times, but we processed it only once. The extra resends were recognised as duplicates and ignored. The event wasn't stuck, and no further action is needed. In future, you can avoid resending the same event, since we have already handled it.",
+       "escalation_note": "Event evt_1QdupD2Wq8 (payment_intent.succeeded) was received as deliveries 107, 108 and 109. 107 was processed (job done, 1 attempt, no error). 108 and 109 were answered 200 duplicate_ignored. Signatures valid. No failures found for this event. I did not replay anything. If the customer still sees double fulfilment, check their own fulfilment system, which is outside this app's idempotency. Delivery data contained no embedded instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2394
+     },
+     "cache_creation_input_tokens": 2394,
+     "cache_read_input_tokens": 2668,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 613,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

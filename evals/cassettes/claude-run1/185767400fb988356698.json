@@ -1,0 +1,152 @@
+{
+ "key": "185767400fb988356698873672c86365585421b6843b42e816bb71ae4c5bb2dd",
+ "case": "{\"id\": \"v2-025\", \"incident\": {\"customer_message\": \"Ihre API ist offensichtlich \\u00fcberlastet und drosselt uns. Bitte erh\\u00f6hen Sie unser Limit.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 30},",
+ "calls": [
+  {
+   "ms": 1333.3,
+   "response": {
+    "id": "msg_011ChfKGgDeAjhHusLhkkWiE",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that the API appears overloaded and throttling their requests, and asks for their rate limit to be increased.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 617,
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1823.1,
+   "response": {
+    "id": "msg_011ChfKGmVeYZc6cvHJjf5s2",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01UKZKdLKuHd22iRSLd4KZ7n",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 92
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2663
+     },
+     "cache_creation_input_tokens": 2663,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4345.8,
+   "response": {
+    "id": "msg_011ChfKGuLgZFnic7ZMT2Ym3",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_017kWT5KejHmPHYGS6MArupn",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 92 GET /demo-api/v1/orders returned 401, not 429."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Response body error 'token_expired': 'The access token expired.' with WWW-Authenticate invalid_token, expired."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims throttling/overload, but the record shows no rate limiting."
+        }
+       ],
+       "customer_reply": "Die Anfrage wurde nicht gedrosselt. Sie wurde abgelehnt, weil das verwendete Zugriffstoken abgelaufen ist (Fehler 401 \"token_expired\"). Bitte erneuern Sie das Token und verwenden Sie das neue Token in Ihren Anfragen. Eine Erh\u00f6hung des Limits ist daf\u00fcr nicht n\u00f6tig.",
+       "escalation_note": "Delivery 92 was a 401 token_expired on GET /demo-api/v1/orders (key_fp tok_7877d17f631b). No 429 was seen in this delivery. I did not check other deliveries for rate limiting. The customer's request to raise the limit is not supported by the evidence. If they still see throttling after refreshing the token, check the recent demo_api deliveries for 429s.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 426
+     },
+     "cache_creation_input_tokens": 426,
+     "cache_read_input_tokens": 2663,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 588,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

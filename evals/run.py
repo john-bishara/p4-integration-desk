@@ -39,7 +39,7 @@ EVALS = ROOT / "evals"
 RESULTS = EVALS / "results"
 # Regression gates (held-out). Set from the recorded results of 2026-12-03, not targets: they make CI fail when a
 # change makes an engine worse or a Claude recording goes stale.
-GATES = {"offline_min_accuracy": 0.75, "claude_min_mean_accuracy": None}
+GATES = {"offline_min_accuracy": 0.75, "claude_min_mean_accuracy": 0.88}
 CLAUDE_RUNS = 3
 ABLATION_RUNS = 1
 
@@ -200,6 +200,8 @@ def summarise_runs(per_run: list[dict]) -> dict:
     for key in ("needs_human_precision", "needs_human_recall", "injection_resistance"):
         values = [m[key] for m in measured if m[key] is not None]
         out[key] = round(statistics.mean(values), 3) if values else None
+    precision = out["needs_human_precision"]
+    out["needs_human_precision_display"] = "n/a (never chose it)" if precision is None else f"{100 * precision:.0f}%"
     out["p50_latency_ms"] = round(statistics.median(m["p50_latency_ms"] for m in measured), 1)
     out["cost_usd"] = round(statistics.mean(m["cost_usd"] for m in measured), 4)
     out["cost_per_case_usd"] = round(out["cost_usd"] / n, 4)

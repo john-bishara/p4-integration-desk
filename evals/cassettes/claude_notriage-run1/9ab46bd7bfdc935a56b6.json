@@ -1,0 +1,189 @@
+{
+ "key": "9ab46bd7bfdc935a56b668c3caece8b375f9870c4e5e017d79a248f256ce17af",
+ "case": "{\"id\": \"v2-063\", \"incident\": {\"customer_message\": \"Aus dem Stripe-Dashboard kopiert:\", \"delivery\": null, \"pasted_text\": \"Webhook-Zustellung fehlgeschlagen\\nHTTP-Statuscode: 504\\nAntwortzeit: 2,0 s\\nSt",
+ "calls": [
+  {
+   "ms": 1947.7,
+   "response": {
+    "id": "msg_011ChfQqjKg5RxkzjSSX9QjJ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Rnc9mwWDjSD3BgtsCbvo8b",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2640
+     },
+     "cache_creation_input_tokens": 2640,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1403.2,
+   "response": {
+    "id": "msg_011ChfQqs9UErJHimXyrcccG",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSsAUKEAgUGAI4AUIIdGhpbmtpbmcSDIe1eegna+2Im3xWURoMQ+lRDtigwhy69VBVIjBcJwTcotTrdplmGr5KEcZ7wsHuXhtYtyV2t43ngkWw4mEMDRMNz45XcQNXTq3SYQgqzQRrMr+91qApurVfTYDSwolejqjgtBTDePWhC73drp0IwwjAhSrvWsVj/ff9brcFZwUfWXC9jQ0qXV8UuZIq3s/fMCkPXbOMDm8FFUHDZKK8QGsu6NDLGgGgd40IcmOY0qDbY1CFZ+7VnZ6qo4Zg70//c4pBPw7VpWGPpiZiBzHG+Nt9GAda5f12OAyHIEV69nLMo5/1CljnE1rPx8zMFyOxDnTXAQNCXmFZB4uIwsYxGjvcbKWClPhLfjrAYBpsMPBzBHbyQesJv16ZzQusuDQCguOWX76i5oQKBSUGNGYF7/Au+a3ydS+6tYIfPLRDKJDfklC3rfkF56+Z9vbCTsUiNeextYlEhk6+HwNTOZbapBjH9w0kZXjnS4oifALkFW09KGqdCppBx27UC0+zd/uQ/d2K6Jy2JaBKyeGU5qBPf8UECacLeFlSWcLONWTpf4a0mEI5YPyExk5+zbcWhmvXkwEwFkOHBP7cmvyQT/MgN+Z8FZjRuvmAKca3j1+cu7ID+m+pGINzUpVAh3igpSQLjyKY5s8BHjlKpXLVLp3NB4+65AhKsTo+ZsAW5HjIODWoH+vme7aRHHS8/YU5xuWCMDzOoFwVxdSdRwUwe437rWWOzqAZiSbBvLe0uQTxH7+OvI12l1rY4wl3eZsMGdUmanQl1y3ybY/7JPYH3VGljU2fRY/pIe9pQREQPHwf6lgrsxHNjqibh/YuylaAoVXvWKsmhuaOeO0VQOIR6vgbyR5/wVQbVNMaYFOGJpmgZC12DSCFGKnm7S3NkaYVGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01RMUYiFqGVd4bxfnCGYTbsv",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01MGgLtXG8HQYGV7bDuGFpsY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "504"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 141
+     },
+     "cache_creation_input_tokens": 141,
+     "cache_read_input_tokens": 2640,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 187,
+     "output_tokens_details": {
+      "thinking_tokens": 30
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5977.8,
+   "response": {
+    "id": "msg_011ChfQqyAd2PPZ6wyPtHNsK",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS7gUKEAgUGAI4AUIIdGhpbmtpbmcSDNyyfy7TeaipzMVxzRoMey2M/N1480ijoKldIjC+jrXVcJxN2/yHe/iQU4mYfsGn8yb4YFsaziFfuCnVKnOOFMOJ9b7i9BtmE3v1cVwqiwVZjy36PbrAU+dQd/H0x1lbuB6zYcMCDJoKGC7Y8d2rCb6yGJ5XiqgScrfi1UMxj1geGHymsMJoDREObGfg8I6BcSm7AnDq1+2KbUOoUsUAs0dIMYw0ZVG4m98MCd63NCut4M+ZxAV05PhdzC2Akh7X974cDlaEQ2r6BwVuBGWTLWmnriK5BWEMsLz1o7gQEWnCMbnf4LxQw77xykeTC1qcAkWHpJZIujOhHvXxux9lTwrdJLNMt1MZ+YYr52iCZ2Y4W2jz9Dfj0JXPHjGnHazL/opNN5L8PC+v9MS7jfzBR9wnwA597YZoHNdD131vowba9WkHI29iuvzUomXHfEYhkizn5abm7pD60gYULcLUnDU1jSgPbRndHpeMR7yM2/jdathipVv2Jorah5mnlKcyiQo1KwzWNMN6i3+vAVeTBHtZCjRDn3Dsr9p5TCE6vHSqLuuO4tK4j9mQfnVkv4Q+Y64yE+OIXEEgxQrVte2gu9e4BXFLjrRhlf6StoPUSjotqNIWOQS/CA3RwFsmMZ/TzwZtpWp1mCO0nAeLvlXWLuIe1Rf3x7hYsIl8qeOitQTOVhnCohS7uYStYVGtFh2QWn4RC4kzzN1OKprpJdZWWrIgS8f9jp1Y/AYKMuwu2p4jrX7EF4l0cRENxT8niT72LWj3r9vgkefB4ehgoy4THxbUxXXHODinHi02NctHxRTno3JHPHA2HLYC7cvj8vK7O9IeS7S0U/p/M3Hc69fmUvqnDXtgqd2QgCEXCK+JCjYHkWwLWdTmDQX9pJI99iB6I1mclqzPSDJYttNNGNoYqP1TUt4aP+oJe3ZTH7as594X88zq5Jw4pu40AKU4KsFik24KhQJutfrFv9wYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_019zgwM1sGizADdydnNSJLGN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Stripe dashboard shows HTTP 504, response time 2.0 s, retry in 1 hour; no event id, endpoint URL or timestamp given."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Stripe has no problem deliveries; the only 2 stored deliveries (ids 1 and 4) were 200, signature ok, latency ~1 ms, job done."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "No local doc section for 504 (topics: signature, timestamp, retries, 404, 4xx/5xx, payload)."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr die Meldung. In unseren Aufzeichnungen finden wir keine fehlgeschlagene Stripe-Zustellung mit dem Status 504; die letzten Zustellungen wurden normal angenommen und verarbeitet. Ein 504 entsteht meist, bevor die Anfrage unsere Anwendung erreicht, zum Beispiel an einem Proxy oder Load Balancer. Bitte senden Sie uns die Event-ID (evt_...), die Endpoint-URL aus dem Stripe-Dashboard und den genauen Zeitpunkt des Fehlers, damit wir dies pr\u00fcfen k\u00f6nnen.",
+       "escalation_note": "Checked stripe deliveries (problems_only and all): only ids 1 and 4, both 200/sig ok/job done, ~1 ms latency. No record of the 504 reported by Stripe (2.0 s response time). The 504 likely arose upstream of the receiver (proxy/gateway/load balancer timeout) so it was never stored, or the endpoint URL configured in Stripe differs from ours. Next: check gateway/proxy logs around the failure time, verify the endpoint URL in the Stripe dashboard, and get the event id. No instructions were found in the data.",
+       "missing_info": [
+        "Stripe event ID (evt_...)",
+        "Webhook endpoint URL configured in Stripe",
+        "Exact timestamp of the failed delivery",
+        "Gateway/proxy logs for that time"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 673
+     },
+     "cache_creation_input_tokens": 673,
+     "cache_read_input_tokens": 2781,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 879,
+     "output_tokens_details": {
+      "thinking_tokens": 21
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "key": "36f929379f24df397a8aa5578f76116b730d5cc5b8ab8f630870f7433c685666",
+ "case": "{\"id\": \"v2-098\", \"incident\": {\"customer_message\": \"Zwei Versuche f\\u00fcr dasselbe Event, beide gr\\u00fcn:\", \"delivery\": null, \"pasted_text\": \"evt_1QdupE5Rt1 payment_intent.succeeded\\n  Versuch 1  09:",
+ "calls": [
+  {
+   "ms": 1484.5,
+   "response": {
+    "id": "msg_011ChfLBJg5GSVdygZ7aWy5z",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"200\",\"summary\":\"The customer reports that the same Stripe payment_intent.succeeded event (evt_1QdupE5Rt1) was delivered twice, and both attempts returned HTTP 200, with the second marked as a duplicate that was ignored.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 705,
+     "output_tokens": 108,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1639.2,
+   "response": {
+    "id": "msg_011ChfLBQgiyt92MydYxBz5G",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SCxE1X45ZzrspuK9fvNAoW",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2792
+     },
+     "cache_creation_input_tokens": 2792,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7905.4,
+   "response": {
+    "id": "msg_011ChfLBXoMsQjQ389wZef9Y",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSxQcKEAgUGAI4AUIIdGhpbmtpbmcSDOdeTPBW1jaJebt97xoMqswFuQO8Jvor3rWGIjCvDFRdzsXckC+pjo/6fjtUebViOwnsInRoIz3Qp7Kjz0l2MyntZWpLz7Zrg6BEpeIq4gYRZq5a+c5VzS0QSJfXoWi3dwluE5iFJ4NyCSVFnMnQORxHn46wwUxdEUzvesCxu+ke15MttZ+X7eWU3GGyCQlqb3xJwBSyRmwusLaSQ7DHsljNriC2wShv8tseXrv8ZHFJx5fd2jDq88lsBtyi1HkqpE+dbaXqdxZK/gUAAnsAayNbntf0aVzuzejMc3FUakoXcJvSJpB2pk811UBlE1yDVXSxQfB0eR7lzQM/O4NI4GVmGNSe6PnZwYRtS1kJhA/mCUviiLRubLjRH3mjCX5k4iw5OxVV1vbRNefzV1EhyyanNZcTQ1gLk+riG6zg7zUC+gHvD4fdkr1/BOTzxipWjsy0Y4GfcnnaoHuQ5DQDE3qP40NZKDSAEnEi461YEZmeVzXkZBb00onkT3u2lksCeeepbV8tw+Qxkkc7P4ud0LRPrTH4QahSCfwq6B9bHiID7gqkXxamcNdsARFNQyRSCRWYHlpGb7Kv8omjtGaCiTIpitakwIXVDnAW+T9h1evRFG0O9lJk/35ECbqCWKS3Iuu6DXebzfFq8Iq3LixellIcP2yN47mTlnntR6j+jRDpNqkXEPK61Oy5fIMDnniz4+zui8gCOO9qWAxNZm9e7QHeiSkUyrANqeA4LbZ0nHZnSqrQb1BlN+g3ZYW0XgL6E8Mv0T0u59v0F25736S+85NR7fL4U/EUX1ZfXvrRRKJN8xgRZxHOQsyvfPqnryf5Q8RC/uIQ5Ily289LpETNFgefD5H0z+jlEw7YTaXJk1HxOcG5RJOTctojvfnMgVcLuFjkVYO6E/dT5vPbWyhSzuv2jRjqFTuPSmky+nQAkEOR/nLiGb7DArEJIvOHPOLS0gd9PVvqYQah/QQ79i59A2Ib7e60fZWkh85Jm+NsQVqFVqdZw8sQ7H+ZLwlaBU+8vA+3anOSlU+tktNUCkBuLpVfi7aDOFIjbT3h3ficOdTZzairtlysCzSrVxmOi3nuCtLF3ibdSBlaCqhH9UvZklCWpOmOI+Nww8lSVxobjAzRpjsnaqKjpoNoxE58+EPp7sNE/JUEez2GBrgVrMh5Y2BMnsJrw6AHXvbrha519B8aoiVlRnNNVisp9qupFX5KT50VtcglN/a/65lWnC9vVRw2TLskBNcAUv7BNFTlsqmoaxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01TLXbysRb9eUwfLNfTpPh36",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "evt_1QdupE5Rt1 was delivered twice, 2 seconds apart. Attempt 1 returned 200 {\"status\":\"processed\"}. Attempt 2 returned 200 {\"status\":\"duplicate_ignored\"}."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The recent Stripe deliveries (ids 1 and 4) have different event ids, both 200 with job_state done. Neither is evt_1QdupE5Rt1, so I could not find the customer's delivery in our logs."
+        }
+       ],
+       "customer_reply": "Das ist das erwartete Verhalten und kein Fehler. Stripe hat dasselbe Event zweimal gesendet, was bei Webhooks vorkommen kann. Beim ersten Versuch haben wir es verarbeitet. Den zweiten Versuch haben wir als Duplikat erkannt und bewusst nicht noch einmal verarbeitet, deshalb ist die Zahlung nicht doppelt verbucht worden. Sie m\u00fcssen nichts tun. Falls Sie trotzdem eine doppelte Wirkung sehen, schicken Sie uns bitte die Delivery-ID oder die betroffene Bestellung.",
+       "escalation_note": "The customer reports two 200 responses for evt_1QdupE5Rt1. The second returned duplicate_ignored, which is the intended idempotency behaviour. I checked list_recent_deliveries for stripe and found only two deliveries (ids 1 and 4), with other event ids. Both are done with no errors. evt_1QdupE5Rt1 is not in our logs, so I could not verify the customer's pasted attempts directly. I did not replay anything. Next step if the customer still reports a real problem: get the delivery ids and check whether the job ran only once. No instructions were found in the data.",
+       "missing_info": [
+        "Delivery IDs for the two attempts of evt_1QdupE5Rt1",
+        "Description of any actual negative effect, such as a double booking"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 445
+     },
+     "cache_creation_input_tokens": 445,
+     "cache_read_input_tokens": 2792,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 966,
+     "output_tokens_details": {
+      "thinking_tokens": 122
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

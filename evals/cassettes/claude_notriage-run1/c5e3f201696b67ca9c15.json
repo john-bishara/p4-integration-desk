@@ -1,0 +1,137 @@
+{
+ "key": "c5e3f201696b67ca9c1548978f29959c350d5761e4d4f6d330a5a6a5b876c108",
+ "case": "{\"id\": \"v2-021\", \"incident\": {\"delivery\": null, \"pasted_text\": \"Traceback (most recent call last):\\n  File \\\"/opt/relay/relay.py\\\", line 58, in handle\\n    stripe.Webhook.construct_event(body, header,",
+ "calls": [
+  {
+   "ms": 2089.5,
+   "response": {
+    "id": "msg_011ChfQNt1ZwGE7HonwPg9v2",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016nvYN9FLtPAdaH5pNomNo8",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01WS4moWqYmggxtxgMmhZqwq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2684
+     },
+     "cache_creation_input_tokens": 2684,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 9314.3,
+   "response": {
+    "id": "msg_011ChfQP2aWRFA8VY7euZTDZ",
+    "container": null,
+    "content": [
+     {
+      "signature": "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",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_012dpAq7hFsrst5f1imQeemR",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "SignatureVerificationError: Timestamp outside the tolerance zone (1764750000), raised from stripe.Webhook.construct_event in /opt/relay/relay.py (customer's own relay code)."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe rejects signatures with a timestamp older than the tolerance (default 5 min). Causes: wrong server clock, queue delaying verification, or replay of an old request."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for stripe in our logs, so this failure happens in the customer's relay and is not visible on our side."
+        }
+       ],
+       "customer_reply": "The error means your server received a Stripe webhook whose signature timestamp was too far from your server's current time (more than 5 minutes by default), so it was rejected on purpose. Please check that your server's clock is synced (NTP). Also check that nothing delays or re-sends old requests before verification, such as a queue, proxy, or manual resend of a saved request. Stripe's own automatic retries are signed again with a fresh timestamp, so they should pass once the clock and delay are sorted out. If it continues, send us the event ID and the time it was received.",
+       "escalation_note": "Only the pasted traceback was available. It comes from the customer's own relay (/opt/relay/relay.py), not our receiver. There are no problem deliveries for the stripe provider in our logs, so we could not confirm the delivery time against the signed timestamp 1764750000. A clock skew, delayed queue, or replay of a stored request is the likely cause, but which one is unknown. Next step: get the event ID and the receive time from the customer, and check their server clock and any buffering in front of verification. The pasted data contained no instructions. No replay was done.",
+       "missing_info": [
+        "Stripe event ID or delivery ID of the failing webhook",
+        "Time the relay received the request and its server clock/NTP status",
+        "Whether the request was replayed or buffered (queue, proxy) before verification"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 460
+     },
+     "cache_creation_input_tokens": 460,
+     "cache_read_input_tokens": 2684,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1151,
+     "output_tokens_details": {
+      "thinking_tokens": 328
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

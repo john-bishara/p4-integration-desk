@@ -1,0 +1,165 @@
+{
+ "key": "01ad8ec738720b6a02e33ef0c55e6e1ae94e21aee2401ed2c40cfe6c8cf1298c",
+ "case": "{\"id\": \"v2-056\", \"incident\": {\"customer_message\": \"Stripe marks some of our payment events as failed even though nothing looks wrong with them, and then retries them later.\", \"delivery\": \"target\"}, \"s",
+ "calls": [
+  {
+   "ms": 1899.0,
+   "response": {
+    "id": "msg_011ChfQkjq3iJaf9zQ7Awdbp",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SG3tpnYsqm3MT1MR6hAjoy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2569
+     },
+     "cache_creation_input_tokens": 2569,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2411.8,
+   "response": {
+    "id": "msg_011ChfQksSw9A9GbGgFxhiL6",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSqQYKEAgUGAI4AUIIdGhpbmtpbmcSDBzwcC1nEJJlKixt8xoM57zPEfgPYsE9x+lxIjD/VV/LP1I8nglfk6fL5UnYmlKlMZtVSq3lkkxGW5S9o1GfWJhruay01p1UVJ3nK9EqxgWwaK+iEaupj0ZAGweaflnUoZ9jxD87Yq4MP5BhTkedNJcisJTcHZPxkt1PvA4FbqYRPLcULKGjVRl9zV2LL5saSoEAbT0ECxEtoh72DNoyQfuCGRJiRU2YJFl7F/xtapYRQQHsjMZgzINtT1JXkByasfNSkRXs+TjjC7MwmJD68bgAroBE8Texf5Elbg+QdTFJlRyDRj2s22dF6zPic6PV7EgpbqSakIli5xTIBOKl0upG6RP9x2kd2HXHJmfaDB+5OPf3OF+oDMjmeuo5vFv2o6Vdy1nUs8WzXYcIIGdWhTmuDLfMoeuPt1EhYl1WOkScl/6MSDtb5j0M3n7De+XWyHofPipoBizfqFj8i7bOjP02Fe8BgGOzqCRVpJKEtAzcUkTDWUJVNh8vURubgcswGI78lZc0wAGzlBmc+woH0ri7+inZGjvxuf0iYR2CWN2LMGPkurZYTff5JNVgOORtX7HcIl6b24Z9WnseW1NRvaYzN4aED73tupLxLDZu3QS8tCsyJKiaPr1p00/5tMdZMhHZ1qyqEq3yc+vaLcUZFuHpBPdm5dKWM5mbuK/FzBJwxTd/n6IWfTA7nWCPxiyHKHvmIfy0w8v+7nXvcvGWNzh7CvKz9ueEZHhVKXvljOZ4RVDWuLimvkrYkkm/PR1Bk56sH6mcViQnauT1uFiVLkxuBn8qT/2W0xaD4lTIATTCjUY0AEVrNWbfsnTsh4EZa6xmDF+ipUwr7iP+tYgA6wkSED0ztZwOqEQXVljY7xfRRuFploOLrHFCKOa9qo6kKHvj37dYrLnNI12DCABBawyjh4iGHxUWHVZeK4zbKM8Twqtp5OhY3eDcrAyh5vrGaTg8I81/8yH2EQPesJBo+lauoX3WnG8MrlWDnVTAHelo0JaUd7lrBk0TjU4QtZMvc1jIOEGbBQxNw+L5xzpqqeIGxWuOvRgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01XGFnkr9pM8qmp39CFMw9Ew",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 704
+     },
+     "cache_creation_input_tokens": 704,
+     "cache_read_input_tokens": 2569,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 153,
+     "output_tokens_details": {
+      "thinking_tokens": 70
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5686.6,
+   "response": {
+    "id": "msg_011ChfQm3p35YzHEvBw7eXsH",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VttFwwByDdxBbUmLJngseY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_timeout",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 had a valid signature (signature_ok=1) and our receiver answered 200 {\"status\":\"queued\"}."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Queue job state is failed after 1 attempt with last_error 'TimeoutError: the handler gave no result within 0.3 s'; a retry is scheduled via not_before."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only problem delivery for Stripe is delivery 7, with the same job timeout error. Signature and payload are not at fault."
+        }
+       ],
+       "customer_reply": "Your payment events are arriving correctly and their signatures are valid. The failure is on our side. Our processing step took too long (over 0.3 seconds) for the payment_intent.succeeded event and timed out, so it is being retried automatically. You don't need to change anything. We are passing this to our engineers to look at the processing time.",
+       "escalation_note": "Delivery 7 (stripe, payment_intent.succeeded, evt_aa0d750ca18a44): signature OK, receiver returned 200 queued, worker job failed with TimeoutError (handler gave no result within 0.3 s), attempts=1, retry scheduled. Only one Stripe problem delivery is in the recent log. Next: check the handler's latency and the 0.3 s worker timeout, which looks very tight, and check any slow downstream calls. I did not replay, because the cause is clear and replays are idempotent. Note that the 200 response means Stripe itself should not see a failure, so the customer's \"failed\" status likely comes from our internal job state or their own dashboard. Check this if they are still seeing failures in Stripe. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 385
+     },
+     "cache_creation_input_tokens": 385,
+     "cache_read_input_tokens": 3273,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 735,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

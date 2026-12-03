@@ -1,0 +1,165 @@
+{
+ "key": "b94bc8282e974006e5410064cbfe911cc7d6eb18044876bfcf06c469452f34fd",
+ "case": "{\"id\": \"v2-106\", \"incident\": {\"customer_message\": \"After moving the webhook to the right URL last week, one payment from today still didn't create an order. Stripe shows it as failed.\", \"delivery\": nu",
+ "calls": [
+  {
+   "ms": 1949.7,
+   "response": {
+    "id": "msg_011ChfRLHduJQgMwaL4Ge3j3",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VDR6m7DVGA6adTi6C8HfA4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2564
+     },
+     "cache_creation_input_tokens": 2564,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 870.6,
+   "response": {
+    "id": "msg_011ChfRLRUScd3C2mXF8f8fi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01UfFV6grgV55iev1eYmNceL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 78
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 432
+     },
+     "cache_creation_input_tokens": 432,
+     "cache_read_input_tokens": 2564,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5727.6,
+   "response": {
+    "id": "msg_011ChfRLVFf1s2cNjGUp9Pqy",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2wUKEAgUGAI4AUIIdGhpbmtpbmcSDIUuJ1RPPtXFQnVV5hoMfPPUyR/6V+R7ZOLkIjCPALaCNqfgHns4jK4QpMTBHlbgqiNYIhxWVIAp8ekCTw5wc+k1FKsIFz2TiMW4CRIq+ATbPdpXi81NDRUx4kJPQGLLUi3+eQx5Dn1L3pl4P9ElAAsSA6D9CMDhLQfhn9co/evTqBCrketmAU/FwRub2ymUcFFP7p3FRJ6Lu5WsRmcglg748ar2edTj0Iu0mRenej2LZ2dpN3hCWt+5um6tsJANb7uQpZzHYnb9F1KozstJ1zLBwPEp38Un30wmqB1tq6TCF+bW69YWb3ZqRoGa8X2AieIOHPCUxEQIEmCwznflDqs5kWFSHyo8VWKFCaa+gMY2Thf7ePe1kEYpPxJAUbqMe0Up8ddbNLqeAf3fNPcrG0RvAKoFgfu2douoiBnDp97Fx8TYY6ecdwN9jfp1J/7O0wLlHSvvcR9L+vPayfMy9h4Jehdjv7pwMTMy/wiUcyeOpLixGCmstwYZmJEWbGZF5Xw2p1HMossmciyL2mmeCyArHFkKaV27swfzv2kM55uSCtoGRcv5syUqQDL3n9ZBbJ6/+X1l5LA1LNTv119D7fHZOyqms3okqCK+OUBDIdhVo1IxGcopZxmdjGXHeAXL8YIHcDR8xpBFsXm0zJc01XkchSgMqn3BaH990ELKRhdSBoqidPsphrAMPqumAMhOsW/if4H37Vs+m3n9kHsiijD5NPTquFVRL2jcNsuB4NJwId6YvssAXMy58I9LSPH/xkZna6C/oI0139wbL89g3CZZ+GuPQ6XkWqE/fJ9EG1e64UlvV3oOAPdCzjWL2QfJka1yrryOFVvuI1LyAIV30xizfizy6Vx79XoO1EPU0a3yPUZYU4n+ana360ijkGZctwDHaAvtXD3ZvdARljTZlvNHiy+sejqmlHFDsbuTV0TrxjenuCC8wRgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01PtWnzex8shhobjUqfRaaqt",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 78 (/webhooks/stripe, payment_intent.succeeded) was received with a valid signature and answered 200, but its job state is failed with the error KeyError: 'shipping_address'."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "The payload for delivery 78 matches the handler contract with no missing required fields. The required list does not include shipping_address, so the handler reads a field it does not declare as required."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only 404 is delivery 1 on the old path /webhook/stripe, which is not the correct URL. Today's payment reached the correct /webhooks/stripe path, so the URL is not the problem."
+        }
+       ],
+       "customer_reply": "Thanks for your message. Your webhook URL is correct, and today's payment did reach us. The problem is on our side: while creating the order, our processing step failed because it expected a shipping address that this payment did not include. We are looking into it. You don't need to change anything in your webhook setup.",
+       "escalation_note": "Delivery 78 (evt_61ee683485bc4e, payment_intent.succeeded): signature OK, 200 returned, worker job failed with KeyError 'shipping_address'. The payload matches the contract (extra fields: customer, object, receipt_email), and shipping_address is not a required field. The handler should handle a missing shipping_address (for example with .get, or by treating it as optional for digital goods). Once fixed, replay delivery 78. I did not replay it because the code needs fixing first. The 404 on /webhook/stripe (delivery 1) came from the old, wrong path and is unrelated. Stripe's \"failed\" status for this event is probably a mismatch, since we returned 200. Please check what the customer sees in the Stripe dashboard.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 175
+     },
+     "cache_creation_input_tokens": 175,
+     "cache_read_input_tokens": 2996,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 800,
+     "output_tokens_details": {
+      "thinking_tokens": 36
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

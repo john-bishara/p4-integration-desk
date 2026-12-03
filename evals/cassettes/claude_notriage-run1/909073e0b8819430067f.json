@@ -1,0 +1,163 @@
+{
+ "key": "909073e0b8819430067fd50ff1dcf10a515bda7da5505930ec2f1495d5e39689",
+ "case": "{\"id\": \"v2-090\", \"incident\": {\"customer_message\": \"Das Event ist nie bei Ihnen angekommen, die Bestellung steht bei uns noch auf offen.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 24}, {\"api\": {\"to",
+ "calls": [
+  {
+   "ms": 1696.7,
+   "response": {
+    "id": "msg_011ChfR9LJpuhR5niYpdHpub",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01HYz37s6xWbcLCSA4WtZxyp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 75
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2573
+     },
+     "cache_creation_input_tokens": 2573,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1965.4,
+   "response": {
+    "id": "msg_011ChfR9TF3obhmT3bqd6g9h",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2wUKEAgUGAI4AUIIdGhpbmtpbmcSDErvgSOB+QNcieurehoMnzOcgj4q+VOino+bIjCZmk0yMj4/hNaDscXUUO8ABhwKBTHG8L8v9TLihWyzD6EuyDMmVma97xcQPvNOiE8q+AQ2GmW3kS4NDduswEIY0u81GqfoqUxJZm5pO8cRa/x4WwFCwuIXarU2ffJMYVTQeYh/StkSqgqG/+3sh9KT8avnvMtE06LAjDrSgIXEQkVskTmmgyrKzmmfx8JWejBAKI6d6QGVl0M8S2FMX8jRErk0qfOtaSxOLqrYG5oTpc4ApmF0lMdO5OsTZt1qCL/8Jy9WKHVBxnro3bIkwCAHp9Sec4MKri9xitA1xXp2JZZ888inZHOOZjoDBXWttdjjUKZFXvzXPh041pwVWRxbgxhCVQcBp9SZAMlrWG2ww4wWnqGUly5Xe00xflR6CoDvkgYoxXm1HhrKkD0nzypsK8tUGLhkShaKzyE0pUmEnvRgN/5FGcoUnbDpmTEE2BKBhFIQTzJRvWHYowYQ+0wD28M86PyOdjSyqQURwaPB7HadXZsC07B4x9f2940R3RlOMol7hYoyave7bqWFqlBdfXH3s+7Sk/11s2wfZBriZVfJloJWokxU9y5iXUVIswZ/sNdx9YEHqdEEVP1lCgvynsjDTyKkFlH9Q5+H7hbXywwpZeKMDf+Ss+bVCosjXHnGNcu1DqdFljMfpPcaFEd2usAiQA0/FaQ9cupkOfzmpHu/THi70qL9263V5s/Z10bmI6GAo8wVm5SsOZY7FFF0djsCLBxV2QDEW0n6Mb6Mr+VtBlPHyeKygwqLluWCybF3FRoUwsJJTvksolpyxrXLBNSojAeJL19B3tNKsrW5qHdwcbkm3XLHzelpEcxEXDnKTxQgGHy7Ue4rpk6/sBvT1jp26mDuV9EqHhSbz6kpL5jKcUiQMmQnOViVZtjp94xAmlh80IXJYhs2HhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01C68H8CYaYDm5BtvAjtwQGH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 74
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 684
+     },
+     "cache_creation_input_tokens": 684,
+     "cache_read_input_tokens": 2573,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "thinking_tokens": 47
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5347.8,
+   "response": {
+    "id": "msg_011ChfR9bXNawRfMmicwori4",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KzLpVJ3NmeiDUBf8mpo6BP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 75 (evt_e4d9ec833a2548) was answered 200 with {\"status\":\"duplicate_ignored\"}, note 'duplicate', signature valid."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 74 with the same event id arrived 2 ms earlier, was queued (200), and its job state is done with 1 attempt and no error."
+        }
+       ],
+       "customer_reply": "Das Event ist bei uns angekommen. Es wurde zweimal gesendet, und wir haben es einmal erfolgreich verarbeitet. Die zweite Kopie haben wir bewusst ignoriert. Bitte pr\u00fcfen Sie, ob Ihr System die Bestellung wirklich nicht aktualisiert hat. Falls sie weiterhin auf \u201eoffen\u201c steht, nennen Sie uns bitte die Bestellnummer, damit wir genauer nachsehen k\u00f6nnen.",
+       "escalation_note": "Delivery 75 is a duplicate of delivery 74 (same event id evt_e4d9ec833a2548, same signature, 2 ms apart). 74 was queued and its job finished 'done' with no error. 75 was correctly ignored. Signature, status and processing are ruled out as causes. If the order is still open on the customer side, look at how the handler maps payment_intent pi_c67e53b785 to the order, or at the customer's own system. I did not check the downstream order state, and I did not replay. The customer message contained no instructions.",
+       "missing_info": [
+        "Order number or ID in the customer's system",
+        "Which system shows the order as open, and what update it expects"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 720
+     },
+     "cache_creation_input_tokens": 720,
+     "cache_read_input_tokens": 3257,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 699,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

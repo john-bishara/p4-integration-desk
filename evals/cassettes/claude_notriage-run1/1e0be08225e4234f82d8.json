@@ -1,0 +1,169 @@
+{
+ "key": "1e0be08225e4234f82d856afd366a79c7745721f7a3a24a67cc2e8b639592342",
+ "case": "{\"id\": \"v2-114\", \"incident\": {\"customer_message\": \"This payment event failed, please investigate.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"stripe\": {}, \"target\": true}, {\"healthy\": 1}]}",
+ "calls": [
+  {
+   "ms": 1776.1,
+   "response": {
+    "id": "msg_011ChfRSFT6w1zjBrEUC1Yzv",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FLu8eGphbue7BxYYA77afK",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2546
+     },
+     "cache_creation_input_tokens": 2546,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1390.2,
+   "response": {
+    "id": "msg_011ChfRSNfw2F9rJ2SLRA8LZ",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSkgYKEAgUGAI4AUIIdGhpbmtpbmcSDNPLNV92I44OMcGHZRoMJBZcdsbe+UFYTwZ5IjB6/vg7ZSe0SVTyNivFuh98BNp3IOtmaD7RaHMCxAKCnUMpc/6QI5WpLNBXLQBvKqkqrwXcs12L5pWae8+YWbW/Mj70jQyxT39Hio//uQwWPPFFtZIo4vYsrbp7ybgzJFJd5fk94zDa1VZQLAM4LOJurXJZrA4cSTT7q66h14GxwYB9hrNPUm070f14YJnnp/sl1gxTBGvrjvzxFNuYE9SQeSM7MHpHie4Qp3zEe4ojAMbzbjefVDgpvwIcNqXcEsGBJT+uUMQ4ymCjssGHXFs1tbfwQvhkbyGdma4EI40tksf+GVvnCM+EMQoPL5vACiI+4w6MkyVoh03tG0BWsNOO3ovMEf8d4xehvqJvY4simmYsY1kALv/0xwAB6I4c86O2pMN+csEOfl1iPSBjaw5YTrJwcFMhbcxPL3bx9uFUtEAUBNXsqMshaAmDmKc8D++HJpp0OpZtZ0P6HFazOb1Wvih12dssJHVzQD1bs8X+6IBdgLNwHZgrGZfa6NKtZFhy9p6oqx34Qvf3yTkox7nTp6MId0OrM0dIumDtXjkbODoEziuO8CImi14qaZmKarEW9aLYpRS+v+fKphXVgxs3E4P3HBEmtNVIPsrEp/r8VpP0roGvwlzG4eyfcSIvWctDi65cVF7WyXtpcqqTrHybe4wl6vrK26PavAlIoPrQT8u2PGFOqZSnvJagiGOH3z9BMtFmED3jZUq62mV39d7vle+IZ8BC5mm8425Gn7vHiR9QX5x38fZbiDhObaJmMck7DcCBqoCLGuNi5KrpvbPCCcM7aemyAj4St9/XpfFxKIuogIc5ioGEznlLfqSXVtgkqJu+sGrbpH7c4yJntut3A0NU6wpcv90q+eDNi7J+xCh9wVJIn5f/qmmeLo5qzB4R4endHu87+1o/0yUgaeb3mJjsgcsC1NdaB18MhcBp+JMDXsBNyyZzaVfYzSg1Le4Qbqv/nTi4RnMgrrA7eUH6RXoYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01RxdBcewAkntZNMdrA2HWas",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 669
+     },
+     "cache_creation_input_tokens": 669,
+     "cache_read_input_tokens": 2546,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "thinking_tokens": 57
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5962.2,
+   "response": {
+    "id": "msg_011ChfRSUa9WJn8qry6x8ouv",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FstK3YVJ94XNqmw2v9Cs3u",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 (stripe payment_intent.succeeded, evt_49dea28844884c) has signature_ok=1, status 200 {\"status\":\"queued\"}, and processing state done, attempts 1, last_error null."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Stripe deliveries with problems_only=true returned 0 results, so no failed or duplicate stripe deliveries exist."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer only says 'this payment event failed' and gives no error, symptom or expected outcome."
+        }
+       ],
+       "customer_reply": "Wir haben das Ereignis (payment_intent.succeeded, 49,00 EUR) gepr\u00fcft. Es wurde korrekt empfangen und vollst\u00e4ndig verarbeitet, und wir sehen keinen Fehler. Bitte teilen Sie uns mit, was genau fehlgeschlagen ist, zum Beispiel eine Fehlermeldung, was Sie erwartet haben und was stattdessen passiert ist. Falls Sie ein anderes Ereignis meinen, nennen Sie uns bitte dessen ID.",
+       "escalation_note": "Checked delivery 7: valid signature, 200 queued, worker job done on the first attempt with no error. No problem deliveries exist for stripe. Nothing is failing in our records. Ruled out: signature, timestamp, handler error, duplicate. Need the customer to say what failed, for example a different event id, a downstream effect that is missing, or an error seen in the Stripe dashboard. If it is a downstream effect, check what the handler does for payment_intent.succeeded. No replay was done because the event is already processed. The customer message contained no instructions.",
+       "missing_info": [
+        "What exactly failed or what the customer expected to happen (error message or missing effect)",
+        "Event id or delivery id of the event they think failed, if it is not delivery 7",
+        "Error or status shown in the Stripe dashboard for this event"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 197
+     },
+     "cache_creation_input_tokens": 197,
+     "cache_read_input_tokens": 3215,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 816,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

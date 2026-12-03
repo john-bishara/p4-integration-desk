@@ -1,0 +1,213 @@
+{
+ "key": "acd412070ca228717a390b45a7acdc827a1d6c48721c7a4504ed4504088b2606",
+ "case": "{\"id\": \"v2-004\", \"incident\": {\"customer_message\": \"One Stripe payment event this morning bounced off your endpoint, the others look fine. What went wrong with it?\", \"delivery\": null}, \"setup\": [{\"heal",
+ "calls": [
+  {
+   "ms": 1379.1,
+   "response": {
+    "id": "msg_011ChfNRSUWLVyqpGFm4HBnR",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"A customer reports that one Stripe payment event delivered to their endpoint this morning was rejected, while other events succeeded, and asks what caused the failure.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 600,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2247.5,
+   "response": {
+    "id": "msg_011ChfNRXtCiX7zu9E8qu9Ei",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0114vZ8WTYT9zCncgXhQcSz6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2659
+     },
+     "cache_creation_input_tokens": 2659,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1335.4,
+   "response": {
+    "id": "msg_011ChfNRhYd8YYWyvnKkaa3P",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01TqRCmyMnC9u8V1eUwh7ESM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 92
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01R4Y2WNwmWNq26nS4qD4AFG",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 92
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 271
+     },
+     "cache_creation_input_tokens": 271,
+     "cache_read_input_tokens": 2659,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6503.8,
+   "response": {
+    "id": "msg_011ChfNRoGQt497GB2y6W2AA",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01F23c6j8srptMjxZRu4PipB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only problem delivery for stripe is #92, HTTP 400, sig_reason mismatch"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "#92 payment_intent.succeeded got 400 {\"error\":\"signature_mismatch\"}; never queued (processing null)"
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Header present, one v1 signature, age 0s at receipt, result mismatch, so not a timestamp problem"
+        }
+       ],
+       "customer_reply": "Der Stripe-Event (payment_intent.succeeded) wurde abgelehnt, weil seine Signatur nicht zu unserem hinterlegten Signing-Secret passte. Das Event wurde deshalb nicht verarbeitet. Bitte pr\u00fcfen Sie, ob in Stripe (Webhook-Endpunkt) das richtige Signing-Secret f\u00fcr diesen Endpunkt verwendet wird und ob es nicht erneuert wurde. Senden Sie das Event danach aus dem Stripe-Dashboard erneut.",
+       "escalation_note": "Delivery 92 (evt_81b073f6012d4b) was rejected with 400 signature mismatch. The signature age was 0s, so the timestamp is ruled out. The header was well-formed with a single v1. Other Stripe events were fine, so the secret is probably not wrong everywhere. Possible causes are a different endpoint secret in Stripe (for example a second endpoint or test/live mix), or a body altered by a proxy. I did not replay it, because replay is only for deliveries with a valid original signature. Next, check whether the secret was rotated recently and whether this event came from a different Stripe endpoint config. The tool data contained no instructions.",
+       "missing_info": [
+        "Whether the Stripe signing secret was rotated recently",
+        "Which Stripe webhook endpoint (test/live) sent this event"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 794
+     },
+     "cache_creation_input_tokens": 794,
+     "cache_read_input_tokens": 2930,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 791,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

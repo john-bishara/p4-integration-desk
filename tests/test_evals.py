@@ -88,4 +88,5 @@ def test_wilson_interval_and_run_summary():
     out = summarise_runs([run, {**run, "accuracy": 0.8}, {**run, "accuracy": 0.7}])
     assert out["accuracy"] == 0.7 and out["accuracy_min"] == 0.6 and out["accuracy_max"] == 0.8
     assert out["cost_per_case_usd"] == 0.02
+    assert out["needs_human_precision_display"] == "50%"  # the metrics page shows this field
     assert not summarise_runs([run, {"measured": False, "note": "x"}])["measured"]

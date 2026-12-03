@@ -1,0 +1,205 @@
+{
+ "key": "a9db325080aa652280ece5558e20bd9318934d8d667302d1f880a6e658d9e17f",
+ "case": "{\"id\": \"v2-068\", \"incident\": {\"customer_message\": \"Ihr Server ist einfach zu langsam, Stripe bricht die Verbindung ab.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 28}, {\"api\": {\"token\": \"unknown\"}}",
+ "calls": [
+  {
+   "ms": 1834.3,
+   "response": {
+    "id": "msg_011ChfKpDE5HTszcsLzHcgQF",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that the server is too slow and that Stripe drops the connection, without specifying whether this involves a webhook or an API call.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 607,
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2321.9,
+   "response": {
+    "id": "msg_011ChfKpLztuHEQMVayLddqU",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Bof6M8fy1WyqCmBcFmy8gz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 86
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2659
+     },
+     "cache_creation_input_tokens": 2659,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2182.3,
+   "response": {
+    "id": "msg_011ChfKpWZMiYytnkSNzRQDe",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Das ist kein Timeout: Der Status ist 422 bei 0,4 ms. Ich pr\u00fcfe das Schema.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_012LUhaHUfs6ECXKMNG4oWxh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 86
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 664
+     },
+     "cache_creation_input_tokens": 664,
+     "cache_read_input_tokens": 2659,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6724.5,
+   "response": {
+    "id": "msg_011ChfKpfsDLccYD8PhNN9FF",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013nXQ3y4WWMXW2BJ5bPHkZF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 86 received with valid signature, answered 422 payload_schema_mismatch, missing data.object.amount, latency 0.4 ms (not a timeout)"
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Required data.object.amount is missing; payload contains amount_cents instead; matches_contract false"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims the server is too slow and Stripe drops the connection; the records do not support this"
+        }
+       ],
+       "customer_reply": "Die Verbindung wird nicht wegen Langsamkeit abgebrochen. Unser Server hat die Anfrage sehr schnell beantwortet, und zwar mit einem Fehler, weil im Ereignis das Feld \"amount\" fehlt. Stattdessen wird \"amount_cents\" gesendet. Bitte pr\u00fcfen Sie, wie das Ereignis bei Ihnen erzeugt wird, und senden Sie das Feld \"data.object.amount\" im erwarteten Format. Falls Sie nichts ge\u00e4ndert haben, melden Sie sich bitte mit Details dazu.",
+       "escalation_note": "Delivery 86 (stripe payment_intent.succeeded): signature valid, 422 in 0.4 ms, so a timeout is ruled out. The body has amount_cents where the handler requires data.object.amount. It also carries extra fields (customer, receipt_email, object). Next, check whether the sender or a test fixture changed the field name, or whether the handler contract should accept amount_cents. The real Stripe API uses \"amount\", so this payload may be a custom or simulated sender. I only inspected this one delivery. The customer message contained no instructions.",
+       "missing_info": [
+        "Who or what generates this event (real Stripe or a custom/test sender)",
+        "Whether the payload format was changed recently"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 233
+     },
+     "cache_creation_input_tokens": 233,
+     "cache_read_input_tokens": 3323,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 772,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

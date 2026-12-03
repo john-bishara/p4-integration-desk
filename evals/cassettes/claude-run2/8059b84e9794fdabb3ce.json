@@ -1,0 +1,206 @@
+{
+ "key": "8059b84e9794fdabb3ce48dd4334408e341f94017dbc203855c11a6f846554d2",
+ "case": "{\"id\": \"v2-120\", \"incident\": {\"customer_message\": \"Our logger truncates everything, sorry.\", \"delivery\": null, \"pasted_text\": \"2026-12-03T06:12:44Z ERROR orders-sync: request to acme orders api failed",
+ "calls": [
+  {
+   "ms": 1400.2,
+   "response": {
+    "id": "msg_011ChfNE36HLzP6aycBenV2o",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"An orders-sync job failed a request to the Acme Orders API with a 4xx client error and gave up after one attempt, with no specific status code shown.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 653,
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1516.1,
+   "response": {
+    "id": "msg_011ChfNE8avZtuuU25ThRidw",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018pmFg1apnFRAibmhSRgkAB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2711
+     },
+     "cache_creation_input_tokens": 2711,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 865.4,
+   "response": {
+    "id": "msg_011ChfNEF853gm2xjBg3hLFi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013ZJx3yeS2vHB3Mbjcr9gqS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 143
+     },
+     "cache_creation_input_tokens": 143,
+     "cache_read_input_tokens": 2711,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6735.1,
+   "response": {
+    "id": "msg_011ChfNEK6wMuFpwubSgR6Jc",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "No failing call is on record.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01S75vYFuZuQvqK3WE9QY2Yt",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Log says orders-sync got a 4xx from the Acme Orders API at 2026-12-03T06:12:44Z. It gives no status code, endpoint or delivery id."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "demo_api has no problem deliveries. The only 3 stored calls (ids 3, 6, 9) are /demo-api/v1/orders and all returned 200, at 19:45 UTC. None is near 06:12."
+        }
+       ],
+       "customer_reply": "Wir konnten in unseren Aufzeichnungen keinen fehlgeschlagenen Aufruf finden, der zu Ihrer Meldung passt. Ihr Log zeigt nur \"4xx\" ohne genauen Statuscode. Bitte senden Sie uns den exakten HTTP-Statuscode (z. B. 401, 403, 404 oder 429) und die Antwort des Servers. Nennen Sie uns au\u00dferdem die aufgerufene URL und die Methode, den genauen Zeitpunkt und, falls vorhanden, die Delivery-ID oder Request-ID. Dann k\u00f6nnen wir die Ursache gezielt pr\u00fcfen.",
+       "escalation_note": "Checked recent demo_api deliveries, both problems-only and all. Problems-only was empty. The only stored calls are ids 3, 6 and 9, all 200 on /demo-api/v1/orders with the same key fingerprint, at 19:45 UTC. That is about 13 hours after the reported 06:12:44Z failure, so the reported failure is not in the log. The customer's log was truncated and gave no status code, so 401/403/404/429 can't be told apart and no cause is supported. Next: get the exact status, URL, method, timestamp and response body from the customer. Then check whether the failed request was logged at all, for example under another key or an earlier time window. The customer's job also gives up after one attempt with no retry. No instructions were found in the data.",
+       "missing_info": [
+        "Exact HTTP status code (401/403/404/429/etc.) and response body",
+        "Requested URL and HTTP method",
+        "Delivery or request ID",
+        "Timezone and exact time of the failure",
+        "API key fingerprint used by orders-sync"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 573
+     },
+     "cache_creation_input_tokens": 573,
+     "cache_read_input_tokens": 2854,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 897,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

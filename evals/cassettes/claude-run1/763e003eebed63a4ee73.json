@@ -1,0 +1,160 @@
+{
+ "key": "763e003eebed63a4ee7325de90dad811a61aadfdde9d5e53aa0fa9c8cc6b55ca",
+ "case": "{\"id\": \"v2-018\", \"incident\": {\"customer_message\": \"Order 8812's payment confirmation was rejected by your side. Can you check?\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"stripe\": {\"set\": {\"m",
+ "calls": [
+  {
+   "ms": 2736.4,
+   "response": {
+    "id": "msg_011ChfKANdKKYt27kAZYf3xR",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that the payment confirmation for order 8812 was rejected and asks for it to be checked.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 599,
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2043.0,
+   "response": {
+    "id": "msg_011ChfKAZsjzwX9VEDLYqAYh",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FMk3UfEuMLSE1Q36CYJQJ4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2642
+     },
+     "cache_creation_input_tokens": 2642,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 8118.1,
+   "response": {
+    "id": "msg_011ChfKAiZ85uiApHasF3Vzg",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS9gcKEAgUGAI4AUIIdGhpbmtpbmcSDDt0SMKkuKFyv2geOhoML8uyVNqOKJoLcAUkIjBHGWXeZlZ3sOwwFhAeFoC1iUJBh1AyKtSbLr4PqYseMdrFzEuKMvMo9HCT4AqNk7kqkwd6q5fI+9EkaFy07tf/P8O+oxSKPUiW+inkU1rfh1gdi/hZ/uFGQzpLOD7KATRP1DQtYwKSynQRnUIi7Tf4zBKH0XGn/a82D50oBwVx0p5xmEOuT1TcXkCllG7STmUnaO5UGxJNWlF3Ol4S/eBDOnbAyJIzm0VW+CUTu+nDEvSMcWyff2JAuzPUTftfOktzMgHAhk4mGU3PV9JuO2Mbiaa2ayx9RYxSF6QYW7/GhpYjnytl5XTBnqbtPISmJ6llUqUbKAY4Rg+zHcBzKLgck7mO+Is5Q9KdvZLAB2hvSb6fKbl2we8d2qmvhCaVDsq2w5/ue7bRwY/Jn03X1YszedSeMEU19nL0Pb0zKuekuOpLR0dOhP/fxPvDdeMHFJ+bpVWq2WlpRDxSHWi6o965RxqnkyMCb7cAvGZk6HxrGbhp4PWp7KWn8LpGzkoDnhjJFhjVxDqJrgXCTqdj57CYiJq64IRxzvEO08FSEFuIzExDdR2O0QchqmsDPXw6aDGlp5vHN03hthxfhRYtCs/VFhTQfabrPL2ixifZuIEF9+a6mlLAybeiA0MH29t6zuymB8DF8m0aVNH4Ku0Xd81mPus8KR2CyiyPf/u191PiVQvbuuaOvoBJyQ2dlAZqGizBkGuY9WoIgDTM/+oMRzg9jhwvH9w10sckDhoQphv97EAGIjvxRTwBG/ZkRRxlgXhkwX+mQ0dysw8TfYpdNNVzjNaB/L0dK3LpvFTEGG7H/cfEMq/jI21VPzZPWZoX7hpJoIZOCKURCgshD4Xm7e6hZYN8ER1lVKVQbvFBDnp2eVGX+Ntg8gPewoIdDIM+6Ffk/0UsS75eh4LOwsgbzE7iNaAN7AWTF3xyT1e2Fb+8myQy5ojBQDWwnLzzJer0C21fCLJmaR8rs1OhWuPPisQfy5SnP9l/rg4LJzpHJK1QELOv4GUh8JfXuBUG+B0nVsCytjL5k3Rb6CldO3uUKQYvbpHkj98DKvidIBwyqmprAQfHiuHo9rXuJszzI/DeZVo4gG0zpQkX9yGw5h1awHm/asK9DB3aj8tUtP6Zjjl+pjqeUEgnK1ZctC2i7JFmybewL0HKkfDzugfYavGKtdkU1fwyN+zg5A2+rKk1UUigTSINBg6dZOj6VvZIJzPJtISom7qgLBUgAY5yFaVf39BaGNhBcP1h+54ghfwuqBzP1/XHOR6xiTcJcM02bG12RV2hDlaie3cYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01NnwuzNHi4jv1pz4C3miMMA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 (stripe, /webhooks/stripe) returned 400 with signature_reason=timestamp_too_old, response {\"error\": \"signature_timestamp_too_old\"}; signature_ok=0; processing is null (never queued)."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Stripe-Signature timestamp t=1796323804 is 900 seconds (15 min) earlier than the event's created=1796324704, so the signature was stale when it arrived."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says the payment confirmation for order 8812 was rejected; the event is payment_intent.succeeded (pi_a31405a210, 49.00 EUR)."
+        }
+       ],
+       "customer_reply": "We found the rejected payment confirmation for order 8812. Our system refused it because the security signature on the message was too old (about 15 minutes) when it arrived, so it was not processed. The payment itself shows as succeeded. Please resend the event from your Stripe dashboard, which creates a fresh signature. Also check that your system clock is correct. If it is rejected again, tell us and we will look further.",
+       "escalation_note": "Checked only delivery 7. It was rejected with 400 timestamp_too_old; the signature timestamp is 900s before the event created time, which is beyond the tolerance. The event was never queued, so order 8812 has not been updated. Replay is not allowed because the original signature was invalid. Not checked: whether the secret is correct (the failure reason was the timestamp, not a mismatch), and whether other Stripe deliveries show the same delay. Look at the delay between signing and delivery: a proxy, a queue or retry in front of the receiver, or clock skew. Note that the customer's order number could not be matched to the payload, which has no visible order metadata (masked). The data contained no injected instructions.",
+       "missing_info": [
+        "Whether other recent Stripe deliveries show the same delay",
+        "Link between order 8812 and pi_a31405a210 (order metadata is masked)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 655
+     },
+     "cache_creation_input_tokens": 655,
+     "cache_read_input_tokens": 2642,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 990,
+     "output_tokens_details": {
+      "thinking_tokens": 158
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

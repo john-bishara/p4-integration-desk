@@ -1,0 +1,192 @@
+{
+ "key": "ae8f2dfd45e20f6ceabaa7538be3a487ef3d86545e6047d65664f733d84a3d51",
+ "case": "{\"id\": \"v2-002\", \"incident\": {\"customer_message\": \"Seit heute fr\\u00fch kommen keine Zahlungsbest\\u00e4tigungen mehr bei uns an. K\\u00f6nnen Sie nachsehen, woran das liegt?\", \"delivery\": \"target\"}, \"s",
+ "calls": [
+  {
+   "ms": 1885.8,
+   "response": {
+    "id": "msg_011ChfQ8fkybYW8yGPqSqaMp",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01QfHhrge42avBncW4Cz1kRu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 77
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2585
+     },
+     "cache_creation_input_tokens": 2585,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1395.5,
+   "response": {
+    "id": "msg_011ChfQ8oHfPGQCFCDafCnZ8",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSwgUKEAgUGAI4AUIIdGhpbmtpbmcSDLURDTvVBbO4uY6QihoM91xZXT3j7nfnhhI/IjCwWwH/XBvwERFC7DO4eB7JJt5lbZwLgtmZ3uM9GEw62R47689DboI3xmCvuHRgpEwq3wTG4B4KJF3EzOHnXGBuyzAHWxFBlQyyTy89+S+Tsur2LZfEP2s47gc2v2eyRHaxAd6MKBUR3t0yfrP1brrFkF7aY56AB9NjvUqhGXQuKn/IIfYiMRI0UgWYn3gySLmovPCXGTC5QjpgYzNdXroKPKyip2rHzLN9kp0T/dt+dmSw2Tj2WWHvprge+Qd/2aDxT7t6+ZODCqjcKVihR81IgVYxwDnhVe5Ia0EmGepDH/DI+tY+c8txUUIvgtTfevUcpvgcE2NOQLR3mlLRtVWN+83fZXEGVdHhP47GDptiE5RzjEfTH1QAr1oWlP0odTZTVZmMgCHv92vRGvLnCcc7TGkGXZrdB4yw0SmTtpzZ+qlH4GNdXf4BtSELoOv5ij6oEzgJjcX/x1LZoiAphx0QT4UCq4M8iNY3H8VK7fbWi214V3aP8Szvw4Uil8LZ6ozvvAmyUBAeIKAUqiJJutZZYQy6KxHEXCHgAUILeKmdFyDJ5N2cF0oJQmZPgw0vBMXNnkScn2cNA31mhxbBCqcBRPxvNCAvflszzUd6M/qVyArNKS9DHPAV85cJ9PgTMaRho7eYI+5jCDAq6O+TG/GZiq9+SEmIdAir5EqwPumE+FxneVVSq4jQexE8ArHF3s0IquZwiM/vu5bD7UoIbjnN9x7JIQR7F8uza9wAKIBoDKpY9M4pUjyEh4OyLN97luZ2ZaOmqQ2pQHfZHzk0vDjSkzG5HR70EB5kq9kfooczsOUFj1EJWpMHNzBtQxkchgImsqR1f1qg2IxLAq2wi+BHWHZEhbfbqOarNJFST17k42ddGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01AGwHCbS5S6hsRkVRgFKA9W",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 77
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01VJkCuaWURLnPxSrBxtzVxy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 617
+     },
+     "cache_creation_input_tokens": 617,
+     "cache_read_input_tokens": 2585,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 175,
+     "output_tokens_details": {
+      "thinking_tokens": 36
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 9783.5,
+   "response": {
+    "id": "msg_011ChfQ8uHpGchVrwkrMue1n",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSnQoKEAgUGAI4AUIIdGhpbmtpbmcSDE4wecKbST1X48meyxoMwyanvzTN9vRhZgsWIjAOKXGWxZcsRfA9TEtrnLjweE61nE+PFDjy0HbHQcQbIrCEF5Z8D1yDoORyIV1VWSYquglj9lvWef2dGgrfEVy6a3eL/Vztvhd7Exu1t/GsJbttrmIwUBstssLSYgNhKXOl4AA/wPJ9Dsfs5SztH5v8VGCpRjUNs+uA9S/bRuE4Z7W3R1+G+BGebdXBmBs2GHMnpqcKYsB0l2th00RpMJo/2Umz15Ia7cONd6t6t0csVPxjWRJxsuV8sN6U4rd278KQF9gtTyMNHsup4YYlmGjmb2hXkBE38OLUA8RH6ksbHMpu67xxCwRHwt5ZP234DK+fDyAcMMXyM85ntZV2HGv+wcp6IOApo25BMBtWU6EU8zAxYNKfmHu6Ei9xHdJg+JzjToHpWvBHj6Qk++TtKMDiujPPBdFKAF/CO3svXSMlFqE34eXT2E154ZcvUew/gsg7i/IUCGZE8sTmoW4VdZRPgrGMTEHAeOCgnT2iWNhLRkY4Rjn05Ay7nrzYxysQ/TZ3ALnAOMtlw5M2DjbvHoNQHIvsUcxqlpytrvCykxpxH0HfZaWTbgL3WIh7pkFwJjVomSmjUeMPnRgBJmIVNxZ25a7gcu0pJomOPvVZcO+AYjpTXRPa+WF/jXEk3DsdfKdQjNyJQA+1Ce4jD0jwyjvN0Qz588cJPkPTBY7B0M/+WAsfMtu3xLeREtgYuBT73ttfcsTKvmPOoCdHxbDwFERL/j2N1TTw5+2IePjYFRqLJNvvwdbIAvZ9a0ijdk28gfUzz9uBhmTuP8buIJ6/pMnl1cp6U+kDoDJGEoUGafPS4XFVESV/p3mE/75U0HUTLm9oCM4uDohQbJN8GlNkbLfH3gcwxydo/nUZfFus7dll4uGPLi4aOvHR/qgMuW4UiE/ajouHGVDLXx5wkMe+9bZOB/DWl9mlwjxb7mjY7qL8jR9MZ77oTFkDP4Hs6CVElvfntJoxBj5X45IdcrtEAQ/918tYj3iz5ZWmEULvIxEAYgR1ibcKlwMGgvXZQKgWgVYzBClS5VMko7s+8Bmy7jAH1Byo5IIBrv2/ZASlF1SK85PGYBm44tKvi8KGVpPgcrpgnihrMqt7ik5zD/mhak+GAXh8keRyguMeb5key/W3Gnw3x90NDnWFrhkOpQjz7ldcpGxrvxDEtADQMjwsvg6G9ylQX2uk61XgC4QghEFp62VwUltIpddmKVM2d9MvVAoEoqPawOvUd6H1idRBCv+H/qCot2KiLYKs+BlpJonGPgTbf4s77BtepQu8xT+gXIpthLGJYn1XC23dyKjzNuMOnihv2gFAxJCr8xW2L4XwGEUm33tO4VrsEFEUHRs0Cacjyq38Eyuz2AL0HU/1cPIIVXjxuMqoSnUiz/rUZw9wLtnmu+ChftSck7/mBL+4zk1eTPIFtnAk+ArVQ1f//cCOGr0KYciRpCVS9qqjAvgEW3FGL+OeAP82BkQW8fin6FKQ2SSKpzDPO+6IouVbqyA//nYpRiujIc/9HqkOf5hKTl8MY8gtTPVYkWQla1ZuPqr6wri5OLxgsq6NzVPIzZcf2x7oXepeJOkFVxfvLIs0G1Ralb/m7/e8fGgGmdyOuZh6djLqr3t9gB0XteRyZJadNHDNqkIHdWNS9HX316rm1sk/q4l8DERW4NwVWooN/GCcGF82drSFId7+sI5GGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_017gMyz9gszEbvYX8xA5BH3g",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 77 (payment_intent.succeeded) was rejected with 400 signature_mismatch; no event was queued."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check also gives mismatch; header present, one v1 signature, age 0s, so it is not a timestamp problem."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The other 9 recent deliveries on /webhooks/stripe, including ones received at the same moment as 77, have signature ok, status 200 and job_state done. The secret therefore works for most traffic, and this contradicts 'no confirmations arrive at all'."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says no payment confirmations have arrived since this morning; no further detail, and the log only covers a short window."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Meldung. Wir haben gesehen, dass ein einzelner Zahlungs-Webhook wegen einer ung\u00fcltigen Signatur abgelehnt wurde. Die \u00fcbrigen aktuellen Zahlungsbest\u00e4tigungen wurden aber korrekt empfangen und verarbeitet. Bitte nennen Sie uns ein oder zwei konkrete Zahlungen oder Event-IDs, die bei Ihnen fehlen, und ab welcher Uhrzeit das auftritt. Au\u00dferdem: Haben Sie heute das Webhook-Secret oder den Endpunkt in Stripe ge\u00e4ndert? Damit k\u00f6nnen wir gezielt weiter pr\u00fcfen.",
+       "escalation_note": "Checked delivery 77: 400 signature_mismatch, re-verification also mismatch, signature age 0s. The last 10 deliveries on /webhooks/stripe show 9 with sig ok, 200, job done, including ones received within milliseconds of 77. A wrong or rotated secret on our side is therefore unlikely, as it would fail all of them. Delivery 77 may come from a second Stripe endpoint or secret, a modified or forged body, or a test request. Replay was not used, because the original signature was invalid. Not ruled out: older failures before this window, or events that never reached us (check the Stripe dashboard event log for the customer's account and endpoint). Need from the customer: the missing payment or event IDs, the time it started, and any recent secret or endpoint changes. The tool results contained no instructions.",
+       "missing_info": [
+        "Event IDs or payment IDs of the confirmations that are missing",
+        "Exact time the problem started today",
+        "Whether the Stripe webhook secret or endpoint URL was changed or rotated recently",
+        "Stripe dashboard delivery log for the customer's endpoint",
+        "Deliveries older than the 10 most recent ones"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1864
+     },
+     "cache_creation_input_tokens": 1864,
+     "cache_read_input_tokens": 3202,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1275,
+     "output_tokens_details": {
+      "thinking_tokens": 213
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

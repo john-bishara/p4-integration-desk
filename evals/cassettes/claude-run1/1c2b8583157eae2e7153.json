@@ -1,0 +1,210 @@
+{
+ "key": "1c2b8583157eae2e7153013434471fa6a690dd29b66ef0358a8645523512d9bd",
+ "case": "{\"id\": \"v2-112\", \"incident\": {\"customer_message\": \"Something feels off with our payments integration lately. Can you take a look?\", \"delivery\": null}, \"setup\": [{\"healthy\": 3}]}",
+ "calls": [
+  {
+   "ms": 1226.8,
+   "response": {
+    "id": "msg_011ChfLPbyiDxRwZYMoRanhN",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports a vague concern that their payments integration has been behaving unexpectedly recently, without specific symptoms or error details.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 586,
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2163.7,
+   "response": {
+    "id": "msg_011ChfLPgmCdfE3sHcoyBS42",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "The report is vague, so I'll check recent Stripe deliveries for problems.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01BxNKfbHK1W7WD7CHvMoWMY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2637
+     },
+     "cache_creation_input_tokens": 2637,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 108,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 866.8,
+   "response": {
+    "id": "msg_011ChfLPr2ZamQR8uqF4aTcE",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Sii1QUExm8JAr4UXAiaEvV",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 167
+     },
+     "cache_creation_input_tokens": 167,
+     "cache_read_input_tokens": 2637,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5174.2,
+   "response": {
+    "id": "msg_011ChfLPuk4FqHQUKB6DgVdx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013MuMWgpiVpGzPVv2zK7izD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Report is vague: 'something feels off' with payments, no symptoms, error, delivery id or timeframe."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for stripe (problems_only returned 0)."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "All 3 recent Stripe deliveries (ids 1, 4, 7) are payment_intent.succeeded, HTTP 200, signature ok, job done with no error."
+        }
+       ],
+       "customer_reply": "Thanks for getting in touch. We checked your recent Stripe payment events and they were all received and processed successfully, so we can't see a problem yet. Could you tell us what exactly looks wrong? For example, a payment that didn't update, an error message, or an event ID, plus roughly when it happened. With that we can investigate further.",
+       "escalation_note": "Checked recent Stripe deliveries (all and problems-only): 3 deliveries, all 200, valid signature, jobs done. No failures found. Did not check GitHub or demo_api since the customer said 'payments'; the provider is not confirmed (could be another payment provider or the Orders API). Need specifics from the customer before further investigation. No instructions were found in the data.",
+       "missing_info": [
+        "What symptom they see (missing/late/duplicate payment updates, errors)",
+        "Approximate time or date of the issue",
+        "Specific event ID, delivery ID or order/payment ID",
+        "Which provider or endpoint they mean (Stripe webhook, Orders API, other)",
+        "Any error message or status code they observed"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 599
+     },
+     "cache_creation_input_tokens": 599,
+     "cache_read_input_tokens": 2804,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 671,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

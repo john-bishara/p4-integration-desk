@@ -1,0 +1,164 @@
+{
+ "key": "7abac3ded205dd1d7c2b577559fabcb43c4183697a30ad3f20a7dc614a2e643b",
+ "case": "{\"id\": \"v2-016\", \"incident\": {\"customer_message\": \"Events that sit in our retry queue for an hour or so never make it through. Fresh ones are fine.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {",
+ "calls": [
+  {
+   "ms": 1332.3,
+   "response": {
+    "id": "msg_011ChfLrQoGPfCUeucqAyCWd",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Events that remain in the retry queue for about an hour are never delivered, while newly sent events arrive successfully.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 606,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2809.2,
+   "response": {
+    "id": "msg_011ChfLrVzYkAS98ACKHD3SV",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01CK3MV8rSWGgDzpe1xyMGtq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01X9Dz9HdL5xjGZ5WsqtHCEn",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2651
+     },
+     "cache_creation_input_tokens": 2651,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5544.3,
+   "response": {
+    "id": "msg_011ChfLri2rCetoiFQChnX7u",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01MHbGyToGtrvVT67zXkBsgY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (stripe, /webhooks/stripe) was rejected with 400 signature_timestamp_too_old; signature_reason timestamp_too_old."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature age at receipt was 3600s, so the timestamp in the signature header was too old for the tolerance window."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Only events that wait about an hour in the retry queue fail; fresh ones succeed."
+        }
+       ],
+       "customer_reply": "Your events are rejected because the signature on each one carries a timestamp, and we only accept signatures that are recent. Events that wait in your retry queue for about an hour arrive with a signature that is too old, so we refuse them. Please re-sign the event with a fresh timestamp each time you retry it, or retry sooner. Don't re-send the original stored signature. Events sent fresh will keep working.",
+       "escalation_note": "Checked delivery 4 and its signature. It was a 400 with timestamp_too_old, and the signature was 3600s old at receipt. The signature itself was not found invalid for any other reason. The body's created field is later than the signature timestamp, which is odd, but it doesn't change the diagnosis. Next, confirm that the sender's retry queue reuses the original signed header instead of re-signing. Also confirm our tolerance window. Don't widen the tolerance as a fix, because it weakens replay protection. No replay was done, because the original signature was invalid. The data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 802
+     },
+     "cache_creation_input_tokens": 802,
+     "cache_read_input_tokens": 2651,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 668,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

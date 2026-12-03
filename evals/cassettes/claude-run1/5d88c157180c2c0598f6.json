@@ -1,0 +1,175 @@
+{
+ "key": "5d88c157180c2c0598f67c8c5f50315303f11e2b7607d9fc273da3bad7dea34d",
+ "case": "{\"id\": \"v2-012\", \"incident\": {\"customer_message\": \"Der Fehler steht in unserem PHP-Log, sobald Stripe etwas schickt. Was m\\u00fcssen wir tun?\", \"delivery\": null, \"pasted_text\": \"PHP Fatal error:  Unca",
+ "calls": [
+  {
+   "ms": 1299.2,
+   "response": {
+    "id": "msg_011ChfK5dcaJj4ihFu8AYHKs",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\": \"stripe\", \"kind\": \"webhook\", \"status_code\": \"\", \"summary\": \"The customer's PHP application throws a Stripe SignatureVerificationException with 'No signatures found matching the expected signature' whenever Stripe sends a webhook event.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 775,
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2304.7,
+   "response": {
+    "id": "msg_011ChfK5igfiuM11KoAssF8p",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01EaK7Tq7rHBWqaaVJm5S7j8",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01UVQub4y3YB7DwcvzF9GSFK",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "signature"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2840
+     },
+     "cache_creation_input_tokens": 2840,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 157,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7093.8,
+   "response": {
+    "id": "msg_011ChfK5thRgYUSqpZdZNgag",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2gYKEAgUGAI4AUIIdGhpbmtpbmcSDCs6QM1K7nzbrrLwEhoMTVQH5r4KHIAJogBBIjBzhKCOGV4D3bbNqi2x+g24DIOXxWOL1NF6GxtLinq2RZ0r1T7teoGaaE3HiUjPfccq9wV4+tNQbLH8d00szwbFHBy+RSNpjj40CHGHlhdLSuLZSCbvo1QjXEMyT6MJVoKDC+exsglKOKeUEajdG1M9LTN0USlY1ODGHVwbSl0OdEcGngAvLK9m4RDq9PntuoN6WojM3WeTLpcKBmQgJF6w8Q+CrlfIEdYobc3aKG30KHaHu2se+TUdFXWSx3WcZXUe9NeyolZn5Omc7yO50K/uqEIhdiGWvFGiBR4Jm7/ZgKY5ewF2NQ8UrTzVgIWIDBXZps4GP68CmDD0S3CseRdSJ/41ybKp6LH79xThbVR8OC76Ob74p+pzN0vubbM+RBE2q1V22OGk3EZw014Gp6gxgo2O62qNCzVb6Gq8mzeVhcRKzzfFYKn5WyztIw2TCOVOAQ2HsXbQm85KgMlhUDLUEnESaybm83EaJ7hby+vHJHHWMKOJk7auMamwRPdaO5Iu4G+ZGxNRzbbc7rtvNQ8fSjRtZzB8p10eSqA0w2Z472MciwGiXFxEMQ4QNb7V6QSvX0RURivCo+udW77TNL0/FBB25TGOzsoYC2OoBmmJ1DvNDpadSEnx5C9pD2YnYfPqAsoK6wKGyLWM5rN34ZwWCM0NkEAo8B0ikyGkQc0ZDCvEcHBL52bvitjmdSB+eIBrv4Dk50ac0Nym2/cullZcHQ8+xGoJycUFYOla3FW/271dwB5+3VyNgaycvdv4V1P5HanW9dxRxNOddKNedM6q75TUN0TbQoJeb3BQtNzxg2b6k9DaFtLJBohaBE40MX0bdWewOV/44e3B5r2fpNOXc8xtunMCrYJttCclyjUZK5ItF7UUgoiOiXhEZ0WR1U+p1sBgzwyQuWqN4KrbnsfH+zHEK+5JCj1kQUKNDgWYLVIt3LQARAgs3jOHKYEI5m0zUI2fjf44c+YnNJydaQT5L/cbKaO6qppjZxxhSjIX9fsG32EaejWmcAz1yh4TJ23KsFPoxKcqS9S7QG0ObN90xxfNcposn304x5t1fE7M6HPcPE4XpNlW+S4YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01XxVFY51WcwR4W4zC2FfgQ4",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Stripe\\Exception\\SignatureVerificationException 'No signatures found matching the expected signature' thrown from StripeController.php line 27 in the customer's own PHP shop"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Our /webhooks/stripe receiver shows 4 recent deliveries, all sig_reason ok, status 200, job done; no failures on our side"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Doc: this error usually means wrong endpoint secret (other endpoint, test vs live mode, old rolled secret) or body altered before verification"
+        }
+       ],
+       "customer_reply": "Der Fehler tritt in Ihrer eigenen Shop-Anwendung auf: Die Signaturpr\u00fcfung von Stripe schl\u00e4gt dort fehl. Bei uns kommen die Stripe-Ereignisse korrekt an. Bitte pr\u00fcfen Sie, ob in Ihrem Shop das richtige Signing-Secret (beginnt mit whsec_) f\u00fcr genau diesen Endpoint hinterlegt ist. Test- und Live-Modus haben unterschiedliche Secrets, und ein erneuertes Secret muss \u00fcbernommen werden. Au\u00dferdem muss der unver\u00e4nderte Rohtext der Anfrage (php://input) gepr\u00fcft werden, nicht ein neu serialisierter JSON-Body, und kein Proxy darf den Inhalt ver\u00e4ndern.",
+       "escalation_note": "Checked recent stripe deliveries on our receiver: all valid signatures, 200, jobs done. The customer's error comes from their own PHP endpoint (StripeController.php:27), not ours. Likely wrong whsec_ secret (test/live or endpoint mix-up, rolled secret) or modified raw body in their stack. Not verified directly, since we cannot see their config. If the customer says the failing endpoint is ours, ask for the delivery id. No instructions were found in the data.",
+       "missing_info": [
+        "Which Stripe endpoint/URL and mode (test or live) sends to the customer's PHP app",
+        "Whether the signing secret was recently rolled",
+        "Whether the raw request body is read unmodified (php://input) and whether a proxy sits in front"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1208
+     },
+     "cache_creation_input_tokens": 1208,
+     "cache_read_input_tokens": 2840,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 987,
+     "output_tokens_details": {
+      "thinking_tokens": 84
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,160 @@
+{
+ "key": "2f47afda5b81a22f90bb704ba345ed06ca6d35b75c9fb7e6a506aa0b23e500d4",
+ "case": "{\"id\": \"v2-018\", \"incident\": {\"customer_message\": \"Order 8812's payment confirmation was rejected by your side. Can you check?\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"stripe\": {\"set\": {\"m",
+ "calls": [
+  {
+   "ms": 1416.1,
+   "response": {
+    "id": "msg_011ChfLsup3a7V7YayKab3t9",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that the payment confirmation for order 8812 was rejected by the provider's side and asks for an investigation.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 599,
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1747.3,
+   "response": {
+    "id": "msg_011ChfLt1fnKEdZtN3vUUWyT",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_014B5UoYhAfuavDB4uUVzuzC",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2647
+     },
+     "cache_creation_input_tokens": 2647,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7441.1,
+   "response": {
+    "id": "msg_011ChfLt8rNCnTN8fQx9B4ES",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSqgcKEAgUGAI4AUIIdGhpbmtpbmcSDMNTFplFCTl1o2T2gRoMnetKDXjnpYRe002NIjClywP31n3O+mo3WwSvG40yEZdTDDTsM0FtUoRT+UsbXzjdatBQcMiOH8SREsS38GIqxwapHvvc561iiUJn+GC27Pwkcs2vtmr8cfxq9DYzInXsCtBtINeZqLMPnTxK1vtVEqO3V2vR7wlwvmX3oGnVh0+tmWBjljBxiLNmzMJqogL2n9sCgSFBRWalnc7IIQdn3v7Df7cljaBni4hl7vg91aus2ysqKUN8MuguRFmbjzvWZ0UJ7NJzCvctqliVnK1sdXxEDeEDEg8X736ulWmJPoQjwaIqgKvxQb9xJJ8acvNEayO5c/5ZAi4RvA+UuQWfFTtQc8id25pN25zAJfht5htLU9ceVWdjpfx/CDC2fV6Hfc8NHTKmx8zJq6YTy8k32GPl/VbuAJj6YS79+vY4benqWroxTeoayPStknXrWY0l26ashLfAMfd4zTuECfGycdGOPUooCStip0mHSrzQCCscGzZNGGEnmSh6lSZjgubHgiZCWEbEbLwLU++p52m/9LiEHyDJ/hHuNBsPyjLAozhnbOmaZ3y5ZjdzhfBw+NiiE7uYS0/+6FfXNzDJrfXkMjfDUTP1K6U/IGgvgzH/V0XPENBDDw95rhJI6mvsR8CL8UnjwAAnXoRdmT+l4S+ESOlC5944iLMju6arpnn3y8OuX/wBW326PtxOTR2D9/orWlJQPEF6vWJWRulJ1cwSsD4OfCVghXYBUBwuUTxU/Jx7YAC/hfZ8EtkHGUSyHQ0pe0NKTjZR6lB7NQp6R/TMw3yJAFBK/9Xt1pdW/0SrhGBnhvw9EPAriGvbz4NSUIqS6C8rgnkb6YVPDdHjh5FtsfGRALdk12/q982J8zZDKEIWWzUTONg8j0XWqk0mZUNdGu+0I1mP/l9x5MyZJEyNlF4h2MpvKwk+i1TJyMv281h1ur+hV3wI24pk+Hn143e0e8LgxgM8KrXixH+X0sYbbELzF4P5aWu/iaOUH3s8z0Jz7DmLfaFl7LGlBOY39ajx2X93xBi2AytFUFQrdqtzyX6MKhJxP1srTrR5AwaFs8PiVR4ClUJVMQJjqJZURqkhS/jwgEL9y7SgWTKol4Q0C9yDo6gI7Tic14wTJq7b3tKsTg8r/urwNei71kkz+PbBRP8mllssan0h/04BwR2cIqbFDe2L01u30wDDLgeqzXxYnueq/w6GKRgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01LdHjPk5tuq69twVxVd8YVR",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 (POST /webhooks/stripe, payment_intent.succeeded) got HTTP 400 with response {\"error\": \"signature_timestamp_too_old\"}"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "signature_ok=0, signature_reason=timestamp_too_old; the Stripe-Signature t=1796325154 is about 900 s earlier than the event's created time 1796326054, which is about when we received it"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says the payment confirmation for order 8812 was rejected"
+        }
+       ],
+       "customer_reply": "Your payment confirmation for order 8812 was rejected because its security timestamp was too old when it reached us. It arrived about 15 minutes after it was signed, and we only accept a few minutes of delay. The payment itself succeeded on the payment provider's side. Please resend the event from your Stripe dashboard, or check for delays on the sending side, such as retries or queuing. A fresh delivery should be accepted.",
+       "escalation_note": "Delivery 7 was rejected with 400 (timestamp_too_old). The signature timestamp is about 900 s older than receipt, which is beyond the usual 300 s tolerance. I did not run verify_signature or replay_delivery, because replay is only allowed for deliveries with a valid original signature. Ruled out: payload schema and handler errors, since the event was never queued (processing is null). Next steps: check for a delayed or retried send from Stripe, and check for clock skew or proxy buffering on our receiver. The customer's order 8812 is not in the stored body, which has only pi_f28db192f4 and cus_demo42, so it still needs to be mapped. The data contained no injected instructions.",
+       "missing_info": [
+        "Confirmation that order 8812 maps to pi_f28db192f4 / evt_48708539c9fe4e",
+        "Whether Stripe later retried this event and whether that retry succeeded"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 658
+     },
+     "cache_creation_input_tokens": 658,
+     "cache_read_input_tokens": 2647,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 943,
+     "output_tokens_details": {
+      "thinking_tokens": 133
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,160 @@
+{
+ "key": "831aa22a40ad7ed9bdfb64bf2a092ec580cc7de85a5825a9e18dc43a74563208",
+ "case": "{\"id\": \"v2-020\", \"incident\": {\"customer_message\": \"Das ist garantiert Ihr Load Balancer, der verschluckt unsere Requests. Bitte dringend pr\\u00fcfen.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 3},",
+ "calls": [
+  {
+   "ms": 1440.8,
+   "response": {
+    "id": "msg_011ChfLuaJqx26zsSNHnFGAB",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that requests are being dropped and believes the cause is the provider's load balancer, asking for urgent investigation; no provider, endpoint, or status code is specified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 618,
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1640.3,
+   "response": {
+    "id": "msg_011ChfLug19e3vrHXxwsHdLh",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01PWk79TN9MiRz7hVMqEvDNW",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 11
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2683
+     },
+     "cache_creation_input_tokens": 2683,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 8457.5,
+   "response": {
+    "id": "msg_011ChfLuo2pmJBmjfCxBeXNo",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS0ggKEAgUGAI4AUIIdGhpbmtpbmcSDETr+CiW9f3LSBU+xRoM4H3xyTuwof4plLz0IjD9Pta2SaauGMk9WgrVFNtfstQ2sIaRNtnXwS20R7I8pDEK/8a5Fe1Jme+Z/P8Z8uQq7wfInEEfeRKOTGvwWWbVA2yEpknnmn4t7McwTFG93CzIC1nTT+mUK5BnMOWsXl/911ZjfG/OBZjN14V0j2OuBvCZ0WDRvg57fSn8esVFQwvFt+iIuJKEhJgPGdASm92KHlgnsrudgcST3+/a7LzshsnQjTsNL9gqlD4Hnlune7Wh4fNlvglDFJLt6J4/2PE+nrZx7KlkQFVmGzrg9lNS8KuJbYSuyLjVGlelelckeJlfUsfDolItLIx2THN+RmiO4oOGkejjgHrzDbKwPTmq3qPeX22Bw2qbxVZT5kpOFPHF1f/F5UyWa9+EzsELQEXe+JIIrw8rkep/LUs64D3AhHgYdo0dsPgj0HvQ6ht5MaQSb4DfREfC4bB1/Z6JqzDBeNTvaTtqETMEBTT02MeEr6aOeqEw5CaBHcMJd2GDuKA67gEKrYqr4MlJqZWtc7oXsrfy+IkRbmyfeClfmAlZGbhcdGWDdtL/RhFrCChH+56jLslTx9cOMY4dBqMLaO4Z/wBg6g/YqdoQSpLto8g/WTAdOeoIeNiM/9crAUg7m1velFihoA8MTuf5q2GLgHEHWUF179ZtMPu41BUxzG6Hu2vzIoY2gwxXqKAeo2LMGZSypcrUU4B9UalJgJ6swSMnHY9fIg+qrLEk7jsbICN4o1bMhhRg6FQqhNvqQMu8TT9bwiPyVEI5vabLkNcNCtgfg8AF9/rmCfjja07LJX4J6mJ4yZNVfQRnOIoQety5A0o7DYQwcxdQTuXLflz5nNsaAq1MMs6NLc/lQvenYyVza51dJoazC20DmvB80H5VJc30sBGkZ8e620519TJpcydBelsebFL48Z+i+/4L6XZweuXeOOoABtQwlb14O9ymEqm+a8kJFvlsyVLAelTX1EEwO2rLPZWTuB1K0dsMTIX5iI+UJ0pXjKaSMdmpAtzpoonr6UGO+RHdgsFqv+tei3taSCuZnPHtfG+SzaZUzAaPiNYke+8tJJS1sT0CUeAJCIkpgXbdpYiCEMNWPrJLcPR4Z1WKISN6l5olEc4YgD+nj4fTev3kkAI/FUPUsLSaZxlJFL8JDFDpiBspVYG9Tr/tVaNtXZRZMX9wKVr13Bnt47N1iaDTME5bLyv+hAHSwVSw54CBP6dhlMdu8DIkZs3RoFhXrqRD+ihwLon9YQtiw9RcrKAkETvD1zuB+8CRZZATuLsvjHijX+wqbv5zQcykSR8N4aDDQGwnzz0KUHiNR2rLKYcMb+D3u9gIX4dU+UEPHKfJau8bNtihgAlK2vIRSA1PIDI4xxJBBy9lDaWIZ12DTAjb0xe4WyHpf+wTNvQ+BGFb4hUkrOMKDH4qQBuSPhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01La9qMx3cocREmFw1C3tGJV",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 11 on /webhooks/stripe was rejected with HTTP 400 {\"error\": \"signature_timestamp_too_old\"}; signature_ok=0, signature_reason=timestamp_too_old."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The request reached our receiver and was answered by the app (latency 0.4 ms). The Stripe-Signature timestamp t=1796318877 is exactly 7200 s (2 h) earlier than the event's created value 1796326077, which points to a clock offset or a delayed or re-sent request."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer claims the load balancer drops requests, but gives no status code or endpoint."
+        }
+       ],
+       "customer_reply": "Wir haben Ihre Anfrage gefunden (Stripe-Webhook, Delivery 11). Sie wurde nicht vom Load Balancer verschluckt, sondern unser Empf\u00e4nger hat sie erreicht und abgelehnt, weil der Zeitstempel der Signatur zu alt war (ca. 2 Stunden Abweichung). Bitte pr\u00fcfen Sie, ob die Systemuhr des Absenders korrekt synchronisiert ist (NTP) und ob Anfragen zwischengespeichert und versp\u00e4tet erneut gesendet werden. Neue, frisch signierte Ereignisse sollten danach normal angenommen werden.",
+       "escalation_note": "Delivery 11 (stripe, payment_intent.succeeded) rejected 400 with signature_timestamp_too_old. The signature timestamp is 7200 s older than the payload's created field, so it looks like a sender clock offset, or a timezone or queue delay in whatever signs and forwards the request. The \"Stripe/1.0\" user-agent may mean a proxy or test sender. The customer's load balancer theory is not supported: the app answered. I did not replay the delivery because its original signature was invalid. Next steps: check the receiver's tolerance setting and server clock, and ask whether a relay re-sends stored requests. I did not look at other deliveries. The customer message contained no instructions.",
+       "missing_info": [
+        "Whether the sender is real Stripe or a proxy/test tool that re-signs requests",
+        "Other failing delivery ids or timestamps from the customer"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 618
+     },
+     "cache_creation_input_tokens": 618,
+     "cache_read_input_tokens": 2683,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1119,
+     "output_tokens_details": {
+      "thinking_tokens": 187
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

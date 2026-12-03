@@ -1,0 +1,213 @@
+{
+ "key": "3b42319e12a064fa2673e449e13bb1ec253ed83eba7a0c47084d2d4841d44989",
+ "case": "{\"id\": \"v2-004\", \"incident\": {\"customer_message\": \"One Stripe payment event this morning bounced off your endpoint, the others look fine. What went wrong with it?\", \"delivery\": null}, \"setup\": [{\"heal",
+ "calls": [
+  {
+   "ms": 1089.5,
+   "response": {
+    "id": "msg_011ChfLgFYsRrBs7PbijxtkJ",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"A single Stripe payment event delivered to the support endpoint this morning was rejected, while other events were received without issue.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 600,
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1856.8,
+   "response": {
+    "id": "msg_011ChfLgKevFX8fM3TpcW8PA",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VcBcvCwm1uUDcoRr23ZtmS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2646
+     },
+     "cache_creation_input_tokens": 2646,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 933.2,
+   "response": {
+    "id": "msg_011ChfLgTdejTrP9WSgz8qLy",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01QPG4VCcpJzujm4iR9DMdbn",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 92
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01ChwsGyxhEWzu6VPLubuPJk",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 92
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 271
+     },
+     "cache_creation_input_tokens": 271,
+     "cache_read_input_tokens": 2646,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5594.9,
+   "response": {
+    "id": "msg_011ChfLgXhxrNJuaWwZ1gj4j",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018ZLsP9d6PiisUQNAVPn3Wp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only problem delivery for stripe is #92: 400, sig_reason mismatch"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "#92 payment_intent.succeeded got 400 {\"error\":\"signature_mismatch\"}, signature_ok=0, not queued"
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature header present, one v1, age 0s at receipt, result mismatch (so not a timestamp issue)"
+        }
+       ],
+       "customer_reply": "Der abgelehnte Stripe-Event (payment_intent.succeeded, Lieferung #92) wurde von unserem Endpunkt mit Fehler 400 zur\u00fcckgewiesen, weil die Signatur nicht zum Signing-Secret passte. Die Zeit war in Ordnung, die Signatur selbst stimmte nicht. Bitte pr\u00fcfen Sie, ob in Ihrem Stripe-Dashboard f\u00fcr diesen Endpunkt das richtige Signing-Secret (whsec_...) hinterlegt ist, etwa nach einer Secret-Rotation oder bei Verwechslung von Test- und Live-Modus. Danach k\u00f6nnen Sie den Event in Stripe erneut senden lassen.",
+       "escalation_note": "Checked recent stripe problem deliveries: only #92 (400, signature mismatch, age 0s, single v1). Timestamp ruled out. Not replayed, since the original signature was invalid. Next: confirm the configured webhook secret matches Stripe's endpoint secret (rotation, test vs live), and check that the body wasn't altered by a proxy. Other events succeeded, so it could be a different endpoint or secret sending this one. Note: the customer message contained no instructions.",
+       "missing_info": [
+        "Which Stripe endpoint/mode (test or live) sent the event",
+        "Whether the signing secret was rotated recently"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 789
+     },
+     "cache_creation_input_tokens": 789,
+     "cache_read_input_tokens": 2917,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 791,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

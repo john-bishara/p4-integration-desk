@@ -1,0 +1,191 @@
+{
+ "key": "ad124f1af2285aecfe674dba31cce5eb45c8fd47112401925bfe62b2805d271f",
+ "case": "{\"id\": \"v2-022\", \"incident\": {\"customer_message\": \"Nach dem Ausfall gestern haben wir die liegengebliebenen Zahlungsereignisse nochmal angesto\\u00dfen, aber eins h\\u00e4ngt immer noch. K\\u00f6nnen Sie",
+ "calls": [
+  {
+   "ms": 2437.8,
+   "response": {
+    "id": "msg_011ChfQPjUNpd3gSZbMh2dLc",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Kein Delivery-Id angegeben; ich schaue mir die letzten Deliveries f\u00fcr Stripe (Zahlungsereignisse) an.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01PfzN1vTqEgQfmEwefQhRus",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2597
+     },
+     "cache_creation_input_tokens": 2597,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1563.3,
+   "response": {
+    "id": "msg_011ChfQPuRR5dBQJV5PqKCSF",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS0wUKEAgUGAI4AUIIdGhpbmtpbmcSDPZVp0/qQUtVdH8shhoMzjht/pIzVuFWZucqIjC3xa8XtUyHecKOKnUQgQH0KbXYITKGZuqSBnr3lS9dMJV1CupogHA2RXQf+F8HMSIq8AQOp+s96ipn5XgkimMjME11wok3nn4Ftq0ovkGjCcmie+KALo/ZjBgunDIzyYr7GBuXrbyjLJg/z1YnfjhTlVjhaPtYW5p0CHdSgsGf2VrcTdArte80r8L/z9vVOQcMtMbXOF0aM7G52NzLN3x5FCJgsim4KD7mnkVG+vdrSYA1Cns5tWYTbYTFuE+BlnXLRnqmhOhqWUXVl4JnBd4nUtXpQUDs8JjwKpgz17V7u1Y6YUyZBEDoMqKMkICi6JXj1XZG9bKplUbM06FaMAfD8rORyWYJFjgYYuuU4zydKCraQlQYKjA3OW88QU1YIfuU6XdJ1lC+y9lka919rG4Wn+9pdxHam4CCn4kgX3d5H7IZH9nwId6SkjF8zeuokf0vYOa+Cq2uGfX3+lI6pn7Wh3KfiRQtynoB6veaGYh9TG+b13uu18kzN6PAz8oReRzN2kgx8Uf5cgpgEro1BZjxn6caNJhYav7GnKCV7qX2Mu7Nl85dJqX1XcB7mYxx/82F/6Tfyr5fawS3OiSEToFx7+3l7oAMOPTlFDV+zr4Dk1L3Wq8Uc2sdkmr80oIFPJfsZBDBbnNQdE99JAJbzVrQngfwLTYkGkkCZLGrKas/maFaqVjpbK3041XwzfKpAGKEWMj+uswqHJnS+ywP0RvGXIjTi3Da2CCUsOmkMS4DtzoANyWJi7/jnmMfTmqpYBqMp8AwmgHdsxMoglVT/zCEabgtJypaCAsEyX0UB6S0C3Z/0hfQ2RHfXHOCnpi4P6CxcBJLzK7i+vo6LTWnZzECYEZU8SM+2uJjmUMe9neMlWbyxoY/+L2oiMmkr6GJZTozIgUYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01NnF1XeohRQKCs9x2KsgquH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 16
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01SrYcVCg1aaZEq6qxRWDg3r",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1381
+     },
+     "cache_creation_input_tokens": 1381,
+     "cache_read_input_tokens": 2597,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 177,
+     "output_tokens_details": {
+      "thinking_tokens": 46
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6939.0,
+   "response": {
+    "id": "msg_011ChfQQ2AUiGVgnuZmVNKtz",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS8wUKEAgUGAI4AUIIdGhpbmtpbmcSDDz7NXAdMGi0237klRoMDM6u6BrxrQZxqEkyIjB9rNRl+ksLYOgUxbg1XJrfX72EeT8AfVwowvZSCd4VU11J9j9DtrkW3z3JS0Lg6f8qkAVwbnsj3QYh5yvxo4sgsbWZ9+0b1c4zuTrZ7DdD4tAsX0+OAhcAefz1+fcGCwtNqFJaXSMChO7wI8tH5eJYUhwhtUZfwIRB1QtBsb7RlbkmfUp7pHLmvV86lbHjj627NcEVFg16h7snMi7ia9mf1OIAoa2zUDErP23yoWbR+VeVjxQ0N1bRIPgtTn7WYvPVCfYqVnPBwMLWh9pE8U/2ZQQ3ADgBJeWd7GgdP7RVtYRLt8TU+ewUtnJ76ovGR52+g5yXGp805+NtNeoltxfEXiDqwiHknpRLgjdlCTiuS1nw7jUQqIq7pFixI4QMqwTp9UFF5r0GHhNR/cWu2OjngY5YnzfQwgZwPVvmxGPv96Eufcpl1LnQnC1UU2lDvyb+wVi1csDAIZoMclmV5SOWyv7pAnNCBRH29YKWVHks9RiHQt1iuneX8TXUPbsiE/eJMNF0JWrFC4GT2IwZItz8S5MeMI8g3/goJMs+wW0YWE5vur7ei8Jhi7rQ5Tqa+AIzfiPBbAC2ntBmcPifuIzGRXsIKenL040O6bZh5pUr3ZPPmicNLvFKHgw4Q+Jt2oQ1hyMLb/PrO2QJ66gHK54KiRZ2jY9BTqbfzVN1arhtKFVwRMx5Zqyb3W5//ID6SoQZgQp4CBD4UWHssK3nTSQ0c7mIZoKsS6SQOXVYhFBpcIdUZZ3U5TpwUY969HVb0hHc8KQ2nf91+SEtlVU++VHXMzhF5YidY1l86Lw2lr+XSBrOBFjggqz0SRSYCCfGe3UBMvPj7i0cJ1vMknMlNhK3oGiOLcNWdf6U4VmzriwsliqWGc0H3EsQlrNMVWWnmkLAulLoMY9SY0XJh5aNg4ydaCQqw3gtoMFhT6dXIAITirmQhRgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_018YLADJs6AxzEP7b8RYPXu1",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Of 8 recent Stripe deliveries, only #16 failed: HTTP 400, sig_reason timestamp_too_old; all others 200 with job_state done."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery #16 (payment_intent.succeeded, evt_8bbd0c3a841e4a) was rejected with signature_timestamp_too_old; no event was stored/queued (processing null)."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Signatures older than the tolerance (default 5 min) are rejected; this happens when an old request is re-sent with its original signature. Stripe's own retries get a fresh timestamp."
+        }
+       ],
+       "customer_reply": "Wir haben im Log ein Ereignis gefunden, das nicht verarbeitet wurde: eine Zahlung (payment_intent.succeeded, 49,00 EUR). Es wurde mit seiner urspr\u00fcnglichen, inzwischen zu alten Signatur erneut gesendet und aus Sicherheitsgr\u00fcnden abgelehnt (Zeitstempel \u00e4lter als 5 Minuten). Bitte l\u00f6sen Sie das Ereignis im Stripe-Dashboard erneut aus (Event erneut senden), damit es neu signiert wird, und senden Sie es nicht als Kopie der alten Anfrage. Alle anderen Zahlungsereignisse wurden erfolgreich verarbeitet.",
+       "escalation_note": "Checked recent Stripe deliveries: only #16 (evt_8bbd0c3a841e4a) failed, 400 timestamp_too_old; signature timestamp (t=1796328219) is stale versus receipt, so the customer likely re-sent the stored request with its old signature. Not replayable by us (original signature invalid). Other 7 deliveries are 200/done. Not ruled out: server clock skew, but the other deliveries were accepted at the same time, so unlikely. Next: have the customer use Stripe's resend (fresh signature) or confirm the event via Stripe. Customer did not give a delivery id or event id, so I inferred #16 as the stuck one; no instructions were found in the data.",
+       "missing_info": [
+        "Event ID or delivery ID the customer considers stuck (to confirm it is evt_8bbd0c3a841e4a)",
+        "How the customer re-triggered the events (Stripe resend vs. own re-send of stored requests)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 988
+     },
+     "cache_creation_input_tokens": 988,
+     "cache_read_input_tokens": 3978,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 996,
+     "output_tokens_details": {
+      "thinking_tokens": 21
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

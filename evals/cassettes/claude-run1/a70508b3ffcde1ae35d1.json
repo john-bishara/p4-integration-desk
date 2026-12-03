@@ -1,0 +1,202 @@
+{
+ "key": "a70508b3ffcde1ae35d1f8e0c7d0dae11c660f3e1b2befa16675d0c439ebeb2b",
+ "case": "{\"id\": \"v2-014\", \"incident\": {\"customer_message\": \"Ihr Signaturschl\\u00fcssel stimmt nicht mehr mit unserem \\u00fcberein, bitte pr\\u00fcfen Sie Ihr Secret.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy",
+ "calls": [
+  {
+   "ms": 1377.2,
+   "response": {
+    "id": "msg_011ChfK7AcfQGj4EbrBtaoXL",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that the signature key no longer matches theirs and asks us to check the secret; the message does not name a provider or give a status code.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 623,
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1913.6,
+   "response": {
+    "id": "msg_011ChfK7G55hdTtLYEu4jss5",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Dr5AEGrZjxtn87tAgTfdEt",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 74
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2675
+     },
+     "cache_creation_input_tokens": 2675,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2662.2,
+   "response": {
+    "id": "msg_011ChfK7QGChtTaoWD34FLEd",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSqwgKEAgUGAI4AUIIdGhpbmtpbmcSDIsBkG+8k/M1cdToJhoMKFD5SaVFFxM2LVleIjC5YrD8na/2oRkDAq7N11mjFBSeLLdHdjUAzz++8UEf+5Tg+Bk7bhR5SU3helEcF9MqyAfX0tNRfEISOpmWRr/35swOLkj5a+jaVdTmw22OWd1+QwWGqbcTCTlyVRVlwRYMJwpghXZr2xqAgyE0425EwxSr9iNaMwrHM7BCfz22gW6h21ZrOs3rFfpaNrZT7yVRu+zNbHMQu7RjwzQrO+P/LsjFWD5rmJodwStA7AK3++EsaN8aSMo+8GRYyq0UkjEgVQRGtvCAxxMnB+PpchDFDWUOo5nrA5H98N1rdvJSTxXJdHHvC4cbpAwkbuf8o8sZ6SnP1nA6nf6samURXlcJ2jhW08gp5nImzAgaLcidzsFqmYhq8uzwPMIyVZIeWUB8roc8WYnTx75JQ2uuynIYVz0PxTlxwX5ZnCxxaIutc4DqlkXncjY3Tk3UxK0ADV6aOL8dxT6cknp0esx1EGCRsPgc5rg8TjVlSj9lHU1qO1+hdhXM0fkfAOIMt/qLUTEAOoVRWq0SxtSNokdzOc7mpf8T4rPSMz2k99X0sLrpkoFzhLIzKwG4QBWsJ/uC4X+AfzSK00iWhRQ+FEDAT0meomIMl4fjGP7mwxdc7uKTQ+oKN350YgDWui6W8JZo+qhuS3QBlKC+El2ShfanyED/7jVQVrDDR+/Zs9AM5kwbsWOXtwSVj3c6IOB6DxkusBAInIuruICnrfmVlTkUHe7BbHSjj8ud7U9gcfsg2QEmUKq3gyyBXBJNXXzPT/BYkRzdgOqszgqt3lKbp4oTRAQmJolnIIGPkTPKeQpuWWmztXg1P8u3tcKLvqVN/aclSQFwcB2D6dfdZ00gZm4kmossn1o8TVlxyeEkcOj91Ot9S4/iH3b4dh6yQnsQN5bjDN3ixligxtHZJY1LSb7PMu2bPCE3pVJL1dlKuKOX3GFFpTDEovzyzd4EjZpO5ImmrVLBpHhsak/fTgNAG5ZH94Gd83IsXSesoUd8Z4ApqO/e+R4pYhXJNnkOdg9VQoB6ydfsbM8xafgGD/+LjOYfW0LP+XjW5Gh9H6WgUjU/5+OI/FXKLG5NMVOjZMM6TufEUjAL86lGm/Oxp/0nQ1HHk+4MR1d4a01QGe/GxQItWu1yUgtRJVyXuYzt/100iuawbBkSE2AjCS3TKKcFUEgd4Hg+ougNoZ3b8nt0yf8rxCc/QGAPd3eU9TT8aNwlAnadLhYbAbOBGj84RzIs0JmjmzMSieLE5jzpRZbVbJEvxgUXtdETD4G4daY0HAD0w5iG10sOetijYKVjmvMqCfCHkVnXgnghmHDCdFDcslJ4idbsiGjjn6cY4kqRwPRAZ/J/tRf8xaAAneMP+9F0+xgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01KAyFe3H9GQYLSD2hUwfWUr",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 74
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 618
+     },
+     "cache_creation_input_tokens": 618,
+     "cache_read_input_tokens": 2675,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 218,
+     "output_tokens_details": {
+      "thinking_tokens": 164
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5734.4,
+   "response": {
+    "id": "msg_011ChfK7bdKiav7t4CQAkBWx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01PRUHmYPaUD6xK9VpD3PkD9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 74 (stripe, /webhooks/stripe) got 400 signature_timestamp_too_old; signature_reason=timestamp_too_old, not a mismatch."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check with the current secret gives timestamp_too_old; signature age at receipt was 600 s. The secret was not reported as wrong."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims the signing secret no longer matches; the records don't show this."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Meldung. Nach unserer Pr\u00fcfung liegt es nicht am Signaturschl\u00fcssel. Die Anfrage wurde abgelehnt, weil der Zeitstempel der Signatur beim Eingang 600 Sekunden alt war und damit au\u00dferhalb des erlaubten Zeitfensters lag. Bitte pr\u00fcfen Sie, ob die Systemuhr Ihres Servers korrekt synchronisiert ist und ob Ereignisse verz\u00f6gert gesendet oder erneut zugestellt werden. Neue Ereignisse sollten dann mit aktuellem Zeitstempel signiert werden.",
+       "escalation_note": "Delivery 74: Stripe webhook rejected with 400 because the signature timestamp was too old (age 600 s at receipt). verify_signature confirms timestamp_too_old rather than a signature mismatch, so the customer's secret-mismatch theory is not supported. Note that the payload's created value is 600 s after the header t, which is odd; it could suggest clock skew or a test/replayed delivery. Next: check the sender's clock/delay and our tolerance setting. No replay was done, since the original signature was invalid. The customer message contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 303
+     },
+     "cache_creation_input_tokens": 303,
+     "cache_read_input_tokens": 3293,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 765,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

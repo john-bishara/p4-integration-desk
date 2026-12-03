@@ -1,0 +1,209 @@
+{
+ "key": "c94b1becea0db7d8e201cd58411a4a5405904618526807bc58ed259608bfe58c",
+ "case": "{\"id\": \"v2-112\", \"incident\": {\"customer_message\": \"Something feels off with our payments integration lately. Can you take a look?\", \"delivery\": null}, \"setup\": [{\"healthy\": 3}]}",
+ "calls": [
+  {
+   "ms": 1171.7,
+   "response": {
+    "id": "msg_011ChfN7PSSi6agwBQoCogX3",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports a vague concern that their payments integration has been behaving oddly recently, without specifying an error, endpoint, or status code.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 586,
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2296.6,
+   "response": {
+    "id": "msg_011ChfN7TwKJAuGrvDNW27Gw",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS9AUKEAgUGAI4AUIIdGhpbmtpbmcSDDVJtDAWPYzIO2Hu0RoMNpWKkIgZI14AESI9IjCCHhnaNJrHakMMfETiIH/Didn0NiPDGxe1LL2iR3T2JZ0jOHiIfh6bDqIXUIPoGREqkQUEq7kibcq5/SMKPN0ICrooW7V3JxLjzw9u8vaX9DigxTHYyiy+SNv0PSKlcvjq7XvQo5v8z39QwZscjpZmvUjrk0rXLnTQkVneMRjHD8AmCbbi6iYhRGE6RIj6GIOQ79fkYlIhL4NrWbYJpoUIe85h7Mm1rE38Rr00fwPFQnmUAdhFh/a76DzaCczSLgiluTBVjz+xnuf8do9Y+O4CwjmxOrdrBmK9dotklKyQbCsPm+cgabcdJS/RUIlnKA2OHBcRl7j+yCtuLKLUo73sE/EulLBLGmM6+5NWomFzFoObPhG2XjhUClw1Q6nN+JV36xhtMRKvmjo0PMU5DRPmkfYFIW/TRKVNN6Byh1SuR+6e/f4JQ9k4B0xSKao9or4vOfcV1pCBTUgb0qRbtq9y8aegaJ+6PA9LwjMIXitZt3LzktHoAPu6WbpwLVcNA1LM+N3geQW3doBiArDnb9pubCbqlHH16W+YQXyy21hxtP8m1kg/PfUktsTuaQCjC6k+DVXAYnjFVH+ALgJNYj1TxTvdevyfRsdf9jLlSNsI+mt8PcdKkTx4Q74lZQa+QUBIBdWDL4ZeEBku5MUUeQaL3ALzlfVOZp20qKZaiFvlsDeGO8cSP2Q3tA29cLWdXRmUO6ssehaco00SQD6Bj0q1YvYPDxILdQzhRvJWm2XEd4QfiPEAlV/cMUOB6If195Q6ABGD9rgrYwhnqFDT5bvC8piGve11IYnigEhcETIz/Ehe6wc6FKU+p4UCia+FZrkPtu4ewRify2VuW67Rmon92Kcqzpu10WNZaEzusUOQO6BbZbt0izVPxTTyPb6qchVV2BeR+i+o9t1GSWkpj2j6VUGGylLs3+6I3ZhtwGv3beLr5B4YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01WwLMkEtZMngtBgro2C4igM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2639
+     },
+     "cache_creation_input_tokens": 2639,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "thinking_tokens": 57
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 957.2,
+   "response": {
+    "id": "msg_011ChfN7dkR2uJyowDxQZSQz",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BR2pK5174xaJRV1sLG3cMx",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 199
+     },
+     "cache_creation_input_tokens": 199,
+     "cache_read_input_tokens": 2639,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5503.0,
+   "response": {
+    "id": "msg_011ChfN7hqyGCfpjqWgJchYU",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_019rU8XcnTj6jReX17X6B3w7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Vague report: payments integration 'feels off', no error, endpoint, status code, or delivery id."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Stripe problems_only returned 0 deliveries with problems."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The 3 recent Stripe deliveries (ids 1, 4, 7, payment_intent.succeeded) all had status 200, signature ok, and job_state done with no error."
+        }
+       ],
+       "customer_reply": "Thank you for getting in touch. We checked your recent Stripe payment notifications and found no failures: they were received, verified and processed successfully. To find the problem, we need more detail. Please tell us what exactly looks wrong (for example a missing payment, an error message, or an order that did not update), roughly when it happened, and any event or payment ID involved. If you use another service for payments, please tell us which one.",
+       "escalation_note": "Vague complaint, no delivery id. Assumed \"payments\" = Stripe and checked the recent deliveries for that provider: 3 deliveries (ids 1, 4, 7), all 200, signature ok, jobs done, no errors, and none flagged as a problem. Not checked: other providers (demo_api/Orders API, github), and anything older than the last 10 deliveries. No cause found; no replay needed. Next: get the customer's specifics (symptom, time, event/payment ID, provider/endpoint), then check those deliveries. The data contained no instructions.",
+       "missing_info": [
+        "What specifically looks wrong (symptom or error message)",
+        "When it started / timestamps",
+        "Provider or endpoint involved (Stripe webhook vs Orders API)",
+        "Event ID, payment ID or delivery ID of an affected item"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 589
+     },
+     "cache_creation_input_tokens": 589,
+     "cache_read_input_tokens": 2838,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 732,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,209 @@
+{
+ "key": "9e09d88f4a6253e6fbe5c7896ecabca1d8282f53872eb9248c57d4a2d0b0a6b0",
+ "case": "{\"id\": \"v2-076\", \"incident\": {\"customer_message\": \"GitHub recent deliveries, response tab:\", \"delivery\": null, \"pasted_text\": \"Response 422\\nContent-Type: application/json\\n\\n{\\\"error\\\":\\\"payload_sche",
+ "calls": [
+  {
+   "ms": 1100.0,
+   "response": {
+    "id": "msg_011ChfPP6ASCSMkEyx5i5WzU",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"422\",\"summary\":\"A GitHub webhook delivery received a 422 response with a payload schema mismatch error, reporting the missing field issue.title.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 648,
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1840.8,
+   "response": {
+    "id": "msg_011ChfPPAHErZdKiNUfPGByx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_013Fu3HhjzM53emJnox9izhN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2698
+     },
+     "cache_creation_input_tokens": 2698,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 982.9,
+   "response": {
+    "id": "msg_011ChfPPJB1BpWuawyxFJLp8",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSlQUKEAgUGAI4AUIIdGhpbmtpbmcSDNnOpP1OR3GaUiGDZBoMx0K0z+FGK+PRDBZ2IjBE4scdz5+5euiciEx7gzoegVAVhOQQm2H8KyzoC41ybK61FW6Zjwq9qqyEq7c+sgQqsgQ4ZG13OYZdan0yBRb0wMvNA0XWk3Q8tDzXSnTTlLuJGNfLT2OlefNJ0i0IFVtOUqYbVtugcPIOcbbdemZbyleTc7d/7/0inofMrEXB3Wigq7gh1ojBql5P+JqFA4/BAiw/g++qfXtE3vAAAy2MctmO787jqqRsCamN4EzIOZPBrvQsfukLhS06pheVO0B+NfirjWeIETcxaYj10mBC/OqT+MeSrYgyycUmHgHOuFtbovPUcslxrVu6wv7rTmrlOOdUSUL3cISYc1Y9QWuocCn6kU5Sh3tank4uYZrK9PxH5qXUEbTmvFwd7b7jkQEh+VdpHzRGvKHNW7/+BEZx67yB2a3DZAY5pUUktwo3U94bcecvogFNaYLZEIc3UFMwfa64oFy94Cu1wptizZnH7aukRPy3jb+wNHz1STCbp24UphUXfYJ23DyYubaX+DrWzvkQ/IXCId9ZmhBRQD3NbFBGyHGQA6Ee7w8tIFdQ7IMqszG4TXyNBldWm4g7cH7hSzt0Me/qGtVyTTQPt+Y9gPO0aevyKTkYZB/L6LpwuBZJyc7Gn/1H4t2pWdAwS1E6NnrTRqrwF/PX/tM3kGpxOdSItS68YZBWWAL/opN0Wkd6cE+Dxo3ma+l0/NiYnTpgBItF8088YDQieJOFn7+g2aZXq/cz9gn8PbKLO9fj71GsLI5WPN8bDyuD23DuAXziFF3ciw+STmwNxtfMkiHFNW78OGyS7PJSJWlUBu7+gaFwIJc8GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01BzF2P1uYDYJB67zfa8GQcR",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 137
+     },
+     "cache_creation_input_tokens": 137,
+     "cache_read_input_tokens": 2698,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "thinking_tokens": 17
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5449.9,
+   "response": {
+    "id": "msg_011ChfPPNNGNM4Fr8yVAVnin",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BcDSWRutPqiNKGZkcgwTKF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries (status>=400, failed job, duplicate) for github."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "/webhooks/github shows only 2 deliveries (ids 2 and 5), both 'issues' events, status 200, signature ok, job done with no error."
+        },
+        {
+         "tool": "pasted_text",
+         "fact": "Customer pasted a 422 payload_schema_mismatch (missing issue.title), but no matching delivery exists in our records."
+        }
+       ],
+       "customer_reply": "Thank you for the details. In our logs we can't find a GitHub delivery that returned this 422 error. The recent GitHub deliveries we see were received and processed successfully. Could you send us the Delivery ID (from the GitHub \"Recent Deliveries\" tab), the event type and the approximate time of the failed delivery? Then we can look at the exact request.",
+       "escalation_note": "Checked github problems_only (empty) and all /webhooks/github deliveries (ids 2 and 5; both 200, sig ok, job done). The reported 422 with {\"error\":\"payload_schema_mismatch\",\"missing\":[\"issue.title\"]} is not in our records, so it is unconfirmed. It may come from a different endpoint or environment, or from a delivery not stored. Not checked: compare_payload_schema on ids 2/5 (they succeeded, so unlikely relevant). Next: obtain the GitHub delivery GUID, the target URL and the timestamp, and check whether the receiver URL matches ours. The pasted data contained no instructions.",
+       "missing_info": [
+        "GitHub delivery ID/GUID of the failed delivery",
+        "Target webhook URL configured in GitHub",
+        "Timestamp of the failed delivery",
+        "Event type and action (e.g. issues/opened) that returned 422"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 473
+     },
+     "cache_creation_input_tokens": 473,
+     "cache_read_input_tokens": 2835,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 753,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

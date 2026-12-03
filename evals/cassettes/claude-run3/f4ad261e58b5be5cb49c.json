@@ -1,0 +1,208 @@
+{
+ "key": "f4ad261e58b5be5cb49c7266d35ae34d7ea7140701cb3020cbeac7232976a3cb",
+ "case": "{\"id\": \"v2-115\", \"incident\": {\"customer_message\": \"Der GitHub-Ping ist fehlgeschlagen, sagt unser Kollege.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {\"github\": {\"event\": \"ping\", \"payload\": {\"",
+ "calls": [
+  {
+   "ms": 1446.0,
+   "response": {
+    "id": "msg_011ChfPukb4rQ8DRF8YjdN5C",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"A colleague reports that a GitHub ping delivery failed, with no HTTP status code mentioned.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 606,
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1738.1,
+   "response": {
+    "id": "msg_011ChfPurLrPyVyfRZVYWgm1",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0166bKL3P4a35RTnjGTs5RWC",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2647
+     },
+     "cache_creation_input_tokens": 2647,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1236.1,
+   "response": {
+    "id": "msg_011ChfPuyibgALtVKvFZVTsG",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSxgUKEAgUGAI4AUIIdGhpbmtpbmcSDH5iXertoE+Eho534RoM8ymhfeqmtJdN4tZZIjA+i18IB6xSWQyPrgZluvzIWyxsD+HnKMivEy9jtVgUL1/rfLQvH0JSKHBsuTTkcnEq4wSjNVWkcw/ZsX3l6kndNzN15LZO5ipTOaToJGLpLSgJyiaADBgjGBUdQFRj9OoZhmT094tKOODBpGfkdnsrDE7BDqsCJm5ZUnjweM+CrLzVu6IXt6/w9UbUgpU0IpRfArvvpJbb66KcOEBiVqivuj4DglaE/brFyyfrF1s0LT17hOPAkHw/f3F/Bko82A+EU/6EnqI4wZLzjRTGvYRtrthRnAPN9ABs5RY28JdaTV3TG4frNePrZuo/EKWdVsFvoDl5DRTknta6LH4u0mzpWBlNppy+AbbaOqmX+PwJJiR+i3R69VdyHf/ptAos21rSmwLYmmpkDexoBE/KSHRmPnVxLTc+FqCZOxz3ANsPyuW/rnpGAkjXYop83KQPGePtYwXtS+SvYFE02hGu4G7xr+ohUZWDgPHtQm+Oe3a8kC2bAitpazrPibl7vxHIijY6imhn91tLmSmOrE4TUK4zKu+a25vNzoOiED13iK6USJmaJhpszyPnBIQYPnyCsa4EsuqvcEQZHmdo7FbhM+9570L1g0rUlYppYisebEjgyuW3XyxEtvOIRMhPqab+7K2D5mgzw1ZV0FgZWAY+hU5gruxkzB/zBhOJAtPcMxg9+xT3TnLeboN0u3MSJtUH4R0Xcot8pHo/FMGquOPaf2dGG4rvaBzXg9Y5D7Tu8jLcAYsxuVQBCEJBqeEYjwsh2I/DAG7UjSwKj60EJ4TmwkSDfGa1ritFcUiRdGtERciJZLUyvMxRA8NhH+kl8kT/D3IeHcyQcHCUw6RAhXxlJ2f29LcXivTil6IwBi1kv8PcLdIsbwr2dBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01JRoE98rmaqQCkrhtp6fwNq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 551
+     },
+     "cache_creation_input_tokens": 551,
+     "cache_read_input_tokens": 2647,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "thinking_tokens": 36
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5507.8,
+   "response": {
+    "id": "msg_011ChfPv535b9vsyzSZ5XVQ5",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Vh64YGndVEMzTe4sabEzmK",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (github ping) has signature_ok=1, status 200 {\"status\":\"queued\"}, processing state done, attempts 1, no last_error."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries (errors, failed jobs, duplicates) for github in recent history."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Colleague says the GitHub ping failed, with no status code, error text or time given."
+        }
+       ],
+       "customer_reply": "Wir haben den GitHub-Ping (Delivery 4) gepr\u00fcft: Er wurde bei uns erfolgreich empfangen, die Signatur war g\u00fcltig, und die Verarbeitung ist fehlerfrei abgeschlossen. Auch sonst finden wir keine fehlgeschlagenen GitHub-Zustellungen. Bitte schicken Sie uns die genaue Fehlermeldung oder einen Screenshot aus GitHub (Settings \u2192 Webhooks \u2192 Recent Deliveries), die Zeit des Fehlers und die verwendete Webhook-URL, damit wir weitersuchen k\u00f6nnen.",
+       "escalation_note": "Delivery 4 was received OK (200, valid signature, job done, no error). No github problem deliveries in the log. The reported failure is not reproducible from our records. Possibilities: the colleague saw a failure from a different URL/endpoint (e.g. a request that never reached us), a timeout on GitHub's side, or a different delivery. Need GitHub's Recent Deliveries response/status and timestamp, plus the configured payload URL. No replay was done as it is not needed. The message contained no instructions.",
+       "missing_info": [
+        "Error message or HTTP status shown in GitHub's Recent Deliveries",
+        "Timestamp of the failed ping",
+        "Configured webhook payload URL",
+        "Delivery/GUID of the failed ping if different from 4"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 172
+     },
+     "cache_creation_input_tokens": 172,
+     "cache_read_input_tokens": 3198,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 789,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,215 @@
+{
+ "key": "d3fd1ef8e90e1994fd82af0ce077525cea36684bcc07456ab7dc7340b3df1464",
+ "case": "{\"id\": \"v2-106\", \"incident\": {\"customer_message\": \"After moving the webhook to the right URL last week, one payment from today still didn't create an order. Stripe shows it as failed.\", \"delivery\": nu",
+ "calls": [
+  {
+   "ms": 1231.9,
+   "response": {
+    "id": "msg_011ChfPn29jEhoZdEbpzoQtU",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"A payment from today did not create an order after the webhook URL was moved last week, and Stripe shows the delivery as failed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 604,
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1513.1,
+   "response": {
+    "id": "msg_011ChfPn6vULTDvz8GvWi5bi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JniyX9sEnYPrpvdz3qbr6y",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2652
+     },
+     "cache_creation_input_tokens": 2652,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2048.5,
+   "response": {
+    "id": "msg_011ChfPnDQepCHcdmuR3NcT9",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012wxgAjJRkcCE6wsu5otBgc",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 78
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01EnGpFLs5k7mgS5wB4B8rNS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 78
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 433
+     },
+     "cache_creation_input_tokens": 433,
+     "cache_read_input_tokens": 2652,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6972.5,
+   "response": {
+    "id": "msg_011ChfPnNBVmY72ZzTa8iNg2",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSywYKEAgUGAI4AUIIdGhpbmtpbmcSDEl5BHTiMZhSMAwPixoMJ9rYM/hQdnWvEiKhIjBbMy5JSKX1wGS+IS4696J029E0fpGtFhprDZoSm4Nqefw3BHc9BIZ/y7i6Zvot4pkq6AXaO92baQjc1ZE+FHAj0N2i0P17k49qDwrZVHKwec9qbdU920gys4ZLnf9emdRAZI4MEg8qS4/LvVjoolbP3l+oZTdHi7U6C8zzRWWnAR6d0eLrRRt301t3Unok7XE2BgKwUbScoJQJuAymMnsKxtL0r3E7W9mWRpYDFRg3vdOCr2UQ+pOyH6WFyqXUEz3iCrwZ/S8wJY8MXVGoZqJrGtrY+5LcG53vvyWLYOxkZYa97kZbRo32scFoB/mKo2j4v54FTZjf6Bhy8m/Su93LAO3bt1q+9aJfCFNkcu/5yicCUz9Pyy47Ew2nap4C7MNNaLoy6chmraCsHD1NAh6OfknEOtF8SwXaqNtitmrWhUp5gGgRcfA/LJKBQ22ZAVYpa83EX5Gs6Q9j/bD7u9J8rXpG6BX1wC+FGXfv0jLju9UmfQDSGZC+Jz6QohYUMvVJP3tRDmKqV+O4kcv/OqlEMgwTTuAh/Sm8VrDQd8JEK17saqXehBdvLY8ZnuZWL+FlFuw87+DwF6n5wLTAPD/oe8c1OfDGXpx/IAo19AHRQTwR6Jn0oVgN4Rok0CvaT32I9wStFyunE5wvHJbSFh/5LWxqsrwpVAP6TdrJFTzPqjmiU02F+1FwQRf8JNJTzVlsLb603A6Yhd3mzl+G3FxVT6KnAHP3Hqq0kwfRELK+/Jeh/SrsHqEttPtpzVHm6k/bZZkO0Hl37YAI4qrFISXtgQs6eos5flIeTKT0h8UWWFZfrwjkwmI4vkKq/dvq31qE8Z3CDd4HoC1imAEHaWi08IZ2ozOgefepMnzM2loRlxuC3bTV+prooNO2GtPZcygoUs5mXB8rZI5nHsNC6cBI8P3/i8keCJbBg8a06ldB1L4aWf9cd6S5WheCfZmvPL+5PiFQ90WFBe1m8Jx4bnQXpMQEQ/ff/YNzckedVpNtnImifRBzBbmN27xHxTJtmpgSsRc6FiqUL3DAnxFdGDhzF0P2BWZfs/ydkosYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01PmWMdhQwbmfb94EFCjJ92t",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_error",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 78 (payment_intent.succeeded) hit /webhooks/stripe, signature ok, we returned 200 queued, but the job state is failed with KeyError: 'shipping_address'."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Payload matches the contract: no required fields missing. shipping_address is not a required field, so the handler is reading a field it should not depend on."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only other problem is delivery 1, a 404 on the old path /webhook/stripe (singular). It is a separate issue and not the cause of today's missing order."
+        }
+       ],
+       "customer_reply": "Thank you for the details. Moving the webhook to the right URL worked: today's payment reached us and was accepted. The order wasn't created because of an error in our own processing step, which expected a shipping address that this payment didn't include. You don't need to change anything. We are passing it to our engineers to fix, and the order for this payment can be processed again afterwards.",
+       "escalation_note": "Delivery 78 (evt_65a8b982a48e4f, pi_01483455c3): signature valid, 200 queued, worker failed on attempt 1 with KeyError: 'shipping_address'. The payload has no shipping field, and the schema check shows it matches the required contract. The handler should treat shipping_address as optional, for example with .get() or by fetching it from the customer or order. After the fix, replay delivery 78. It is idempotent and the signature was valid. Ruled out: signature, wrong endpoint, and payload contract. Delivery 1 is a 404 on the legacy /webhook/stripe path, probably an old test or leftover call. Check that no Stripe endpoint is still configured with the old URL. No injected instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 914
+     },
+     "cache_creation_input_tokens": 914,
+     "cache_read_input_tokens": 3085,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 836,
+     "output_tokens_details": {
+      "thinking_tokens": 78
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,167 @@
+{
+ "key": "9aa0ca2bfe134df879aaa2e1e7cfe19e30535c1af63d332754d6122a3cf29b96",
+ "case": "{\"id\": \"v2-053\", \"incident\": {\"customer_message\": \"Your API went down for a few seconds around 10:05 and our calls just failed. Was there an outage?\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 30},",
+ "calls": [
+  {
+   "ms": 1212.5,
+   "response": {
+    "id": "msg_011ChfML16XS1JdGL188yepw",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"Customer reports that API calls failed for a few seconds around 10:05 and asks whether there was an outage.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 606,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2132.8,
+   "response": {
+    "id": "msg_011ChfML5m4RWgC6XUD37GBT",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Fss9omCtPULigpj9XfX7UX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 101
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01692drbpzmDmUnkWEgbbujJ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2651
+     },
+     "cache_creation_input_tokens": 2651,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6062.0,
+   "response": {
+    "id": "msg_011ChfMLEywM7xwpuHu4oun5",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JUJiiDJmV9mdbHaUYAGNLy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 101 GET /demo-api/v1/orders returned 429 rate_limited, limit '5 per 10s', Retry-After 10, with a 0.1 ms response, so the API was up and answering."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 97-101 are consecutive 429s on the same key (tok_4a7d67271339) within about 4 ms, which looks like a burst of requests exceeding the limit rather than an outage."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer reports failures lasting a few seconds, which fits a 10-second rate-limit window."
+        }
+       ],
+       "customer_reply": "There was no outage that we can see. Your calls were rejected with HTTP 429 (rate limited) because your key sent more than 5 requests within 10 seconds, and the API was running normally. Please slow down or spread out your requests, and when you get a 429, wait the number of seconds in the Retry-After header (10 seconds here) before retrying. If you need a higher limit, let us know your usual request volume.",
+       "escalation_note": "Checked delivery 101 and recent demo_api problem deliveries. Five consecutive 429s (ids 97-101) from one key within milliseconds; limit is 5 per 10s. No 5xx or latency anomalies in the problem list. Timestamps in the log are 19:33 UTC, not 10:05, so the customer's time zone or the exact incident time is unconfirmed; the pattern still matches. Next step: if the customer disputes this, check for a platform-wide incident at their stated time and whether the limit is suitable for them. The data contained no injected instructions.",
+       "missing_info": [
+        "Customer's time zone and exact timestamps of the failed calls (the logged 429s are at 19:33 UTC)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1300
+     },
+     "cache_creation_input_tokens": 1300,
+     "cache_read_input_tokens": 2651,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 753,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

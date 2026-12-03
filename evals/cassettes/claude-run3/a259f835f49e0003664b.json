@@ -1,0 +1,232 @@
+{
+ "key": "a259f835f49e0003664be071a9af72e067f52222c741b4a34414bb0f0288207d",
+ "case": "{\"id\": \"v2-129\", \"incident\": {\"customer_message\": \"A customer says their order confirmation email never arrived. Is that on you?\", \"delivery\": null}, \"setup\": [{\"healthy\": 2}]}",
+ "calls": [
+  {
+   "ms": 1584.4,
+   "response": {
+    "id": "msg_011ChfQ6E3bWEr73rtChGHQV",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"A customer reports that their order confirmation email was never received and asks whether the issue is on the provider's side.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 587,
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 3502.5,
+   "response": {
+    "id": "msg_011ChfQ6LFQwRcnqLZkZBmpv",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQShQcKEAgUGAI4AUIIdGhpbmtpbmcSDGBjU7xV9GAYVWXurBoM7hd6Y8+czjvWzC/aIjBpLnBqjDkhKEFKW6wmm72lEpS/4tFF0UKCj4KLoF5kdi/V16v2AC5Fc6wIBuYUuakqogbOrH63UaOiebdD2p0lNlH+Eg+Zo+YK6LNeR+nwm/1S+B+9/o2Ee2fZP6ST1eyDLksj9QBEJVFMg2/yud3ucWCbl5ibfEK9+uue40tb2kSYmCIjlaDOh6RXcMw6+JRZ6H5aiMgnsweOU1HGoI7PvJN/F331fgyhvx+Csmi7ZBM9wTuPCRyUYmhnVKheIy4YXeiz76T7D5TiH7ABKB5WApM3kG9oLdmbiz4V5iVS5SCMYeVCAy2jou3pj52e66XmD+W6WUUidJx6VlGxfHe3hszFdf57ceEtUzkOVVVDs2WrD0ctO2MWIyFhlYSF0XWoCT+devc8qLSLhHpwjzptuAIeOb0wASHGKJqbEBRoneUTnrj+H9QaCDvmt+GmOyYRsvsTqk5LU2Bn51aKHxJ6SNgbFlrbkhdJ9wl5ityUTypqjS5+o6KxuSe6IFtsLMPwDGJMFj+kAm7Xn5wg1m6xhncSVq/GJYulnLFNcDUg25Rkjqcc757kQulCE8BKWqxB2dHcYFVnp+DocnSnWqFt8OQOzGinFZ9cF2cUrcvygBuYUAJgGS0shySycSYHa71ypnmICl2ke/yUvkiVTuWpQ389ddXqTGNZu9xOGwi5401fC8SWjYKcXWR611MYqcAXswFfQE+Btzd2lvpLtPs4+7vzQAy91V5P3pEGmXSD1X0uErC36mQ8Ii0NoXBfeMk1fPijbnRgQbBhuedsM4uJXI2hcS1Wsxe1w84dvrPw9ijpY+qvWDTLJn375pllrmrAoHcGrahzy+Te4/l9GtuH+GayQhpoexR613JZiNZZN8Ho8awJ7wyhQPoh+88O5uWSnPqAwlzyL25hYQpg6NkwRxi5/nW9Z5BLlV7dGGgXhK8GhIz8kP8ttHZjSK8bfhxfQR/AMwj2QQ9snvxRntcKCWF68q76Bq0EA3G2VurwRmHovECKyddBTjlkBBPZ/EVumsBfTRlXLhJdgG55hYlYIn85ECHYOfE0PKmqT6+JIb2V+HqWxm/wYwNosoDKiApP6nmy9KXgHfvNYCH92Q4nkfmquK1hYwQHlt3WqJqczmdGPQEuGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01SXxFQozQxsaX8ibrXtRzfQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_011dqLCwjzbnLjPNBKK1GkT2",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01McSSthr9AaSSVioqSF1psh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2629
+     },
+     "cache_creation_input_tokens": 2629,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 348,
+     "output_tokens_details": {
+      "thinking_tokens": 108
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1016.7,
+   "response": {
+    "id": "msg_011ChfQ6bEovA5ks5UY1Xuhq",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BBF7qMEDZxFvgQnhyqN8Af",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "desk",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 598
+     },
+     "cache_creation_input_tokens": 598,
+     "cache_read_input_tokens": 2629,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4682.4,
+   "response": {
+    "id": "msg_011ChfQ6fZWmKdPcrvtQTKPK",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01AKWYPjpmnR4tA4gsnkLeft",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Only says an order confirmation email never arrived; no provider, delivery id, error or timestamp given."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "problems_only lists for stripe, demo_api, github and desk all returned 0 deliveries with problems."
+        }
+       ],
+       "customer_reply": "Thank you for reporting this. We checked our recent webhook and API records and found no failed deliveries that explain a missing confirmation email, so we can't yet say whether the cause is on our side. Could you send us the order number, the customer's email address, the approximate time of the order, and which system sends the email? We'll look into it as soon as we have these details. Meanwhile, please ask the customer to check their spam folder.",
+       "escalation_note": "Vague complaint with no delivery id. Checked problems_only recent deliveries for stripe, demo_api, github, desk: none with problems. Not ruled out: the email step failing without a logged delivery problem, a delivery that returned 200 but isn't flagged, or an email provider issue outside these logs. Next: get order id/time, search non-problem deliveries for that order, and check the worker's email job state and the email provider's logs.",
+       "missing_info": [
+        "Order number or ID",
+        "Time of the order",
+        "Which provider/endpoint triggers the confirmation email",
+        "Recipient email address (or whether spam folder was checked)",
+        "Any delivery id or error text"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 137
+     },
+     "cache_creation_input_tokens": 137,
+     "cache_read_input_tokens": 3227,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 610,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

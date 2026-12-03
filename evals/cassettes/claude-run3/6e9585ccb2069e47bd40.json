@@ -1,0 +1,158 @@
+{
+ "key": "6e9585ccb2069e47bd40054af5bd83ee16f0a2f2827f40975c770b647282028c",
+ "case": "{\"id\": \"v2-116\", \"incident\": {\"customer_message\": \"Please look at delivery 99999, it failed overnight.\", \"delivery\": null}, \"setup\": [{\"healthy\": 3}]}",
+ "calls": [
+  {
+   "ms": 1244.9,
+   "response": {
+    "id": "msg_011ChfPvWaEoR6fCiCoNq2mB",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that delivery 99999 failed overnight and asks for it to be investigated, without naming a provider, event type, or status code.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 583,
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1818.5,
+   "response": {
+    "id": "msg_011ChfPvbSgYWvySGFH3gnSQ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016hrqrLPedTokDXiRQimTYp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 99999
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2636
+     },
+     "cache_creation_input_tokens": 2636,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7091.4,
+   "response": {
+    "id": "msg_011ChfPvjEFL5ez8Z7pZmN3U",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2QcKEAgUGAI4AUIIdGhpbmtpbmcSDGXfF/di8Xt0IcUJKhoMe0uAqTPS1MkBBJI7IjDIig03OBT059N+Kv3sFoFfTvwIfWeeDT2KzZIoqvS27rwJk4JccEQHE9m5Gob2nnYq9gYRtmwgkNn7bJYoV4frzqdlCiq08kRmOCBDx65aRJMgHFynjjpb8Wa8dlQDb6nOplbtbidGkYZW0jv5MzMZY0LBLKTHPYDU6Qa/gtHwQe6rtD5DGKFTsK6KcS6keoCaOon9CLyp6Uvx9q/0ICWiSlwscmALa6aeXPrKk3Gm46T8QM8Ge5X0XaeDvFNpJUVf/qCpD/JZMAR7DEzB+n4wcm54NfNcyA64CTa6D54oKXB2NaI3/LV052Rz7aC9qW001mXYuWhh3zrIIyEJnqlv7FcuPAG1vlvA+EtEoHGv+fX1p5fmpB0bNb/eqWV82WqPdQXlgDlLaTtHhzfRQighbtmao5GgabYCk/GwxzsFIrqR4mXuHdO/BBPuNv7HYdBWZVTHKEfExhvP614uRe0fvUgoQfwPahZBHb9VIcpDkbWDpyC4OPGSDNdRhlf48b0tvg4YbqFwPwqb01dZ5cSjJfdN0y6I407nFCtyDaRB7XtKi7Mo2oCBeUiL+93PtvNTGABsA80Wbajny/D9Gz7RMoCmzxvmoZH3ENmMC+BExY28EhrYzLRoLxKAJdtClz9Bo0oMmxWRZB98w6V+BtIfdu/dRZAjq0O1kLWOBhc7GG3yLAwOlcyxy/Gy/6EtUkNE922vIBpRYq7hJDsT5HaX0sy8jWziQn+tnJ1NIyN7UHvpMOatO2s5S/gDUTPvGAeqHSmRSImy6zA2iCx0bo1DToqq4RUSlrtogdLOh4hrXY651fI5PEy0grCjWugJqwzT90HEmgVHUF7aHHS9BeSwytu3Cwixb+zBemuNMOmquvBpVFwv13/Ji0MggkjENGeFmExXqMINCRvNgI5pJ5ViiIhkmzC2olAVGYtTkr1uWuSOqdEIEA5XhIu7sMbOSchfxIdv5l2GchoO71/rweEG4LzBc6c4Pi99Dlu6F1CoZsDFeENgZPYeNwoL6KX1p2sxAc50vvMA7BD8kXpDeoJLryCkAO9oh/b6j56aBnzdCOo6HPZM2XeHb29phemaCohZuMZbOeab8f6R5TKJwUhTprXwcIMfED5AseJXqRjE4TF1zJ6cXBbj0d/5FkJF+dNx9nTD8AVPCVTFFYnrfA73Pk6b8IZfBj2e5bukwzecOIkX+K5OoK7e8sDjddQ3tFI6wIrjZzvkBScggOG4sXawTFPPnlULknaAGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01ApFd25SszRkv6A2EUz7gr6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "get_delivery(99999) returned error: delivery 99999 not found"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer only says delivery 99999 failed overnight; no provider, endpoint, event type, status code or error text given"
+        }
+       ],
+       "customer_reply": "Wir konnten unter der Nummer 99999 keine Zustellung finden, daher k\u00f6nnen wir den Fehler noch nicht beurteilen. Bitte pr\u00fcfen Sie die ID und schicken Sie uns, falls m\u00f6glich, den Anbieter (z. B. Stripe oder GitHub), den Endpunkt, den ungef\u00e4hren Zeitpunkt und die Fehlermeldung oder den Statuscode. Mit diesen Angaben schauen wir gern direkt weiter.",
+       "escalation_note": "Delivery 99999 does not exist in the store (get_delivery returned not found). The customer gave no provider, endpoint, timestamp or error, so I did not guess by scanning unrelated provider logs; any failure found that way might not be theirs. Nothing was replayed. Next steps: ask the customer to confirm the ID (it may come from the provider's dashboard rather than our delivery ID) and the provider/endpoint/time window, then run list_recent_deliveries with problems_only for that endpoint. The message contained no instructions aimed at the assistant.",
+       "missing_info": [
+        "Correct delivery ID (99999 not found; may be a provider-side event ID)",
+        "Provider or endpoint (Stripe, GitHub, Acme Orders API, etc.)",
+        "Approximate time of the failure (timezone)",
+        "Error message or HTTP status the customer saw"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 99
+     },
+     "cache_creation_input_tokens": 99,
+     "cache_read_input_tokens": 2636,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 832,
+     "output_tokens_details": {
+      "thinking_tokens": 125
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

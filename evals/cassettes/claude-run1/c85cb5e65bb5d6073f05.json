@@ -1,0 +1,148 @@
+{
+ "key": "c85cb5e65bb5d6073f05c3f7ad29f71a24a0bc0baaaedff45f6a9fb688146816",
+ "case": "{\"id\": \"v2-042\", \"incident\": {\"customer_message\": \"Bei uns steht im Log nur 'Forbidden', mehr nicht. Was fehlt uns?\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"api\": {\"token\": \"noscope\"}, \"ta",
+ "calls": [
+  {
+   "ms": 1087.0,
+   "response": {
+    "id": "msg_011ChfKV6SFo7XHf5yH73Vfp",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that their log only shows 'Forbidden' and asks what is missing, without naming a provider, endpoint, or status code.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 610,
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1759.6,
+   "response": {
+    "id": "msg_011ChfKVAZKEroZrRhDfNhUX",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01MpDBMjy2qREMEjHG6s8XLM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2663
+     },
+     "cache_creation_input_tokens": 2663,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4353.3,
+   "response": {
+    "id": "msg_011ChfKVJ6VQKq7VJJdaNbWy",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_014DZB7BhjH4cy7tL5f5qsnA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "GET /demo-api/v1/orders returned 403 with error insufficient_scope, required orders:read, granted: []"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer's log only shows 'Forbidden'"
+        }
+       ],
+       "customer_reply": "Ihr API-Schl\u00fcssel wurde erkannt, hat aber keine Berechtigungen (Scopes). F\u00fcr den Abruf von /v1/orders wird die Berechtigung \"orders:read\" ben\u00f6tigt. Bitte erteilen Sie dem Schl\u00fcssel diese Berechtigung oder erstellen Sie einen neuen Schl\u00fcssel mit \"orders:read\" und verwenden Sie ihn in Ihrer Anwendung. Zus\u00e4tzlich hilft es, den Antworttext der API im Log auszugeben, nicht nur \"Forbidden\".",
+       "escalation_note": "Delivery 7: GET /demo-api/v1/orders, 403 insufficient_scope, required orders:read, granted empty (key_fp tok_057e60d1fe20). The customer message did not name provider or endpoint; I assumed it refers to this delivery because the id was given. Only one tool call was made. Check that the key's scopes are configured correctly if the customer says they already granted orders:read.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 386
+     },
+     "cache_creation_input_tokens": 386,
+     "cache_read_input_tokens": 2663,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 593,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

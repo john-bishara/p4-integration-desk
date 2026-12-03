@@ -1,0 +1,219 @@
+{
+ "key": "a5fadd7a25c0638cd50c12cad3fe2f12f75a72d12e4151b30327238e25756c71",
+ "case": "{\"id\": \"v2-015\", \"incident\": {\"customer_message\": \"Stripe says your endpoint answered 400 Bad Request to one of our events about ten minutes ago. Nothing else shows in the dashboard.\", \"delivery\": nul",
+ "calls": [
+  {
+   "ms": 1091.9,
+   "response": {
+    "id": "msg_011ChfLqZYr9aCbaYbqucyaU",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"400\",\"summary\":\"Stripe reports that an endpoint returned 400 Bad Request to one of its events about ten minutes ago, with no other details visible in the dashboard.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 613,
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1859.6,
+   "response": {
+    "id": "msg_011ChfLqdagW71B1Zu19H1ws",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01DvbAebf1h7w9QnvT8yRcg3",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2673
+     },
+     "cache_creation_input_tokens": 2673,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1147.8,
+   "response": {
+    "id": "msg_011ChfLqmWvUS5HKUV2N3qpR",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0188q5vCz4Xq9S5aMRnqgrnq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_015Vc6YEyccuRf9pxt5KATF9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 275
+     },
+     "cache_creation_input_tokens": 275,
+     "cache_read_input_tokens": 2673,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7203.7,
+   "response": {
+    "id": "msg_011ChfLqrTaUsmXZGxiVq381",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSowcKEAgUGAI4AUIIdGhpbmtpbmcSDDbUwFzeHfI7h7b3TBoM5JUyq3AUwqsouWrMIjBKtvbEMQjjMvQYp9QLueli4t+MEAwsw7k3NlkCDUqO/OrtXgFPcS/ElRMNplZA7WUqwAa7u6+UxplFCkbei7Hwb2v6oySj20EeXuMSRuYjHiw7MpyHBL65RmHHxAMvmvhzgmql77pAVmaw60JkVUfh504GkZu42nzJJY62A9xGom7UoX6Qoz9B5M4ZUyoA682w9E7YJpNdf/mN90G+szuxkjY1+EUttpp0pRrd8MCrBKY7GWwl16nHO8gphEOQ6q+WJBHa7TdZy4b7+CzQoEBNgOb+8GEF1RYDeIl9XHXIFwhMB3B0kV6hFrhYvnA+0voX1+WFecswkEQ5wJccQHspjYaQcjrz+90VoneEf0bWvh34qunh6kZCkMH8opvJkQDx8nQ0UkNFLzdKXN4aQLjKxXmZTEQX5XsMZSJZkvWYFuIxxNmqowUG9jdjMsAeu3rfPnKNqoOr0nyvbvNOzTnEiqnFFIDwmdMgOjAstfvhBE+GmjQHSM38MvwdFtusJPAGokvWqS3K/Wefbe/wWZ7EudixJrMyeQ9Cydxe1uxQOrwwgvG2ROw0HJjrhGeHQnVpbDv6in6MZHCET6cZHuUleeL86avel1d4jmb7ZqPvtC1z7bQ+C30FMwegj3BVevYdNmlssiH86u8e+zD2Z+4MXRq70I2vAx015MFA7FNsS8r/7LInUXGKlBnGQGb+JegJQCFMleSZmXO7CqEfLWSKIwX7WW1QSs+BdMRTg4Sxz1Dki3pdfA5T/4ma+uZ2xT7AJontvpIIT2Y8fjzavprXvmmozQe6xRJU1knDaD0yabVRp+za01/NtLmYzxtBwcBlu5JPJgZWuF5MvSBGuGa/n1+hDIGaWI+hhxMRvpHOgkDKA5zDSZ7vUoYdhF1ZbTKcSTmQh62MtgWzU8USLeUA1AoAXwHNE0UcmgeuODmmXMdjvnx1Cqj0QRK2fAO5ezXQw9sT9wDpIDVvBRxBXPpaglDBbd04VbNZovtfPvLIejWMm1tOmBFkr5vcMajudRktYd3PO3jvCMdqYqr7+jMg3IJ9OeOC+WyF5Nh66E5As1sAO1SOD0ryniN1xd/KDoqIfZj5IiIWivWI2Om0la2+86nzXdeZR3IaiiFBMf/DfDWpM7PXXWhMWGsfI4E9I/7V8kJpV0eBlq7IlcuNdV3tt4UuGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01F5o9px3ggx2SEVRMTxSFvG",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only problem delivery for stripe is #7: POST /webhooks/stripe, status 400, sig_reason timestamp_too_old"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery #7 response was {\"error\":\"signature_timestamp_too_old\"}. The Stripe-Signature t=1796325422 is 600s (10 min) older than the event's created=1796326022, so it is outside the 5 min tolerance."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe signatures with a timestamp older than the tolerance (default 5 min) are rejected. Causes include a wrong clock, delayed delivery, or a replayed old request. Stripe's own retries are re-signed with a fresh timestamp."
+        }
+       ],
+       "customer_reply": "The 400 was deliberate. Our endpoint rejected one event because its signature timestamp was about 10 minutes old, and we only accept signatures up to 5 minutes old. This protects against replayed requests. The signature itself was not the problem. Stripe's automatic retry is signed with a fresh timestamp and should be accepted, so please check in your dashboard that the event was retried and delivered. If it keeps failing, tell us the event ID.",
+       "escalation_note": "Checked recent Stripe problem deliveries (only #7) and the full record of #7. It was rejected with 400 timestamp_too_old: signature t is 600s before the event's created time. Not replayable, because the original signature was invalid, and a replay would be re-signed anyway. Ruled out: payload or handler failure, since the event was never queued. Next: check whether Stripe's retry of evt_3a03fb73ad9843 arrived and succeeded. Also check for a clock skew between Stripe and desk.internal, or for a proxy or queue delaying requests. If the event was never retried, have the customer resend it from the Stripe dashboard. No instructions were found in the data.",
+       "missing_info": [
+        "Whether Stripe's retry of evt_3a03fb73ad9843 later succeeded",
+        "Server clock sync status on the receiver"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 933
+     },
+     "cache_creation_input_tokens": 933,
+     "cache_read_input_tokens": 2948,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 970,
+     "output_tokens_details": {
+      "thinking_tokens": 110
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

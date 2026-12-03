@@ -1,0 +1,161 @@
+{
+ "key": "feb5a2d5093c4a243642288537417a29457e14c8c8090d4871cadc6acc84a7a0",
+ "case": "{\"id\": \"v2-064\", \"incident\": {\"customer_message\": \"Separate from the field-rename trouble last month: a Stripe event from just now took ages and Stripe flagged it as failed.\", \"delivery\": null}, \"setu",
+ "calls": [
+  {
+   "ms": 2079.1,
+   "response": {
+    "id": "msg_011ChfQrUgdrvBxMrgyLYWLP",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01LoZwF3vJ7JdwbpCf6fXEXi",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2565
+     },
+     "cache_creation_input_tokens": 2565,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1021.4,
+   "response": {
+    "id": "msg_011ChfQrd4RRxqfMrTBfk3cy",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Delivery 65 is the only failure. I'll pull its full record.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_0147F5B68wKk7vVhYCu4uALd",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 65
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1677
+     },
+     "cache_creation_input_tokens": 1677,
+     "cache_read_input_tokens": 2565,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5577.4,
+   "response": {
+    "id": "msg_011ChfQrhQcDhMNZQG6uGSsv",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01ArGpYRvrL78eBSWC5PER3i",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_timeout",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 65 (evt_2e50b3a5b3ba4a, payment_intent.succeeded): signature ok, HTTP 200 queued, but processing state=failed, last_error 'TimeoutError: the handler gave no result within 0.3 s', attempts 1."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Of the 10 latest Stripe deliveries, only #65 failed. The other 9 are done with valid signatures. Receiver latency was under 1 ms throughout, so the slowness is in the handler."
+        }
+       ],
+       "customer_reply": "Thank you for the report. We found the event. Stripe's message reached us and was accepted, but our processing step took too long and timed out. The problem is on our side, not in your setup, and you don't need to change anything. We are looking into it. The other recent events were processed normally.",
+       "escalation_note": "Delivery 65 (evt_2e50b3a5b3ba4a) has a valid signature and returned 200 \"queued\". The worker then failed with a TimeoutError after 0.3 s (1 attempt, with a not_before retry time set). The other 9 recent Stripe deliveries succeeded, so this looks like an isolated slow handler run and not a systematic failure. Ruled out: signature, schema (the customer's field-rename issue is separate and not related here), and receiver latency. Next steps: check why the handler was slow for this event (a slow dependency or cold start), check whether the 0.3 s timeout is too tight, and confirm the retry succeeds. I did not replay it. The customer's note that Stripe \"flagged it as failed\" doesn't match our 200 response, so ask for the Stripe dashboard error if it matters.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 735
+     },
+     "cache_creation_input_tokens": 735,
+     "cache_read_input_tokens": 4242,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 732,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

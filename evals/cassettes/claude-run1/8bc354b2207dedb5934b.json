@@ -1,0 +1,221 @@
+{
+ "key": "8bc354b2207dedb5934bf606ec86ff8cdabae24bb1dd1ca90087172517b7256b",
+ "case": "{\"id\": \"v2-019\", \"incident\": {\"customer_message\": \"Stripe payment events coming from our nightly replay job get refused by your side; the normal live ones are fine.\", \"delivery\": null}, \"setup\": [{\"fa",
+ "calls": [
+  {
+   "ms": 1117.7,
+   "response": {
+    "id": "msg_011ChfKBP3e4NfhmwXkTmg6m",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Stripe payment events sent from the customer's nightly replay job are being refused, while normal live events are accepted.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 599,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2523.5,
+   "response": {
+    "id": "msg_011ChfKBTNb9ojecH5wtR2vt",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Ua4dipJzxCrfnko8zjftJA",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2644
+     },
+     "cache_creation_input_tokens": 2644,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2032.1,
+   "response": {
+    "id": "msg_011ChfKBeCy4WhQi8WXekXgy",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS1QUKEAgUGAI4AUIIdGhpbmtpbmcSDMhdMU8Fs6dnqGG07xoMViFRtj0ve+dbP6BcIjCPeQ/Oaa96uJQVxSj2KINOpQXWDXfAT4GIoAvivHgGOKOykrDGs2JeoL6vCqWPWTYq8gTis5QvBQ9Om6CvzYnIrYCAT/20bqIRl6E/N7UaFx/ub2+oElPPQVqZMZOXhCAkX9zKskiIDTrqv3lwrlZ98YiThrD7lfnKblYnCpd8nCxYZ+Pmhqfx9j42Uay4/IEB4CZx27sGoLiUUrRxLcKqguy2P0VzB82LY7BMG77dFtLgolBrlaj+4Z7aWzDqS+1ONDkz3SwS109UqVytpZqwb+B8APhJbNgW8N89YR1pwNcCtX1o/3QnFI7YLK588JFe64t9FlfXC/MVUmF+jhxrMFrrk4WHr99fGqsV6AvK/loAjcV8gjUlKTZ+zP3iBm6/f1rUVD1IaTlSUHpfxe3Q2XnU9kv7BBfDmXYGbM0JNHPDBrFKVXwBRX3HpnMm99e6Mg/GNUf+87cVsU0bw4+g/ilWmp6sQ3fbRHdNPJwE3GBreTNc867i2iKVSxg6JcGk0r4j+81azzK4HEsQyuX7w+lnSXVKxzOMKG1P1YCzVAlkKfiq1cR5SCdqTMEJDKxwtS5VAIhRnh/y/DwzsGiRtlDLNm5DTuEZV1IqzD9JfMqS7NXGXAJOO/rpAQVMnClL23x1XiadM9XBKvVVncl1ymPRR5uzwU+7C6B5IAiv0oxYuyKzBTY2KnkWZGaRuksaUIdUE3lTiCMVraHhDl104c54410gTEfrth91NzqwrYl9yydOglRSK4R/wozJJAvZIt1q5Em9W0UzTRRqQZBo0mJWEfoTisekeArf0mY91EDvLHL4WSTkq8yerZdhUJkugrPGQM5caSKW/bs2eSyBw9tN+KEr5YclJhOMj3YTPX+5ks0A6VJsmUcvTv2uGKaDRS3xlhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01RQZnm8yi6V9xgkmTbQ9nyL",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 65
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01X9qGtS4dMBwydrj8wQM9t9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "timestamp"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 400
+     },
+     "cache_creation_input_tokens": 400,
+     "cache_read_input_tokens": 2644,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 182,
+     "output_tokens_details": {
+      "thinking_tokens": 51
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6564.1,
+   "response": {
+    "id": "msg_011ChfKBnscN61zrtbsZKfe2",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS4AYKEAgUGAI4AUIIdGhpbmtpbmcSDFdCi/6hXRQ+INXFhhoMlOtxzV8RaYTluRWmIjA7Zr1pJpbG6rbe/igU4REr07GvY8frYlMF3EnSi79kynZ9Orpuanl/LuzLVuQAirQq/QX+tCMjQvVpLwOIYcVKOx3J4UycY4vdHgIKYif+3ubTY2VVtIFhOk577IgDPnMNmz9Jc23EBByJoJEDg6X5ciLtOqdjMLnqvQJqll5oQgvqEajVJ8JIOvSuy8Xw7NSY6lzgOOvvYkV+cWqpaKJgrjPuBgnH6SLtVCwEKmdCWM0JYEAoMJGTSRKMcMNM96wYJSGDYTCwnPuULNXsa1qoudWUcD1WnOefJlF5QkBrqldWa/wYnmIvSY/wBUouMkB2fsop5L+MWp96IWZYIollrCX5CFKfIrXoucCaNO+55d9RTI2wjc9RVTNwYE2s8C4yccqKs03mMV41s1/kk3MoZ5mQ3Q87HoggTY/du+L2d/yF5PXv59Y6Au9/NwItNjoCPPhHwCnLt8yNBL2WufAHShJrAvVbhtipqKtdstIYpaEXuSOwZk4hzxhxm3i7jDu4VvnqzHzL/thSpcA4xEj1GaEdKNup9FGiuzZ+YL0U1FNsRXoSQvCG4l3lKQmU2ZzboUVaas15LrG0qum427uSq9jhHn4WSMQM2LUTLK6IaKiuCUz0yBPxNpJKPcMIJFyxm8gwKlKShODcIWKi8LJtJ3JhQU33hND/XLaTmdLS2H6wV7AwItuyeaFYbvTbLeWfWOfCwwxoRwJlF2jDfJTd+3HtNN3LeGYb19l4VphzVqFYqyB+FugrKxmFNk2S/MFLQ1627M5DlMkzAwz4Pu76PwBAstXnHCw+6OJ6wCY6NxCMr610MSrt86NowPNHncH6/aFjeXpKnpnv5bChHhsM/TJ9AEaaSUDuHUprkA07JqnnnkSiY6MI1Sl5+N45t3lXhKvDZ3RQeCyZ3/rOaVginVhpaxhB8ybCkZn/LL2HB9pMCxct4cHL0Kuu7bi7bmnwSNkKulf1jeuDXzb36kzDEmmjyWYcbDJ8pqbPbfptmxA//bfzs+lMjt72stthD7PwKBtUnlmH9vxcGxm+O4yiJLDhIoOXjKhbncX5WVa4aN6cVOMVSo12K3ZDUJ7pgUcYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_015o9MbepLsyo7g6HMxxTPed",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 65 on /webhooks/stripe was rejected with 400, sig_reason timestamp_too_old."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 65 response was signature_timestamp_too_old. The stripe-signature timestamp t=1796323517 is about 20 minutes older than the event's created time (1796324717) and the receive time, so the replay reused an old signature."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Signatures older than the tolerance (default 5 minutes) are rejected to block replay attacks. Stripe's own retries are re-signed with a fresh timestamp."
+        }
+       ],
+       "customer_reply": "Your nightly replay job resends stored Stripe requests with their original signature. Our system refuses those because the signature is older than the allowed 5 minutes. This protects against replay attacks, so it is working as intended. Please change the job to sign each request again with a current timestamp when it sends it. You can also resend the events from Stripe, which signs them fresh.",
+       "escalation_note": "Checked recent Stripe problem deliveries. Delivery 65 (/webhooks/stripe) got 400 with timestamp_too_old. The signature header was about 20 minutes old, so the customer's replay job reuses the original signature header. Not a secret mismatch or a server clock issue (live events are accepted). Delivery 1 is a 404 on the path /webhook/stripe (missing 's'). It is probably unrelated, but check whether the replay job uses that wrong path. I did not replay anything, because the original signature was invalid. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 988
+     },
+     "cache_creation_input_tokens": 988,
+     "cache_read_input_tokens": 3044,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 780,
+     "output_tokens_details": {
+      "thinking_tokens": 69
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

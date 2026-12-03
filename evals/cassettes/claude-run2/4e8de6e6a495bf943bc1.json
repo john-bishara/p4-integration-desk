@@ -1,0 +1,171 @@
+{
+ "key": "4e8de6e6a495bf943bc1da4dc600cb492a12580dca80ae0480226837fde09d0e",
+ "case": "{\"id\": \"v2-085\", \"incident\": {\"customer_message\": \"Das zeigt GitHub bei unserem neuen Hook an:\", \"delivery\": null, \"pasted_text\": \"Last delivery was not successful. Invalid HTTP Response: 404\\nPayload",
+ "calls": [
+  {
+   "ms": 1228.7,
+   "response": {
+    "id": "msg_011ChfMk38EDZhsen6Beqvus",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"404\",\"summary\":\"GitHub reports that the last webhook delivery to the configured payload URL failed with an HTTP 404 response.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 666,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1757.6,
+   "response": {
+    "id": "msg_011ChfMk7ebQ63mkTijbXDaE",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01RrS9dLgsPnitm6TV1zvVc9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_018kMiLaWfMnpuyATmSKfiLP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "github",
+       "code": "404"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2711
+     },
+     "cache_creation_input_tokens": 2711,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 152,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5245.2,
+   "response": {
+    "id": "msg_011ChfMkF8Y2m4sQus5xvnpj",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Our receiver is at /webhooks/github (plural), and the customer uses /webhook/github.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01HmGD91jeC18NwXDSjiMCtq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GitHub reports 404 for Payload URL https://desk.example.com/webhook/github (singular 'webhook')"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Our GitHub deliveries all arrive at /webhooks/github (plural) and return 200 with jobs done; no delivery exists for /webhook/github"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "A 404 means the server does not serve that path; check the hook's Payload URL"
+        }
+       ],
+       "customer_reply": "Der Fehler liegt an der Payload-URL Ihres Hooks. Dort steht /webhook/github, unser Empf\u00e4nger lautet aber /webhooks/github (mit \u201es\u201c). Bitte \u00e4ndern Sie die URL in den GitHub-Hook-Einstellungen auf https://desk.example.com/webhooks/github und senden Sie die letzte Auslieferung erneut. Falls weiterhin ein Fehler erscheint, melden Sie sich bitte noch einmal.",
+       "escalation_note": "Checked recent GitHub deliveries: only /webhooks/github appears, all 200 with valid signatures and done jobs. The customer's URL /webhook/github (singular) never reached our receiver, which fits a 404 from a wrong path. I did not verify the host or any proxy routing. If the corrected URL still fails, check routing for desk.example.com. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 703
+     },
+     "cache_creation_input_tokens": 703,
+     "cache_read_input_tokens": 2711,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 680,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

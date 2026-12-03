@@ -1,0 +1,182 @@
+{
+ "key": "47ee2eaf71a9776470621b2cf1c1e93324b6005a6a2d02181dd9d49c0c34e21e",
+ "case": "{\"id\": \"v2-113\", \"incident\": {\"customer_message\": \"Bei uns l\\u00e4uft irgendwas nicht rund mit den Webhooks. K\\u00f6nnen Sie mal schauen?\", \"delivery\": null}, \"setup\": [{\"healthy\": 2}]}",
+ "calls": [
+  {
+   "ms": 1220.2,
+   "response": {
+    "id": "msg_011ChfLQJyYnCHtKwCD7yQK9",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\": \"unknown\", \"kind\": \"webhook\", \"status_code\": \"\", \"summary\": \"The customer reports an unspecified problem with webhooks and asks for someone to investigate; no provider or status code is named.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 603,
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2978.2,
+   "response": {
+    "id": "msg_011ChfLQPkYLFBV2oo6Cfae7",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSyAYKEAgUGAI4AUIIdGhpbmtpbmcSDIYm5ceKoWxzqq1bARoMsx3xenf1e3C7StowIjApeszEo/Q4V+csrGt5aEiO9JgxSCIhA0C5ETXQpDISPSm5djHuwQ/+8dlPUPZXTBgq5QWfNsK84nZ/jT8+Q4f+pERr3ZNouBofasaLBUT4Fgfp3bUZbPcdxCMRSxNu0n+LLsd1MA3FudMr7SQndQsRmIEdR/2e8O6OWzhXbHmWwiaA3vyXhNniw1EKU8DECKiGGJo44rGjzTfX5jxUF+at0R9Ojt3geD+w9U2oxWhawFApXx9/iPiQ84enztc1MAG3WCnT8qcv8NJ9oFux/mnZRCYbipOzGcFyGjLMPKT+w/vqpLJFqV0jR7HOE0x7s1EueZG/baqanCzY2zgk04Ks4aUKb+POoty9Sx+Md0zYJMIcL0U130iuFNp6sAkL0tuIaJOFFH92tb9x1zmIOclHJIiBM0C2Iof5dX2K+J4nTSgWqeyk2tTDNi0UScez9BM6vitFsh5zU1FjvZHoqWEimOlQ57r6ZtVKT5WvLCBkqDLGztEbJ0M/cVvE60x4vsuHfpNneK/DypYoHscwIENKDUiXXyZYCuom4xnGZytLOULH6QwD+8wiLl6tw58JdRYqNO+DqFtSlec79p0l8Tm88sKxPkFnj+/+Uzwi+AASGj+DVnec6RtGsV1xXhL5rTqkbl9Cda0/a/Mv4ECNN2Q5iUDlypLxck4Jjeq0sYuufSA5Pkaukah3WEl5qA7aAz1dgbvmCocAiSS0XKoOtiCI3CKh+aoQjZfeYLaoJEtk9jDa03JDWVacjX5P9LdmE03+t8magx4lV9bwE3zhjonbuq6FMOLmCWHql7MoCqSMBRE0GuZvdZpJ44B0XZOiPlyTStj2nsRUEY9YqdVcr9F/T2DkVaueahI9TScEPB5r8QdlrTgSmtMiCkz2q1IfJnejtYnOpW5gRvca5HJUFQGJmXOA3Ku5/yYvmIe4kAOi6LZ8OHnQBTLPKg8OIPqLIdzaE9TBk3e5NcITUsAD9/aVG8PUAucqcgcOqP17llLa9zgWPYfLs4d0XXvbR8UslAn/Uziybxx5vOdiQMy/z3FtUJivacF6TfAYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Da2yyTsCKAS5bcAQiaJ6sM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01D6Pq5jty6H5r7DMvZsQQTz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2650
+     },
+     "cache_creation_input_tokens": 2650,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 239,
+     "output_tokens_details": {
+      "thinking_tokens": 79
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5764.4,
+   "response": {
+    "id": "msg_011ChfLQcYyJhf2rHJnqGiq3",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "No problems found for either provider. I'll submit as needs_human.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01B8H8qysz5zKiCdipE7TXSb",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Customer only says webhooks are 'not running smoothly'; no provider, delivery id, status code or time given."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Stripe: no problem deliveries (0 with status >=400, failed job or duplicate)."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "GitHub: no problem deliveries in recent list (0)."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Nachricht. In unseren aktuellen Protokollen f\u00fcr Stripe und GitHub sehen wir derzeit keine fehlgeschlagenen Webhooks. Damit wir das Problem eingrenzen k\u00f6nnen, schicken Sie uns bitte Details: Um welchen Anbieter bzw. welche Endpoint-URL geht es, was genau passiert (Fehlermeldung, Statuscode oder ausbleibende Ereignisse), und wann ist es zuletzt aufgetreten? Falls vorhanden, nennen Sie uns bitte auch eine Delivery- oder Event-ID.",
+       "escalation_note": "Vague complaint with no provider or delivery id. Checked recent problem deliveries for stripe and github: none. Not checked: demo_api (Acme Orders API) and desk, as well as non-problem deliveries that might be missing entirely (events never arriving). Next step: get details from the customer, then check demo_api/desk and look for gaps in expected deliveries. No instructions were found in the data.",
+       "missing_info": [
+        "Which provider/endpoint is affected",
+        "Exact error message or HTTP status",
+        "Time of the last occurrence",
+        "Delivery or event ID",
+        "Whether events fail, are missing, or are processed incorrectly"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 407
+     },
+     "cache_creation_input_tokens": 407,
+     "cache_read_input_tokens": 2650,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 755,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,204 @@
+{
+ "key": "c9f5efe9eed635d5bd12f98b77e850434975eb4f9d6f032d180b8035b0745799",
+ "case": "{\"id\": \"v2-068\", \"incident\": {\"customer_message\": \"Ihr Server ist einfach zu langsam, Stripe bricht die Verbindung ab.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 28}, {\"api\": {\"token\": \"unknown\"}}",
+ "calls": [
+  {
+   "ms": 1201.6,
+   "response": {
+    "id": "msg_011ChfMY8Dz1XRU1uS7yMh5q",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that the server is too slow and that Stripe drops the connection, without specifying whether this involves a webhook or an API call.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 607,
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1693.9,
+   "response": {
+    "id": "msg_011ChfMYCsmnxMaEkjFeVtVS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_019sJG19LdJxmXTVa3m992W7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 86
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2659
+     },
+     "cache_creation_input_tokens": 2659,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1862.5,
+   "response": {
+    "id": "msg_011ChfMYLAabqHHEKg5US5ad",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS6gUKEAgUGAI4AUIIdGhpbmtpbmcSDOxVCdVOhW4MofUBIxoML3wlKTRLV4lXLY2JIjDR2DwLQ7xSBv6taXNPeJPdFqeeGLVd8Np2AMJeU1gfGiWiZjxrdtmJgPRrdHsKsakqhwUz9O4d/GMgyfEdLbN7qB9qvRX3+LjDPjp57nt9ccpp8VI4G3aiiI8relQ6d1uJBBv5ehoBsRzzU3XJuUWPftzQ5dlMy/UuY8ee/kM9QHhKexF/lqQ/47EKSLKzGSXXefb+4/pVdbh2AjsmapJydHoP42N96BljOqD0oFdONtQITIBENHdnjZG4sMQpw60Dt9Brlp29DtzaALhBevq6XvMqGSlHJOQsiT7yJJQTvn+xZSOGNOs7q7/WggtEV0W2lwNIMf6nyqoAGUF8f3anxQUl3Avur6z0azhTSoqZU+xTrIKum8zJgUCD2tKoTbxuSBzyr5mLr16+JHjXGiv6EbD4gvh8+3HmWTELP9HaEKIDtX6RHR8X/XLCClLl/XEsVPeYyE03w4KAIuYwYW5vatS0RkJzeKa2AHYlWOkPskFF86u9ZG6GFjXLzCsyuNYAv639yXHwAkwA62owmKRBIBNWhUkIFw4ufPD+42kJvg+2rgTkhZ17t7dv75NZeZYo3OLeInwsP4UZAhpCp8DQ2Dj9JdeCnMQwBOW0XRPkQyVLstj32n/pueYfqadhn54NnhDLgMFfcga5xGRPoLBCH6ciqWpcFy2m71kitQdVVVr6GBsencOhYWH5eESeXsijVmio/OJ+/Oizi64UHseM6ofKARf1BL6WQv42R/aejvpkFRFeuiOzbP8n29qii1OHcwGfIybFTE1lUVMtYgKBTNY51MbD8IihVKWwSTeUtZn/NQ+an1doSOtkLD4WUnbSWt6rryF2fT63kk7wYAL94+vRr42QQIqkYUFveCqS87GSBsprs4bYc2ExkorU0QI4lB3wTD5KQvugsB1VMLrknsFxzIW0jEWlPxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_017F1Jr2vazqaTFusnXJNxWM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 86
+      },
+      "name": "compare_payload_schema",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 652
+     },
+     "cache_creation_input_tokens": 652,
+     "cache_read_input_tokens": 2659,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 110,
+     "output_tokens_details": {
+      "thinking_tokens": 53
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5828.3,
+   "response": {
+    "id": "msg_011ChfMYU6KNa2NTHjc53QgM",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016NgW2KR1qkTu5Tz52LqmPb",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "payload_schema_changed",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 86 answered in 0.5 ms with HTTP 422 payload_schema_mismatch, missing data.object.amount; signature valid. No timeout."
+        },
+        {
+         "tool": "compare_payload_schema",
+         "fact": "Required data.object.amount is missing; body has unexpected amount_cents instead."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims the server is too slow, which the 0.5 ms latency contradicts."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Nachricht. Nach unserer Pr\u00fcfung liegt es nicht an der Geschwindigkeit unseres Servers: Wir haben die Anfrage innerhalb von Millisekunden beantwortet. Sie wurde abgelehnt, weil im Payload das Feld \"amount\" fehlt. Stattdessen wird \"amount_cents\" gesendet. Bitte pr\u00fcfen Sie, ob Ihre Absender-Konfiguration oder Ihr Format ge\u00e4ndert wurde, und senden Sie das Ereignis im erwarteten Format erneut. Wenn Sie das Format nicht ge\u00e4ndert haben, melden Sie sich bitte bei uns.",
+       "escalation_note": "Delivery 86 (stripe payment_intent.succeeded, valid signature) was rejected with 422 in 0.5 ms because data.object.amount is missing. The payload has amount_cents, and also customer, object and receipt_email, which the handler doesn't expect. This rules out a timeout and a signature problem. Next steps: check whether the sender or a proxy renames the field, or whether our contract should accept amount_cents. The customer's \"too slow\" claim isn't supported by the logs. I did not replay, because replaying would fail the same way.",
+       "missing_info": [
+        "Whether the customer or a middleware changed the payload format (amount renamed to amount_cents)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 244
+     },
+     "cache_creation_input_tokens": 244,
+     "cache_read_input_tokens": 3311,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 788,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

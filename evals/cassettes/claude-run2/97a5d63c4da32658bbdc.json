@@ -1,0 +1,207 @@
+{
+ "key": "97a5d63c4da32658bbdc7ebb1ea545f57294b07fbcd94a93439b4766323dc3ed",
+ "case": "{\"id\": \"v2-114\", \"incident\": {\"customer_message\": \"This payment event failed, please investigate.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"stripe\": {}, \"target\": true}, {\"healthy\": 1}]}",
+ "calls": [
+  {
+   "ms": 1361.1,
+   "response": {
+    "id": "msg_011ChfN8vupQyjZeuc9gZaeL",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that a payment event failed and asks for an investigation, without naming a provider, endpoint, or status code.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 586,
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1329.8,
+   "response": {
+    "id": "msg_011ChfN92FnDJ3TXRPYHUFjz",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01VtpPHasC2WVyaZ6337pjJY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2633
+     },
+     "cache_creation_input_tokens": 2633,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1295.5,
+   "response": {
+    "id": "msg_011ChfN97x6HYAnGQ6vcrLs4",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2QUKEAgUGAI4AUIIdGhpbmtpbmcSDHaRa9MFghmfRumYwhoM2xHIJCA+HjV/yL8SIjANPnxTFZblXIYwFq4EGbXlKi4RHjlQGMly2bvPXKsuHzkRHvsZBusxxHDuGDKlQt0q9gS/ljysCx4AdHNaZkEbAWiHSIT13m5fn+KKcRkZqn1sn0P7C0cxPwMhJTlZXMoX1QK5GELP/TLsyKXjOzy0s4OcjT7KkS/6Qi0HaU3s+kZMjBLCS+R1FpwEgiDJZlpxVFeTtTPbZUG6cM0dij9PWFxSSp6pd5QEB+oAWBu2VgbQXgsGKZRjHMUXLZesnr4t+WKZnnWcnxdrUD0bDimSN3HGVafvT2pGokQuKuWMqXVh7/iKn2R0xGoNbNl0dVkT+0w4a28sRuDRk+FX/OY/eM9j/flMBX/DrDfwGcKpmI8jJOCutpwqvfGkd7ZHargUixz/6XoHRCDOsjj55u9xQv8NEV7n25tmSWIf2QTR6NUm4UrS5RzqdpuQHH8ky4+qSG8z/5fMNIjpOO9/IK6j5I9kpz9m6z6PGREzZWedMOstLK34x7dWb9zmgD0a+dgQQ9DW+xpA5HMZ3ZLBZGMLSDDfolk+RnhzJz5aHEWEeunVHlEYvB4FLPz8vIkGn54Et/gHi3yJf7UD/tG08HtVKY53NNnLSh5LMy89FMfD2X24qXLKl9Se8X//yE41M6wKwqxknCSZCwKmo3Q/ZapfNamN5KX47upAoJxcv0H1b3ppCmYmJa8CwZaonauQ2W11ZrmWDEs9oE181orwym24wNL8dbs1tEOt4rxQUtcdWZ978jRQfcqQAzqUJ9fhnwNCeZyqKmJbMQWdlWvaOABnZiEyNryV1wO7A1u6bJcP5yShUa2K54AwXFLcnoI/uJYvdwJN5rMBgU5Dpg2wdMabESnuqO0ib4LzkCGllqsKXuElkTVLKokBpv22M78hApsi6raIopWfBPYYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_012cibmrMM49ZsFkS1y3dCfN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 674
+     },
+     "cache_creation_input_tokens": 674,
+     "cache_read_input_tokens": 2633,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "thinking_tokens": 42
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5727.1,
+   "response": {
+    "id": "msg_011ChfN9DXSfG6tRvoajTMyY",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01T8vxFmwGH43AunSct3Uc43",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 (Stripe payment_intent.succeeded, evt_355bc62005fc4c) had signature_ok=1, HTTP 200 queued, processing state done, attempts 1, last_error null."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries (errors, failed jobs, duplicates) for stripe in the recent list."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer only says 'payment event failed' with no provider, error, or description of what is missing."
+        }
+       ],
+       "customer_reply": "Wir haben das Ereignis gepr\u00fcft: Die Zahlung (payment_intent.succeeded, 49,00 EUR) wurde bei uns korrekt empfangen, die Signatur war g\u00fcltig und die Verarbeitung wurde erfolgreich abgeschlossen. Einen Fehler k\u00f6nnen wir dazu nicht finden. Bitte teilen Sie uns mit, was genau fehlgeschlagen ist (z. B. eine Fehlermeldung, die Event-ID oder was in Ihrem System nicht angekommen ist), damit wir gezielt weitersuchen k\u00f6nnen.",
+       "escalation_note": "Delivery 7 is healthy: valid signature, 200, job done on first attempt, no last_error. No Stripe problem deliveries in recent list. The customer's complaint is vague; there is no evidence of failure. Possibly the issue is downstream of our handler (customer's own system/business effect) or a different delivery/event. Need the customer to specify the expected vs. actual outcome, or a different delivery id/event id. No instructions were found in the data.",
+       "missing_info": [
+        "What exactly failed (error message, status code, or missing effect)",
+        "Event ID or delivery ID of the failing event if it is not delivery 7",
+        "Expected outcome versus what was observed, and when"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 182
+     },
+     "cache_creation_input_tokens": 182,
+     "cache_read_input_tokens": 3307,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 772,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

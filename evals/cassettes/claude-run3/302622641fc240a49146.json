@@ -1,0 +1,206 @@
+{
+ "key": "302622641fc240a49146d9b68508ca4fe09bd8c25cb9867f83637cd33c1534f1",
+ "case": "{\"id\": \"v2-120\", \"incident\": {\"customer_message\": \"Our logger truncates everything, sorry.\", \"delivery\": null, \"pasted_text\": \"2026-12-03T06:12:44Z ERROR orders-sync: request to acme orders api failed",
+ "calls": [
+  {
+   "ms": 1419.6,
+   "response": {
+    "id": "msg_011ChfPyXMDJohDvsWJbP6g8",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"An orders sync job calling the Acme Orders API failed with a 4xx error after one attempt and gave up, and the logger truncated the full details.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 653,
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1962.9,
+   "response": {
+    "id": "msg_011ChfPyczXaWTsD7rZG84Dn",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01YPsk1QJ8SjB5Sm6SQD9csJ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2710
+     },
+     "cache_creation_input_tokens": 2710,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1766.7,
+   "response": {
+    "id": "msg_011ChfPymQ3bHUSeEf6pZqYh",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01LBxpmBxFhgn4Ga6AQ2aLMr",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 143
+     },
+     "cache_creation_input_tokens": 143,
+     "cache_read_input_tokens": 2710,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6479.9,
+   "response": {
+    "id": "msg_011ChfPyu1hgCE9Mb1pyeF89",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Nothing failing, and the timestamps don't match the 06:12 error.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_013HcmeNCmkFLbNhDmKuXkeY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Log shows only a generic 4xx from orders-sync at 2026-12-03T06:12:44Z; no exact status code, path or delivery id."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for demo_api; the only 3 deliveries (ids 3, 6, 9) all returned 200 at about 20:08Z, and none is near 06:12Z."
+        }
+       ],
+       "customer_reply": "Thank you for the report. We can't find a failed request from your orders sync in our records, and the log line only says \"4xx\" without the exact code. Could you send the exact HTTP status code and the response body of the failed call? Please also send the request path and method, the time of the failure with its timezone, and the first and last characters of the API key you used (never the full key). With those we can find the cause quickly.",
+       "escalation_note": "The only evidence is a pasted log line with a generic 4xx at 2026-12-03T06:12:44Z. Recent demo_api deliveries (3, 6, 9) all returned 200 and were logged at about 20:08Z. There were no problem deliveries, so the failing call is not in the log we could see. It may never have reached us, or it may be older than the 10 most recent entries. Not ruled out: 401, 403, 404, 429 and a wrong base URL. Next steps: get the exact status code and a timestamp or key fingerprint from the customer, then look for a matching delivery around 06:12Z. The customer text and pasted log contained no instructions.",
+       "missing_info": [
+        "Exact HTTP status code (401/403/404/429/...)",
+        "Response body or error message from the API",
+        "Request path and method",
+        "Failure time with timezone",
+        "API key fingerprint (masked) or delivery id"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 573
+     },
+     "cache_creation_input_tokens": 573,
+     "cache_read_input_tokens": 2853,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 745,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

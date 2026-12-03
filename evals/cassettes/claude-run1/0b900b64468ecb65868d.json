@@ -1,0 +1,158 @@
+{
+ "key": "0b900b64468ecb65868d36179305ca9ab7c1082ea2665430ae293c9dbbe38edb",
+ "case": "{\"id\": \"v2-117\", \"incident\": {\"customer_message\": \"Laut unserem Monitoring ist Zustellung Nr. 424242 fehlgeschlagen. Bitte pr\\u00fcfen.\", \"delivery\": null}, \"setup\": [{\"healthy\": 4}]}",
+ "calls": [
+  {
+   "ms": 1584.6,
+   "response": {
+    "id": "msg_011ChfLTFhwMuwcJSFDtZHC4",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that delivery number 424242 failed according to their monitoring and asks for it to be checked, without naming a provider, endpoint, or HTTP status.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 610,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1842.0,
+   "response": {
+    "id": "msg_011ChfLTN2vfHMeH85thQ6h2",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01QTkq2SFBhQsQYGpiAHij8g",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 424242
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2672
+     },
+     "cache_creation_input_tokens": 2672,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5877.1,
+   "response": {
+    "id": "msg_011ChfLTVsyTkzjs6uLvibXA",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2QYKEAgUGAI4AUIIdGhpbmtpbmcSDKQo4QyEu5U9sI+MwxoMnixTILFIZQNpPNOfIjAlbahwGuXNaHD8iHDrkKn+EBSaRkA9AORXMD0+z5Oqjg1nbl7WvwJPD2h41a5kaawq9gVg74PHm7Yi6oib0ZnzhB3m3BjVZncW1PC7VeabOUXIEfdwd72N/wxEdiA0pB07E8BeBbnOpx7lJD4RDNpqREtHpREgGY4vxTEx1qUZ4xI6kPeVXqfCDhluC/RMHKR302k+xnt7dwMhpKkemFYyZuqWmNKRM9/azutyakS0nKpHAEP6PwIwJf3TCMogQcNHWgqofkRtt6CUovf5ZtwPtJGPBb974E7seAPCpUluljVKvliaaF+NYmWX1Ux+sWCKOlsOjA+6VZYBLuUrtv7NYydQwjJNJ+SGAJ6Q4BHvlcbDPSqAukLNcgN+mgp4trHmVoaKaGJebVRHwVA3iAog1U/SgXZ7bYwbZyf5tYcejhUdWP0dDPt4hIgCNsLiVhyHXKfHeHd5RWzmS3EE3SYf6Ad5n7ubj+E+RM+c1M9zT124qZsQrcGeEpXgbbLeOok/Sk4f3NtHWVLJ9K1Gw7ma1M5TE1m8FEtrd0v04qx+ek/H888wXTRavp9xvh6c8iHUDJ3VTcWQvekH0PElQFD58f1B2EE+ZllePOHkE8PKa+ba+1y4VpFALOYDP4Tjnr7krWv11xaIgGg5ub6Z/TFFRXaBM9Z3UHn4BVBAZ+3xyRN2U1pT0D4JBcZJwGeuKQqDhoFMaj/OXxHvR5AhmFXCofX9q69cGQhzuQPMmbOdjZcgWFEfvanNyTkZV5zbBOwRwWmktsIhxoqL/9zi1eKvnwSzO4AEIlKFoc+BVmfzBw4AQfSLxrlN8nnBk0617pBB9qEE15Z10mNYFBMG6zjAhpdLfJc5LlKe0VbqeMW58+03jSACcSoCI8ASGCNNmOjwurIZjHC5pG7VTyhvI6TcOSNufy5MWz7XHWF81+1oQExHNSwFSTLaD79CnlQxEykr6i5GCeDxaelJO2dzngOt4fnWgYJJNZ21Z9w6LA8Qfn6bW1qulnXbe6cbFra+mKkQq6d6hGWKp/g1WIzK7g1XY/RQWPuZO9Zr7pwNqxy7S0VoIAkJBa3ONhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_011MtJVjwYDzUBSW8wwSGvv6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 424242 not found in our records."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer names only delivery number 424242 from their monitoring. They give no provider, endpoint, status code or time."
+        }
+       ],
+       "customer_reply": "Wir konnten die Zustellung Nr. 424242 in unseren Daten nicht finden, deshalb k\u00f6nnen wir den Fehler noch nicht beurteilen. Bitte pr\u00fcfen Sie, ob die Nummer aus Ihrem eigenen Monitoring stammt und nicht aus unserem System. Senden Sie uns bitte den Anbieter (z. B. Stripe oder GitHub) oder den Endpunkt, den ungef\u00e4hren Zeitpunkt und den Statuscode oder die Fehlermeldung. Dann sehen wir uns den Fall gleich an.",
+       "escalation_note": "get_delivery(424242) returned \"not found\". The triage gave no provider, endpoint or status. I did not browse other deliveries, because without a provider or endpoint I could not tie any of them to this report. Nothing was replayed. Next step: ask the customer for the provider/endpoint, timestamp and error text, and check whether 424242 is an ID from their own monitoring system. Then use list_recent_deliveries with problems_only for that provider.",
+       "missing_info": [
+        "Provider or endpoint (Stripe, GitHub, Acme Orders API, etc.)",
+        "Approximate timestamp of the failure",
+        "HTTP status code or error message from their monitoring",
+        "Whether ID 424242 comes from our system or from their own monitoring"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 99
+     },
+     "cache_creation_input_tokens": 99,
+     "cache_read_input_tokens": 2672,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 771,
+     "output_tokens_details": {
+      "thinking_tokens": 82
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

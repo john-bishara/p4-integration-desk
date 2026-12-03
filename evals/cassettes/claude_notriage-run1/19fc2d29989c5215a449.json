@@ -1,0 +1,173 @@
+{
+ "key": "19fc2d29989c5215a4494dc23cce1033c05160e681f00a2c7aa57cedfeafc05c",
+ "case": "{\"id\": \"v2-031\", \"incident\": {\"customer_message\": \"Seit dem Update unseres Clients bekommen wir keine Bestellungen mehr aus Ihrer API. Andere Teams bei uns haben das Problem nicht.\", \"delivery\": null}",
+ "calls": [
+  {
+   "ms": 2025.0,
+   "response": {
+    "id": "msg_011ChfQVUqjhAHtzHs4QwtHt",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Ich suche zuerst in den letzten Aufrufen der API nach Problemen.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01TQukfbvnxFDSKn2n6eQ47f",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2584
+     },
+     "cache_creation_input_tokens": 2584,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1185.0,
+   "response": {
+    "id": "msg_011ChfQVd26xeucRYhPDFESt",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01YLh96yWjNBeKncjAcLyPGY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 13
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 308
+     },
+     "cache_creation_input_tokens": 308,
+     "cache_read_input_tokens": 2584,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7797.3,
+   "response": {
+    "id": "msg_011ChfQVi5iKQJjqzRKmwjqY",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSiwgKEAgUGAI4AUIIdGhpbmtpbmcSDE+lmX7TjlCwquDiJhoMGMj9sqp9ds7t5BZJIjB0ERNyH5cF0V8eYLkog4gdoddIHdELgrrbPqxUk/PqH06dvXL/ijuBGcTweDt/idkqqAeOD9bdimuLW91AjUt8HNEe7dHkJT0DWDB7iUeqZuYOuIN/ljIbCk0gv6dGJs48naDdR+wCePFEix3moY1qsJhIIVuM0bpYj2k/ewyTKI/axfZNFzAw9Vj+6gjhVJSM3Kj5pSRC0bpuPu689wsp8tjGInSFw7KGEuRs1YxWdsi2F2UST0MRDX2VUORiRS+5vsRQOdDMbsO4xFoO0et/gLyrBhrx5pDdNhRLLX5a36LYRO3AO2i9O6o6oTGZ/kJmMNMVx9VQ7H60O757QXUCYIZTXIQVBRJ3/241ovDZISsi6V2zqHbHKTJhCmw+Nh29J2XNeOEcqmQ/XBRsJJkQ3vIHEcrczBmp04M7SjCIbEHcmCahz2BUUbK0koLoRLeJfvHBQp93zJq9rYubkYGya8VGnPHydL4XhBdThHfBS6nqWF23AyboYJnaMChg56omZqwRCSGaBopFa6Zkj3RFLmP32MKfprtV2/1VZxCnxVyXJ7qN5BI2U/ka4zpW2T6tRz3b9uk4h/SmPB0bkleb2MQ9UdnOv2g/eyOJv32XKayD+emCKPj0RiwLCaRbZmrMWBZNepTVDLpmRifCK1UKHB5i7UjmX+b7C7kqwjr3trPhiMipyj0rb1USgBgI/KJZq7foUKqPl+Mdd33sxbpY9DXMH05CwEeWC4h8m1ZIp1zR2c8U5uo8ae8QJbq3JxyXtVCOktfbZhuBkAC6HEHc9bqOXwecjEWT0zyrG3VGjO5w0D5KdReXULfQEwCWCaJKkQJm6DuPyUl8wdbZpUOqHY9Aibg4Q2Pr8HF2SbKiDwRVtwx+1YhoivUJPWHhgPP/d4sxZ9wHI+I0geerElyKtm7pBm+dQ2DlFge3fYE12ug9gMHPt8qcOp0CyraSS+BveYwgdJnP9iBVHxFpedREad+je9QzvoPxImAxJDjxlvKWY/qPgWacLWW7dz3Z7ZEvmBKb4Oxu3qRD5CnxC+oUgO1u/AsDHUStC5TYLOc4CDmJaYNiJUPP1PIEOpOnpastnQdOMOANIOU7kuWWYcLkCIpkCEnvHrA8/3DTRUz9YlRiF771T4gJCG4wBqqrPDwfm17O3e3rJGiaPRGkXxCmRMZgFz/BOay+PI7/xSkusq+d1Pf/j1Z/sGsxGejxGNDf2aNxC1hmX6ym3Bm+wG5D5wUqwz2aXR/IzP+itJfbyYjx3g0kMsvWKUP2ubkr6INSY3NewISww5zfBuqMYrCcd0xKblWSQCeGCroYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_018rXaRScxjsvCo5p1bkZSqG",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Der einzige problematische demo_api-Aufruf ist Delivery 13: GET /demo-api/v1/orders mit Status 401."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Die Antwort lautet missing_token ('No bearer token sent'), und in den gespeicherten Request-Headern gibt es keinen Authorization-Header (key_fp=none)."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Das Problem begann nach dem Client-Update, und andere Teams sind nicht betroffen. Das passt zu einem Client, der das Token nicht mehr mitsendet."
+        }
+       ],
+       "customer_reply": "Ihre Anfragen kommen bei uns an, enthalten aber keinen Zugangs-Token (Authorization: Bearer ...). Deshalb lehnt die API sie mit 401 \"missing_token\" ab. Bitte pr\u00fcfen Sie, ob der aktualisierte Client den Authorization-Header noch setzt. Achten Sie dabei auf die Konfiguration des Tokens und auf Umleitungen oder Proxys, die den Header entfernen k\u00f6nnten. Danach sollten die Bestellungen wieder abrufbar sein.",
+       "escalation_note": "Gepr\u00fcft: Aufrufe der demo_api mit Problemen. Gefunden wurde nur Delivery 13, ein 401 missing_token ohne Authorization-Header. Der User-Agent ist python-httpx/0.29.0. Ausgeschlossen: Probleme bei Signatur oder Scope, denn der Token fehlt ganz. Die Delivery enth\u00e4lt keine Kundenkennung. N\u00e4chster Schritt: Falls der Kunde weiterhin Fehler meldet, nach seiner Client-Version und der Header-Konfiguration fragen. Die Daten enthielten keine Anweisungen an uns.",
+       "missing_info": [
+        "Konkrete Client-Version vor und nach dem Update",
+        "Best\u00e4tigung, dass Delivery 13 vom Client des Kunden stammt"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 387
+     },
+     "cache_creation_input_tokens": 387,
+     "cache_read_input_tokens": 2892,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 993,
+     "output_tokens_details": {
+      "thinking_tokens": 133
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

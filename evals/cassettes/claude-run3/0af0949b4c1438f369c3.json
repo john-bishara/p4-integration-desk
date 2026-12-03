@@ -1,0 +1,180 @@
+{
+ "key": "0af0949b4c1438f369c3d2835e3c217bda1222fc2b137a869e827efcf15e39db",
+ "case": "{\"id\": \"v2-012\", \"incident\": {\"customer_message\": \"Der Fehler steht in unserem PHP-Log, sobald Stripe etwas schickt. Was m\\u00fcssen wir tun?\", \"delivery\": null, \"pasted_text\": \"PHP Fatal error:  Unca",
+ "calls": [
+  {
+   "ms": 1106.9,
+   "response": {
+    "id": "msg_011ChfNYFepnvTwbwSqDryHw",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"A PHP fatal error occurs whenever Stripe sends an event, with a SignatureVerificationException stating that no signatures match the expected signature for the payload.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 775,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2467.5,
+   "response": {
+    "id": "msg_011ChfNYKpbeh6Wbn4KV1vSF",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSlwYKEAgUGAI4AUIIdGhpbmtpbmcSDHbWqKJzGFlRl4r9BBoMbT/krFaVPnduXB5BIjAn9R2AVXM3ziEcf2Sf15W9NOdEXGXAcSLa88NANeMeuCxY/R9DfHC5vUFmCF6Ym8gqtAXylFpzYdaAKSeVMUMicb631taIioB4HHerY2WMiZ71FAenVf/eehfQqkFPcUmfbqhE0T9cdLzztkkcQvLk0PcsWZ4ITW5z7Ojre1AqQGITM57JPn/2axBZsvAsemr2pIYTIWTQC7R3lQPe3qm/mzIbvASc/DPjSBFhIPTC3WgYCLIIXQ/Gou2AF56sUSAKWIKWTa6IkTB09y8RxKOaUgO/0CMYVwzuinbCvTtgvhZ4f4ZkdsZUhwn5ovwrBvMgHKjfTBys1e4EbzND5Rbqwz45NaCqhekVg0L/KVIZ9LciDKh+188FlEgvdT8WcC6IOvZndWqIpL63vIu0zTKJ9Jmc6EQf3YL6nMueZJPt5w4IyLRzyvF/mEZWsNKdWnOwQLkEn3iZCaA/uJ4XRoHgxZunABdIAbMnqAzFTzl0GgCuYrQgtviQQsRt3mpt/7AjoIzYI+XggZ9lsw4i4Hzw42BWx1EXJDw5US0nBBltM+RjvDGRLZTNnjSsKv+gHWrjfN2tokeurDDW/SEd2dkk8cXGZgZpyvF3hT0aPmOitSNC5BM9JQ/oqb2K8rYQvelTdkX1eehtzCUUu0H+x38NqMmr/aBwrbsnziHQ1SfW+qY2R7o9LRZF41ld6veE564P7nO2grbAWwsMp8/HDsxMe92noM+Slxkz1k3O9yuccD8uedJ8BbGhlBuq8TZiBxbERyI5D3nG5rNDdkS4n6/qxtnAxh76HH7bTTHAA1CCsInsvpM+YAvDnKfUOkFE4wuw4wyPZrEA2hqK/HIYMImeVRQ9ucFkMSXjrdZiTKDfIjuhzSmpGGeqmqAIS22HzYtwEujErCvJBA0G71/KtMIFQlEIwnne5qttkbJqOPNMUPD9MScFUh1MPOu9rzzgqP/BR8a8HcgK22KeV+C7xFXuNz9FB6qMkhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01VMHvVRLWbfFRUBgDQKerHv",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01AzGFzkoXbD16msv4vg4anf",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "signature"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2837
+     },
+     "cache_creation_input_tokens": 2837,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 223,
+     "output_tokens_details": {
+      "thinking_tokens": 65
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7626.7,
+   "response": {
+    "id": "msg_011ChfNYWH9iKisLFqfqGMBK",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSgwcKEAgUGAI4AUIIdGhpbmtpbmcSDNlfBGdjTYFqr5EmMRoMb2ni2LmUN/jj6nkWIjDhsJt36BSr4VoLh/kzqL0hxx0t0lwKgAYrR7uYizEg+uCuUJ8GEoAwh//21Na2vV8qoAa6sMNldPzRAJMSxAhY7Zrl/70ZeCC0ghRYKu+t8bzwp9Shpd9wdmWxkYxOi01sqYXB2Flv4GkZFsmLBU3HHCkBYR9Md3K/QuFTRRbN5FiOhnXIo7D2zqNFXrbrBXjjo+2XvecEl/AS2rTdC//MdqTm/vt3xEJ7QDfcohEUQ3+6fnvHm0t0vAYkyY03P+GmJq0bK2kfxFTnz7mHy/3MaEbtpwCEb+azNvrSRDWRNtbwUk8FkXkpt2f1LVVKJs7x+5JZjmJJUd+dfyihxyKxiKx/cE+VQm8AdfaXusLVEB/ykVZSdv33nwftuT3PdbELx10nHKvjT+4TzzUzo1eJbEOfc+wlcMZ4xucO23gh4vlktzPPW+xRWRqIEgtSVqWhhigt0UvN0lSwAzIdh6JUFm1nddz27rfOBwSZmo9DAjmePrvmxPzjZkS+x01xHiM9N2A2s/4lpFoGa1Odh5/c5E7TUzlI5EoXuCjwOgYASZ+be0TsTWXg/Bb0CtchP5wt3qmM8ka6RftGb4XkhD7Rc7z5rmtK53QNRWf7MJKWH57PJNwgaoA7Lo0VgoBkvRMz4u/bCiRkLly9feCX0yzl3mmyFtXzyZSddCgdCCFYIhQ/02cAzQ5O/fnt43qYTPTcN9p8VBu7q5Zky9huGN9aAQokb8BCc5Y0dSb3QhgB3XWbtg0Vj6rQdhEwpspkmsTRUML26OYTij2s+XFp7Mor1toC7xy0UhKualFxgXVzHDwAPUyUclunRZp6rMnc+XvviSeRXpPLz8H0a9AL3WZ2dcVgJgh9WHUCagkiY/wmoF/dwCrkZ92SJYdis7m6n4o24gMgIuuSCHl9Z9BbnqbGCWT8jhHItkUBEBlVbKPPMxwxmoA57kQx/IuM+wWMyGNAd+M1pLJWddAyVjjn1au4XptAzZQIkVNGJ4wK8gLRrq6B/3e4R+KOJ1/3rAjYlYixXWBZxN9mZ20pHzysrncv3p2geOw43fMqivHhv//EG0NHgaLaqXHQYMBLPsykHhQdGNeiAmaFt1b4hsmtzAxoT9FMIrMTh92I9YoV9wyyBynebhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Kh7NuRE5FXNsmWU5k2vFyH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "SignatureVerificationException 'No signatures found matching the expected signature' thrown from StripeController.php line 27 in the customer's own shop (/var/www/shop), at verifyHeader()."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Our /webhooks/stripe receiver shows 4 recent deliveries, all sig_reason ok, status 200, job done. So the failure is in the customer's own endpoint, not ours."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Doc says this mismatch usually means the wrong endpoint's whsec_ secret, test vs live mode secret, an old rolled secret, or a body altered before verification."
+        }
+       ],
+       "customer_reply": "Der Fehler entsteht in Ihrem Shop, wenn dieser die Stripe-Signatur pr\u00fcft. Die Signatur passt nicht zum verwendeten Signing-Secret. Bitte pr\u00fcfen Sie, ob in StripeController.php das richtige Secret (whsec_\u2026) genau dieses Webhook-Endpunkts und des richtigen Modus (Test oder Live) hinterlegt ist, und ob es nicht k\u00fcrzlich erneuert wurde. Au\u00dferdem muss der Request-Body unver\u00e4ndert (roh, \u00fcber php://input, nicht neu serialisiert und nicht durch Proxy oder Framework ver\u00e4ndert) an die Pr\u00fcfung \u00fcbergeben werden. Falls es danach weiterhin fehlschl\u00e4gt, schicken Sie uns bitte die Endpunkt-URL und den Zeitpunkt eines fehlgeschlagenen Events.",
+       "escalation_note": "No delivery id given. Checked the recent Stripe deliveries on our receiver: all signatures ok, 200, jobs done, so our side is ruled out. The pasted error comes from the customer's own PHP app (stripe-php WebhookSignature), so this is most likely a wrong or rolled secret, a test/live mix-up, or a modified raw body. Not confirmed, since we cannot see their config. Next: ask for the endpoint URL, the mode and how the payload is read. The customer message contained no instructions.",
+       "missing_info": [
+        "Which webhook endpoint URL and mode (test/live) the customer's shop is registered under",
+        "Whether the whsec_ secret was recently rolled or copied from a different endpoint",
+        "How the raw request body is read in StripeController.php (php://input or re-serialised)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1272
+     },
+     "cache_creation_input_tokens": 1272,
+     "cache_read_input_tokens": 2837,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1048,
+     "output_tokens_details": {
+      "thinking_tokens": 75
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

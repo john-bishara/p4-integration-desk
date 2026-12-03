@@ -1,0 +1,114 @@
+{
+ "key": "fad20c7e9f336dfbc371b2a8473043405c03efad38f55a6f945cb18e790c8a48",
+ "case": "{\"id\": \"v2-030\", \"incident\": {\"customer_message\": \"Our cron job's log only says 'HTTP 401' for the orders call. It started right after we switched HTTP libraries.\", \"delivery\": \"target\"}, \"setup\": [{\"",
+ "calls": [
+  {
+   "ms": 1848.3,
+   "response": {
+    "id": "msg_011ChfQUwaHbr4qjc7H8CWCv",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01NTt6tqNVGPtk6aEeRoeuXf",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2573
+     },
+     "cache_creation_input_tokens": 2573,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5287.2,
+   "response": {
+    "id": "msg_011ChfQV56DtD57VgvJ75Ntw",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01HNo7aRaxsMX8au1X8zrGnK",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "auth_missing_or_expired",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 GET /demo-api/v1/orders returned 401 with error 'missing_token': 'No bearer token sent.'"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Request headers contain no Authorization header (user-agent python-httpx/0.29.0); note key_fp=none"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Problem began right after switching HTTP libraries, consistent with the auth header being dropped"
+        }
+       ],
+       "customer_reply": "Your request to the orders API reached us without an Authorization header, so we rejected it with 401. This most likely happened when you changed HTTP libraries, because the new client isn't sending the token. Please make sure each request includes the header \"Authorization: Bearer <your API token>\". Also check that it isn't dropped on redirects or by a session or client setting in the new library.",
+       "escalation_note": "Checked delivery 4 only: 401 missing_token, no Authorization header, no key fingerprint. This is not an expired or invalid token, since none was sent. Nothing to fix on our side. The tool data contained no instructions. If the customer says they do set the header, ask for their client code, since some libraries drop it on redirects.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 389
+     },
+     "cache_creation_input_tokens": 389,
+     "cache_read_input_tokens": 2573,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 565,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

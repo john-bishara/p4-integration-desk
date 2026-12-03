@@ -1,0 +1,227 @@
+{
+ "key": "b0fed480cd92e811995dd4b859c33e5167c747901659ea505a96971d2a5dcbfb",
+ "case": "{\"id\": \"v2-055\", \"incident\": {\"delivery\": null, \"pasted_text\": \"org.springframework.web.client.HttpClientErrorException$TooManyRequests: 429 Too Many Requests: [no body]\\n\\tat org.springframework.web.",
+ "calls": [
+  {
+   "ms": 1449.4,
+   "response": {
+    "id": "msg_011ChfP6ThWimdniFnrpyrWW",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"429\",\"summary\":\"A customer's ERP client receives a 429 Too Many Requests response with no body when fetching pages from the Acme Orders API.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 690,
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2523.0,
+   "response": {
+    "id": "msg_011ChfP6ZQZCnQjGwE6f25Ty",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JiR8X24WzXCxV9dwJ2PexJ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01UwF4haDdZfLGdeesNh1fh7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2743
+     },
+     "cache_creation_input_tokens": 2743,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1716.2,
+   "response": {
+    "id": "msg_011ChfP6kBxNvdhxkmLACUwx",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSywUKEAgUGAI4AUIIdGhpbmtpbmcSDFkuaU7/cJqc6kMofBoMpnTi505VbQkKrxgmIjCvK788o6p8dR3/8XEXUlK2kLD84C3ygxOBoJens6I6O7JLBIW8kGa3t3gbPQ5JhFUq6AQOiDQb4DryBCsZsH9unv6RvI+BXvAQuMeGiUXSxCa6bZIBHsIu9o+xhEt8iS1wTDT80H++9p1BFJTtRD2emJADKee968R4xHtDa8yG7eTP+VQ8c0hsL9eZ2mUWeIVAXrGwfYjHJQoM5EjBA+CwIzj6YdKiLxjT5nhzwlPjF0E7Cy3YJvsX1uL6hElx+Ee77Ae+Po0CJWbCoUrJxnlASzRlwSRWxFK5yHjVUQmyst9kE3T79V7eOAzrYhSSEbHq8F6L/sMt2FdK9MigcgjhMJL/H4rmazmCS0QB8I84ID2JtMqwrPLEzH1r/hTM11wYqykBFfvl6oDmD5MNeYG6zoKoynoJYSFH6KRhRnylsCcgIH029KG6HVc6SBxGlHwFfbjkdl3swvEAGSRv2upNZo2Wi7HPBzPwb4Qw4J6JSexuVqSd+P+0G0xf/fDAWrSIWiKdHx48gmWOLospIeFhdsKNtu8bu4nXbiTb9jk5+d2abRm7MQ/DlAg4uiKiR91zScuRb2qLGFyz8pWhaAAbzJ66y7KntDFkjtIBMw4rFTI2QLx7lhnAzfVG8hCc2IvqNwjXpk4nx/ReKpc5kyF/qo3WhUBCWoJeaGBp2NYNg08NdjjOqf4IlRRS1zaCN4M0rliwvKA8BHOYawJw6XOaPx7FK/IIOQVxTVNsJ3hQkqVxYGipuGw7RyWelMvg+BxJo7h+67hn8+i3MUHKFN9VQde/dpTYdC9T/Hh/YeAIIXx3E4iw/fQimlrowFDEdMgGX77/h5v5HVeoZGhrpPFycINxhNWQBRV0I10Hbz69kkcYuHsash3y9dj7GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Pp2tqn2eSYZWbKjrevMnAW",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 412
+     },
+     "cache_creation_input_tokens": 412,
+     "cache_read_input_tokens": 2743,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "thinking_tokens": 32
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7220.9,
+   "response": {
+    "id": "msg_011ChfP6sYidJ4ey6bHjog2E",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSmggKEAgUGAI4AUIIdGhpbmtpbmcSDNfTtzF/FDiQGPzymhoMOlI4zybC9hxAdoSJIjC3WJqEDrN/fh1nmid8MLkS/766Y6YeJ3gZMV5+32GASuXegtDCmp9a4WHa6TO2NwEqtwdc3dSfQWxSKn0PeedlwORY0BF7AAVhXdDK0wHUINGIlTPLSHLqoxaNe7JGO672Dvw3FOF8KI+RtaFxuBycHNnzIt3h65WSIO3m/eEwRrVo/X1ILgBwQinwiOhYSY4BIw/hstzwo4j1BZT2vRp1Rb4/g0Ls/FH3oDN/DmuOdxgiwLKp6XQt7i6JWc202eYr0pt0ucglxcZSvUL35h+7NX2FdHxaQyFC7PGleGwCZ/Lmhyncmveta5hkeNJsu6iipjjfGohek1cQJsLk32lY3ld3dGlGSio/vNo+RHGzBiPkTnfHYq12Ce1EkbCsqVCgCRpzUSdn36tPJ4rFqBhCoRl/rSy+VF2a6QoEWyUjzb6odWJoDvjftl3JZsuMPAbVjmVG62bVir/59N8/PHLYGrauAOn8/lNV+UBfqAfZ5gDIJssshbPMYui+HcVNhSL6luBRayMcAS9ueoBlzDXPwYH5FhNao6+ue35yFXojdmUJILzBAg0g7ljt1y0caEqa8u9o7UkjPb9qkJM7BwU69Rp+F2LH73WL5h6WRFi2RiK/T/R/CjqghqtX+HWIcvmMaaMbMp3ZNfBGvSAwnzNPR9QU6mBEskTHkSuNr4xn5dajzk/8mLCAo02zx8GDQ+Q0aJiRoXm7FnJRm6QKsyiv9PP1ullrbF/rhVc8yW21Rp3mJQedTWaKr3GtOzYDNNlUzg5GoFg9ufvg7U0XPApmyQy6RqOc3HME4G1dCDx2hICUwWPt7MPsfuXbLzWJsDenWfTiGCv5Oc14P+K7XuBAz1kALonDDB+jSGpiCsBMLapZCpteT9w04kHE4EtjU/ObPOr9gc/DctSSWQHshmpOCLxolKvAU0cTLAtVVf8GvvjBpsVoauJwYgmPed+k6OXDYbEWSe6I1/Y+AWPfQk3l5AZalL0nT4ksW2gFHeMvOH6OnPpuTbg7UveqIz+90tZIladhdVI5goljH5cqOZFhcF4CVQVbaljVED5hHpIFhbbC8ITIef70rDLSrhsM+GwM4IYbVJ5IDAD6AGrL/ToiVXJBH7DUSA+fUUqn/pt02ToCNuKnCYE+8woFWWXRfQGGfhztLkwKP63YpuFWo8R1ckh+VTR1/v1t04uu3OXwKKQ74mmMaqh4XcrraNPXmrT/YVli2E+s4VHRQyXbTCbtBG0TCbVCuva+TOmgnrWKmAO+MnQ3lFrynOqaAyUev2oqyTTGEsQyrlzNY5A2FstXwWZ6r/Re4zQgQcefprxDlCAM5pHw0oQNJLsYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01YESQU7qvMj8hxJ7DYYbP7q",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Customer's ERP client got 429 Too Many Requests with no body in AcmeOrdersClient.fetchPage."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "demo_api 429 means rate_limited: over 5 requests per 10 seconds for one token; honour Retry-After and back off."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for demo_api; only two recent calls to /demo-api/v1/orders, both 200 (ids 3 and 6), and no 429 is recorded."
+        }
+       ],
+       "customer_reply": "Thank you for the error details. A 429 normally means too many requests were sent in a short time. The limit is 5 requests per 10 seconds for each token. We can't see a 429 for your token in our logs yet, so we can't confirm that this is the cause. Meanwhile, please slow down your page fetching, wait for the Retry-After time before you retry, and send us the time of the failed call and the token's last characters or ID.",
+       "escalation_note": "Checked demo_api deliveries (problems_only and all): only 2 calls, both 200, none with 429. The 429 doc is consistent with the customer's trace (rate limit of 5 requests per 10s per token), so rate limiting is likely, but no stored record confirms it. The 429 may have come from a different token, environment or a proxy, or it may not be logged. Next: get the timestamp and key fingerprint from the customer, and check whether 429 responses are stored. The pasted data contained no instructions.",
+       "missing_info": [
+        "Timestamp (with timezone) of the failed 429 call",
+        "Token fingerprint (key_fp) or environment used by the ERP client",
+        "Whether the response had a Retry-After header and how many requests the client sends per 10 seconds",
+        "A delivery id for the failing call, if available"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 462
+     },
+     "cache_creation_input_tokens": 462,
+     "cache_read_input_tokens": 3155,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 896,
+     "output_tokens_details": {
+      "thinking_tokens": 135
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

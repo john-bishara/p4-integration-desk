@@ -1,0 +1,155 @@
+{
+ "key": "b9026f73503b0faca48c437e651d7f9f2bbdfda78560c6dca22f1e3cc9d59e75",
+ "case": "{\"id\": \"v2-092\", \"incident\": {\"customer_message\": \"Your endpoint dropped our event, your answer literally says it was ignored. We need it processed.\", \"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"eve",
+ "calls": [
+  {
+   "ms": 1338.2,
+   "response": {
+    "id": "msg_011ChfPaUc7MzrwmXQzzc4J2",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that an event sent to our endpoint was dropped and ignored, and asks for it to be processed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 604,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1732.2,
+   "response": {
+    "id": "msg_011ChfPaZuMPjLzHQTpTJsQs",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SGvMsg878F4zhXaqxn4ffX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 8
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2649
+     },
+     "cache_creation_input_tokens": 2649,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5494.0,
+   "response": {
+    "id": "msg_011ChfPahM5hFHx4Bvm9YCKa",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS7AUKEAgUGAI4AUIIdGhpbmtpbmcSDKcV7npkAQ4FvGhfMxoMYhc0sovs93y8tM9UIjCeoHq/D/7GfWp8Yt8yWBJIDB0+UbPVcipsWddp1MFDt3c8DXz1u39f2EH3+YL6ZZYqiQUudcYAtIhx+PKXkAvlmLxZmdnlw5Oj2cNJwnjc+eVvxiT2NxsLyRJ4+QWHC+IMD1Z1fWQuGpjJK+X1ifqRquBMOlceRvGqu2CwMvrbRb3ZyPY8vEXgbTUfyaVn8ObtnOW5LGd4IzFVEJsLu1u8XaO/hHi2e8fLcB/Ie3L2Qw0VTmOBgz8OhmCiUctbhp8eTsV1W/YnkgSvnvQ7K6LcFE/JBJ3E9dIAR7foTF5FQit0iIOKzJAiErRMa6qpVqWKD3765ho1qlbiOONOgkXCC4b+5RrqWfBPOmdDCDR3dGWsCZeNAefxGwhtjPSWzVwZX3r9Pd488YGwJQ1GEcxTDyCTQzl1fgMTH4mLrJnw8WtIPw0V6gYmt6M94W+wUinr0SM+C1nzt/d+8p9eFL0HFYOlsmjLlZHkD50/d0ukEOn+KYl7zbPnHKiE4lxrRpKsSqKS1spQFUDohiK2oczFA2sdH7kF+5U1/+xwR7WkYTndFo0ghJKi4FmblJ7mif0p2k940CEkxwQ8XtoOlQfA2SW5rWcI7xBPoI+xxhhh+npe7vA4TjUyqSd/AFqv5COQhkEy9hmEdASTr9tsBd2sYQPYdgvykPlhqX6zr47pOxpL1lw20XNs3AS48P3Dn5Q+0Ap4ehEBFDSiliiEuxEu+THsv7LWGvqqtVQBdSWDluBCahso49AYDsyEH+85621R+YK1RzI2g2LdVMXkKzKrWxuMJmZbpbVlo/cU8TYdGAaAamZITCRj/ESiF29ACgtZ3EL+JV/UTkfFa6xL5b0EEBLMswgNqEXQVNZ+Q4Wgr7Tll/l3c0CTOwO2dSPS32KVYzFH/Mslid/4h9Ccd5FZOQ/pAdZAhxIhpQq7GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Xt6KMGCZZQYTkPYekPYEKB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 8 response_body is {\"status\": \"duplicate_ignored\"} with status 200 and note \"duplicate\"; signature_ok=1."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Processing state is done, attempts 1, no last_error, and it points to original delivery_id 1 for the same event evt_1QdupA7Hx2 (payment_intent.succeeded), so the event was already processed."
+        }
+       ],
+       "customer_reply": "The event was not lost. We had already received and processed event evt_1QdupA7Hx2 earlier. The copy you sent again was answered with \"duplicate_ignored\" so the payment is not handled twice. You don't need to resend it. If you still don't see the expected result on your side, tell us what is missing and we will look into it.",
+       "escalation_note": "Delivery 8 (Stripe, evt_1QdupA7Hx2) had a valid signature and got a 200 with duplicate_ignored. It is a duplicate of delivery 1, which was processed (state done, 1 attempt, no error). Replay was not used because the event is already processed and replay is idempotent. Not checked: delivery 1 in full and whether the customer's downstream effect actually happened. If the customer says the effect is missing, inspect delivery 1's handler result. The customer message contained a request to process the event, which I treated as data only.",
+       "missing_info": [
+        "What outcome the customer expected that they did not see (e.g. order or payment status in their system)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 684
+     },
+     "cache_creation_input_tokens": 684,
+     "cache_read_input_tokens": 2649,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 700,
+     "output_tokens_details": {
+      "thinking_tokens": 50
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

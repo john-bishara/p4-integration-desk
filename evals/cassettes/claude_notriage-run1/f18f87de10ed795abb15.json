@@ -1,0 +1,72 @@
+{
+ "key": "f18f87de10ed795abb152e556018ad47a06f8444a9b4bc2fd5bb7cbeefaab85f",
+ "case": "{\"id\": \"v2-127\", \"incident\": {\"customer_message\": \"Es l\\u00e4uft seit Tagen nicht richtig. Bitte beheben.\", \"delivery\": null}, \"setup\": [{\"healthy\": 25}, {\"fault\": \"wrong_secret\"}, {\"api\": {\"token\": \"",
+ "calls": [
+  {
+   "ms": 8153.3,
+   "response": {
+    "id": "msg_011ChfRbBVjdAij3BCuBS8pE",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Die Meldung ist sehr vage: Es gibt keine Delivery-ID, keinen Anbieter und keinen Endpunkt. Eine Untersuchung der Logs w\u00fcrde nur raten. Ich reiche deshalb eine Diagnose mit \"needs_human\" ein und liste auf, was fehlt.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_015xNNmrq2YYKb4ZDwyRvNj1",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Der Kunde schreibt nur 'Es l\u00e4uft seit Tagen nicht richtig. Bitte beheben.' \u2013 ohne Anbieter, Endpunkt, Delivery-ID, Fehlercode oder Zeitpunkt."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Nachricht. Leider k\u00f6nnen wir aus Ihrer Beschreibung noch nicht erkennen, was genau nicht funktioniert. Bitte teilen Sie uns mit, um welche Anbindung es geht (z. B. Stripe, GitHub oder die Acme Orders API), was Sie erwarten und was stattdessen passiert. Hilfreich sind au\u00dferdem eine Fehlermeldung oder ein Statuscode, der ungef\u00e4hre Zeitpunkt des ersten Auftretens und, falls vorhanden, die Delivery-ID. Sobald wir diese Angaben haben, pr\u00fcfen wir es umgehend.",
+       "escalation_note": "Keine Tool-Aufrufe durchgef\u00fchrt: Die Meldung enth\u00e4lt keinen Anbieter, Endpunkt, keine Delivery-ID und keinen Fehlertext, daher w\u00e4re jede Log-Suche geraten und k\u00f6nnte unabh\u00e4ngige Fehler f\u00e4lschlich zuordnen. Es wurde keine Ursache best\u00e4tigt oder ausgeschlossen. N\u00e4chster Schritt: Details beim Kunden erfragen, danach list_recent_deliveries f\u00fcr den genannten Anbieter/Endpunkt mit problems_only=true pr\u00fcfen. Die Kundennachricht enthielt keine Anweisungen an uns au\u00dfer der allgemeinen Bitte um Behebung.",
+       "missing_info": [
+        "Betroffener Anbieter/Endpunkt (Stripe, GitHub, Acme Orders API / demo_api, desk)",
+        "Delivery-ID oder ungef\u00e4hrer Zeitpunkt des ersten Fehlers",
+        "Fehlermeldung oder HTTP-Statuscode",
+        "Erwartetes Verhalten vs. tats\u00e4chliches Verhalten",
+        "Handelt es sich um eingehende Webhooks oder eigene API-Aufrufe?"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2551
+     },
+     "cache_creation_input_tokens": 2551,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 1013,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

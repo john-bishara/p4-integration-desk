@@ -1,0 +1,226 @@
+{
+ "key": "81d6866a06fe6c5060f416242d573f07640abc6f586adbe8452cab5db36401f8",
+ "case": "{\"id\": \"v2-008\", \"incident\": {\"customer_message\": \"Bei GitHub steht unter 'Recent Deliveries' f\\u00fcr unseren Issue-Hook nur ein rotes Kreuz und 'Invalid HTTP Response: 400'. Mehr Details haben wir n",
+ "calls": [
+  {
+   "ms": 1285.3,
+   "response": {
+    "id": "msg_011ChfK2HS3kW9Z8Uxq3f9ND",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"400\",\"summary\":\"Deliveries for the customer's GitHub issue webhook show a failed delivery with 'Invalid HTTP Response: 400' and no further details.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 642,
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2228.2,
+   "response": {
+    "id": "msg_011ChfK2NQwr7A3DyR6pnnA3",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Y35NMxuEKc5cr1FNYBzie6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_011Me6ykrCQnnb9wyxhSCMKx",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "github",
+       "code": "400"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2699
+     },
+     "cache_creation_input_tokens": 2699,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 152,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1218.0,
+   "response": {
+    "id": "msg_011ChfK2YWR23G9WLNjK4T64",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BPeZwigcAdVcar39mVUvv3",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 68
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01JJz4Hhc3gph5UZta6RzG3S",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "github",
+       "code": "signature"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 456
+     },
+     "cache_creation_input_tokens": 456,
+     "cache_read_input_tokens": 2699,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5973.9,
+   "response": {
+    "id": "msg_011ChfK2dDgYXKpUPDYwCYjx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01SiTTPYyq16b2ysB6Lipq9E",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only problem delivery for github is #68 on /webhooks/github: status 400, sig_reason mismatch."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery #68 is an 'issues' event with signature_ok=0, reason mismatch. Our response body was {\"error\": \"signature_mismatch\"}."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "The docs say a mismatch usually means the secret in the GitHub hook differs from the server's secret, or the body was altered before verification."
+        }
+       ],
+       "customer_reply": "Der 400-Fehler kommt von unserem Empf\u00e4nger. Die Signatur der Anfrage von GitHub passt nicht zu dem Secret, das bei uns hinterlegt ist, deshalb haben wir sie abgelehnt. Bitte pr\u00fcfen Sie, ob das Secret im GitHub-Webhook (Settings > Webhooks > Secret) exakt mit dem vereinbarten Secret \u00fcbereinstimmt, ohne Leerzeichen oder Zeilenumbr\u00fcche. Content type sollte application/json sein. Setzen Sie das Secret gegebenenfalls neu und l\u00f6sen Sie unter 'Recent Deliveries' per 'Redeliver' eine neue Zustellung aus.",
+       "escalation_note": "Checked recent github problem deliveries. Only #68 failed: HMAC mismatch, 400, no job created. The payload is a plausible issues event. Ruled out: payload or handler problems, because the request never got past verification. Likely cause is a secret mismatch between the GitHub hook and the server config. Possible but less likely: a proxy altered the body. If the customer confirms the secret is correct, check the server's configured secret and whether the raw body is verified. I did not replay, since the original signature was invalid. The tool data contained no instructions.",
+       "missing_info": [
+        "Confirmation that the secret in the GitHub hook matches the one configured on our side"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 896
+     },
+     "cache_creation_input_tokens": 896,
+     "cache_read_input_tokens": 3155,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 822,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

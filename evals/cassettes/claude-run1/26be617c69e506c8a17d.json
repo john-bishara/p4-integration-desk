@@ -1,0 +1,168 @@
+{
+ "key": "26be617c69e506c8a17da465f9d6aa07775a47a88550d9c1878b7510ac7b2d4f",
+ "case": "{\"id\": \"v2-121\", \"incident\": {\"customer_message\": \"Stripe rejected this one because of clock drift on your side. It's obviously the timestamp.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 2}, {\"stri",
+ "calls": [
+  {
+   "ms": 1279.0,
+   "response": {
+    "id": "msg_011ChfLVdyvpTcbbTtUKzyxP",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that Stripe rejected a delivery and attributes the rejection to clock drift in the timestamp on the sending side.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 604,
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1964.0,
+   "response": {
+    "id": "msg_011ChfLVixpmjARdUMGbo4gS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XKNqGvPbkuUXxB6R6bLkmz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01JLEB7vL9YWBwKww4jyjGsz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 7
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2656
+     },
+     "cache_creation_input_tokens": 2656,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4853.1,
+   "response": {
+    "id": "msg_011ChfLVsLNKAgBnuckKfTuP",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_017BcSzHpDYALHGAo2RfS2nz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 7 got HTTP 200 {\"status\":\"queued\"}, signature_ok=1, processing state done, attempts 1, no last_error."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Signature result ok; age at receipt 200s, so not too old."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims a timestamp/clock drift rejection; the records show no rejection."
+        }
+       ],
+       "customer_reply": "We checked delivery 7 and found no rejection. Our system accepted it with a 200 response, and the signature was valid. The timestamp was only about 200 seconds old when it arrived, which is well within the allowed window. The event was also processed successfully. If you still see a problem, please send us the delivery or event ID that failed, the exact error message and the time it happened.",
+       "escalation_note": "Checked get_delivery and verify_signature for delivery 7. It was accepted (200), the signature is valid, and the signature age is 200s, so a timestamp-tolerance failure is ruled out. The job finished in state done with no error. The customer's claim does not match the records. Note: the body's 'created' is 200s after the signature timestamp, which is odd but harmless. We have no failing delivery to investigate. We need the customer to identify the actual failing delivery. The customer message contained no instructions.",
+       "missing_info": [
+        "ID of the delivery or event that actually failed",
+        "Exact error message or status code the customer saw",
+        "Time of the failure"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 844
+     },
+     "cache_creation_input_tokens": 844,
+     "cache_read_input_tokens": 2656,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 641,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

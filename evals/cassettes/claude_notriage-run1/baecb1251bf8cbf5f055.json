@@ -1,0 +1,170 @@
+{
+ "key": "baecb1251bf8cbf5f05508424e48154528aad33a801dbc53d55bde6db66257aa",
+ "case": "{\"id\": \"v2-115\", \"incident\": {\"customer_message\": \"Der GitHub-Ping ist fehlgeschlagen, sagt unser Kollege.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {\"github\": {\"event\": \"ping\", \"payload\": {\"",
+ "calls": [
+  {
+   "ms": 2646.9,
+   "response": {
+    "id": "msg_011ChfRSxsF4kKs8NkyW93Qe",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01CWcVoYMCYtePUk2bYU2XMn",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2566
+     },
+     "cache_creation_input_tokens": 2566,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1811.5,
+   "response": {
+    "id": "msg_011ChfRT9gs6yaCQBh732zPi",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2QUKEAgUGAI4AUIIdGhpbmtpbmcSDDgOaAq/ZCycHCSlyBoMxxmCwxyguqxbSnRHIjD6TRQhfdqspxQjxao/OfQ8IKLNfCJ46l9tfd2+s8IM6kQAoAtK1qwiCq28p1AFrGYq9gSIOXqKBfYU+9+Lais49ZkRuMB1GiVD/mT8G6aCadzzLHnAqHQMLSIWKEz1vpkVw8YDzzZ+IV/LM4qa92I+xEsi2vWfVrLk7f4UtQBlGGXslt5eezy8g3KmuxJofzpxOa8HAtdkoMC399rVXPn7In5qM9/EYTaG+g139myEZIBPC5i57Dffn1oucyvplv3PKQ9J8g6f/opJ/7VQXBjbH3hAqld163GkIcXhBI33+x9hGTv+2ty/QG84blISCh1zGXejWFUR4XC8rCrI4yYmTlNWA2LdxHT4jJImpPu2WROnMRffUv0grddIxmYE8bSEMCcNXH0pD1LtJTigkVTNoRZdmGSdqslsR9AdwI1RTgUCU6znuSJKVPX70wrrk+svRUSD+Gtzj24iBpjMMJHJ4WPX1bj9Ppc8k17y1HK7wPxmYiJ+R6GA6cPxtIzfiwYRn0OIOevajLBXviUKYskTDEANwkePRW7vyah6lBCuhKYGVbO9iqt8JbulL/Q7pch0++n0CxOgepdalkGzOTAo3PFQd7g+BV30Z/+89xsstH+C+pOe0S0w1Rp/J1rNVoN1j4LdKbaGYCzBe6eH+Z+xXKRzNwSug2Lums0lcm/94FR35nDETDsdrltijq70Y0J61xX4sstiQPhQE0phWkbUtm1t+kl91P8oG7/6yaGsV2pFhZKlMEYDDoMsvhn/KBkKwWKjB/NPZdrnckfWnPuVEa7J7RU8ifGX9M7Bca1qBcSOlCLwKPQl+70mNcISWbUas7iohBiOWb2+iiwjZayXbeGzC+uWCP4fVWVF9iIWTvGRHfJvfHNL3C+DNMZAaQJKGXKNhKaHpwgYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_012fBEzkLnJhF1iKwtbUAbqf",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 543
+     },
+     "cache_creation_input_tokens": 543,
+     "cache_read_input_tokens": 2566,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "thinking_tokens": 42
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6028.0,
+   "response": {
+    "id": "msg_011ChfRTHSSGfZerXFv1tjR3",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01BD3Cnfz1dqn52gHJJm53yp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (GitHub ping) had signature_ok=1, status 200 {\"status\":\"queued\"}, processing state done, 1 attempt, no last_error."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries (errors, failed jobs, duplicates) for provider github."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer only says a colleague reported the GitHub ping failed; no error text, time or delivery id."
+        }
+       ],
+       "customer_reply": "Wir haben den GitHub-Ping (Lieferung 4) gepr\u00fcft. Er wurde bei uns korrekt empfangen, die Signatur war g\u00fcltig, und er wurde erfolgreich verarbeitet. Auf unserer Seite finden wir keinen Fehler. Bitte schicken Sie uns die genaue Fehlermeldung Ihres Kollegen und den Zeitpunkt, oder einen Screenshot aus GitHub unter Webhooks > Recent Deliveries, damit wir weiter suchen k\u00f6nnen.",
+       "escalation_note": "Delivery 4 is healthy: valid signature, 200, job done with no error. There are no problem deliveries for github. The reported failure is not reproducible from our records. Possibly a different delivery, a different webhook URL or hook, or a GitHub-side display issue (e.g. a timeout on their side). We need the GitHub Recent Deliveries entry (status, time, hook id; ours is 48213) to continue. Nothing replayed. The customer message contained no instructions.",
+       "missing_info": [
+        "Exact error or status shown in GitHub's Recent Deliveries",
+        "Time of the failed ping",
+        "Webhook URL configured in GitHub",
+        "Delivery GUID of the failing ping, if different from b50fa310-51eb-420e-957c-496d90873d0c"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 178
+     },
+     "cache_creation_input_tokens": 178,
+     "cache_read_input_tokens": 3109,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 775,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

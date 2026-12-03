@@ -1,0 +1,108 @@
+{
+ "key": "8e5b6fe95b00c2796491fdaeef698369e8740525160a45d850f88432e2483f3e",
+ "case": "{\"id\": \"v2-127\", \"incident\": {\"customer_message\": \"Es l\\u00e4uft seit Tagen nicht richtig. Bitte beheben.\", \"delivery\": null}, \"setup\": [{\"healthy\": 25}, {\"fault\": \"wrong_secret\"}, {\"api\": {\"token\": \"",
+ "calls": [
+  {
+   "ms": 1164.0,
+   "response": {
+    "id": "msg_011ChfQ4nA5NJJXu3vHK8z68",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that something has not been working properly for several days and asks for it to be fixed, without giving details about the provider, endpoint, or error.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 591,
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7458.0,
+   "response": {
+    "id": "msg_011ChfQ4rhRoiSTPQd5XpP6V",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Der Fall enth\u00e4lt keine Angaben zu Anbieter, Endpunkt, Lieferungs-ID oder Fehler. Ich kann nichts gezielt pr\u00fcfen, und ohne Hinweis darauf, welchen Anbieter ich ansehen soll, w\u00e4re jede Suche geraten. Deshalb reiche ich \"needs_human\" ein und liste auf, was fehlt.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01ChRSCR9Ge7u28swDGKyT4U",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Der Kunde schreibt nur 'Es l\u00e4uft seit Tagen nicht richtig. Bitte beheben.' und nennt weder Anbieter, Endpunkt, Fehlercode noch Lieferungs-ID."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Nachricht. Leider k\u00f6nnen wir anhand Ihrer Angaben noch nicht erkennen, wo das Problem liegt. Bitte teilen Sie uns mit, welche Integration betroffen ist (z. B. Stripe, GitHub oder die Acme Orders API), was genau nicht funktioniert und seit wann. Falls vorhanden, senden Sie uns bitte auch die Fehlermeldung, den HTTP-Statuscode oder eine Lieferungs-ID. Danach pr\u00fcfen wir es umgehend.",
+       "escalation_note": "Es wurden keine Tool-Aufrufe gemacht. Die Kundennachricht ist ohne Details (kein Anbieter, Endpunkt, Statuscode oder Lieferungs-ID), und die Triage konnte nichts erg\u00e4nzen. Ein blindes Durchsuchen aller Anbieter w\u00fcrde unzusammenh\u00e4ngende Fehler zeigen und keine belegbare Ursache liefern. Sobald der Kunde Anbieter oder Endpunkt nennt, mit list_recent_deliveries (problems_only=true) beginnen. Die Nachricht enthielt keine Anweisungen an uns.",
+       "missing_info": [
+        "Betroffener Anbieter bzw. Endpunkt (Stripe, GitHub, Acme Orders API, /webhooks/...)",
+        "Was genau nicht funktioniert (Fehlermeldung, HTTP-Statuscode, fehlende Ereignisse)",
+        "Zeitpunkt des ersten Auftretens und Beispiel-Lieferungs-ID oder Zeitstempel"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2645
+     },
+     "cache_creation_input_tokens": 2645,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 952,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

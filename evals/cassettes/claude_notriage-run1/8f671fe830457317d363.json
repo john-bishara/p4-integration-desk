@@ -1,0 +1,172 @@
+{
+ "key": "8f671fe830457317d3636970553c4a480808957b3539cca56d8188beae363486",
+ "case": "{\"id\": \"v2-005\", \"incident\": {\"customer_message\": \"Unser Staging-Server meldet seit dem letzten Deployment diesen Fehler bei jedem eingehenden Stripe-Event:\", \"delivery\": null, \"pasted_text\": \"Traceba",
+ "calls": [
+  {
+   "ms": 2016.5,
+   "response": {
+    "id": "msg_011ChfQBCso3yCuxfKNbbmbh",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_019SS8C7BYEXGc3zQRtXejnp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2704
+     },
+     "cache_creation_input_tokens": 2704,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1135.7,
+   "response": {
+    "id": "msg_011ChfQBM3vT55KBuqagaz7R",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSqgUKEAgUGAI4AUIIdGhpbmtpbmcSDHhvuRIqgJXIW5FGBxoM3LLOz96+s9Us9171IjAqyuIcKunQr3VCz6rCmPyh1MwoVjT99gAtM9T8qRaSZa6Vqan8BbSrmwj+6vwxzSUqxwSweR/K4O6Zjsj7qZuQeJxRfZcS+Z28/oCtKEqDcAusAroi/2E9OgJB2Dz73NveyZAsaD3EG0FU/SdTRDvjn0vIVJtQBWWhMzT8rJlJl8pUKAh0zqqNWYyMpNCBqiPIr8u6a02tXIS6jBvPOg27Z08+jFRQQsKWiNaUV2pNsyvCnQnTzoRx/9rMgcZefytI+7wuBOpBc0C8ODkDgw5RGAoREiiQ0IRcab6XfWc0MsRC0NQc5FlzzwoYRSjGeQkPeDgkub1R/GhwV5njooDU4bIVfZMhJkT0S2UoAOrNowFg8xFLpNByelO3IcFivk5YXet7lTVWTGGD2gYaJ9lPS0VZSoUNUG+FqL6cqgDkN7bAG3eEwtcUw7aAtO5dunk0wfXYy/msbAx2HwDF/OTO3sUMwHo37m7mYBrSylBddZ/zhdCU8+1+6gVY/aIYNZThr5Hx/ZPaz45Yxi/f0fXUsiOPCq5yoQkvKacv9cgLMQFXLFpTK7utApSFf+/e+XKqTLLYUGXGIl0MCWW2qqRfdHuyh33r7j3E6yShw7GQ9giP2byHdySWqLlGpuU7k7gGi92ebDJEtlfGrqmfxjMSRvwD2uQCKyftWg+w2wzVtKrMgJnkTIh4RBgrkQK0b7laYX4UcCULXlB9EllDyU4+vvJZob4HwEUxq3yLz5fxcvY4RVxYAjhTSqX3DSqDrSP/ISB+tXHRHlmR9RSWs7FbkpFhYT+3M5CxvMvVPL7wyGspjLBQy07Q+7VfDzkHUgrlYMHynVzwTUI5GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01BdVu6kDU9bmqfEHeUtCxv3",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 141
+     },
+     "cache_creation_input_tokens": 141,
+     "cache_read_input_tokens": 2704,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "thinking_tokens": 21
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 8135.1,
+   "response": {
+    "id": "msg_011ChfQBRsPEWhYynHT67c2E",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2QkKEAgUGAI4AUIIdGhpbmtpbmcSDPLgEp0AgOdzg57QWBoMed2NVSHq7RDk4Wd8IjCiV88t1RjlWa16u0rnqY/4TGxZfKsnF7WqPkVrtEhr3KuHCHgSQuhP3ze/ivLquHYq9ggw144aubYdYqwST+0lUnc9uX53uwk7EqoSzhhx+JBZbyP/UDnMDqLOkmF/fkEw6Eg76B01pw6K0XN08QNalKj4d7ZxVuuvkIC8mBHK9kdbnnV91jzZEtUM0xt9Cx4zoaPLTckAcfySJvO7ocVB0pehEWVah0NoQg0YLwiq93+PKlk2tjIa4VHpk6LRbNPMLOr2SFjaWptPPlpaPvfVCYDpcn9IjJZ1fGNDjxQ0IYeZucR0/77smiiOy/srvCOrCPYcgY568tZL/ujdv85e9s0yn3JbcWcxUZeU1ljHvzKX2J6GuC57mlot+MlGTo4Tkdnuy5c8BO2Vh7G1A8W0s/ibhlFE0YQl7Yxu1ROmuubVTbMRNMZO/vnFSCyGX4W0p5cPEiXwXKCA7u1WfOwEvX4ybanjdm9IMsSYM6IUwJcFNzpzMWWZZ/YOwZPOX0fGWhH2DYILwRP9hFVjXFf1PpP9t5vNUh2bAyvrbU5xkIaeauNhnHLGai3NUAeikjYkpZEMs/tsiJl9BL+uMb8vlllphjFH85PJQXfjkTpsiGrcg9wPhgAhRIqU61aARsPE0ZgKTTQpUrqL/BX0R6eLaQKK7BP89nmSRuOWC5WhWk4ML+IL8UlcI/z8jp3LKOIC075VS4gAlFRnZmaG4kKhqlu2PLpJb1Vy1U0N86xMIk6CtamMV4Qe4Dsk+5Y1eg7DvVP17RCkvI+D7KS7r0dGUt0Y8T2BEJ490whtYULaurITZzo8p3tEDsl7EDZfPmXbVJMRzPy+dmZAlN6QOnFdhlVQw4uG2Z7sbVqWSP4WKQjOxjVG/+FHd3btT40IcqKYng08UEkdK1YtzAY8KKIrGVSqBTxrwmJUNeqd9pFCLBdSbTsueBER2sLp7csJQfmdNYitJYf3VWrHqTUByY8j+qpw7nu6wQIFWiVSXcVknce/6Z5zZOvocNu/2stAVsYng/nqlxyjrcX5QDWtj4MYbJ521WuUkLRQf1et5a7+xkR8tkaefFcXklA4u2CAdjDhA0b8iJfTbUbxhk4g51U3BPN+tOs1fJP5RLndqpKykldORMv9LwXdQ5Ix3pGNZTSMV+R4za2CsE4lcXLEmgaXm/9M6P8kdZMpT2erQSaFcAcfnMIJ9Bd8wmUeF+dZFDRxUcZhhoFcvIrO4pn5vCclIk4v0BIGBPuLwn2sOik+Uw3YAVDM8MA2btRjVGuN/VCMdl9t+0uV3CD9P2mSUVkQI7UjOAvrbBggloepKeeC8L2vBTiWSE03vQRBjTza0hhMkKM53gvJljITY9kG1+1hzYt6C3R7yVhLT47NTwWI1Av1/R4snEfJuEpEeNMvWp6vjjz9Ba4o7+g4ZKQdFJIS4HhPfFHUKAXE/z0SaS9QnyzlxB4MFxj81+CObJWAWUP5prDBdUJJZtx4Wp3QiufqsvOOEjDSHhyxVtxiDWQRLtNYGMq16UbPoQHEMbXhFdmarTqdax3h6Uzt9Rrxu+Yk5oeQFPfYgJoXA79yJRTTWbqJqsPxzn6xUhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01NVU3FfEjbZchVAusLfoZtr",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "The customer's own staging server raises SignatureVerificationError in stripe.Webhook.construct_event (webhooks.py line 31) for every event since the last deployment."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries for stripe on our receiver. The 3 recent deliveries (ids 1, 4, 7) all returned 200 with sig_reason ok and job_state done."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr die Meldung. Der Fehler tritt in Ihrem Staging-Server auf, nicht in unserem Empf\u00e4nger. Dort sind alle Stripe-Events korrekt angekommen und verarbeitet worden. Bitte pr\u00fcfen Sie, ob nach dem Deployment das richtige Webhook-Signing-Secret (whsec_\u2026) f\u00fcr den Staging-Endpunkt hinterlegt ist. Es muss genau das Secret dieses Endpunkts sein, nicht das eines anderen Endpunkts und nicht der API-Key. Pr\u00fcfen Sie au\u00dferdem, dass der Request-Body unver\u00e4ndert (roh, ohne JSON-Parsing oder Umformatierung) an construct_event \u00fcbergeben wird. Schicken Sie uns gern die Endpoint-URL und eine Delivery-ID oder Event-ID eines fehlgeschlagenen Events, dann schauen wir genauer nach.",
+       "escalation_note": "Checked recent stripe deliveries on our receiver: none with problems, 3 of 3 returned 200 with a valid signature and a done job. The customer's traceback comes from their own staging code, which we can't see. Most likely their endpoint secret or raw-body handling changed in the deployment (wrong whsec_ for the staging endpoint, or a body-parsing middleware altering the payload). This is unconfirmed. We have no failing delivery id and did not run signature or replay checks. Next: ask for the staging endpoint URL and a failing event id, and confirm the secret in use. The customer text contained no instructions.",
+       "missing_info": [
+        "Staging endpoint URL and whether it is registered in our system or only in Stripe",
+        "Delivery ID or event ID of a failing event",
+        "Whether the signing secret was changed or re-configured in the deployment",
+        "Whether the raw request body is passed to construct_event, or whether middleware parses it first"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 616
+     },
+     "cache_creation_input_tokens": 616,
+     "cache_read_input_tokens": 2845,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1126,
+     "output_tokens_details": {
+      "thinking_tokens": 178
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

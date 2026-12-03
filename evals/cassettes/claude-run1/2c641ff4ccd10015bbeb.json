@@ -1,0 +1,156 @@
+{
+ "key": "2c641ff4ccd10015bbebf19c4862856f8b19b0cb5c77474670e2f1162e4bc569",
+ "case": "{\"id\": \"v2-037\", \"incident\": {\"customer_message\": \"You expired our token again. This is the third time this month, please fix your token lifetime.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 1}, {\"",
+ "calls": [
+  {
+   "ms": 1494.5,
+   "response": {
+    "id": "msg_011ChfKR1uJGGsMatCaMVT1s",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that an access token expired again, for the third time this month, and asks for the token lifetime to be changed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 599,
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1765.3,
+   "response": {
+    "id": "msg_011ChfKR7pFcQysWiX5DpEKM",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Kuyz4aUt65SkNHq2pgmBUY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2644
+     },
+     "cache_creation_input_tokens": 2644,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5443.6,
+   "response": {
+    "id": "msg_011ChfKRFNBAfxSFYQdWmcz2",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSygUKEAgUGAI4AUIIdGhpbmtpbmcSDO302SUj5otHPNnmXBoMYB8eAlt7bTn7XsYHIjB5efz1n2u2L4ABBQ11fspIzeTmD02DDCnU69KHvFDUjpOVLGTisFknIxnLPsHZ2jkq5wTAO37JzL6Pyt18etMvy0vZb14ewbsKVN2tiQAG+BXXpXjypjNgxY4aQfOFoQer8nNQk9tl6WMUipjnaukXTOc+ay1IheieMnaADdGn4/1Cn2a727AvnvtP41ulhr1qK9TWTwdrEaQg6q2psSVFgJHdsL45TKQ5rA7jloMMaig7M4KLDI0Jvb4bYaLGmZeq+mMJt239qBJmp46giaGDvpSJZINkrfqyQ9Rwkkw2uuFXcWhzsXfDr/s6k7Z4+BD54ufeFcvrYvObGsQBLH8/Pi7WRecui5xnqUuERcx90vc/PsPpiIlN+gfk5qH+A0fm9wnxcJRK2K6BR8aOyd+a2I4aRI3vUV79VIzgrbkGR/cf1R0a9voy3NkPulkrTUI1gzSVhprVMCMs2nlinC5Ftrwze1nFai56yO6qifClVL7f1QVhtHfXEE7LcToqy4b99QQtYDZhQarzd4iT8pVb13zl2+8FvR6mbaAOD1huyBblzWx9wIJrk7MVpcn9TWaetKQRmEVYRm9tP9FMT6TCG5kUsLFED5T6tw65tRh29kBoOKz1tngsp3jgWO9abyW3IwEJfdEmAOpNovzuC+fr/kcN4tYIdK6Nhb1z/AM432G+VXS7V6JW9xYIfV7C5eeF0jct9ynDPgbXssMztldBFv1hafIIJqJgiLZIw8XOtZbaYuHGB8fC/1m8iJAgm6Xsx4vKAFspnvgtD4Z6sGq82mctLSD5/llDcLLvXLC0W69X7nUuzJDByeo/NDkS1X9/PF5yWnJwoQEMBa+oO7cclx3tOXllIuGmPVqUoXQJSRtB+Om7ZDUUPxoYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01LK6SFYYHg5cFKmMQ6ai2EV",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4: GET /demo-api/v1/orders returned 403 {\"error\":\"insufficient_scope\",\"required\":\"orders:read\",\"granted\":[]}. The token was accepted as valid, not rejected as expired (that would be a 401)."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says the token expired, but the record shows a scope problem and not an expiry."
+        }
+       ],
+       "customer_reply": "Thanks for your report. The request we looked at was not rejected because the token expired. It was rejected because the token has no permissions (scopes) assigned. The call to list orders needs the \"orders:read\" scope, and your token has none. Please create or update the token with the \"orders:read\" scope and try again. If you still see expiry errors after that, send us the time and the exact error of such a request so we can check it.",
+       "escalation_note": "Delivery 4 (demo_api GET /v1/orders, key_fp tok_057e60d1fe20) returned 403 insufficient_scope with required orders:read and granted []. This is not an expiry (that would be 401). Not checked: the token's issue and expiry history, and whether tokens are issued with empty scopes by default or after rotation. The customer says \"third time this month\", which might point to scopes being lost when a token is re-issued. Worth a look if it repeats. No other deliveries were reviewed. The customer message contained no instructions.",
+       "missing_info": [
+        "Evidence of an actual expired-token (401) response, if the customer still believes tokens expire",
+        "How the token was created and which scopes were requested"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 386
+     },
+     "cache_creation_input_tokens": 386,
+     "cache_read_input_tokens": 2644,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 721,
+     "output_tokens_details": {
+      "thinking_tokens": 44
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

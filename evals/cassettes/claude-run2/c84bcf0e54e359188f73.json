@@ -1,0 +1,171 @@
+{
+ "key": "c84bcf0e54e359188f731381fd5f7a9389817e049405bcf0586d7ea41e96b104",
+ "case": "{\"id\": \"v2-080\", \"incident\": {\"customer_message\": \"Our ops team found this line in the edge proxy log:\", \"delivery\": null, \"pasted_text\": \"198.51.100.23 - - [03/Dec/2026:07:41:10 +0000] \\\"POST /webhoo",
+ "calls": [
+  {
+   "ms": 1251.2,
+   "response": {
+    "id": "msg_011ChfMgUpwf34cU5M3eMPjp",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"404\",\"summary\":\"Stripe webhook POST requests to /webhook/stripe are receiving a 404 response in the edge proxy log.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 695,
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2581.5,
+   "response": {
+    "id": "msg_011ChfMgZf9gMy3RJ7BiJuwv",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Note the path: /webhook/stripe (singular), while our endpoint is /webhooks/stripe. I'll check recent deliveries and the 404 doc.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01YbXZ48HenoxH8LrevYs6am",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01VfRyGHgSBmKNMyxRq4gsMT",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "404"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2744
+     },
+     "cache_creation_input_tokens": 2744,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 209,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4644.7,
+   "response": {
+    "id": "msg_011ChfMgkiQx7KaXKQhdczsx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015Uz7WUmJC9MGAyPPdeMQ2t",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "wrong_endpoint",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Proxy log shows Stripe POSTing to /webhook/stripe (singular) and receiving 404."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only stored Stripe delivery is on /webhooks/stripe (plural) and returned 200, job done; no delivery was stored for /webhook/stripe, so that path is not served by our receiver."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Doc says a 404 means Stripe posts to a URL the app does not serve; check the Dashboard URL path."
+        }
+       ],
+       "customer_reply": "The 404 happens because Stripe is sending events to /webhook/stripe, but our receiver listens at /webhooks/stripe (with an \"s\"). Please open the webhook endpoint settings in your Stripe Dashboard and change the URL to the correct path on the same host. After that, Stripe's retries or new events should be accepted. Events that failed in the meantime can be resent from the Dashboard.",
+       "escalation_note": "Checked recent Stripe deliveries: only one stored (id 1, /webhooks/stripe, 200, processed OK). The proxy log path /webhook/stripe is not a valid route, so the request never reached the receiver. Ruled out signature and handler issues. Next: confirm the URL configured in the customer's Stripe Dashboard, and optionally consider whether to alias the singular path. The pasted data contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 617
+     },
+     "cache_creation_input_tokens": 617,
+     "cache_read_input_tokens": 2744,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 646,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

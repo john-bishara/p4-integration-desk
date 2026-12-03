@@ -1,0 +1,217 @@
+{
+ "key": "b190aa73d297b1429391be498c260bce23d317ba7d13d20ac2c4e69a099247ea",
+ "case": "{\"id\": \"v2-022\", \"incident\": {\"customer_message\": \"Nach dem Ausfall gestern haben wir die liegengebliebenen Zahlungsereignisse nochmal angesto\\u00dfen, aber eins h\\u00e4ngt immer noch. K\\u00f6nnen Sie",
+ "calls": [
+  {
+   "ms": 1626.1,
+   "response": {
+    "id": "msg_011ChfLwHikUWNWn6pQV9cia",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports that after yesterday's outage they re-triggered backlogged payment events, but one event is still stuck, and they ask for a log check.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 637,
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2242.0,
+   "response": {
+    "id": "msg_011ChfLwPLqWz3m7o3awvmf4",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Kein Delivery-ID vorhanden; Zahlungsereignisse \u2192 vermutlich Stripe. Ich sehe mir die Probleme an.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01Rdk4qZ89fWEN9MgUnaJ4hB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2693
+     },
+     "cache_creation_input_tokens": 2693,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 135,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 995.5,
+   "response": {
+    "id": "msg_011ChfLwYvJaBbyiSsTRCiXC",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2gUKEAgUGAI4AUIIdGhpbmtpbmcSDGZVBV5KBG9mmJPSjRoMsBFikhSVZ0RAvmbsIjCD9YlQXuvdDMx5PwYxclnJIK0skwr3F/z2L14rJu8Si/LFY9z80n/KZbVAe/mGJdUq9wTQ3G6+FgT+zQloiRDKtkQ6PlOsuse1BLbebqoU8rqfMmieqR5wT3RDrLlYl+jA4OxICcTng37qI6JVMP+yocxxc1JMq2jnnIQ3FkWCs7aXgopefRlkbgxgQFhMygMsN0pDwnq4VdNLak4CyrRSyUcNgM1u6Z1YJbkk3n5NExxSDf9t2on2MJWM0EqXsxeO9aXb+GKG0ECNa1vx6E+M1aBIQOILplITfsIffDoez9wwh0hCweEklWo5lwe/ckGdvcfB1/T7qkAzGOeKq2nPEmrDQ7LocclVXR5huNDPB4bzASoLANJy83RuSVv9XE+OjaFj3V6w3gKhBECLewZZWa0fT4aHx3krJ159RjFl+4/rQK8SlaAlxXP1F0q1BKTHpR6x9CvLMDjJgUBW3Q/fZ4Yzl41B6GiHdmA5q9QUGDDR+QcwRLfOmWZVvseRPh4zancHx6fdfXjq64Ay//RQACBPKeAh8e30PmWaWwNJ9mDyBrY+hSF1uXI6ZZZ53ua50v10ZpENkfGRoUw+uppEq8bRY6sEXz8w2oz7qIx+yW8UPAXdn6xGzAFm9Ok2zRbt9st8ZN2hNbtw+JxkFKNEEszTBWfnb7NSXPYDMWjrZL5kTyLDfN2lVmjYodVvE7fRpXAdpSnADZ9vHY6Y3iPbyZhSKxgEjXg67ehCF5AHX725Df2dnYa3HdA7cmTVPhns+hKWSWxgLzUExdj5lIBXOC14+zAvXcY0PLBvwoLbPZ5rMtrxb1VdOOxRlpYYTksMIPUvz+g2Z6tKlQRlUYx7N6QvafD6ffg4ditEQPVcFrjgGU5ibfulbPrDlV5UEDakUNk02r3ePTflGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Ew8hgJybLt8dNASDzqrPf6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 16
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 328
+     },
+     "cache_creation_input_tokens": 328,
+     "cache_read_input_tokens": 2693,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "thinking_tokens": 42
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6953.1,
+   "response": {
+    "id": "msg_011ChfLwdCnBVmv1WM1nrwFU",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSzwYKEAgUGAI4AUIIdGhpbmtpbmcSDDNwf1IBJdTC9w1unRoMZFXM7vgud865wEEPIjCIpz+YKcfxq1yPWvLa1PUBQaPPuhtXBZL9R9JOEEDR+PU5PvrIsjarK+P7QVWi4lIq7AXC5mQlxfbXECaHGp1WaxyyUAL3gUGpVhp62EvfgaYzvRHybLhfARCNqWitZ8Rx/E0PRvMDTPgBZo4vUzMjleai8QO2K8iaqLYb9tyMHIP2hlWpgc8kv1I1OKjY9FGCrdd6ml1PuU6pycuPZi30RYxBcVbc7uaZ/1ZeD9NQTVJ1cdXz18wVA8wp/CttSzPLPLhkAppDUleqlHFJzqFxlunj8v3g22kAw1npNDrczBMGO1+Bs8/Q4ZpsNfvJ/yYbssHfkpL8rTsgVCKMBnYXjYYmJU/CpHBoMAa7nxQjITgg1lkwumc/U44hl/+zRXfD7x2OXnFE5725ua0gpyTBqyfxy5cKJKTTcwItFm5OQqaPrjd4iLzW2b/UwcClgfhS8GjbbBq8/xf0p8CvoWLvve5ER00tP+wPWXzIrjF1mR/YoDNirM4yA+n264Uvv3vZQXfAr6SnIB7jc0GrvoBcv+rYuhPl6varD5lUn1oD3Mj936EOMN69vurbbAk/naW9VjVpoTzuyL/nA/boeMZXi4+Ri29K/IOUd1wn1tnMvT4OCDqbnmuANNWze+jzqkI7Kf2ccO5FZCNooPOsCxr431RlSta0YmJqsNoKJByRjC8AiI8gLhfLWDK8ARmnjCZlb5myw+H9GnRrf/mBtEKRabAmFHe5ZeCxV7mqH/n36WI0PEvZDjlRU3m8RO4L+K3c5n7sW33OaIHghx5FTEVeNN01BNjLq9AKyEgIOHkyb4YRpbBEPoIAtfnfu444gWMGEWvixad+sx6hn5ep0NioARKtUkR51uu9GKsJ+Twxv1mVgVe5GeSGVd51xmh9hX1eSYzSB5j5EYuBzwRt4RN6DV6DXlvX2W6ubumQGRYCCxfbFZnqoz0tFyvnoPlysXCSNCYOzeET1UCFWA+AK6sb7VMq+Ohsup/Q8800Wo8mowUNUo/hVLT0rxOTgqyQZU4YXMI71cT+cJVYc4HSDPOg+kjSuDxYbs2auD0eWYEFGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01752dAHcmbus51mhU9EdgmM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only one problem delivery for Stripe: id 16, HTTP 400, sig_reason timestamp_too_old."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 16 is a payment_intent.succeeded (evt_2337d305ccc44c) rejected with signature_timestamp_too_old; the signature timestamp is older than the allowed tolerance, so the event was never queued (processing null)."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer re-sent backlogged payment events after an outage; one is still stuck. They gave no event or delivery id."
+        }
+       ],
+       "customer_reply": "Wir haben im Log ein Zahlungsereignis (payment_intent.succeeded, Betrag 49,00 EUR) gefunden, das abgelehnt wurde, weil der Signatur-Zeitstempel zu alt war. Das passiert, wenn ein Ereignis mit der urspr\u00fcnglichen Signatur erneut gesendet wird. Bitte l\u00f6sen Sie den erneuten Versand direkt \u00fcber Ihren Zahlungsanbieter aus (neu signiert), statt die alte Anfrage zu wiederholen. Falls es danach weiterhin h\u00e4ngt, nennen Sie uns bitte die Event-ID, damit wir sicher sind, dass es dasselbe Ereignis ist.",
+       "escalation_note": "Customer gave no delivery id; searched Stripe problem deliveries: only id 16 (400, timestamp_too_old, evt_2337d305ccc44c, payment_intent.succeeded). Body 'created' is later than the signature t, odd but not examined further. Not replayed because original signature was invalid. Not verified that this is the customer's stuck event; no failed jobs seen in Stripe problems list. Only 5 calls budget; did not check other providers. Next: confirm event id with customer, check whether the sender re-used old signed requests, and consider the tolerance window.",
+       "missing_info": [
+        "Event ID or delivery ID of the stuck payment event",
+        "Confirmation that the payments are Stripe events",
+        "How the events were re-triggered (resend of old signed request vs. fresh send from the provider)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 662
+     },
+     "cache_creation_input_tokens": 662,
+     "cache_read_input_tokens": 3021,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 958,
+     "output_tokens_details": {
+      "thinking_tokens": 67
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

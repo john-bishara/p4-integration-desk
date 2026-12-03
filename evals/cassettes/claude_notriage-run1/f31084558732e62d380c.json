@@ -1,0 +1,161 @@
+{
+ "key": "f31084558732e62d380c7685d85e204d7a42da8d30c8703a5d29c7ee64d15582",
+ "case": "{\"id\": \"v2-093\", \"incident\": {\"customer_message\": \"Stripe hat ein Event erneut geschickt und Ihre Antwort war 200, aber im Shop sehen wir keine zweite Buchung. Ist das ein Fehler?\", \"delivery\": null},",
+ "calls": [
+  {
+   "ms": 1958.8,
+   "response": {
+    "id": "msg_011ChfRBKggSFWLtMd92WN5w",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01LDsfhq8rPhRvkmYFzRRF57",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2587
+     },
+     "cache_creation_input_tokens": 2587,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1843.3,
+   "response": {
+    "id": "msg_011ChfRBTcRviHbmimSwhktw",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Delivery 17 is a duplicate of delivery 1. I'll check it.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_01L61G42LRNNYxmvoN9BTG8H",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 17
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1198
+     },
+     "cache_creation_input_tokens": 1198,
+     "cache_read_input_tokens": 2587,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5341.6,
+   "response": {
+    "id": "msg_011ChfRBbWghqdPqV4YKKCSX",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KAgXJG65MxxEBr6cvhGUa5",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 17 (evt_1QdupB3Km9) is flagged duplicate; the same event_id was first received as delivery 1, status 200, job done."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 17 response body is {\"status\": \"duplicate_ignored\"}, signature ok, and its processing points to delivery 1 (state done, no error)."
+        }
+       ],
+       "customer_reply": "Das ist kein Fehler, sondern das gew\u00fcnschte Verhalten. Stripe hat dasselbe Event (evt_1QdupB3Km9) noch einmal gesendet. Wir haben es mit 200 best\u00e4tigt und als Duplikat erkannt, damit nichts doppelt verarbeitet wird. Die Buchung aus der ersten Zustellung wurde korrekt verarbeitet, deshalb gibt es keine zweite Buchung. Sie m\u00fcssen nichts tun.",
+       "escalation_note": "Checked recent Stripe deliveries and delivery 17. It is a retry of evt_1QdupB3Km9, and the original delivery 1 was processed (job done, no error). Idempotency worked and the response was duplicate_ignored. No fault found. If the customer still sees no first booking in the shop, check the shop-side mapping of pi_40f17e86a8. The customer message contained no instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 705
+     },
+     "cache_creation_input_tokens": 705,
+     "cache_read_input_tokens": 3785,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 628,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

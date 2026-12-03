@@ -1,0 +1,207 @@
+{
+ "key": "93ecc152aaa4fb56b97f1b7954d5d47bb0c899ef7f661fdea2f3da900b0dcf48",
+ "case": "{\"id\": \"v2-008\", \"incident\": {\"customer_message\": \"Bei GitHub steht unter 'Recent Deliveries' f\\u00fcr unseren Issue-Hook nur ein rotes Kreuz und 'Invalid HTTP Response: 400'. Mehr Details haben wir n",
+ "calls": [
+  {
+   "ms": 1206.2,
+   "response": {
+    "id": "msg_011ChfNV3Um85oHej9SE5AG2",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"400\",\"summary\":\"A GitHub issue webhook delivery shows a failed status with 'Invalid HTTP Response: 400' in Recent Deliveries, and no further details are available.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 642,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1830.0,
+   "response": {
+    "id": "msg_011ChfNV8D1tr18EZ1tRwGbz",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_018KR3o5TsReDv2j7KMYPJaZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2704
+     },
+     "cache_creation_input_tokens": 2704,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1146.1,
+   "response": {
+    "id": "msg_011ChfNVFyasot8m4Jp8EUaZ",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_015dxEyHfxmQaBkQYc5FUcnN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 68
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_019oXNhfEVXqRUNRbVqwrwmR",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "github",
+       "code": "400"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 263
+     },
+     "cache_creation_input_tokens": 263,
+     "cache_read_input_tokens": 2704,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4619.7,
+   "response": {
+    "id": "msg_011ChfNVLsGeZK6DXJr6b5kj",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016rTTskYCqJooiZcSz4b3Jh",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only problem delivery for github is #68: status 400, sig_reason mismatch"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 68 (issues event) has signature_ok=0, reason mismatch, and response body {\"error\": \"signature_mismatch\"}"
+        }
+       ],
+       "customer_reply": "Unser Empf\u00e4nger hat die Zustellung Ihres Issue-Hooks mit 400 abgelehnt, weil die Signatur nicht zum Secret passt, das bei uns hinterlegt ist. Bitte pr\u00fcfen Sie, dass das Secret in den GitHub-Webhook-Einstellungen exakt mit dem Secret in unserer Konfiguration \u00fcbereinstimmt (ohne Leerzeichen oder Zeilenumbruch). Der Content-Type sollte application/json sein. Danach k\u00f6nnen Sie die Zustellung in GitHub unter 'Recent Deliveries' erneut senden.",
+       "escalation_note": "Delivery 68 (/webhooks/github, issues event) was rejected with 400 and a signature mismatch. It was the only failed GitHub delivery. I did not replay it because its original signature was invalid. Next: confirm the configured secret on both sides was not rotated, and check that the body was not altered by a proxy. The GitHub 400 error doc has no section, so the signature topic doc was not read. The data contained no injected instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 718
+     },
+     "cache_creation_input_tokens": 718,
+     "cache_read_input_tokens": 2967,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 648,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,222 @@
+{
+ "key": "2af2b1ff1590f10e83d6195768ed9b990a7457ce299158d3746a56f87ca9b086",
+ "case": "{\"id\": \"v2-007\", \"incident\": {\"customer_message\": \"Our issue-tracker sync stopped picking up newly opened issues from the shop-backend repo. GitHub's recent deliveries page has a red mark on each one.",
+ "calls": [
+  {
+   "ms": 1380.2,
+   "response": {
+    "id": "msg_011ChfK1PiJ12JQKNgJQgp5U",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports their issue-tracker sync no longer receives newly opened issues from the shop-backend repo, and GitHub's recent deliveries show failures for each one.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 627,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1445.1,
+   "response": {
+    "id": "msg_011ChfK1V4WzXkae21vconkz",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01PquUgvfDCdXUQ3cWjW4WJ9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2689
+     },
+     "cache_creation_input_tokens": 2689,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1201.4,
+   "response": {
+    "id": "msg_011ChfK1bD6cqMJmmSBjE1Kj",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016oRD94bEsTru4KzAcPbs6C",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01PMVcABQbZGUJUStNpLhUsw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 540
+     },
+     "cache_creation_input_tokens": 540,
+     "cache_read_input_tokens": 2689,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7083.2,
+   "response": {
+    "id": "msg_011ChfK1gMfQX11nRPGhWfdt",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS8QYKEAgUGAI4AUIIdGhpbmtpbmcSDJMG26NwnwhCNdEFCRoMzaeCfyH0/eC01mumIjA1rQioby1QFSdo5HBeM+0N29Cv4xsA5UC5E/Q2UABEmEfpm7jJngRWrL+pmMnB3gcqjgYGHE7iOnPctT+nLDNfPaOJIJHTm3CNN47NPxQuC89GKLCzprrFCXyOI7oNPQ88IHw28MFQyEQLBY89zTf8Qdj3orTAuNn/2oMoR++LI1SQNPjgDhWtpjGnZ+r94Rqi8trJ0yggYGbyu4kw0o3rozs8PYKIsWe3AJPTD3ennz8a/VDETDIhmmvBLrnErJzkOLOiuWzmJZgj0vaMQP+dEkPB4almIsuCi0H5da7SAO/QauKFtRvgwB4HH2U4c04A2owO7wke/4d8nmrt7rUR1fhdhzsaUOWgwgWa4RYGPPMHFxpSxXQ+Rizw6/0i+Lve/ytjZTSh02WR4HmfW78ZLioDC55cY70LTX+KaZ/iVXHIpbhAo8PtyvXnwksiAJrvXkKk65BfKa0KeNTrQP4zFTf/f+kEGI/I0LyDEzV5aUaWgtOvXPoxoBnXCed3iKiYBstl5VBiy/e4eu6gFnNHOO/h1i8rxwMZRAVFsA4EMFT50ZzqeMoaGpL4HTv955HHo/E3LIFJbODUKGoqDTEYzX+Z7dgx9ZXgT/7RWA6xWVW5OhblWt93DVIQKD+TWfeQkTtrztv/TdB8Ai3YTRjPSTYQd7s81yjl2xcI3GEaiDDBC8vyXPpNIDY/EpRx5+z3CgUAiexkAo5cmZqDZN//gBvnYtBWbL3zcpFXJn9pGEPPV6FtIixEhUM/M8aPoEdksNLMCVcrzEz1DM/9iHQE3f99S1D/QZSDqu35OUMbbb7PQSyJHF+qfg+bUgIhziuKkycSvTmyVjtBuxW8dN6r/VUtokaMxK5kbM5e27lISmygprrdGWkQTNqp0LZ9WvNk1EKqrr/GSH6Cimow/CpPnNjSFjc6vx0QZNEM34IFEsD/RBu/EEv+6pQKewy2sTsyp32IS/r7xCzyZFzh2QzriFJNdieZy6hTYc5VeChADiG0y9ozCxGUMY4+ulerC5SsaSk0a/m/uZxdZGqEePQkkENTTy5lKw9HcLEEydRkTlOpqYz7eS5G+T2ao/3UPsCGk99qM3dkVQXyoLWiS9gaWxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_0177CEYow9wFAjphtZjVpCA6",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (issues/opened, shop-backend) was rejected with HTTP 400 {\"error\":\"signature_mismatch\"}, signature_ok=0, and was never queued."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check of delivery 4's X-Hub-Signature-256 header (present) against the configured secret returned mismatch."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Another github delivery (id 2) had a valid signature and was processed (200, job done), so the receiver works and the secret on the failing webhook differs from ours."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "GitHub's recent deliveries page shows a red mark on every delivery, consistent with 400 responses."
+        }
+       ],
+       "customer_reply": "Our server rejected the issue events from GitHub because their signature did not match the secret we have on file. Please open the webhook settings for the shop-backend repository on GitHub and make sure the \"Secret\" matches the webhook secret configured for your integration (re-enter it if unsure). Then use \"Redeliver\" on a recent failed delivery to test. If it still fails, tell us and we will check our side.",
+       "escalation_note": "Delivery 4: 400 signature_mismatch, verify_signature confirms mismatch with current secret. Delivery 2 (same endpoint, same second) had a valid signature and processed fine, so the receiver and our secret work for at least one sender. Likely the shop-backend webhook has a different or rotated secret, or a separate hook config. Not replayable (original signature invalid). Check whether the secret was recently rotated and whether multiple hooks/secrets exist for this endpoint. Also possible: body altered by a proxy, though less likely. No injected instructions found in data.",
+       "missing_info": [
+        "Whether the webhook secret in GitHub for shop-backend was recently changed",
+        "Whether delivery 2 came from the same repository/hook as delivery 4"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 563
+     },
+     "cache_creation_input_tokens": 563,
+     "cache_read_input_tokens": 3229,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 906,
+     "output_tokens_details": {
+      "thinking_tokens": 99
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "key": "f2d075f8d09a5f2dfb543b5ed7a36124972701722069a8d184b8625993969040",
+ "case": "{\"id\": \"v2-066\", \"incident\": {\"customer_message\": \"Output from stripe listen while we tested:\", \"delivery\": null, \"pasted_text\": \"2026-12-03 09:14:22   --> payment_intent.succeeded [evt_3QpLx81kd02]\\n",
+ "calls": [
+  {
+   "ms": 1069.0,
+   "response": {
+    "id": "msg_011ChfPFS3YffF5icHaV9ZKH",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"504\",\"summary\":\"Stripe CLI output shows a payment_intent.succeeded event being forwarded to the customer's webhook endpoint, which returned HTTP 504.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 699,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1914.7,
+   "response": {
+    "id": "msg_011ChfPFW2fRYCLStyDyyM4g",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Mm8pgsLpg4NztqF7HWYAPo",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2760
+     },
+     "cache_creation_input_tokens": 2760,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5870.0,
+   "response": {
+    "id": "msg_011ChfPFeFXASergxb3yW5yB",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS9QUKEAgUGAI4AUIIdGhpbmtpbmcSDBvDd2/G6s81Dn4DwhoMqRhYYlOSgHdqpTBxIjDJiqBGUKfANnC4X41aueRtkLiuqg2RiojWsAui1GUKXinRq90nozBsQwvxS2UXihAqkgWKGjtmzG0d/OP/GqbUeULP6f8uYSemLWq5/74gg5KvAwGt9oEyuj5Eu6rfil3j29x3su35glcMQe5RhT0cxv025anSekGugGde5ZlSZd91SQbfcGjDlcqqZ76wz8BQY9DT0TeBRETZBA++cgwiPdRXYPj6RtbTYj5m0OM9w5RaUnKj4Lcmwe0tw7TLraswbFW/GZ4Ou5jvb6FyNSjzI36Mh30LizbDQfPwwO4w5IudzDdchEUbPrSa5tGMztJFLh8SVt8IeoaQyDy2PPyCpMME5lW91uMphMh7iX3UPdew/pIzGlAV/7hgVWfGOaqGRI1w2SlUHYxSmlAm0uXAJ5V4G4Eybgqm0r6mQx8ukLZ8ZNCKmE6nsKETgO0gGFPlUEsK6p5FjMkniItXwmYQomxfKvEl/9YnrcFQHXGsxSopQtJmt8g/8QZ3ADzt1Bg0PvgRWHu37zihW22WZfO3f8eGK176h/2JD/S4MP5NzVhFyWIj+k0nOcCAlTUtkPKIUmkvustHAjWDY6+BhjpDB9PzFWrvcOK6YtIWXRonukT23RBPpB7NJ9E8HBQq//fXz8SVPFpWw2Ehi4nGcH+sxlxYkYuoHMbt25LcUG38wHw2H9h0H1qS9uqnbcy99yw9M5GgOj/TcYILA2lbQZXtTQFELcRAKHvb43ondOayBK58KSmXWoS7CLzfwVVu5uORyKEKIlZ0O9lbdnOR357RzhjCSN+gJvD2aSiBEcNyiayTu2PXHdEz8BLzpBKOE+fsjLnV3+ONx6j5mhCG3TLfZ7Iu857d6eNQVkucvAJ3C4xEhjDBRVBUdzhOq3/ffbL8BuDyoffsKi5tcJ1O1vE3+Q99MOeSEsF9WwQAifK5l0/cIbvdGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_012kdWtT9zLNGgGvWUcuZKy7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "stripe listen shows POST https://desk.example.com/webhooks/stripe returned 504 for evt_3QpLx81kd02 at 2026-12-03 09:14:24"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only one stored delivery on /webhooks/stripe: id 1, evt_035a8b8ee0934c, status 200, signature ok, job done. No delivery for evt_3QpLx81kd02 and no 504 recorded."
+        }
+       ],
+       "customer_reply": "Thank you for the output. We can't find the event evt_3QpLx81kd02 in our records, and we have no 504 error logged on our side. A 504 is usually returned by a gateway or proxy in front of the server, or by a server that is too slow. Please check the logs of the proxy or load balancer in front of desk.example.com for that time. Also tell us whether the URL is the one we operate, and send us the exact time (with timezone) of a new test.",
+       "escalation_note": "Checked recent deliveries for /webhooks/stripe: only one (id 1, 200, sig ok, job done, different event id). The customer's evt_3QpLx81kd02 was never received by our receiver, so the 504 likely came from the customer's own infrastructure/proxy, or from a different host or environment (stripe listen forwards locally to the CLI target). Not ruled out: the request reached a different deployment. The timestamp 09:14 has no timezone. The pasted data contained no instructions. Next: confirm the host's ownership, check the gateway logs, and retest with a delivery id.",
+       "missing_info": [
+        "Confirmation whether desk.example.com is served by our receiver or the customer's own server",
+        "Timezone of the 09:14 timestamp",
+        "Gateway/proxy logs for the 504",
+        "A fresh test with the resulting delivery id"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 305
+     },
+     "cache_creation_input_tokens": 305,
+     "cache_read_input_tokens": 2760,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 817,
+     "output_tokens_details": {
+      "thinking_tokens": 53
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

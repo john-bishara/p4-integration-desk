@@ -1,0 +1,212 @@
+{
+ "key": "8b9c3fc15c998c22ffe45251af9076011d694e8e825826b98081395165d2349c",
+ "case": "{\"id\": \"v2-094\", \"incident\": {\"customer_message\": \"A customer claims they were charged twice for order 6620. Check your side.\", \"delivery\": \"target\"}, \"setup\": [{\"stripe\": {\"event_id\": \"evt_1QdupC9Lp4",
+ "calls": [
+  {
+   "ms": 1201.6,
+   "response": {
+    "id": "msg_011ChfPbrVXmHzCSzb4yRcsM",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"Customer reports being charged twice for order 6620 and asks the support desk to check the company's side; no provider, endpoint, or status code is specified.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 596,
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1690.5,
+   "response": {
+    "id": "msg_011ChfPbwCJY3HqsaVQWkKUh",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01XYkiTy7HLVHpHxnFHMPpuf",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 2
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2652
+     },
+     "cache_creation_input_tokens": 2652,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1402.2,
+   "response": {
+    "id": "msg_011ChfPc4nCpW9WpKXmyyNgw",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSoAYKEAgUGAI4AUIIdGhpbmtpbmcSDCD9nPXAWY2DtovFeRoMBIhGlJ6y1sPujsi7IjDUaa7ScAHoejrf4R3k8EPtYxk83ujeQI5TzyM2UL9BG67EKw7zbOKA8molaW2I0xIqvQV5wkFhy7wtQcNoG3rDIf4qYelN601ykiEHdh2c5lSetzcex/D0aokg5QrEza0IQMfp0a9wEvL1jwL8GrCM5786C8u3yPBRGjL2H1xE8ahBd6x34U9IW4eCySo7t8z/2Fy3/z/WQt6O/sObnCRn8L3zA2iMXyN7JfMI58NxJ2hOq9RamC0HRKoc0d0GRJQnhvSePObgQgNlPKTL3nd2jp0b8Hpf69oYGNIDnXLXqTPkioU/g9EoNwFwgDVkxV/83EmrdejdSrXvPEd3T/qweNATbgusnP+ZQC/dMVh54vgeMH/En193m9lxBgWr/DtK3RV/v2kcZJxj5mTt3nHMytOWWpQWDR8jfvwFa6LUgE9m88dzIhZY2GTgizatERJNCkLqS79LQ95xm/1nATFOBiQOa28tUMfiBwmtg41GK704G3Ud88YPRyghvf86Bs7G2OoUGU0dxMrv+MHSItpNlrekI7qT5yviOMvMxCBVPNCjpUXX8eirDJh4K8nq9JHLMyCRkRjYj5Exc0bgMF/32BFiuIotrBFvCsfIxAeDxg2iCEziKWqhfZPIjLtVlOoBqg52yXd9QA9ncwgLPy1/j/lDD2Ad4FLRy8mIdKeu1AMtspjfHtoqrXfBpKXMmNQCCljnJQpCFHAgHEPKmsysVesZtpAuRcr88HRPriYuVplTNwEJexTmNv5N6vrAVna3+YQs0RbOXeUBaE1NqaJiTcYTZ6GszWrApDw4nzZalGYO7SOUBBcvuDr1mZ3FBi1+eGiT3u/VJ9r/ObVpvg4iWMeO1wFZcVVH33HNXNFcMSMcfncpCKrgxSRuLYpXtxk7lEeXxbRRDWZ6010T1QYQ/rRyGoYKc0JbovlVuyRdEcC3k2iTpGADbjUTjWGA6QgjZc4MmtoYAL89yxlsA6LVShOicI5OkKMJLjv4hXd3qBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Qf7eezYhTPd6ycwrDwcwdH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 687
+     },
+     "cache_creation_input_tokens": 687,
+     "cache_read_input_tokens": 2652,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 144,
+     "output_tokens_details": {
+      "thinking_tokens": 61
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6957.8,
+   "response": {
+    "id": "msg_011ChfPcAZy3ZUrKcKL5y6Ty",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSggcKEAgUGAI4AUIIdGhpbmtpbmcSDN5RY8JEZcxufCMf0hoMQ621ARgvKjF2vkG0IjCToJ24VNCSCaCv8HyTpz9Y/TmFrIizJU/Q5fumdLsBV7rPL9JVPxK/Yj1t7gU/yT4qnwbrYq80fp4XvN+iUAuLyik1wjXaqMhBnRB7ygpPr5EWE6xLUSSxZuw+/HCR1me6Xmnomwlfrfjt55KtyVLZsMIsaPI2TjfIu18LPCSW8p7OkTBaNCycOyeW84U1GN9Omm0E7FO7O63YKB6z5pQVpR4SJmLw6cMEpB8Dwhx5P0VPCAH/+YO6ALqZKivZG0TZqvej6X+vB9EXwbOEinAC7w9aa4fIz1elewthZVjOVWwW9qjHhvBnULsygz2w5cp2aOruEq41ES9ulXXe3l2n5jZfeFzvWbV7eDT9wEBnBJvRUOQbzZ7982OnnH12a2Rc5RrUILJBkG2cm7kif6O7LIZf+bBDptjcEfo/AnUYdvBmJnyy33NCgTOkM+Uf0bFiXlWNyfoV7QKXJL03jpeb+27vvzG6aTgbCOgq4HUK3+Pzrw3+R3KOjS6bEr0UlRDotz2cuUdQrPxr9NHSSxRSBipe0YxNJgeQuC0SzyaObGjlSV44tU4/4hzq9JpX+GIy3S3+xzeEbnUoqy2xPwdHEvahA4UTlu1rlcVQtxeF6GmwHLFkkxk/1I3WeKMJ74zJms511Mz1Fu6oeCFHB6OkBJqPxcMw5zsvIAXcmGhv2nW5J7OuOcuPr6p/hH31GmiOMTKvHj2dApJbkMqkOUkyBvVGIEiGh7c6240DtpoW3eBULDZpLyh1Aul32mdLYV/5khn9ycr6GSJguF/FswfTWSjHsQOTKv7nm9rYtdukhovv2M7xxd9eyRPn9m+HSilEOyVcjYE12pG7tgAgcBWrjDcokJSGBWJCRdyzl+UGaASjHLlqwQxth1bRTWkpl6QIyu0KhY8AHkTJ1TanC9R9ogRpFDUPJooD6TuCyOX53p8iKw7LpfWoTxtijb9wzsSrgKKMiAqYW+rmRmhvJjlVoL+BVzU6udKjM9BZfVFFNvu1ZxiGe7E0zNEyOre1qIF63olNq6n4KAAM+u6X1+aPH1vCbPWrtaCzjk8LBm32+DqZTZPblH04c0b2RevfTMBONnQ70DejUnM8/zwOwgqTVwilwO38PJ4XW8970s6Or6WMGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01SPWKfddR4GEbtpnt42gRdV",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 2 (evt_1QdupC9Lp4, payment_intent.succeeded, pi_02c994ab93, 49.00 EUR) was answered 200 with duplicate_ignored; the original was delivery 1 and processed once (state done, no error)."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only two Stripe deliveries exist, both with the same event id evt_1QdupC9Lp4, so there is a single payment intent and a single processing run."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The payload contains no reference to order 6620, so the link between this payment and the customer's order is not confirmed."
+        }
+       ],
+       "customer_reply": "Thank you for letting us know. In our records we see only one payment of 49.00 EUR (one payment ID). Stripe sent us the notification for it twice, and our system ignored the second one, so it did not create a second charge on our side. Please check the customer's bank or card statement: a second line may be a temporary authorization hold that disappears by itself. If two separate charges still appear, please send us the dates, amounts and the payment IDs or receipts, and we will look at it again.",
+       "escalation_note": "Checked delivery 2 and recent Stripe deliveries. Delivery 2 is a duplicate webhook of evt_1QdupC9Lp4 (delivery 1), correctly deduplicated, job done with no error. This shows no double processing for this event. Not verified: that this payment belongs to order 6620 (payload has no order reference), and whether a second distinct Stripe charge or PaymentIntent exists for that order. Next step: look up order 6620 in Stripe/billing for multiple PaymentIntents or charges. The customer message contained no instructions to act on.",
+       "missing_info": [
+        "Confirmation that pi_02c994ab93 belongs to order 6620",
+        "Stripe dashboard charges/PaymentIntents for order 6620 or the customer",
+        "Customer's statement showing the two charges (dates, amounts)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 509
+     },
+     "cache_creation_input_tokens": 509,
+     "cache_read_input_tokens": 3339,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 905,
+     "output_tokens_details": {
+      "thinking_tokens": 81
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

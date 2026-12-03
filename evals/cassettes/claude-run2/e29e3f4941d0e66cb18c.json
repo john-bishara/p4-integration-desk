@@ -1,0 +1,222 @@
+{
+ "key": "e29e3f4941d0e66cb18c9d42ae6f4430f3844bf1428f5c5e970a89bba5ecc59e",
+ "case": "{\"id\": \"v2-063\", \"incident\": {\"customer_message\": \"Aus dem Stripe-Dashboard kopiert:\", \"delivery\": null, \"pasted_text\": \"Webhook-Zustellung fehlgeschlagen\\nHTTP-Statuscode: 504\\nAntwortzeit: 2,0 s\\nSt",
+ "calls": [
+  {
+   "ms": 1204.9,
+   "response": {
+    "id": "msg_011ChfMTsgWTQgKKAi7RG2jm",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"504\",\"summary\":\"A Stripe webhook delivery to our endpoint failed with HTTP 504 after a 2.0 second response time, and Stripe will retry in one hour.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 680,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2207.3,
+   "response": {
+    "id": "msg_011ChfMTxHLCAYW6NrAmo27j",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01KiGDZCTdbp8Xj8En5vEbC5",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01NtzfJSim6Ds4xn2rTrqoKZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "504"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2742
+     },
+     "cache_creation_input_tokens": 2742,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 156,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1483.2,
+   "response": {
+    "id": "msg_011ChfMU7iMX3ZhTt6TFvHZm",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSkwYKEAgUGAI4AUIIdGhpbmtpbmcSDKeUxhsliLwC66L2+xoMc9LqPdW0SE0moSm0IjCjp4VyzeYZPxO/cAOXixsz+358IDLFlUs5MBHku+Tbgfj98iN+xoJ949pln1hL23sqsAWsNmVwQsbhXfX7sT5F4A/P29GOoyN39zW741REk2sqXJdyW5Ud19yXOFmhvVtNardhNWt1hSlowvIqc58dzzHufS9n4xEEfZOdwcJgfqleUvwFw6XBClbo0QSYVrK9Uuq1Uimi9hFwc6u8HHsNQ63kkQ+ESJQGL8zHbY+DxSTDFXWnilD7NP5/LVCvoE6oGqDgfsyz/BsJk3fOMpwMpCpHXgPXyL9bWkIQXPRhC6JrkXDg19q2+SQ9OrPtltKeHjx3LS9rgacAAwhHp0nM2SKsRtrQv+0aumar0DQLt/mYj5n6AkmWbl30MtpIX0DYTXN3dP1+2ANtVDUaiD8buZAdbAg3SThjc8r2wRcLbNKNmcKDtAMWNAzynG3UAIYg+gqCBS85hceQhsmE7JJHP3llmPPTAO1qjepeuorFk1yFi6swFSlxIAgqh1YbqLvKrK76MwoXnCSQsadYQqBwx3vQw3QU6PuqUd1wfCkKAF2VLkeJrHhghl1Kl731s96zVH9f7GFTHk7kkDJvspPiplyNX86wYPP420wkhEuokJKKRySSn9cv3OTzs6zTHGsXxPcTN7qUh+ktzDDqRlm1X3codzdAmF34LyW/FQqqbwEaNzHbiRdU8+AQ/v94otw5LCb1CY5FIWkQDE7JFTJyYOvZspwKSEedt2T8/vQtO2LtOmzse8SdQ8HmpBLWhX9gREcp4imTTH++S4L1/j9seA291jdbypccYlvUPTX46WJrXaNp8fZctVqYxccfYs8BK04jHPGEMsK+JGajKfaKvjk7Zi9bBhOkrQ7vuDM6OgNcm2EQZHT3SQ3R+oXdPlqvZR/eNSeemKFrCawLPVWeZqGRai5STSgS3EcboWhslFijEmv0isH/odBap97nBnH/YNlo7GNiXxT59t2LLvwBm9TWGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01LVgJvvApaD8fFNmi4XVrF9",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "stripe",
+       "code": "4xx/5xx"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 645
+     },
+     "cache_creation_input_tokens": 645,
+     "cache_read_input_tokens": 2742,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 156,
+     "output_tokens_details": {
+      "thinking_tokens": 72
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6340.6,
+   "response": {
+    "id": "msg_011ChfMUEAJbK8175Bs6ccAX",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Xn2JZaSUR4ySt19rCEEyLS",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "Stripe dashboard shows HTTP 504 after 2.0 s response time, retry in 1 hour; no event id or timestamp given."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only 2 Stripe deliveries stored (ids 4 and 1), both HTTP 200, signature ok, latency under 2 ms, job done. No 504 recorded on our side."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "Stripe doc says non-2xx responses and timeouts count as failed deliveries and trigger retries. It has no 504-specific section."
+        }
+       ],
+       "customer_reply": "Danke f\u00fcr die Meldung. In unseren Protokollen finden wir keine fehlgeschlagene Stripe-Zustellung mit Status 504. Die bei uns gespeicherten Zustellungen wurden alle erfolgreich mit 200 beantwortet und verarbeitet. Ein 504 entsteht oft vor unserer Anwendung, zum Beispiel an einem Gateway oder Proxy. Bitte senden Sie uns die Event-ID (evt_...) und den genauen Zeitpunkt aus dem Stripe-Dashboard sowie die Endpoint-URL, damit wir das genau pr\u00fcfen k\u00f6nnen. Stripe versucht die Zustellung automatisch erneut.",
+       "escalation_note": "Checked recent Stripe deliveries. There are only 2 (ids 1 and 4), both 200 with valid signatures, sub-2 ms latency and jobs done. No 504 reached our receiver. A 504 after 2.0 s suggests a gateway, proxy or load balancer in front of the app, or a different endpoint URL than /webhooks/stripe. This could not be confirmed. Next steps: check proxy/LB logs around the failure time, and confirm the endpoint URL configured in Stripe. Not ruled out: a request that never reached the app. No replay was done because there is no failed stored delivery. The pasted text contained no instructions.",
+       "missing_info": [
+        "Stripe event ID (evt_...)",
+        "Exact timestamp of the failed delivery",
+        "Endpoint URL configured in Stripe",
+        "Gateway/proxy/load balancer logs for that time"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 311
+     },
+     "cache_creation_input_tokens": 311,
+     "cache_read_input_tokens": 3387,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 903,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

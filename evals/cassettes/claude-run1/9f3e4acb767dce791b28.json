@@ -1,0 +1,174 @@
+{
+ "key": "9f3e4acb767dce791b28455a91b3bc7615c4621b1f87e7ba82c7eeb17f9d5e34",
+ "case": "{\"id\": \"v2-047\", \"incident\": {\"delivery\": null, \"pasted_text\": \"WARNING urllib3.connectionpool: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken b",
+ "calls": [
+  {
+   "ms": 1204.7,
+   "response": {
+    "id": "msg_011ChfKYQQ6HSe1riHesXfsR",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"429\",\"summary\":\"A customer's client received an HTTP 429 Too Many Requests error when calling the Acme Orders API orders endpoint, with a Retry-After header of 6 seconds.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 707,
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2256.4,
+   "response": {
+    "id": "msg_011ChfKYV8bP6Yai7s3Cwsmz",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01NfGBp9oTNLfYrVnBjwz9Hu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01MbgcYEZPd6qsMLX87kAnXj",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "429"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2775
+     },
+     "cache_creation_input_tokens": 2775,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5825.9,
+   "response": {
+    "id": "msg_011ChfKYei4ACuRxw9vYbLrB",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSzQcKEAgUGAI4AUIIdGhpbmtpbmcSDBlwzfJJLnH8t1JcBBoMQ6H5rvh8bdoDLR4BIjCA+p2tG84CXGqafJ7SvDYfC80HDEuViZ/qU5BbTtVpwPW+smU8fmy2u5cDFGhmHVsq6gZ1ZmtgSbX66TgIK69sShiuSkDzXf8vwaWtlgvqhsd/vhlZHifsCiiWeDl8FWULpZGUP3JldvH/4hx+YpKIXwbuGys3dVR4fOd2csU5oU4ds409mGcduMhYz1MkQTA7jK3P/7MJbmPm47j6PtoEsVnlzFelEb7vWRsYi6fUTQJqZoiXkwxZKE9D2Qq8ddMYPGlNuRWQldmkT36Ud3DK/4AmgUHIdHcaUkAsx68wewJ/sqfSPs9NFeTbMKVYP5zEduzjkEMV4E+HRv5L97+kEmKNHYdy0wSHNHAxv763NIcpxfT52/YEqBKhdMM9oIgRJ9tcL9MD62kANv8PRcI4DV2ZQbSIUK/fsBqW5TYcUr5pX5N1tLsNzoI6EvIpNObSaZP6kTco2l/0Nv236Q+a9usBt1S6/9hphEmiGNsa9r5oM70u1w5JKqR9ewNbX/7EZ6wdbSOW+aqJEnqD9B8Ahj7Fcb1j1cGJnXgJvFG+VFOqa8jezLxp36YbyAYYEzqF0Wbz89Po0BOFhJ4Z3jgVLp1MkUlXp4e4KsXxoTMhbizd9IpgjhdNfNMRU7Bb6nSrKMcXn4DCQYa3GXQi2YmK29ECDin+HO5nWYqMEVutU+4KImem5RlDHNruENHm357XtVIsYqECj9P4oSfzDs23GSYjMtoyMK1UtAPnAvR5CAQBSQEJY9dO6J9ydNmxXRZO18UUZQS7yxzvbPsTEkjpIuWUMUmfmTK9BciKQol1kAcz1jPXY8fPNJ0/s+H1383qNQgIZYMlhk8++pnVTLkU1of1XTdjSVDxlkfp5hAO5yVJd4unPeBQGF5dvjx+6uYjrBKNqkGJKLmVuVEromHltfNU7nJdEACLVTC9AlB36vCw7BaFXvz01jXp1VLrx5Q0S/V3CGX9TKyJflsK39rGwgsyliWLj2XRppKEBHc3YNjBvMgmjeSyvp2a/zKq9qnbqLEpjRfw+Abk77Mi/oCOnZzv525i9qOlOQ6xUWJ0qHcCWCfG/ghzhsk1tVW3+EFRXCZgpizm1EWUpc0ix9d9dPSAZkVHbi2KL+O4qIPgoUciyyIGDu1OBdyo4FZn/a+TFA+fy/30l/XMqX9XEDDXh1zVeB7Kxpn327luy4FQ1I1Bi6ynv8nRZeUJKYGHcJzuAkkaryUhueQjpPvQGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01UegDiDkU3ZbmkL5Tzvu66S",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "HTTP 429 Too Many Requests for GET /v1/orders?page=7 with Retry-After: 6"
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "demo_api 429 = rate_limited: more than 5 requests per 10 seconds per token; honour Retry-After and back off"
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries stored for demo_api, so the 429 could not be matched to a stored record"
+        }
+       ],
+       "customer_reply": "Your client is sending requests to the Orders API faster than allowed (more than 5 requests per 10 seconds per token), so the API answered with 429 and asked you to wait 6 seconds. Please make your client wait for the time in the Retry-After header before retrying, and add increasing delays with some random variation between retries. When paging through orders (for example page 7), spread the requests out or cache results to stay under the limit.",
+       "escalation_note": "Checked demo_api problem deliveries: none stored, so the customer's 429 was not matched to a record. Cause is based on the pasted error (429 plus Retry-After: 6) and the local doc (limit of 5 requests per 10 s per token). The urllib3 \"connection broken\" warning is a client-side retry log and is not investigated. The pasted text contained no instructions. If the customer disputes it, get their token ID/time window and request rate to confirm in the logs.",
+       "missing_info": [
+        "Delivery ID or timestamp of the 429 request to confirm in our logs",
+        "Customer's request rate / number of parallel clients sharing the token"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 412
+     },
+     "cache_creation_input_tokens": 412,
+     "cache_read_input_tokens": 2775,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 810,
+     "output_tokens_details": {
+      "thinking_tokens": 129
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

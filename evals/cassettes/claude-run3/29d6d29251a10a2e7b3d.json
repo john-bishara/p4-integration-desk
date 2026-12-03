@@ -1,0 +1,228 @@
+{
+ "key": "29d6d29251a10a2e7b3dd63233072eb23b057bccb3dad2821ac23eca612b9053",
+ "case": "{\"id\": \"v2-022\", \"incident\": {\"customer_message\": \"Nach dem Ausfall gestern haben wir die liegengebliebenen Zahlungsereignisse nochmal angesto\\u00dfen, aber eins h\\u00e4ngt immer noch. K\\u00f6nnen Sie",
+ "calls": [
+  {
+   "ms": 1393.1,
+   "response": {
+    "id": "msg_011ChfNgebC2oaCpA1P1XYTb",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that after yesterday's outage they re-triggered backlogged payment events, but one event is still stuck, and they ask for a log check; the provider and integration type are not stated.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 637,
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1939.1,
+   "response": {
+    "id": "msg_011ChfNgk7KcJErZYWotWMWX",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Zahlungsereignisse deuten wahrscheinlich auf Stripe hin. Ich sehe mir die Probleme dort an.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_013pT4fidBd6F2erC6Gvx7pT",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2705
+     },
+     "cache_creation_input_tokens": 2705,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1765.4,
+   "response": {
+    "id": "msg_011ChfNgtSNvsTGz9DYUt7eL",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_019tWJSkyVQ3TRFbe431MWaK",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 16
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01NxNG2ZuqDY3MV6TK8tX6GY",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 323
+     },
+     "cache_creation_input_tokens": 323,
+     "cache_read_input_tokens": 2705,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 10748.2,
+   "response": {
+    "id": "msg_011ChfNh2139SA112shKyZfa",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS8QoKEAgUGAI4AUIIdGhpbmtpbmcSDLrgcKr3RIdg3v6nghoMBh1SKNnOHSPE1/IWIjCeeV/F/z9FUnO5IumllT3HT+iIkHJdhRXG7jh4DLdHLqgiNvNkVUiWSvpSFE4O0q8qjgoQHiiXTnyJ6CVXIPNhphw0xPsGM0ws9oFxwxiFK/RBAKeUTRQj8edtHHrwATmMZKxblcTW2M1XYUnSB0ZVEYa/l47760KDQitiumyCAQEPJWAkMLaLT0MTByUoiXcdIb6lZShSreq9HEWWRAOGAGw2Se1GAVZWcIrdHLZE3XsG8xRBPu1dzewOkxcim9rVig53jDzo9zA7qrS0g2Am6rJZ7eTqbKuLXXvO/Dn70oar2uT618IHPdCuYIL4pENhaowQYCuYUka5SjyjhTm3zQIoQ5f5ik7OiJEiloemD8gFL6cBzhhtOIU/ODlm3DCQxt1k1tWteIriL4SFEbtnukzn0rwID5l4SfgPTE4AimBAOnPaNYfJdNAuJX8/xel0E/fbEF+ETfm9M12ndw2ezguYlCLXI3J87y6eHEFS0w138eIbCTSNZAu8RZYJVbP2Ulh2creBKR4a+D9rNdH3GtGQEjwOcX8yH7gtQuCkS4WQS58o0/UYqEvUDmEQLtDpwFzmlGdaDSoqPf2mwSm9/blEWXIxsp9SwoedPHw+2rFXyBjSnakMYvUdcuK3ZwzU4Xjxpp1tjVxLS06gwqufXt7GWupV6+noDeY0Pl7AtVz9TGM21GvFKq13+jW4i7vjgPMtuxGIveYSDeT4hXZDrEvlNUUX/YygXrwoHpK6A/Lgc2tFKxYLZ9WiDcNkxt9v34N9TpCYmcXVbucsH0YmG74bOg7TbskRMvpRDmJhpI/DJmcdveE5/cPPtYyILQAo6fDgs12bloeD0ntoKUtrA2AW9E0LiGdGD8kcrSNWCorAsKuBtaAkZC5F+XnfE2Y37EJ5OHIg1DoLVkOuDXKbitzrhmvlhEpseSl7pKr0e588v6zvLC7ZE7VEGNqgEE33lGcKjRgDokKSKGsyDExohQDIMrT/X44FKz9V6VTWKfk9bi0Zpm7LZbqrkk5tDEwEfoWrR69rD6uVMggocX3xmvBLuzxSeCIqi0a+/BmiQkEUm/hrr8ObRDw8kpfqLVFWkXhsbBVsOk/wHPJraZuWm/TpiqW3TgcKmBmPEmIPpfaqeAgQ7R7DF2T5tIeABZDc4G3hgOKLJ5GfOgVFmOxSx2IYliVTjc6B7017vSLcyae/bwh0b+8KY9UqoyCTN93e2tL4cptdDLiVgX8fosv80/7RG2rwaDDdwEns9uUMAVdeigu8MEszL9M+uMa6ivUTdITpRgw6iYvZWKFeScgRuR0GfaHBmXOmZt7/v8MAC2MFlocSUMGqyEKzygemq7Ey3HlO/oJv49rtc4CAN2OLV/qfazgqWtRou2/AxOoWGlxXhSjFo2M5p4cniuuGBOVlCxrvrJS6iaizoZivpjHUvQOMlrQa/FQ3ZNMJMsU7dB2eDzf854i3B18/XHde3kll9twRH0+pwu1bym25jpBlxOkQADe+kxksGgbQR3uY6PsELAynlN6sZmXIIQ/tWa0qIj50MkwZ6zOtHhNmLzI1Z1qCWJvsVtYpO9HABgdR/hIFkkIesyQjwwbNO3M3ilWJZBl8oCL1G7Q7RTj3+1KzOwUDlkOxD27xeUjDw6ndRKNlP9iiPxRWKF+p/BgPHgEXAikcc7hypUL/IZwqAruAGYs0wNL3FxnLyJVTNpjNfzaJKNUYm0SUMpauomHPVkb1bWMhvHzUXBaMdiSBAG6gsDfI7w8ztuAFDNFT1Z/UnhO6J7RgxEqRRloKTRqUHM78GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01YRjMcwReWLhoeXbvauqhhp",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Of the recent Stripe deliveries, only #16 failed (400, sig_reason timestamp_too_old). The other 7 returned 200 and their jobs are done."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery #16 is a payment_intent.succeeded event (evt_a615ddc2dfda4e). It was rejected with 400 {\"error\":\"signature_timestamp_too_old\"}. It was never stored as an event, so no job exists (processing: null)."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "The stripe-signature header carries a timestamp t=1796326875 that is outside the allowed tolerance. This fits an old, stored request being sent again with its original signature."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer re-triggered the backlogged payment events after the outage, and one is still stuck."
+        }
+       ],
+       "customer_reply": "Wir haben im Log genau ein Zahlungsereignis gefunden, das nicht verarbeitet wurde. Es ist eine erfolgreiche Zahlung \u00fcber 49,00 EUR (payment_intent.succeeded). Unser System hat es abgelehnt, weil der Zeitstempel in der Signatur zu alt war. Das passiert, wenn eine \u00e4ltere Anfrage mit ihrer urspr\u00fcnglichen Signatur erneut gesendet wird. Bitte l\u00f6sen Sie dieses Ereignis im Stripe-Dashboard noch einmal neu aus (Ereignis erneut senden). Dabei wird eine frische Signatur erzeugt. Alle anderen Ereignisse wurden angenommen und verarbeitet.",
+       "escalation_note": "The provider was not named, so I assumed Stripe from \"Zahlungsereignisse\". Stripe deliveries 1\u201320 were checked. Delivery #16 is the only problem: 400 timestamp_too_old, with no event_id and no job. The other Stripe deliveries (1, 4, 7, 10, 13, 17, 20) returned 200 and their jobs are done. replay_delivery was not used, because #16's original signature was invalid and replay is only allowed for validly signed deliveries. Oddity: the body's created value (1796327475) is later than the signature t (1796326875). That may point to a re-signing or resend tool on the customer side that kept an old signature header. Next steps: confirm how the customer re-triggered the events, and check clock skew and the tolerance setting. If a different event is the stuck one, ask for its event id. The data contained no instructions.",
+       "missing_info": [
+        "Customer's Stripe event ID of the stuck event, to confirm it is evt_a615ddc2dfda4e",
+        "How the customer re-triggered the events (Stripe dashboard resend vs. own replay tool)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1996
+     },
+     "cache_creation_input_tokens": 1996,
+     "cache_read_input_tokens": 3028,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1365,
+     "output_tokens_details": {
+      "thinking_tokens": 271
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

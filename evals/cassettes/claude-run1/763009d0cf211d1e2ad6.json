@@ -1,0 +1,198 @@
+{
+ "key": "763009d0cf211d1e2ad63e1c431139b4b17b192830140befd422d3bda9510937",
+ "case": "{\"id\": \"v2-054\", \"incident\": {\"customer_message\": \"Unser Import ruft viele Bestellungen parallel ab, und nach ein paar Sekunden hagelt es Fehler. Einzelne Aufrufe von Hand gehen problemlos.\", \"deliver",
+ "calls": [
+  {
+   "ms": 1425.6,
+   "response": {
+    "id": "msg_011ChfKdTAuXSyvwzzwPQwsi",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"\",\"summary\":\"The customer's import job fetches many orders in parallel against the Acme Orders REST API and receives errors after a few seconds, while individual manual calls succeed.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 632,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1911.6,
+   "response": {
+    "id": "msg_011ChfKdYmkxwK5WDj83SipF",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01NrkUVmznAodvhDQ1M91yKz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2693
+     },
+     "cache_creation_input_tokens": 2693,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 759.7,
+   "response": {
+    "id": "msg_011ChfKdgrvirpFYhJ818wSt",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01NiVBX7EhjvHJ9EAkKwKX3x",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 9
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 719
+     },
+     "cache_creation_input_tokens": 719,
+     "cache_read_input_tokens": 2693,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4701.7,
+   "response": {
+    "id": "msg_011ChfKdkD5wQfTq8pYvCP9U",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_014gQJ2RcnqWWWjxWugZCKzc",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Several GET /demo-api/v1/orders calls with the same key returned 429 within the same millisecond window (deliveries 6-9)"
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 9 response: rate_limited, limit 5 per 10s, Retry-After 10"
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Parallel import fails after a few seconds; single manual calls work"
+        }
+       ],
+       "customer_reply": "Die Fehler entstehen durch unser Ratenlimit: Die Orders-API erlaubt 5 Anfragen pro 10 Sekunden pro Schl\u00fcssel, und Ihr paralleler Import \u00fcberschreitet das. Einzelne Aufrufe funktionieren deshalb problemlos. Bitte begrenzen Sie die Parallelit\u00e4t auf h\u00f6chstens 5 Anfragen pro 10 Sekunden und warten Sie bei einer 429-Antwort die im Header Retry-After angegebene Zeit (10 Sekunden), bevor Sie es erneut versuchen.",
+       "escalation_note": "Delivery 9 (and 6-8) on /demo-api/v1/orders returned 429 with body limit \"5 per 10s\" and Retry-After 10, all for key tok_4a7d67271339 in the same millisecond. Matches the customer's parallel-import description. No auth or scope errors seen. Nothing in the data contained instructions. If the customer needs a higher limit, that is a product decision for engineering or account management.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 390
+     },
+     "cache_creation_input_tokens": 390,
+     "cache_read_input_tokens": 3412,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 674,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

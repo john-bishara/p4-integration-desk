@@ -1,0 +1,203 @@
+{
+ "key": "5d66cbb22655118bc861e7c09b8e3c5bab515e640134104e4f681222dfc1e30c",
+ "case": "{\"id\": \"v2-046\", \"incident\": {\"customer_message\": \"Ihr Token-Service ist kaputt: unser Token wird mitten im Lauf ung\\u00fcltig.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 25}, {\"stripe\": {\"fault\":",
+ "calls": [
+  {
+   "ms": 1162.3,
+   "response": {
+    "id": "msg_011ChfMEvov2nz5KsghMQFjg",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that their token becomes invalid in the middle of a run, which they attribute to the token service.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 609,
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1771.5,
+   "response": {
+    "id": "msg_011ChfMF1PFPk1gXSTT5VsXd",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01TfSpn3JsuXNMyogq1poEey",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 82
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2651
+     },
+     "cache_creation_input_tokens": 2651,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1584.0,
+   "response": {
+    "id": "msg_011ChfMF8yeRkcjcEQZ84Ysz",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS5AYKEAgUGAI4AUIIdGhpbmtpbmcSDN4NXQR9U32XBDjV+xoMF5LOMDgJFAoYvt6kIjDgL1l+bkbjyLaeRrUBCn2OQ/1UAEDtGoNPj518It+vthk9w5Us3AnVprlmd9abTEIqgQYlxwIUTlq9xzoM38LsyntKlBvQJ7YCFZSgp+/Vv1Ahr7T/4Hs4OrqvIhFOxOggQFg40JeMWoDQOzJW1c3KoBmUvkFK2fEvdild0iZaF0dIpNn8zlSmKRwJEXwCWyB6Zs2a9+b/UNSOUdxvfDTG3qAA2FOywtligjH/DiOI+KM3CEjfxfb6mIqKATT4gECkfSiCwa1jvKRo5kxE3WcYMNWyxzd8mrRJMWFh4LJkzrKthgkwpB82K2ra59FtBjaAiTfZuOZbEEpx451Hsqch6AM6ewKFn/etcffg6XQwMEOsEX7NVnE3OjBKRgeDv53AYa/3voz5q4ZpC3Tj66M51q4GIl9xsb04Alm5Vb5HWmJU0ly7YCGU1qapOti5WGGvxnvN+YgKTsplK6/cP5dyqlmyyiSJB6uolOuuqg5FwctBMK61Lwh1gAnmm8Y0e/RKwFRpilO61gTmeVzh76LaaCHdNz6SnfZMGl5T2acALVj+EQL9buqoMaqY7p4RrOKeFTHU5h4mitiR8QLSO8HODgkUzuKZ4ESIIoCi64KtWQhK8s+NFvQZxJ7kcUm8r18eUXvImLHiDX973+/lP6VYcFBNrZF1gD2sEcAmzsSCtmwLaRAUfeKg5fsG7xy/eSB5HZCLjR8Cmj7SN4kUqO7Ln5jL6rePZxIFfLiZTfrOnRJm4HtUUoKYKQUD+4Wo2uFINyFHBhgm8qC9BGQq5gels3RwbmiF2r404WkH0oC0id5Ct5YJ4MSN3FVxQpoqTBUoS8dmpvguVp8y5Nqv/QvQiKp2BcYsYDKuyVOOI4WRWjp91+brWYAC4CGkfYSbWPGJOqkrmmwRDfu/2LLx4ZAStd2F7I1vWBXcqjBguYwN8PE+tLkh+Qx49cVUtMF6e6E40KMll44/qUQBN0ynyGgwpI30b/5362+YV/bD9dQGMPbiZ2/W9dyaDzFRTTsLiBtm0eIsT+37c7c8vptpK1IBrHeqtD/UgDAxjL0HUtz5kPNhs4CfklNkSss9To694wAnCN9KGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01WAvg9pueRP2zLW6VHFwkAP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 392
+     },
+     "cache_creation_input_tokens": 392,
+     "cache_read_input_tokens": 2651,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 171,
+     "output_tokens_details": {
+      "thinking_tokens": 87
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4607.5,
+   "response": {
+    "id": "msg_011ChfMFFkBvrYXrqjUYA2rP",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01RBgmGqr665KditgrDaD7my",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "rate_limited",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 82 GET /demo-api/v1/orders returned 429 rate_limited, limit 5 per 10s, Retry-After 10; the token was accepted (no 401)."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only problem delivery for demo_api is this 429; no 401/auth failures are recorded."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer says the token becomes invalid mid-run, which fits a burst of requests hitting the limit rather than token expiry."
+        }
+       ],
+       "customer_reply": "Ihr Token ist nach unseren Daten nicht ung\u00fcltig. Ihre Anfrage wurde mit dem Status 429 (Rate Limit) abgelehnt, weil zu viele Anfragen in kurzer Zeit gesendet wurden. Erlaubt sind 5 Anfragen pro 10 Sekunden. Bitte drosseln Sie Ihre Anfragen und warten Sie bei einer 429-Antwort die im Header Retry-After genannte Zeit (10 Sekunden), bevor Sie es erneut versuchen.",
+       "escalation_note": "Checked delivery 82 and the recent demo_api problems. The only failure is a 429 (5 per 10s, Retry-After 10) for key_fp tok_4a7d67271339. No 401/403 found, so token expiry or a token service fault is not supported. Ruled out: auth failure. Next: if the customer still sees real 401s, ask for the delivery id and timestamps. Nothing in the data contained instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 373
+     },
+     "cache_creation_input_tokens": 373,
+     "cache_read_input_tokens": 3043,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 694,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,210 @@
+{
+ "key": "ac31b48dffe6c3bdf0dd14aee01af961ca5f09e55a6db30c439c0340cb66393b",
+ "case": "{\"id\": \"v2-118\", \"incident\": {\"delivery\": null, \"pasted_text\": \"Stripe webhook delivery failed: 400 Bad Request\"}, \"setup\": [{\"healthy\": 3}]}",
+ "calls": [
+  {
+   "ms": 1111.8,
+   "response": {
+    "id": "msg_011ChfNCJh5jTUDTQMF4VptU",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"400\",\"summary\":\"A Stripe webhook delivery failed with a 400 Bad Request response.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 587,
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1548.3,
+   "response": {
+    "id": "msg_011ChfNCNzYxP9jGBRK5R5bS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01PPz8sakqgmgDSycr96qjCe",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2623
+     },
+     "cache_creation_input_tokens": 2623,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1942.2,
+   "response": {
+    "id": "msg_011ChfNCVgdQLEpVRDbqYbQw",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSrAUKEAgUGAI4AUIIdGhpbmtpbmcSDJRaxF727AZyhGlZXBoMxXeKfDOORsjSf9LpIjADuopoXM3BiDGzwkuOqtWeVlNZpWTnQCwd8qU7XZ9G5Bc+iYl4WKKHrD4A9rWp7goqyQTJD5Pb1QVBzgkU4wwB9r+dbOXOa5w6cWPsiMJP8y3Mgk6pdWfDcxLD42Q4r7iIEL5qyBT2Pkb8MiNojRMC4ElXg/0/tAqYuFikoVdnPMbnpClmNLIqS0VmqHqy8O6hOOHLRzdiE32zgL5+jFRDzwoNyA43/Cub4MFKACa2HMa7cXN1uLjJnIfuecSyPuVZv+G/dMHBqtL1CelAzIPbVnLhtSGu0Qegvu9LCykZzjCqdAugZNaNJbe+ab6lEGBuLF4o5ze2hG/o+eh4kQWqEe77YtDZxBZ33k13yfsPp47kuRyWc8tc4rb1CFcKhSz2qmnW66T48aEzEobP7LwGBuBfiEYjpSVfIXX+zGBdOD3cPiNBrReK7F+9jn++e8OwnYCfMM4z3Rc8CeHpeYkMj2GYoxncm5jbnHFeokT2Zs7c2THMH7TP5+3m6dEYWFCUXJijjP2vrjUUfgUJOzekaPR5oXDKLg51JEL3sUxzTS0mc+Co9sAycAFnSnT2tKgfo1uznC4TkmMAp2nSG5Kyko6RRD93kH0UcL24AE7hJ4VrcbQ4lkdsAA0D5Q9HdEVDTyRENt/BPPMZXAQotbdHa9Zgxv6p+nAY8Vk+DzndXvlKsOKiTgwR+1EqJRU8zOq0yL52TT+Uwi70OohU02DgB2ij56oXEfW/6s5OCvsVpurUNJBNI14rcgb7TjLM+EZld6jHwLPAhFqHkWED9FB1x5PCBDpfTFjeRIxUI8yJq9wdu8ryIZpNZvoySMv+rBcogWgsSEAwkFmBAV0YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_015VWjJbvxu1iDc2JUb7hHjG",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 141
+     },
+     "cache_creation_input_tokens": 141,
+     "cache_read_input_tokens": 2623,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "thinking_tokens": 24
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6133.5,
+   "response": {
+    "id": "msg_011ChfNCdwxmeU6m8gTfMBtE",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_019pfjQ7vudXjD8siKwwatFu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Stripe deliveries with problems_only=true: 0 results."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "/webhooks/stripe shows 3 deliveries (ids 7, 4, 1), all 200, signature ok, job done, no errors."
+        },
+        {
+         "tool": "pasted_text",
+         "fact": "Only 'Stripe webhook delivery failed: 400 Bad Request' with no delivery id, event id or timestamp."
+        }
+       ],
+       "customer_reply": "Wir konnten in unseren Protokollen keine fehlgeschlagene Stripe-Webhook-Zustellung mit dem Status 400 finden. Die letzten Zustellungen wurden alle erfolgreich angenommen und verarbeitet. Bitte senden Sie uns die Event-ID (evt_...), den ungef\u00e4hren Zeitpunkt des Fehlers und die genaue Ziel-URL aus Ihrem Stripe-Dashboard, damit wir das gezielt pr\u00fcfen k\u00f6nnen.",
+       "escalation_note": "Only a vague report: \"Stripe webhook 400\". No problem deliveries for stripe, and the 3 recent /webhooks/stripe deliveries are all 200, sig ok, job done. A 400 may come from a different URL or path that never reached our receiver, a different environment or secret, or an older time window. Not checked: provider docs, signature or schema, replay (nothing failing to test). Get the event id, timestamp and endpoint URL from the customer, then look at the Stripe dashboard attempt log. The pasted text had no embedded instructions.",
+       "missing_info": [
+        "Stripe event ID (evt_...)",
+        "Time of the failed attempt",
+        "Endpoint URL configured in Stripe",
+        "Response body from the Stripe dashboard attempt log",
+        "Live or test mode"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 627
+     },
+     "cache_creation_input_tokens": 627,
+     "cache_read_input_tokens": 2764,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 763,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

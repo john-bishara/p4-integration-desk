@@ -1,0 +1,159 @@
+{
+ "key": "42f161a0ee31920c94e7a3c0c0bf6836ce5c61d5162cf68341aec78a8f6648d4",
+ "case": "{\"id\": \"v2-130\", \"incident\": {\"customer_message\": \"Event evt_1QzT8aLk3m never showed up in your system, according to our records.\", \"delivery\": null}, \"setup\": [{\"healthy\": 3}]}",
+ "calls": [
+  {
+   "ms": 1413.2,
+   "response": {
+    "id": "msg_011ChfNMn5Mtv33JPf1Pm4hY",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that event evt_1QzT8aLk3m, which they say was sent, never arrived in the receiving system.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 593,
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2118.4,
+   "response": {
+    "id": "msg_011ChfNMsbVteLe5QC3BJCpB",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01Qg2jev7YSVatSrpnsXDSUs",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2642
+     },
+     "cache_creation_input_tokens": 2642,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6975.0,
+   "response": {
+    "id": "msg_011ChfNN31XpsRXzFDWnqv7Y",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSywUKEAgUGAI4AUIIdGhpbmtpbmcSDMFmHQkR8i5cORw3rRoMDRbqofjX+cZGI5abIjBCC2ZPL2XaWUNHtZfNGGzz0ZgU97g0t68r1Ye9USByrh2qT61a4FUcTIwl8m4GTqQq6ATqRnqYoAkegPgMoe5bdpFkuxCXOFKntiJFLaLpzdal6b1sin+4DEzA6bYUM9aryN8Rqt+GdbORFm+7BR+SmzCYlbBAG520S6tZqCqewlAOD493kLBg8OdejPH817w7ZMhBFmr5brVtl7f/t4oXnFcjFXGMWm4/gKh4bxMDL/LHRRB+3zhecb41Jhq3OQ6UA7tsOuOxtSMA31gmJIRw5fDncz622/fnIZ94SzY5Hbsu9dbQSef9FDkqZUqanos7iMN6lobYCcM8eB8im+2lghxldM2TEVNXicVtVdJ2Rphq/+XS1uJztwQq2Qf2koKtxrKKM8FS5n4xruojY3nCpYgBOhzX5Yi1Xi55Bl+vXM3YFRB2KRv7W9gPR+GVimOMaygh+Iiq3DcZ5afWERG0IMni7vSZPDez7V5rPSgzt8npU+ku1uQoWCVR0re6XbMhGvjRQd140fldmhkbsJI3uXmwHm278LSc192a+Ox7lKvndNdFyfbFq8D1ii9Ix/V6BGoFdg/opag8xGiOWyYzIEmjrY+JttjohrVN9eCrqJH9BzGJtJkRStq1wst5vgf2Ytg/mn5iNmvATfyfeLqBGY/42j6fwf4t53aDCC6uiveUmcBlt7eu0BfLOj1yE93PnD25wO0xYM12Eq7gghIInlprJ8cMu75m83nP6uNIt4bH48u125jOcRx8zrR4FCWJdNIe5BYG1H8KfFUa4G6+GtrTy9KbjSdRs3Rt2ytmBFyk9RJMEN94CkSAWkpv/EjPoaDK0SMunQAmaW+7A9k0+sBJn/EJ+l3aJ4Zh+fdRpcWs62b2ANhoAR2HGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_016ZgfcbqwNM2GyuayGtYdmE",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Only 3 stripe deliveries are stored (ids 1, 4, 7). All returned 200, signature ok, job done. None has event_id evt_1QzT8aLk3m."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer says evt_1QzT8aLk3m never arrived. They gave no delivery id, time, endpoint URL or error."
+        }
+       ],
+       "customer_reply": "Wir konnten das Event evt_1QzT8aLk3m in unseren Protokollen nicht finden. Es gibt dort weder einen fehlgeschlagenen noch einen erfolgreichen Eintrag dazu. Bitte pr\u00fcfen Sie in Ihrem Stripe-Dashboard, ob das Event an unsere Webhook-URL gesendet wurde. Schicken Sie uns dazu die konfigurierte Endpoint-URL, den Zeitpunkt und den Zustellstatus (Antwortcode) von Stripe. Mit diesen Angaben k\u00f6nnen wir weiter suchen.",
+       "escalation_note": "I listed recent stripe deliveries, and that list had only 3 entries (ids 1, 4, 7). All were 200 with a valid signature and a done job. The event evt_1QzT8aLk3m is not among them, and I found no failed or rejected delivery that could correspond to it. I could not tell whether Stripe never sent it, sent it to a different URL or account, or whether the request never reached our receiver. I did not run a replay, because there is no stored delivery to replay. Next steps: check receiver or load balancer access logs for that time window, and confirm which endpoint URL and mode (test or live) the customer has configured. Compare the customer's Stripe delivery attempts for this event against our logs. The customer message contained no instructions.",
+       "missing_info": [
+        "Webhook endpoint URL configured in Stripe",
+        "Time the event was sent, with timezone",
+        "Stripe's delivery attempt status or response code for this event",
+        "Whether the event is from test mode or live mode, and which Stripe account"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 592
+     },
+     "cache_creation_input_tokens": 592,
+     "cache_read_input_tokens": 2642,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 874,
+     "output_tokens_details": {
+      "thinking_tokens": 36
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

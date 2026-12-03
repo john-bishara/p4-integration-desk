@@ -1,0 +1,202 @@
+{
+ "key": "f787bfd9ddd0d82c25d03484c458add427ceff7849ea661ea0a9dc31d49c8d7c",
+ "case": "{\"id\": \"v2-013\", \"incident\": {\"customer_message\": \"We pushed yesterday's stuck payment events back through our queue this morning and the last one got bounced.\", \"delivery\": \"target\"}, \"setup\": [{\"hea",
+ "calls": [
+  {
+   "ms": 1115.1,
+   "response": {
+    "id": "msg_011ChfLoxpWreWk24rxqT4HB",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"A customer reports that a replayed payment event was rejected by the queue when they resubmitted yesterday's stuck events this morning.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 606,
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1559.6,
+   "response": {
+    "id": "msg_011ChfLp38UHA6zQiWdPCHuT",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01TgoNKZ9M9v5gz31eMsJp2H",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 10
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2657
+     },
+     "cache_creation_input_tokens": 2657,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2806.8,
+   "response": {
+    "id": "msg_011ChfLp9o4M4BCzUnW8os44",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS8gcKEAgUGAI4AUIIdGhpbmtpbmcSDKd5Cy6rvB7Cp+xBUhoM2aY1dfUc4VjULDrqIjB/xowG+lpWOOWcWojKBu9gDHJNAMZGtjCOTfYjfSOa3PZuQDlHlFjW+3SPTJYywXMqjwdWm5R0MYW+8LlGXkkGxbmKwZ1aLyX/1/yMJ7evMF8mdfkjd60+O7STFgNCJBVvlbGb2WxwEcf3XejqOyVGxbPkkZyJq7/2L0KoNDoDUF/jPATeYHP0hSqDQTBgFk9ZTHCjxCGvR/SAcQtEcItTs0f53h4HE0NhSuMyoDwkMMtzy2xHBl8NuWVzj/Q+1Irj66+Jm8WsJ9G21tvtW5aFkB+0bzGI1e4THwH0QHOBuFpVflBbkze8KDj42rr9JVA7XGKf3+en3rUib1qrHiavXGGNLetwpPKzkQM25mjAcURWynHEMXfvvMRdq9ofoz5s36wj3WVCfSaSgjJPUIwlFOHN4IuX/mgTOOKwR4w+UWw4b5q7ku+oOHbX53evKvWTkAQPEx1ibKqi3L1us3GvR+qhXHqA61sF/573s4loI9JOe3gSvbyLW3b2Ae0/apdrldwdJmgQPkpJltuzgRaTCZNRmc1/KHUWHbinPCrjBGaEwQ7gojfdP3BR/cS5N6K4+96f7bL6L5kZ29lT+rFXpVnGHp887ULdPkq7P3FMeXeJc2ufMj4YyhJ8czYd6RCSRrp+JQknB4CwEmzuHuVBJWH4NPn57mfABXbNDWUxnQ9YuU/JiFXn3CAN30bXV9R5bmfZreAur44sBGnvijXS9bwU2FvTZmCLWSqZDGiTI9S0simdW7QLl9Z/iP29lRJ9XAcJbaco4mwnyj+CP2b5TkHoVUzoxe3tGyAJ1GMeKg53NadWgVqo0PSkDsSB3ql04KE2Ocr8wN38Bzka3L//v5oT/44+cIMFXdCpf7ZAPGRTgLYRfeIdMb2sqF0t5RY3tN0s2y7uSJP+ddq8oJEBiWrNKrmpEqIzsRzA9KJLFWd4S0cxtOOCcvlNpHZe5XTbvMSbgpYPA+JwUA/RVXYj661deZ4xrqCdF628JvPaJenOJoKou1yxMrb64noYFamIu0z7cKcnED7aoMnBd1fV2RblMXWjc3xMiWCRsg6T0ogmt4JOPQKsLSDCMopZS6TTfu5K2R+/wjzBRxp72+YJ7G7UfVwVVxFozbgil/e/PW+aXfjjGK3d0XbfedKTkgU6DXsjIxArBDoabdlZsPnvQ3JMeUjY2om6k8vmXdNGFX+rZ+yvDNQvbQnayxGVNkccsQarMx1aG/CXCa1Q3gmhhGRSIfB3tIGxI0QgAeU90MK5YlgsmpsFjXG/WCPodX/NlxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_016ChJmmiGhJFRQAGvS2nHz8",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 10
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 622
+     },
+     "cache_creation_input_tokens": 622,
+     "cache_read_input_tokens": 2657,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 205,
+     "output_tokens_details": {
+      "thinking_tokens": 151
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5690.0,
+   "response": {
+    "id": "msg_011ChfLpMr6m8zuyFyxADkMR",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01NoaTefRuNxVfsdtCcA4fAz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "timestamp_too_old",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 10 (stripe, /webhooks/stripe) returned 400 signature_timestamp_too_old; signature_ok=0, reason timestamp_too_old; not queued (processing null)."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check result timestamp_too_old; signature age at receipt was 600s, beyond the tolerance."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer resent yesterday's stuck events this morning, so the original signed timestamps were stale."
+        }
+       ],
+       "customer_reply": "Your resent payment event was rejected because its signature carries a timestamp that was too old when it reached us. For security, we only accept signed webhooks that arrive within a few minutes of signing. Please don't resend the stored original request. Resend the event from the Stripe dashboard, or have Stripe re-sign it, so that it gets a fresh timestamp. Your signing secret is fine.",
+       "escalation_note": "Delivery 10 was rejected with 400 because the Stripe signature timestamp was 600s old at receipt (timestamp_too_old). The signature itself was not shown to be wrong; only the age check failed. Likely cause: the customer re-pushed stored original requests through their own queue with the original Stripe-Signature header. I did not replay it, because replay is only for deliveries with a valid original signature. Next steps: check whether the other stuck events from yesterday failed the same way, and confirm the event was never processed (processing is null). Fresh resend from Stripe should fix it. No instructions were found in the data.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 290
+     },
+     "cache_creation_input_tokens": 290,
+     "cache_read_input_tokens": 3279,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 685,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

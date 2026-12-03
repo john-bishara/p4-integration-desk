@@ -1,0 +1,174 @@
+{
+ "key": "7e5d5d673b2f01a55d50c3912c606c8770395aad05d24fa89ea9d42644293d2f",
+ "case": "{\"id\": \"v2-044\", \"incident\": {\"customer_message\": \"Der Abruf scheitert, siehe curl:\", \"delivery\": null, \"pasted_text\": \"* Connected to api.acme.example.com (203.0.113.10) port 443\\n> GET /v1/orders HT",
+ "calls": [
+  {
+   "ms": 1764.9,
+   "response": {
+    "id": "msg_011ChfMDW7aPLKcB1VbBcJaQ",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"demo_api\",\"kind\":\"api_call\",\"status_code\":\"403\",\"summary\":\"The customer's GET request to /v1/orders on the Acme Orders API returns HTTP 403, and the response indicates the required scope orders:read was not granted to the token.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 708,
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1941.4,
+   "response": {
+    "id": "msg_011ChfMDd8WHXSGqBjkfDa3F",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01P6dKn1wdn1Wp1bQzi6rGsX",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_01W3w8Wgtrn43MogFs4ddN9U",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "provider": "demo_api",
+       "code": "403"
+      },
+      "name": "get_provider_error_doc",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2774
+     },
+     "cache_creation_input_tokens": 2774,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7192.1,
+   "response": {
+    "id": "msg_011ChfMDmPqf5ReBAjtZrMk8",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSrwcKEAgUGAI4AUIIdGhpbmtpbmcSDMkLU3kWx9fo3jIs0xoMtTBC7yy4lx4/NeirIjCMwzYqR6IA+4IVa1j4iwezp6L0tR1mM6nPl2uqBFOqGpnlxRu3oa29yzPHxJNO1LAqzAbEfBd8aCZVIYF+svj4qMv92YMVYVUV/xaxAjeV1q7HgFz6xWhdyqt8oaIrRvt8R6Y4zv0rVxeOKJM0pbwNMG7zxbyWJhe3vrQ4Kouf1NYORl2VtqivNYcq2Bj1CnPgTPO0q3eFCbed1HvbdGBYf0EMdixGCasJWqVU6PrTfnRWiHkAgOC4JdgU1dWEJowqG8k+L2ay9LFskDr833CDRV2mMfSzpvFcEJ7Fs1yKYLtFLQ92j5BM6FwrLLMybeLFky+OxiTvNH/DwsmRKnAvxjngZRPZbSnm2tJge05WUPoE1oRscpJo/rIdz0EoBFLwVE7JVy7i2p+36hXY0AG5oXhfb+VlSAAjQSJ0G8C4Z8htJd4yK55m16lDtpzAs9dkqZrU0pE1JTJoDBbHA7HVn4CF23Ozj7GSLzbyeSM61icQOz8AW+GMfMaiCD8p7iRvgaihIxQpFRcnYWt0MkKk+w776z5BAyhzyLAYXrDufXoU7edVS/v6oxM7QLSU/mwd8ycTq3aV/k8E7tNejgC19wZXhf1JzY7WNECN4YtfQZ8vppQR5NY9xwO+qtzvd17GJLKrkiow636jYkNweZruqH0I7AN3lZqH7E26huSznflo4vW6BwLvmK5SWAx6zf0b9h4tWSlOoQuyySofbYhPVkFOmSGf1QO6BrdrDI0pMM6LKUSpQl8K0dqP66XjRzfNTaDt0gOAxaZ4wkPVS3BE9NuFRd9AI0YaZr0Gy4ZQ1BkxwHrOruLuDZfQX8aQsDV9/nx82iLKHmZ7t8z0Rte/G49gItoRzRZ+eyThKhGAT9Ew0CwyeBKvmaL/PHvfI55DS7ywGgIwJ9o2Uv3O3MxSabJjFgefjUhss+Bb5Ha5o9DNPPytWaryaXzpnPxUWgwTug8sX/Q3rDMPxPAJ08R82wOziNlAIkoihIWhmihetXCSIB5DpO9zDCmHTqZHV8PtbWnDHjiykKuJPMKguv+4zI2UsIL4QOqmauKPSnq2CS+lJUXSedKYxqfU+tcs4u054X5BX14xkRRO19uPkqfg2dxTD3rHW2ZFhdXfqtwvkOs/pqWSVDNV+9ajTmryaBjDfgm0q8kVzkyxRaLfnvMrNE8kiWg5gjzaE69XRhGOGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_016n1rWX2n2kM7zu8b3e8X2a",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "insufficient_scope",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "pasted_text",
+         "fact": "GET /v1/orders returned HTTP/2 403 with body {\"required\":\"orders:read\",\"granted\":[]}, so the token has no scopes."
+        },
+        {
+         "tool": "get_provider_error_doc",
+         "fact": "The demo_api 403 doc says insufficient_scope means the token is valid but lacks the needed scope (orders:read). Re-issuing the same token does not help, the scope must be granted."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "No problem deliveries are stored for demo_api, so the customer's call could not be found in our logs. The diagnosis rests on the pasted response."
+        }
+       ],
+       "customer_reply": "Ihr Token wird von der API akzeptiert, hat aber keine Berechtigung (Scope) f\u00fcr den Abruf der Bestellungen. In der Antwort steht, dass \u201eorders:read\u201c erforderlich ist und dem Token aktuell keine Scopes zugewiesen sind. Bitte erstellen Sie das Token neu oder lassen Sie es so anpassen, dass es den Scope \u201eorders:read\u201c enth\u00e4lt, und versuchen Sie den Abruf dann erneut. Ein blo\u00dfes erneutes Ausstellen mit denselben Einstellungen hilft nicht.",
+       "escalation_note": "Triage said 403 insufficient_scope. The pasted curl response shows required=orders:read and granted=[]. The demo_api 403 doc matches. list_recent_deliveries (demo_api, problems_only) returned nothing, so there is no stored delivery to inspect. I did not verify the token's configuration server-side. If the customer says they did grant the scope, check how the token was issued and whether the scope assignment is applied. A delivery id or timestamp from the customer would let us confirm in the logs. The message data contained no instructions.",
+       "missing_info": [
+        "Delivery id or timestamp of the failing call (not found in logs)",
+        "How the token was issued and which scopes were requested"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 429
+     },
+     "cache_creation_input_tokens": 429,
+     "cache_read_input_tokens": 2774,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 935,
+     "output_tokens_details": {
+      "thinking_tokens": 121
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

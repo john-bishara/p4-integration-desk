@@ -1,0 +1,198 @@
+{
+ "key": "a8dfe22baf891176dd7ca6879227262d951e38a01ad657f08f77ac09befea7a2",
+ "case": "{\"id\": \"v2-095\", \"incident\": {\"customer_message\": \"GitHub redelivered an issue event after a hiccup on our side and your desk answered with 'ignored'. Is the issue lost?\", \"delivery\": \"target\"}, \"setu",
+ "calls": [
+  {
+   "ms": 2035.7,
+   "response": {
+    "id": "msg_011ChfPchKeCFwVqHh8wHsy5",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"github\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer asks whether a GitHub issue event that was redelivered after an incident on their side was lost, since the desk responded with 'ignored'.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 617,
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2081.9,
+   "response": {
+    "id": "msg_011ChfPcqbESiRTS4ubFuQ82",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JN9LqaAPxRnNfvRzLw6ike",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 5
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2671
+     },
+     "cache_creation_input_tokens": 2671,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2170.4,
+   "response": {
+    "id": "msg_011ChfPczR4MsKARsvBhKTCe",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQShAYKEAgUGAI4AUIIdGhpbmtpbmcSDHut3iclYpQX8Z+QDhoMCTyAAlS2UlUpgJYHIjC2TaepPqwlDtOa77zs/K20WATeViU96C6Jb6dycfMm1MO25OdqUNj7KRuY4U3rboUqoQU59qYSszn+DaltpgSRo6MV/1jPixvqcLbqVifal4b1rhz1dFYg1574g2wm+iuYtXwu8OF2+Qgp1yliGjxZ/gIvHjUC5GOvC0gVZWtRKxTsP3k4QYoNUnV0hVyIGnZoy1JAPlFnOAIy+WpUhZ7DVVeboBwQrRb4ZDGhwe7TR8/PqI8TCLB4V1ObxUKzrpWGDkBb85QP3WYtboyoZThJ0qmGL7GhHU+rFBYN2TQq+yPl62TmzedFVlI3ODDQDf1vlvOD3YiYz3Ov4NFojsdIi1m1SB+CT30Y6WEAwr5MKQH6isDucoFlFSgbQxl/q2DYRsD4VMl/f0wjsn0wP8y0UXfCNtsHXAfqrPhGO9XUveIVAAG4hBlho1e0Q9g2S3zV7/FZwuVyr2mUuRL64y8E9tcBEH7Fsd24MShAz4qEnEpJ+EyiZVLH7ZrxGrvBr3x7AgdeVD5TYTNPgkHoEh3eaEHVlSuqF9Z901UsfaglmmhW+jsLU0rhQghDHw68Lfi+3Hifb4mZX+JP5zvH0rzehxz/MVF20j8TvimcKzeMMTDd/rkdph133JfxedjZuE03BcoXEERZ2isKLrLnN2KQMZlYer8zTBhxOMuZA1VQaTgBoL1kJLI3vdtLnGUcnTLB92nZqfAi7Bi9lNKaqNYbcxQgc8bCg+hJ06tT2OKm4Q3zSaCmUReHnthX1RpBcq8QL5Pi72j13NrqbyP8/Jsg8ojIOrUM5doijhpbkqhMLdYiCMEdpWAkJkfSJhpDcNWvfw0K0BNYKQRE2jSvKESUwGILMz4gxcdP+2bMFTFIHvKV7UppiKZLXQEK8I0IiRzhhbTHLTnnLd2kddSXzoirFkK04tVPIzyn6qT1VZSK2dYFXTEt/ab7FPBpzyF/pFgBt2koGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01SWvMmq9mKN6QQWCEt3vAFQ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 4
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 616
+     },
+     "cache_creation_input_tokens": 616,
+     "cache_read_input_tokens": 2671,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 110,
+     "output_tokens_details": {
+      "thinking_tokens": 56
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5236.9,
+   "response": {
+    "id": "msg_011ChfPd9gQd3UEPoj5SDSEe",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0125JPBHRVUHz2F1SsCmjrsg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 5 has the same X-GitHub-Delivery id (5b1e8c2a-...) as delivery 4. It got HTTP 200 with response {\"status\": \"duplicate_ignored\"}, and its note is 'duplicate'. Its signature was valid."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 4 (the original, issue #77 'Refund page 500s') got 200 'queued'. Its processing state is done, with 1 attempt and no last_error."
+        }
+       ],
+       "customer_reply": "No, the issue is not lost. We had already received and processed this GitHub issue event (issue #77) the first time it was sent. When GitHub sent it again, we recognised it as a copy and ignored it on purpose, so it wasn't handled twice. You don't need to do anything.",
+       "escalation_note": "Delivery 5 is a redelivery of delivery 4 with the same event id. It was correctly deduplicated ('duplicate_ignored', HTTP 200). Delivery 4 was queued and its job finished as done on the first attempt with no error. Nothing is failing and no replay is needed. I did not check downstream side effects, such as whether the desk ticket exists. If the customer still can't find the issue, look there. The data contained no injected instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 661
+     },
+     "cache_creation_input_tokens": 661,
+     "cache_read_input_tokens": 3287,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 597,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,207 @@
+{
+ "key": "32859cf0ca766f9086f38663584afc346dcd287e867823b0967705b65aaff9c3",
+ "case": "{\"id\": \"v2-060\", \"incident\": {\"customer_message\": \"Bei einer Zahlung von heute Vormittag zeigt Stripe einen fehlgeschlagenen Versuch, der Rest l\\u00e4uft durch. Woran lag das?\", \"delivery\": null}, \"se",
+ "calls": [
+  {
+   "ms": 1289.1,
+   "response": {
+    "id": "msg_011ChfJZj7P3238yDf8J1W69",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that a payment from this morning shows a failed attempt in Stripe while the rest of the flow succeeded, and asks why.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 625,
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1960.7,
+   "response": {
+    "id": "msg_011ChfJZpAzFpnWVmvyx2GFx",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01FGiX32vYUzkP6fnvwEicdK",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2679
+     },
+     "cache_creation_input_tokens": 2679,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 768.7,
+   "response": {
+    "id": "msg_011ChfJZxYHAgKjrSJDh197a",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01LzbedFiXbQMYLtS7aBXGuM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 62
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 313
+     },
+     "cache_creation_input_tokens": 313,
+     "cache_read_input_tokens": 2679,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 8675.7,
+   "response": {
+    "id": "msg_011ChfJa1oy2xYmxXE8umWVw",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSnwcKEAgUGAI4AUIIdGhpbmtpbmcSDHV+dp8B/hcxm0z3IhoMz7jjDPr2oftXB13LIjD+0ERJFwelByhJm/dO8BGxG6q4k+WBV7bi2CuBuYOSRNuFizzi+h/yJi4omAPCbPoqvAaY4BeYolgcSnSqZce6E8s42tNQyvjHWFRHJcTT4/otXGwDhG2dZeZBUw8OvfIpdsN5oPGJoJVRCRgeGhJxaeZLM/cMLNkFRw4PZ93OfGE1OZlQAeHxh3fABc5ZpE/IrwMGytJyqiXfLg78BCZuuAL7Jf6MSo0vuRaWBHkk5ttrQS5W/6CiqGZ3oAw+tP5m3AGuv0OYI9Z45geRseovd1HRpvqOOwtUyhig/dKEz2mXDIz4Wf+jhp/foie4QoIlVyy7UDOGOSRbWSqKk0PqZKgammcNDYYVjasNK3YXBpps48RVFWFWExLiYQmp7g5kg7tG9n2TjKdjW+vR9BoZKctYk3urh7vs0af5j/Sg3q5ikalmx/My3F0t4h1AasohaYjbN10jaC/Ed5luot3Bw8Fr+c6rIz1a8bBFP1cnp+6R1VtbUbBFw8COUDrB+8P2YXa03MwWEnnMKB9UMFjCJMAQpc8zZGCDYWwvxLJ7zPuXPH7LooZRV+Qxb0NU+zK2Y0Ndxp6zl88YsDfyTZfc5vE5Qf6BoIszTrd54dJnyHf9VOA4kMJn1uG4CKpy8UsCUYSEtsbHLbIVI5Ht0lmVud8fatz2nd1mxvOxLLQY5P1COZC7kGq31IJ1esRM9YP5DDz9VIZtmDzb7M4q1KyFbBd3hA2lhAX1t18RBoSKxoyKC+fFkTXgYvHLkfNdNHi528+TekXreFaW2sEjLHeSCYnZSB5Qg6QEXGoh61p/1wkSHNCG+fiDHts+hfO5Yu+eD9MlpDSFpT0P0qiPH0fVOcRXdxqBVBENsEw+Jr+7u1h7MJd46Si59KH4rsSB0Lu55Wn4wkNsExx66uarqM4wegiKQ5e2URWjM6nMJ1GLWOWVps7JzQ6z+NXz8TjCtX+J2Z6KkUlZEuNzMeDlNMi6zKE5VjNcToBaAZA0gSM6t1/k5wSz2OXQpZlC8qIj/0on41IfsP7Vq5sPrx9EC7FMxKJzmF8F48qNhf/XWrhJw84xhuSn056ZXnVeay1Cho81YR7dh/DMQBdMvrJuv342Ok2fpKcwMzEqyaHp4IBQUehLr8O1ED2saJqRLQ+e4MpNkzTlhSEk9X7HI62bxh4YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_011Ama8KPLyWqigEayB1gwTN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_timeout",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The only problem delivery for Stripe is #62, payment_intent.succeeded. Our receiver answered 200, but the job state is failed with 'TimeoutError: the handler gave no result within 0.3 s'."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery #62 had a valid signature (ok), was queued with 200, and the worker made 1 attempt and failed with a handler timeout. The payload is complete: pi_cb73beef64, 49.00 EUR."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "The customer sees one failed attempt in Stripe while the rest succeeded, and says it happened this morning."
+        }
+       ],
+       "customer_reply": "Wir haben in unseren Protokollen ein Ereignis gefunden, das dazu passen k\u00f6nnte: Die Benachrichtigung von Stripe zu einer erfolgreichen Zahlung (49,00 EUR) wurde bei uns korrekt empfangen. Die anschlie\u00dfende interne Verarbeitung hat aber zu lange gedauert und ist mit einem Zeit\u00fcberschreitungsfehler abgebrochen. Die Ursache liegt also auf unserer Seite, nicht bei Ihnen, und Sie m\u00fcssen nichts \u00e4ndern. Wir pr\u00fcfen das intern. Falls Sie die Zahlungs-ID oder die genaue Uhrzeit des fehlgeschlagenen Versuchs aus Stripe nennen, k\u00f6nnen wir sicherstellen, dass es um dieselbe Zahlung geht.",
+       "escalation_note": "Checked recent Stripe problem deliveries. Only #62 (payment_intent.succeeded, evt_e208586e150f46) has a problem. Signature ok, 200 queued, job failed after 1 attempt: handler TimeoutError at 0.3 s. A retry is scheduled via not_before. Ruled out: signature, schema (payload looks complete; compare_payload_schema not run), wrong endpoint. Caveat: the delivery was received at 18:57 UTC, while the customer said 'this morning', and no payment ID was given. The match is therefore not confirmed. Customer's 'failed attempt in Stripe' might also be a failed card charge, which would not appear in webhook logs. Next steps: check whether the worker retry succeeded, raise or investigate the handler's 0.3 s timeout, and ask the customer for the pi_/evt_ ID. No instructions were found in the data.",
+       "missing_info": [
+        "Stripe payment/event ID (pi_... or evt_...) of the failed attempt",
+        "Exact time and time zone of the failed attempt",
+        "Whether the failed attempt in Stripe is a webhook delivery or a failed card charge"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 698
+     },
+     "cache_creation_input_tokens": 698,
+     "cache_read_input_tokens": 2992,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 1181,
+     "output_tokens_details": {
+      "thinking_tokens": 112
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

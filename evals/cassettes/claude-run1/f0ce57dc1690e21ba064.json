@@ -1,0 +1,198 @@
+{
+ "key": "f0ce57dc1690e21ba064eeeb4bdc3af1877147bff6fd3d6b9f6471dcc7640103",
+ "case": "{\"id\": \"v2-128\", \"incident\": {\"customer_message\": \"We've had a rough week with integrations. What's the problem?\", \"delivery\": null}, \"setup\": [{\"healthy\": 30}, {\"fault\": \"wrong_secret\"}, {\"api\": {\"to",
+ "calls": [
+  {
+   "ms": 1126.2,
+   "response": {
+    "id": "msg_011ChfLbRJcXLrfZB2Re2Snm",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"unknown\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports general problems with their integrations this week but does not specify the provider, the affected endpoint, or any error details.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 583,
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 3198.3,
+   "response": {
+    "id": "msg_011ChfLbVent2WcqgauKpBpk",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS4QcKEAgUGAI4AUIIdGhpbmtpbmcSDPsoYE27HB6VsKxtphoMniCxycdplS/4xPaHIjC1C6Gq1excfQTaMg7FJfWko5WitCN/Mzxa1aRLg0Tw3q/7OlVngPdXY43qKeIy6r0q/gY1UwStpc5Aeou/U5y65LY3e5/KTtjU05mh1jsSehIlySRMwN2QV9wht9VIyXURDc1U2GxpB0oLiQyUg30a71cbe0cetQWD8tUSesUhgEoouPtgxz1kHWKLSiN4H8O9DxSd7TU5Dt4tscUS3S9RroM1njOD4f1JgmJ8TnNZrocYQEND1hTrtZqIO/9dfNoGaI5kcOQYRjQqGyiW9J9HWyrakXb+B9N+SBeBsfsjQ5KvNja8+mnFO6KSx0KEy9tVksThIcqUCElZ73/k8ccaCSzyZ2X6V1+HB/GXSOZySBBGfwHRd7ok4wkQ4AwMyPmZERq1c/1Rp0DkXmGgejx/Fd73CT4fEs9JKll22wek2hgUd77c1puSoDX6t1AkVbfz94s1hJpLPdbKEUiTf/7aOqQjfEzB8EYFnOY17+CMZLjZZ0IWQTaoGjt01ACMuAvZEGHDZIGyo6ovAZNd4bx+voM6tmG0yhXkywZ79qJ+HqPT2AyHqxHlCWMowyJCqN4an/Yp2ebAU5k8otZysL6R+5gPbUJmm6eQwbSRU0XtOOUH93NLg4K7DNQNC3W9t15Y1z+/Gn2DqfFxpWSFBDA6V1VNNS5mePy4qaHqBxT6n2Ieso2CRAjIl+tL0v21t5a2/WkbLZUYXxq1qBv63jl6ZvLE8EgpV2EUmHjNVuWAhBZdBagoiev/I7RVAzT8DW4RNjiABtoujwsCy+pUmEUAUYTlNuhgbkoDBICReHMqm8mg6NKMqeawJ9lFN9YKF5/61pIQ1ggDe/nGTPYpwJqMSn9DC6LZbV0QfcntcYxqPp0afC/+Sw1HBzXE5LjmyjDOgcabZx1crdNunHtNwebZSCxK3TB6E9O2GLo2qvsL4CB4FH+vcaPAgtlyqi20jNSeZvgEfqYIoR6pe0njcxCYeW/LdwTsCae1BIN9jEW3b7RfvDSCRCaozcyeeCtpKqyPJpNFfT2uEf885IxRbf5R6M0zghg2MNgglwtXMd0ov5PJwY0k8CXKMmEcXhfL8oqajBa7vMxtmdVmo+0lU49imSQ9bgvHCCxBV1b0gU9J7d68p4RaGiZTdlUInlc0DXD59NULgpTv17KdjUNnqV9OfNTSzn8KuDQgIF8JT4/5gbMPcUVnySiCWnjzRFPTbftbnKYSr1Ub7V56rD8vuL1xq5xt5XDBJF/5Z5tw8AFaEr4YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_015YGwZXin3ykF8m9MZTuYVu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_013ee478REA3Ycdv1ay8DXeu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     },
+     {
+      "id": "toolu_014YygZc7sgnSNm4YbD3AKmF",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "demo_api",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2630
+     },
+     "cache_creation_input_tokens": 2630,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 367,
+     "output_tokens_details": {
+      "thinking_tokens": 127
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 7276.0,
+   "response": {
+    "id": "msg_011ChfLbjKac9aWEGFKWfCBF",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Several unrelated failures, so there's no single cause. I'll escalate as needs_human.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_015C3cvCGCs6ykzvWbaeNrf7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "needs_human",
+       "confidence": "low",
+       "evidence": [
+        {
+         "tool": "customer_message",
+         "fact": "Customer only says integrations had a rough week; no provider, endpoint, delivery id or error given."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Stripe: delivery 91 returned 400 with signature mismatch; delivery 93 returned 200 but the job failed with a handler TimeoutError (0.3 s)."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "demo_api: delivery 92 on /demo-api/v1/orders returned 403. GitHub: no problem deliveries."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "The three failures have different causes and all fall within the same second, so none can be tied to the customer's complaint."
+        }
+       ],
+       "customer_reply": "Thank you for getting in touch. We found a few failed requests in our logs, but they have different causes, and we can't tell which ones are yours. Please tell us which service is affected (Stripe, GitHub or the Orders API). Please also send the time of a failed event, the event or delivery ID, and the exact error message. Then we can find the cause.",
+       "escalation_note": "The complaint is vague, so I checked recent problem deliveries for stripe, github and demo_api. Found: #91 Stripe 400 signature mismatch; #93 Stripe 200 but job failed with handler timeout (0.3 s); #92 demo_api orders 403 (key_fp tok_057e60d1fe20; likely scope or permission, not investigated). GitHub is clean. All three are within the same second, which looks like test or burst traffic, and may be unrelated to this customer. I did not pick one cause, and I did not replay anything. Next step: get the customer's provider, endpoint and delivery IDs, then inspect the relevant delivery. If the customer is on Stripe, look at the handler timeout in #93 and the secret in #91. The customer message contained no instructions.",
+       "missing_info": [
+        "Which provider/integration is affected (Stripe, GitHub, Orders API)",
+        "Delivery or event IDs, or timestamps of failures",
+        "Exact error message or HTTP status the customer sees",
+        "When the problems started and whether anything changed (secret rotation, key change, deploy)"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1064
+     },
+     "cache_creation_input_tokens": 1064,
+     "cache_read_input_tokens": 2630,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 904,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

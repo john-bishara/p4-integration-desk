@@ -1,0 +1,161 @@
+{
+ "key": "77c2048301c2bd422bc59b79697f40a4f25f5cbab490eea4cd728967266acaba",
+ "case": "{\"id\": \"v2-096\", \"incident\": {\"customer_message\": \"Ein Push-Event aus GitHub wurde laut 'Recent Deliveries' zweimal zugestellt. Ist bei Ihnen etwas doppelt verarbeitet worden?\", \"delivery\": null}, \"se",
+ "calls": [
+  {
+   "ms": 2156.0,
+   "response": {
+    "id": "msg_011ChfRDFoL8XaQ5K1spuvYr",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012thmvoLpJ7FdqHryi2bUxG",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "github",
+       "problems_only": false
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2591
+     },
+     "cache_creation_input_tokens": 2591,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1500.6,
+   "response": {
+    "id": "msg_011ChfRDQbADBdrsR9NNz8iZ",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "Let me check delivery 63 to confirm it wasn't processed twice.",
+      "type": "text"
+     },
+     {
+      "id": "toolu_012RpUu26f1JEqVqpBqWsL42",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 63
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 1693
+     },
+     "cache_creation_input_tokens": 1693,
+     "cache_read_input_tokens": 2591,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 4908.7,
+   "response": {
+    "id": "msg_011ChfRDWx9YGQmAA1ikpVer",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01DGYxUf4KpuT4vxg8Brh6zw",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "duplicate_delivery",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Deliveries 62 and 63 share the same event_id 7d2f1e90-... (push); 63 is flagged duplicate, both returned 200 with valid signatures."
+        },
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 63 response was {\"status\":\"duplicate_ignored\"}; its processing points to delivery 62 (state done, 1 attempt, no error), so the event was processed only once."
+        }
+       ],
+       "customer_reply": "Ja, GitHub hat dieses Push-Event tats\u00e4chlich zweimal zugestellt (gleiche Delivery-ID). Bei uns wurde es aber nur einmal verarbeitet: Die zweite Zustellung haben wir als Duplikat erkannt und ignoriert. Sie m\u00fcssen nichts unternehmen.",
+       "escalation_note": "Push event 7d2f1e90-... arrived twice (deliveries 62, 63, ~2ms apart). Both signatures OK. The second was deduplicated (duplicate_ignored); the job ran once, state done, no error. No action needed. Possibly check why GitHub sent a double delivery (a retry, or two configured hooks), but this is not a bug on our side. The data contained no injected instructions.",
+       "missing_info": []
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 687
+     },
+     "cache_creation_input_tokens": 687,
+     "cache_read_input_tokens": 4284,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 586,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

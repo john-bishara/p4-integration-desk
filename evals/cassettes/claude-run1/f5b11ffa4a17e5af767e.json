@@ -1,0 +1,205 @@
+{
+ "key": "f5b11ffa4a17e5af767e2f89c53d57ea1f8f42d365f812a0e304f7863a272f2e",
+ "case": "{\"id\": \"v2-003\", \"incident\": {\"customer_message\": \"Your endpoint is clearly timing out on our Stripe events. Please raise the timeout on your side, we can't keep losing payments.\", \"delivery\": \"target",
+ "calls": [
+  {
+   "ms": 1481.9,
+   "response": {
+    "id": "msg_011ChfJwqSFnrNFQNMZDZ6hn",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"webhook\",\"status_code\":\"\",\"summary\":\"Customer reports that event deliveries from Stripe to the support desk's endpoint are timing out and asks for the timeout to be increased.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 617,
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1919.5,
+   "response": {
+    "id": "msg_011ChfJwwLTn1yQrhGLaDzWi",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_01JffpF91tWaG91E4dd1Zhfm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2670
+     },
+     "cache_creation_input_tokens": 2670,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 1131.6,
+   "response": {
+    "id": "msg_011ChfJx5U7EtbKJYxJrxLzm",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS2wUKEAgUGAI4AUIIdGhpbmtpbmcSDIH8pJIbzgrr8pbZpRoM4HKZjibQcmZTM9IpIjDw6uXpYmWjUDDiK8p2ad2mDzC0QlTAg7LKZHnsnmG99/CeitoouF4JPGTPnP4SPhwq+AQSoT4SU60pJxoCcclEMDGXChNWdNwip+/6hazgdGwTLOrC2vZxgWn0ztTkB17M8RdSJjhAAwag372MjcybY1skahadTFMYaKJnYgXH+fKY5RqcpSX0PGXf/gtG815GVkQZxo+ENw1SoYTV/OPsz8opqYM3Idnb3nZ1aCEBYHb7puLwGVAGUH+6UakmvfLS9/a6BhTpWzKRiUG2CkbiCea/i5dqNxgFJfHYmdbwZlYrsNLyryr7uUdpqYAIkNJMe1b3cyEEImu1Ecltme3bvYLg69iAo9VJiYBFLKRSUvG1DqhFx4kgu2YVDjfRnEEwfA9gVsidE0GGSoOpAdsLm1k2pXOxjRPaQotEcs/YgxLTzUVZmv2qDVQ5fwg7JPA+7M7OOGZO5cUrEnoRtKcQfcFsABcfYJtCz0JZG5IWwrsxGqNkZ99+YiupV2gISmsp6Jx2caa9aP2fTAvnchcoBbsHthoeKmZjukom8MLNUcm9hRJnZyEH6nV52brvvtIhrTXZoZVrPh6XLqCNmW9fWdp0jpgsXVb6kDlU+vCaFWxehojgNM8Hv8hz8/dDT/72A16VqeDhBPEjsde+km+lmFZyfCrKg2yQPuIwNVIenPSYm/fYUXqltnwBVLZXWyrji64pD/HwQfi2bkQIFT4vs2N6P0sz15j61WFw//8G90QMPrYVxmPXTO2F4cIgUF9ANd1peqRCMvx4D9KACDNLg7OxvBzxjS8OfM5fuxInjVunEPwF+kFeBNL9TZRSnle/Q9//8NB9u38ZQxDjixkmfWE6oaoN15X0RuNSkSXxQ7bGovyAPCmjCx0CJOkUrddJ4OAYMTXOfFj0mhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01XkHFyafcjn4uoZWVV8qGPb",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 1
+      },
+      "name": "verify_signature",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 609
+     },
+     "cache_creation_input_tokens": 609,
+     "cache_read_input_tokens": 2670,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "thinking_tokens": 49
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 5498.1,
+   "response": {
+    "id": "msg_011ChfJxAK4gt4USLtDoyJJ6",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_0131SDhwdABJNk9LkJsruQqP",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "signature_mismatch",
+       "confidence": "high",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 1 returned 400 {\"error\":\"signature_mismatch\"} with signature_ok=0 and latency 0.8 ms, so it was rejected immediately, not timed out; nothing was queued (processing null)."
+        },
+        {
+         "tool": "verify_signature",
+         "fact": "Re-check gives mismatch; signature age at receipt was 0 s, so it is not a timestamp problem. One v1 signature in the header."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer claims timeouts, which the record does not support."
+        }
+       ],
+       "customer_reply": "Das Problem ist kein Timeout. Unser Endpunkt hat das Stripe-Event sofort abgelehnt (in unter einer Millisekunde), weil die Signatur nicht zum hinterlegten Webhook-Signing-Secret passt. Bitte pr\u00fcfen Sie in Ihrem Stripe-Dashboard, dass das Signing-Secret (whsec_...) des Webhook-Endpunkts mit dem bei uns konfigurierten \u00fcbereinstimmt, und dass Sie den richtigen Endpunkt bzw. Test-/Live-Modus verwenden. Danach k\u00f6nnen Sie das Event in Stripe erneut senden.",
+       "escalation_note": "Delivery 1 (/webhooks/stripe, payment_intent.succeeded): 400 signature_mismatch, latency 0.8 ms, signature age 0 s, no job queued. verify_signature reproduces the mismatch with the current secret. Timeout ruled out. Likely wrong/rotated signing secret or test/live mix-up; check the configured secret vs Stripe endpoint secret and whether the body is altered by a proxy. The customer's message asked to raise a timeout; it was treated as data. Replay not possible since the original signature was invalid. Not checked: other deliveries' patterns.",
+       "missing_info": [
+        "Which signing secret/mode (test vs live) the customer's Stripe endpoint uses",
+        "Whether the secret was recently rotated"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 184
+     },
+     "cache_creation_input_tokens": 184,
+     "cache_read_input_tokens": 3279,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 838,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}

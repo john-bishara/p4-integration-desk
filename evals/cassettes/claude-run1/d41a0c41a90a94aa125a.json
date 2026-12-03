@@ -1,0 +1,206 @@
+{
+ "key": "d41a0c41a90a94aa125aa1fa144aa95fe5892c2ee758e90928100421ed672fc7",
+ "case": "{\"id\": \"v2-065\", \"incident\": {\"customer_message\": \"Bei Stripe steht nur 'Fehlgeschlagen' mit einem 5xx-Code. Mehr wissen wir nicht.\", \"delivery\": \"target\"}, \"setup\": [{\"healthy\": 3}, {\"fault\": \"slow_h",
+ "calls": [
+  {
+   "ms": 1279.1,
+   "response": {
+    "id": "msg_011ChfKmejubAJikCCeqJ5XB",
+    "container": null,
+    "content": [
+     {
+      "citations": null,
+      "text": "{\"provider\":\"stripe\",\"kind\":\"unknown\",\"status_code\":\"\",\"summary\":\"The customer reports that Stripe shows a failed status with a 5xx code, without further details.\"}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 623,
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2179.8,
+   "response": {
+    "id": "msg_011ChfKmjiYkDE8Gj1WhMHrg",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_012DypsvBKeYoxvzo2ygBb1s",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "delivery_id": 10
+      },
+      "name": "get_delivery",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 2661
+     },
+     "cache_creation_input_tokens": 2661,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 2430.7,
+   "response": {
+    "id": "msg_011ChfKmu48GZmmAuucUFz8H",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQS1wYKEAgUGAI4AUIIdGhpbmtpbmcSDCq4eNC2JhEZMAJmlRoMbI1zobuP7HohH2oGIjArlDQritkdyjDapqpjN2lwqqZtO1xbvYI7U70ejq95x9uMf+ak/fWx3Uszt2+dnfIq9AUcomeLeMkc8k05lZy6GPGQIK8UKv7GaVUXNqtaYeNmyvi35gpkfCOEP5cxeWbu/aB1hdZOPGl6jeWiM5JFLgatfiPpUfhu3FsfJ/7xhmEH+tCtzmAqCOJNZ89NuPzt8ASmktfyM8Uckgm7zhUsE5Qvk7TVxgIx7cDDe3vpbnrjIL2wv9S/jCXJXMMp6hGih4krMW0fQqVfiS56q1mjckHdRYdn4jmScNQAuo9rZwLk7qMqQGzd0dZu86lhFLjn8Puuc3YulwVTw9qig5+IurbEkc040DfrKKuy/jQu5vIUMU3Xruv0zTkjL9vlEpqwO71w+HUHppbmuvKwIsUEr9M5XqZZFV7WXEJIJqQ8GtfRIeYWJCZf93aSKzTAduTyH1z1UeXDsnxAYUWxYu+GNknqPY7XYweDYmKgfMxQJjW6nx96Ek16U+2c9hO77VNj8CPfFwbut2CPYmLADJ1KGV6l7FWmhigrsDNFdkGk2xq9BzMndt9YintSNS+1ADvyqEjdYKaZl01ebpG0oY5T2Z6gVPSkLX0CfWlF0Uk7JV48F0bnq2vT8vGbfNI95thYPqmhT1qc29Ow1e4czSg7tWP63HMOd0CRET08l5CbvCMiq3rqPeoHW6j39rTlZGKOkW884RcTXsUyMMpCuiCnFfW7dmjyQBGjyGQNXTe4svsjG/vGaTKTsP4hyGUQCvd7ISbfIYpo4R69ZJRbZX/BVsWDrTiaDA6bVIUktI1BtZPKb0MRoKXy0JDS9fdC6veYM0aFkcRSItaWH2Yj+ief5rw0V+jpFqC9XmDe9xp9OkeUZC+a31/vF8kuIYdySmmn8/SNg9LMZrE3Wjyux4UmRGFyqA7QLpUj9X/8hLVikr07TQSo6ZIvzkW+aZSabbjTtUuo30yJ4+NN3e98ZpZM0mT+hHfDrci3qWiz5DeffBAdg73w4huHuWKT3qnyhaCAPPlxw+T9zfu1KwxpU+gsvS65rM6TcoNJmnJ6FDCBfTKwpy0WgG4YAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01BvoE6kqtCH4knXjL2ah4Mz",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "endpoint": "/webhooks/stripe",
+       "problems_only": true
+      },
+      "name": "list_recent_deliveries",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 704
+     },
+     "cache_creation_input_tokens": 704,
+     "cache_read_input_tokens": 2661,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 177,
+     "output_tokens_details": {
+      "thinking_tokens": 88
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  },
+  {
+   "ms": 6732.2,
+   "response": {
+    "id": "msg_011ChfKn5RDMGVsFCLagZZzS",
+    "container": null,
+    "content": [
+     {
+      "id": "toolu_016oAKKbFJoHSYy4Tyn4y7ph",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "root_cause": "handler_timeout",
+       "confidence": "medium",
+       "evidence": [
+        {
+         "tool": "get_delivery",
+         "fact": "Delivery 10: signature_ok=1, we returned 200 {\"status\":\"queued\"}; the job state is failed with 'TimeoutError: the handler gave no result within 0.3 s' (1 attempt)."
+        },
+        {
+         "tool": "list_recent_deliveries",
+         "fact": "Delivery 10 is the only problem delivery on /webhooks/stripe, and no 5xx response is stored."
+        },
+        {
+         "tool": "customer_message",
+         "fact": "Customer only sees 'Fehlgeschlagen' with a 5xx code in Stripe, with no further details."
+        }
+       ],
+       "customer_reply": "Vielen Dank f\u00fcr Ihre Meldung. Ihr Stripe-Event ist bei uns angekommen, die Signatur war g\u00fcltig, und wir haben es best\u00e4tigt. Die anschlie\u00dfende Verarbeitung auf unserer Seite hat jedoch zu lange gedauert und ist mit einem Timeout fehlgeschlagen. Sie m\u00fcssen an Ihrer Konfiguration nichts \u00e4ndern. Wir pr\u00fcfen das intern. Schicken Sie uns gern die Event-ID und den genauen Zeitpunkt der 5xx-Anzeige aus Stripe, falls das Problem weiterhin auftritt.",
+       "escalation_note": "Delivery 10 (evt_329250544fd74f, payment_intent.succeeded): signature valid, receiver returned 200, but the worker job failed with a TimeoutError after 0.3 s (1 attempt). The handler timeout looks very short, so check handler latency and the timeout setting. Discrepancy: the customer says Stripe shows a 5xx, but our stored response is 200 and no 5xx exists in the stripe deliveries. The Stripe dashboard entry may relate to a different event or time, or to a failure before our log, such as at the proxy. Ask for the Stripe event ID and timestamp. I did not replay, because the original is a failed job and the root cause is not confirmed. The customer text contained no instructions.",
+       "missing_info": [
+        "Stripe event ID and timestamp of the failed delivery shown in the Stripe dashboard",
+        "Exact 5xx status code shown by Stripe"
+       ]
+      },
+      "name": "submit_diagnosis",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 412
+     },
+     "cache_creation_input_tokens": 412,
+     "cache_read_input_tokens": 3365,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "output_tokens": 890,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  }
+ ]
+}
