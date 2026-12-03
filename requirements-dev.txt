@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest==9.2.0
+# Stripe's official library, used ONLY in tests as the reference for Stripe signatures
+stripe==17.1.0

@@ -1,0 +1,9 @@
+# Runtime dependencies (pinned so a clean install behaves like the tested one)
+fastapi==0.165.0
+uvicorn==0.55.0
+Jinja2==3.1.6
+python-multipart==0.0.34
+itsdangerous==2.2.0
+httpx==0.29.0
+anthropic==2.16.0
+mcp==2.3.0

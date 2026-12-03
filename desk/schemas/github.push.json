@@ -1,0 +1,1 @@
+{"required": ["ref", "repository.full_name", "head_commit.id"]}
