@@ -24,7 +24,7 @@ The video `docs/media/demo.mp4` is silent. It has a visible cursor, a spotlight 
 | 0:55 | Step 7: really a rate limit | "…and a rule that only looks at the status code would call it a permissions problem. The desk reads the message: it's a secondary rate limit." |
 | 1:00 | Step 8: audit log | "Every tool call, injected fault and approval is in the audit log." |
 | 1:04 | Step 9: evals | "And there's an eval set: 46 labelled incidents, with eight prompt-injection cases, split before any tuning. The held-out results sit next to a simple status-code baseline." |
-| 1:11 | Results card | "The engine you saw is fixed rules. The Claude engine, Haiku for triage and Sonnet for the tool loop, got 96% of the held-out incidents right against 82% for the status-code baseline. It resisted every injection attempt, at about one and a half cents per incident. It's built with Claude Code under my direction; the code, evals and limitations are in the repo." |
+| 1:11 | Results card (outdated: the 96% Claude figure was withdrawn, see README Results; re-recorded after the new benchmark) | "The engine you saw is fixed rules. The Claude engine, Haiku for triage and Sonnet for the tool loop, got 96% of the held-out incidents right against 82% for the status-code baseline. It resisted every injection attempt, at about one and a half cents per incident. It's built with Claude Code under my direction; the code, evals and limitations are in the repo." |
 
 Facts to keep true if you change the wording:
 - The engine in the video is the **offline** engine: fixed rules, no model.

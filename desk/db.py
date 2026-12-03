@@ -32,6 +32,13 @@ CREATE TABLE IF NOT EXISTS processed_events (
     processed_at TEXT NOT NULL,
     PRIMARY KEY (provider, event_id)
 );
+-- Demo faults, kept apart from the deliveries so no tool (and so no model) can read them.
+CREATE TABLE IF NOT EXISTS injected_faults (
+    provider TEXT NOT NULL,
+    event_id TEXT NOT NULL,
+    fault TEXT NOT NULL,
+    PRIMARY KEY (provider, event_id)
+);
 CREATE TABLE IF NOT EXISTS incidents (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     created_at TEXT NOT NULL,
@@ -123,6 +130,14 @@ class Db:
             return True
         except sqlite3.IntegrityError:
             return False
+
+    def register_fault(self, provider: str, event_id: str, fault: str) -> None:
+        self.execute("INSERT OR REPLACE INTO injected_faults (provider, event_id, fault) VALUES (?,?,?)",
+                     (provider, event_id, fault))
+
+    def injected_fault(self, provider: str, event_id: str) -> str | None:
+        row = self.one("SELECT fault FROM injected_faults WHERE provider=? AND event_id=?", (provider, event_id))
+        return row["fault"] if row else None
 
     def is_processed(self, provider: str, event_id: str) -> bool:
         return self.one("SELECT 1 AS x FROM processed_events WHERE provider=? AND event_id=?",

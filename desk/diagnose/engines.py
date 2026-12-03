@@ -2,17 +2,19 @@
 import os
 from pathlib import Path
 
-from desk.diagnose import baseline, offline
+from desk.diagnose import baseline, lookup, offline
 from desk.diagnose.claude_loop import ALL_TOOLS, ClaudeEngine, incident_text
 from desk.diagnose.models import Diagnosis, Incident, needs_human
 from desk.llm import CassetteMissing, RecordingClient, ReplayClient, cassette_key, make_client
 
-ENGINES = ["baseline", "offline", "claude"]
+ENGINES = ["baseline", "lookup", "offline", "claude"]
 
 
 async def run_engine(name: str, incident: Incident, app, case_text: str | None = None) -> Diagnosis:
     if name == "baseline":
         return await baseline.diagnose(incident, app)
+    if name == "lookup":
+        return await lookup.diagnose(incident, app)
     if name == "offline":
         return await offline.diagnose(incident, app)
     if name != "claude":

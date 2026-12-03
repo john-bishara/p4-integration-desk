@@ -111,7 +111,7 @@ def test_expired_token_evidence_survives_masking(app, client):
     import asyncio
 
     from desk.tools import Toolbox
-    r = client.get("/demo-api/v1/orders", headers={"Authorization": "Bearer demo_tok_expired"})
+    r = client.get("/demo-api/v1/orders", headers={"Authorization": "Bearer acme_p8x1m4"})
     box = Toolbox(app)
     delivery = asyncio.run(box.run_tool("get_delivery", {"delivery_id": int(r.headers["X-Desk-Delivery-Id"])}))
     assert "expired" in delivery["response_body"]

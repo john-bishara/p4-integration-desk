@@ -9,8 +9,8 @@ def call(client, token=None):
 
 
 @pytest.mark.parametrize("token,status,error", [
-    (None, 401, "missing_token"), ("demo_tok_expired", 401, "token_expired"),
-    ("bogus", 401, "invalid_token"), ("demo_tok_noscope", 403, "insufficient_scope"),
+    (None, 401, "missing_token"), ("acme_p8x1m4", 401, "token_expired"),
+    ("bogus", 401, "invalid_token"), ("acme_t5r7w0", 403, "insufficient_scope"),
 ])
 def test_auth_errors(client, token, status, error):
     r = call(client, token)
@@ -18,11 +18,11 @@ def test_auth_errors(client, token, status, error):
 
 
 def test_valid_token_then_rate_limit(client, app):
-    codes = [call(client, "demo_tok_valid").status_code for _ in range(6)]
+    codes = [call(client, "acme_k3v9q2").status_code for _ in range(6)]
     assert codes == [200] * 5 + [429]
     last = app.state.db.one("SELECT * FROM deliveries ORDER BY id DESC LIMIT 1")
     assert last["kind"] == "api_call" and last["status_code"] == 429
-    assert "demo_tok_valid" not in last["headers_json"]  # token not stored
+    assert "acme_k3v9q2" not in last["headers_json"]  # token not stored
 
 
 def test_rate_limiter_window_frees_up():

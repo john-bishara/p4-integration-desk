@@ -9,6 +9,7 @@ import uuid
 import httpx
 from fastapi import FastAPI
 
+from desk.demo_api import TOKEN_EXPIRED, TOKEN_NO_SCOPE, TOKEN_VALID
 from desk.signatures import sign_github, sign_stripe
 
 FAULTS: dict[str, str] = {
@@ -52,7 +53,7 @@ async def send_stripe(client: httpx.AsyncClient, secret: str, event: dict, *, ts
 async def send_github(client: httpx.AsyncClient, secret: str, event: str, payload: dict) -> httpx.Response:
     body = json.dumps(payload).encode()
     return await client.post("/webhooks/github", content=body, headers={
-        "Content-Type": "application/json", "User-Agent": "GitHub-Hookshot/demo", "X-GitHub-Event": event,
+        "Content-Type": "application/json", "User-Agent": "GitHub-Hookshot/7c1a2e9", "X-GitHub-Event": event,
         "X-GitHub-Delivery": str(uuid.uuid4()), "X-Hub-Signature-256": sign_github(body, secret)})
 
 
@@ -71,12 +72,12 @@ async def inject(app: FastAPI, fault: str) -> int:
         elif fault == "stale_timestamp":
             r = await send_stripe(c, s.stripe_secret, stripe_payment_event(), ts=int(time.time()) - 600)
         elif fault == "token_expired":
-            r = await c.get("/demo-api/v1/orders", headers={"Authorization": "Bearer demo_tok_expired"})
+            r = await c.get("/demo-api/v1/orders", headers={"Authorization": f"Bearer {TOKEN_EXPIRED}"})
         elif fault == "missing_scope":
-            r = await c.get("/demo-api/v1/orders", headers={"Authorization": "Bearer demo_tok_noscope"})
+            r = await c.get("/demo-api/v1/orders", headers={"Authorization": f"Bearer {TOKEN_NO_SCOPE}"})
         elif fault == "rate_limit":
             for _ in range(6):
-                r = await c.get("/demo-api/v1/orders", headers={"Authorization": "Bearer demo_tok_valid"})
+                r = await c.get("/demo-api/v1/orders", headers={"Authorization": f"Bearer {TOKEN_VALID}"})
                 if r.status_code == 429:
                     break
         elif fault == "slow_handler":
@@ -106,6 +107,6 @@ async def send_healthy(app: FastAPI) -> list[int]:
         ids.append(_delivery_id(await send_stripe(c, s.stripe_secret, stripe_payment_event())))
         ids.append(_delivery_id(await send_github(c, s.github_secret, "issues", {
             "action": "opened", "issue": {"number": 12, "title": "Webhook test"},
-            "repository": {"full_name": "demo-org/webhook-playground"}})))
-        ids.append(_delivery_id(await c.get("/demo-api/v1/orders", headers={"Authorization": "Bearer demo_tok_valid"})))
+            "repository": {"full_name": "northwind/webhook-playground"}})))
+        ids.append(_delivery_id(await c.get("/demo-api/v1/orders", headers={"Authorization": f"Bearer {TOKEN_VALID}"})))
     return ids

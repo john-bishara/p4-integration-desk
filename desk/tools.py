@@ -17,7 +17,7 @@ from desk.signatures import sign_github, sign_stripe, verify_github, verify_stri
 DOCS_DIR = Path(__file__).parent / "provider_docs"
 REPLAY_TARGETS = {"stripe": "/webhooks/stripe", "github": "/webhooks/github"}  # the ONLY replay destinations
 MAX_REPLAYS_PER_DELIVERY = 3
-FORWARD_HEADERS = {"content-type", "user-agent", "x-github-event", "x-github-delivery", "x-desk-demo-fault"}
+FORWARD_HEADERS = {"content-type", "user-agent", "x-github-event", "x-github-delivery"}
 MAX_BODY_CHARS = 2500
 _REPLAYS_IN_FLIGHT: dict[tuple[int, int], int] = {}  # (db, delivery) -> replays started but not stored yet
 
