@@ -97,5 +97,5 @@ missing_info, tool_calls, usage, latency_ms, engine); `diagnose(incident, toolbo
 - [x] Video 60–90 s, GIF < 8 MB, README claims match code.
 
 ### Task 12: Verification and ship
-- [ ] checks.json green, tester READY, reviewer APPROVED, /code-review + /security-review clean.
+- [x] checks.json green, tester READY, reviewer APPROVED, /code-review + /security-review clean.
 - [ ] git init → commit → public repo → PR → CI green → merge → report.
