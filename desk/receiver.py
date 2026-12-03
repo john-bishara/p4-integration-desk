@@ -11,7 +11,7 @@ import time
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
-from desk.masking import SENSITIVE_NAME
+from desk.masking import SENSITIVE_NAME, mask_cut
 from desk.payload_schema import missing_fields
 from desk.signatures import verify_github, verify_stripe
 
@@ -71,7 +71,7 @@ async def receive(request: Request, provider: str) -> JSONResponse:
                        started=started, note="rejected on Content-Length before reading")
     body, too_large = await read_limited(request)
     if too_large:
-        return respond(request, provider=provider, body=body[:1000], status=413,
+        return respond(request, provider=provider, body=mask_cut(body.decode("utf-8", errors="replace"), 1000).encode(), status=413,
                        result={"error": "payload_too_large"}, started=started, note="body truncated to 1 KB")
 
     if provider == "stripe":
@@ -122,7 +122,7 @@ async def receive(request: Request, provider: str) -> JSONResponse:
                        started=started, **fields)
     except Exception as exc:  # the handler crashed
         return respond(request, provider=provider, body=body, status=500,
-                       result={"error": "handler_error", "detail": str(exc)[:200]}, started=started, **fields)
+                       result={"error": "handler_error", "detail": mask_cut(str(exc), 200)}, started=started, **fields)
     finally:
         if not done:  # timeout, crash or cancellation: release the claim so the provider's retry is processed
             db.execute("DELETE FROM processed_events WHERE provider=? AND event_id=?", (provider, claim_key))

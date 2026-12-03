@@ -18,7 +18,7 @@ from desk.demo_api import RateLimiter
 from desk.diagnose.engines import ENGINES, run_engine
 from desk.diagnose.models import ROOT_CAUSES, Diagnosis, Incident, needs_human
 from desk.faults import FAULTS, inject, send_healthy
-from desk.masking import mask
+from desk.masking import mask, mask_cut
 
 HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=str(HERE / "templates"))
@@ -144,7 +144,7 @@ def install(app: FastAPI) -> None:
         if engine not in ENGINES:
             raise HTTPException(400, "Unknown engine.")
         did = int(delivery_id) if re.fullmatch(r"[0-9]{1,9}", delivery_id.strip()) else None
-        pasted, message = pasted_text.strip()[:5000] or None, customer_message.strip()[:5000] or None
+        pasted, message = mask_cut(pasted_text.strip(), 5000) or None, mask_cut(customer_message.strip(), 5000) or None
         if did is None and not pasted and not message:
             return go("/incidents", "Add a delivery id, a pasted error or the customer's message.", request)
         cur = db.execute("INSERT INTO incidents (created_at, delivery_id, pasted_text, customer_message, engine) "
@@ -155,7 +155,7 @@ def install(app: FastAPI) -> None:
         try:
             diagnosis = await run_engine(engine, Incident(incident_id, did, pasted, message), app)
         except Exception as exc:  # never leave an incident stuck: fall back to a human
-            error = f"{type(exc).__name__}: {str(exc)[:200]}"
+            error = f"{type(exc).__name__}: {mask_cut(str(exc), 200)}"
             db.audit("system", "diagnosis_failed", incident_id, {"engine": engine}, error)
             diagnosis = needs_human(engine, ["a working diagnosis run (the engine failed; see the error)"],
                                     error=error)

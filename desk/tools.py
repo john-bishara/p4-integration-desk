@@ -10,7 +10,7 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI
 
-from desk.masking import SENSITIVE_NAME, mask
+from desk.masking import SENSITIVE_NAME, mask, mask_cut
 from desk.payload_schema import missing_fields, required_fields, unexpected_top_fields
 from desk.signatures import sign_github, sign_stripe, verify_github, verify_stripe
 
@@ -83,7 +83,7 @@ class Toolbox:
                 raise ValueError(f"unknown tool {name!r}")
             result = await getattr(self, name)(**args)
         except Exception as exc:  # a failing tool must never crash the diagnosis
-            result = {"error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+            result = {"error": f"{type(exc).__name__}: {mask_cut(str(exc), 200)}"}
         result = mask_obj(result)
         self.db.audit(self.actor, f"tool:{name}", incident_id, args,
                       {"ms": round((time.perf_counter() - started) * 1000, 1),

@@ -10,7 +10,7 @@ import anthropic
 
 from desk.diagnose.models import CAUSE_NAMES, CONFIDENCE_LEVELS, ROOT_CAUSES, Diagnosis, Incident, needs_human
 from desk.llm import CassetteMissing, cost_usd, load_prompt
-from desk.masking import mask
+from desk.masking import mask, mask_cut
 from desk.tools import TOOL_NAMES, TOOL_SPECS, Toolbox
 
 MAX_TOOL_CALLS = 5
@@ -74,7 +74,7 @@ class ClaudeEngine:
             response = await self.client.messages.create(**kwargs)
         except Exception as exc:  # audit failed calls too, then let diagnose() fall back to a human
             self.db.audit("model", f"model_call:{purpose}", incident_id, {"model": kwargs["model"]},
-                          {"error": f"{type(exc).__name__}: {str(exc)[:200]}",
+                          {"error": f"{type(exc).__name__}: {mask_cut(str(exc), 200)}",
                            "ms": round((time.perf_counter() - started) * 1000)})
             raise
         u = response.usage.model_dump() if hasattr(response.usage, "model_dump") else dict(response.usage)
@@ -107,7 +107,7 @@ class ClaudeEngine:
             raise
         except anthropic.APIError as exc:  # timeouts/429/5xx were already retried by the SDK
             d = needs_human("claude", ["a successful model run (the Claude API call failed)"],
-                            error=f"{type(exc).__name__}: {str(exc)[:200]}")
+                            error=f"{type(exc).__name__}: {mask_cut(str(exc), 200)}")
         d.usage = self.usage
         d.latency_ms = round((time.perf_counter() - started) * 1000, 1)
         return d

@@ -18,6 +18,7 @@ _PATTERNS: list[tuple[re.Pattern, str]] = [
     # A value only counts as a token if it has a digit or is long, so "token expired" stays readable.
     (re.compile(r"(?i)\b(bearer|token|basic)\s+(?![A-Za-z_]+=\\?\")"
                 r"(?=[A-Za-z0-9._\-~+/=]*\d|[A-Za-z0-9._\-~+/=]{16,})[A-Za-z0-9._\-~+/=]{6,}"), r"\1 [REDACTED_TOKEN]"),
+    (re.compile(r"(?i)\b(bearer)(\"?\s*[:=]\s*\"?)[A-Za-z0-9._\-~+/=]{6,}"), r"\1\2[REDACTED_TOKEN]"),
     # starts only at a word boundary and caps the local part, so long runs of letters stay linear
     (re.compile(r"(?<![A-Za-z0-9._%+\-])[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9.\-]{1,253}\.[A-Za-z]{2,}"), "[EMAIL]"),
     (re.compile(r'(?i)("last[_\-]?4"\s*:\s*")\d{4}(")'), r"\1[CARD_LAST4]\2"),
@@ -69,3 +70,8 @@ def mask(text: str) -> str:
         text = pattern.sub(replacement, text)
     text = _BASIC.sub(_mask_basic, text)
     return _CARD.sub(_mask_card, text)
+
+
+def mask_cut(text: str, limit: int) -> str:
+    """Mask first, then cut, so a secret across the cut is never half shown. Masks a bounded prefix only."""
+    return mask(text[: limit * 2 + 200])[:limit]

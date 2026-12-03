@@ -173,3 +173,29 @@ def test_secret_across_the_display_cut_is_not_half_shown(app, client):
         result = asyncio.run(Toolbox(app).run_tool("get_delivery", {"delivery_id": did}))
         assert "sk_test_51" not in result["body"]
         assert "sk_test_51" not in client.get(f"/deliveries/{did}").text
+
+
+def test_oversized_body_stub_is_masked_before_the_cut(app, client):
+    from desk.receiver import MAX_BODY_BYTES
+    body = b"a" * 990 + b"4242 4242 4242 4242 sk_test_51Habc123XYZ " + b"a" * MAX_BODY_BYTES
+    r = client.post("/webhooks/stripe", content=body, headers={"Stripe-Signature": "t=1,v1=abc"})
+    assert r.status_code == 413
+    stored = bytes(app.state.db.get_delivery(int(r.headers["X-Desk-Delivery-Id"]))["body"]).decode()
+    assert "4242 4242" not in stored and "sk_test_51" not in stored
+
+
+def test_pasted_text_is_masked_before_the_cut(app, client):
+    from tests.test_web import csrf
+    pad = "a" * 4990
+    text = pad + " 4242 4242 4242 4242 sk_test_51Habc123XYZ"
+    token = csrf(client)
+    client.post("/incidents", data={"csrf": token, "pasted_text": text, "customer_message": text,
+                                     "engine": "offline"})
+    row = app.state.db.one("SELECT pasted_text, customer_message FROM incidents ORDER BY id DESC LIMIT 1")
+    for value in row.values():
+        assert "4242 4242" not in value and "sk_test_51" not in value
+
+
+@pytest.mark.parametrize("text", ['bearer: abcd1234efgh', '"bearer": "abcd1234efgh"'])
+def test_bearer_with_colon_is_masked(text):
+    assert "abcd1234efgh" not in mask(text)
