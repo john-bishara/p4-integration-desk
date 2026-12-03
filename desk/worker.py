@@ -53,21 +53,23 @@ async def process_one(app: FastAPI, now: float | None = None) -> bool:
         state, error, not_before = "done", None, None
     except asyncio.TimeoutError:
         error = f"TimeoutError: the handler gave no result within {settings.handler_timeout_s} s"
-        state, not_before = _failure(job["attempts"], now)
+        state, not_before = _failure(job["tries"], now)
     except Exception as exc:  # the handler crashed; exception text can quote payload values, so it is masked
         error = f"{type(exc).__name__}: {mask_cut(str(exc), 300)}"
-        state, not_before = _failure(job["attempts"], now)
+        state, not_before = _failure(job["tries"], now)
     recorded = db.finish_job(job, state, error, not_before)
-    db.audit("worker", f"job_{state}" if recorded else "job_result_discarded", f"delivery:{job['delivery_id']}",
+    # read again: the receiver links the delivery just after enqueueing, so the claimed row may not have it yet
+    delivery_id = (db.job(provider, event_id) or {}).get("delivery_id") or job["delivery_id"]
+    db.audit("worker", f"job_{state}" if recorded else "job_result_discarded", f"delivery:{delivery_id}",
              {"provider": provider, "event_id": event_id, "attempt": job["attempts"]}, {"error": error})
     return True
 
 
-def _failure(attempt: int, now: float) -> tuple[str, float | None]:
+def _failure(tries: int, now: float) -> tuple[str, float | None]:
     """Retry with backoff; after the last attempt the job is dead and needs a person (replay)."""
-    if attempt >= MAX_ATTEMPTS:
+    if tries >= MAX_ATTEMPTS:
         return "dead", None
-    return "failed", now + RETRY_DELAYS_S[min(attempt, len(RETRY_DELAYS_S)) - 1]
+    return "failed", now + RETRY_DELAYS_S[min(tries, len(RETRY_DELAYS_S)) - 1]
 
 
 async def drain(app: FastAPI, max_jobs: int = 10_000, now: float | None = None) -> int:

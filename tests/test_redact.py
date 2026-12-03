@@ -39,10 +39,16 @@ def test_urls_keep_only_scheme_host_and_path_shape():
     out = json.loads(redact_body(json.dumps({
         "url": "https://user:pw@shop.example.com:8443/hooks/stripe?token=abc#frag",
         "receipt_url": "https://pay.example.com/receipts/rcpt_Kz8f2Lq9Xw3Vb7Nm1Pq5Rs6Tu0Yz",
-        "html_url": "not a url"})))
+        "html_url": "not a url",
+        "hook_url": "https://hooks.slack.com/services/T0/B0/XyZ12abc34DEF56ghi78JKL9",
+        "reset_url": "https://shop.example.com/reset/abcd1234efgh5678",
+        "api_url": "http://[::1]:8080/api/v1/issues/42"})))
     assert out["url"] == "https://shop.example.com:8443/hooks/stripe?[hidden query]"
     assert out["receipt_url"] == "https://pay.example.com/receipts/[hidden]"
     assert out["html_url"].startswith("[hidden: ")
+    assert out["hook_url"] == "https://hooks.slack.com/services/T0/B0/[hidden]"
+    assert out["reset_url"] == "https://shop.example.com/reset/[hidden]"
+    assert out["api_url"] == "http://[::1]:8080/api/v1/issues/42"
 
 
 def test_name_is_shown_for_repositories_but_hidden_for_people():
@@ -57,6 +63,8 @@ def test_everything_under_metadata_is_hidden():
                                                           "nested": {"note": "call +49 151 2345678"}}})))
     assert "99887766" not in json.dumps(out) and "2345678" not in json.dumps(out)
     assert set(out["metadata"]) == {"order_ref", "loyalty_no", "nested"}  # key names stay visible
+    keyed = json.loads(redact_body(json.dumps({"metadata": {"erika@example.com": 1}})))
+    assert "erika" not in json.dumps(keyed)  # ... but are masked
 
 
 def test_non_json_falls_back_to_the_masker():

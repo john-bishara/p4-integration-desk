@@ -59,9 +59,18 @@ def test_failed_job_is_retried_with_backoff_then_dead(app):
     job = app.state.db.job("stripe", "evt_retry")
     assert job["state"] == "dead" and job["attempts"] == MAX_ATTEMPTS
     assert asyncio.run(drain(app, now=t + 10**6)) == 0  # dead jobs wait for a person
-    app.state.db.execute("DELETE FROM injected_faults")  # the bug is fixed; a replay gives it a fresh go
-    assert app.state.db.enqueue("stripe", "evt_retry", "payment_intent.succeeded", "{}") == "requeued"
-    assert app.state.db.job("stripe", "evt_retry")["last_error"] is None
+    # A replay gives it a fresh go: the full set of retries again, not one last attempt.
+    payload = json.dumps(stripe_event("evt_retry"))
+    assert app.state.db.enqueue("stripe", "evt_retry", "payment_intent.succeeded", payload) == "requeued"
+    job = app.state.db.job("stripe", "evt_retry")
+    assert job["last_error"] is None and job["tries"] == 0
+    assert asyncio.run(drain(app, now=t)) == 1  # still broken
+    job = app.state.db.job("stripe", "evt_retry")
+    assert job["state"] == "failed" and job["tries"] == 1 and job["not_before"] == t + RETRY_DELAYS_S[0]
+    assert job["attempts"] == MAX_ATTEMPTS + 1  # the fence counter keeps counting
+    app.state.db.execute("DELETE FROM injected_faults")  # the bug is fixed
+    assert asyncio.run(drain(app, now=t + RETRY_DELAYS_S[0])) == 1
+    assert app.state.db.job("stripe", "evt_retry")["state"] == "done"
 
 
 def test_late_result_from_a_worker_that_lost_its_lease_is_discarded(app):

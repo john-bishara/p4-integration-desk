@@ -36,7 +36,8 @@ CREATE TABLE IF NOT EXISTS events (
     event_type TEXT,
     payload TEXT NOT NULL,
     state TEXT NOT NULL,             -- queued | processing | done | failed (retry due at not_before) | dead
-    attempts INTEGER NOT NULL DEFAULT 0,
+    attempts INTEGER NOT NULL DEFAULT 0,  -- every claim ever: fences late results, never reset
+    tries INTEGER NOT NULL DEFAULT 0,     -- claims since it was last (re)queued: drives the backoff and "dead"
     lease_until REAL,
     not_before REAL,
     last_error TEXT,
@@ -44,6 +45,7 @@ CREATE TABLE IF NOT EXISTS events (
     PRIMARY KEY (provider, event_id)
 );
 CREATE INDEX IF NOT EXISTS events_by_state ON events (state, updated_at);
+CREATE INDEX IF NOT EXISTS events_by_delivery ON events (delivery_id);
 -- The handler's one real side effect, so "processed exactly once" can be checked.
 CREATE TABLE IF NOT EXISTS orders (
     event_id TEXT PRIMARY KEY,
@@ -158,7 +160,7 @@ class Db:
                     outcome = "queued"
                 else:  # guarded: only a failed or dead job is put back, never one another worker is running
                     cur = self.conn.execute(
-                        "UPDATE events SET state='queued', payload=?, last_error=NULL, not_before=NULL, updated_at=? "
+                        "UPDATE events SET state='queued', payload=?, last_error=NULL, not_before=NULL, tries=0, updated_at=? "
                         "WHERE provider=? AND event_id=? AND state IN ('failed', 'dead')",
                         (payload, now_iso(), provider, event_id))
                     outcome = "requeued" if cur.rowcount else "duplicate"
@@ -175,7 +177,7 @@ class Db:
         with self.lock:
             try:
                 row = self.conn.execute(
-                    "UPDATE events SET state='processing', attempts=attempts+1, lease_until=?, updated_at=? "
+                    "UPDATE events SET state='processing', attempts=attempts+1, tries=tries+1, lease_until=?, updated_at=? "
                     "WHERE rowid = (SELECT rowid FROM events WHERE state='queued' "
                     "OR (state='failed' AND not_before <= ?) OR (state='processing' AND lease_until < ?) "
                     "ORDER BY updated_at LIMIT 1) RETURNING *", (now + lease_s, now_iso(), now, now)).fetchone()
@@ -197,7 +199,7 @@ class Db:
     def job(self, provider: str, event_id: str | None) -> dict | None:
         if not event_id:
             return None
-        return self.one("SELECT state, attempts, last_error, not_before, delivery_id FROM events "
+        return self.one("SELECT state, attempts, tries, last_error, not_before, delivery_id FROM events "
                         "WHERE provider=? AND event_id=?",
                         (provider, event_id))
 

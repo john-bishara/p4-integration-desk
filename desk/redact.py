@@ -44,8 +44,10 @@ FREE_TEXT_KEYS = {"description", "title", "body", "message", "statement_descript
 # `name` is a repository or label name under these parents, but a person's name anywhere else (billing details)
 NAME_PARENTS = {"repository", "organization", "label", "labels", "milestone", "hook", "installation"}
 HIDE_ALL_UNDER = {"metadata"}  # merchant-defined key/values: anything can be in there, so every value is hidden
-MAX_PATH_SEGMENT = 24  # longer URL path segments are often tokens (signed links, reset links)
-_PATH_SEGMENT_OK = re.compile(r"^[A-Za-z0-9._~-]*$")
+# A URL path segment is shown only if it looks like a route word ("hooks", "payment_intents"), a short id ("v1",
+# "T0") or a number ("42"). Anything longer that mixes letters and digits is likely a token (Slack webhook
+# secrets, reset links, signed URLs), whatever its length, so it is hidden.
+_PATH_SEGMENT_OK = re.compile(r"^(?:[A-Za-z._~-]{0,16}|[A-Za-z0-9_-]{1,7}|[0-9]{1,12})$")
 _HASH_KEY = secrets.token_bytes(16)  # per process: the short hash shows equality within a view, and cannot be
                                      # brute-forced back to a short value (a phone number) offline
 
@@ -62,11 +64,13 @@ def safe_url(value: str) -> str:
         parts = urlsplit(value)
         host = parts.hostname or ""
         port = f":{parts.port}" if parts.port else ""
+        if ":" in host:  # IPv6 needs its brackets back, or the port is ambiguous
+            host = f"[{host}]"
     except ValueError:
         return _hidden(value)
     if not parts.scheme or not host:
         return _hidden(value)
-    segments = [seg if len(seg) <= MAX_PATH_SEGMENT and _PATH_SEGMENT_OK.match(seg) else "[hidden]"
+    segments = [seg if _PATH_SEGMENT_OK.match(seg) else "[hidden]"
                 for seg in parts.path.split("/")]
     url = f"{parts.scheme}://{host}{port}{'/'.join(segments)}"
     return url + ("?[hidden query]" if parts.query else "")
@@ -80,8 +84,8 @@ def redact_value(key: str | None, value, parent: str | None = None, hide_all: bo
     if key is not None and is_sensitive_name(key):
         return "[REDACTED]"  # whatever the type: a numeric card code or a nested credentials object
     hide_all = hide_all or key in HIDE_ALL_UNDER
-    if isinstance(value, dict):
-        return {k: redact_value(k, v, key, hide_all) for k, v in value.items()}
+    if isinstance(value, dict):  # under metadata even key names are free text: an email can be a key
+        return {(mask(k) if hide_all else k): redact_value(k, v, key, hide_all) for k, v in value.items()}
     if isinstance(value, list):
         return [redact_value(key, v, parent, hide_all) for v in value]
     if value is None or isinstance(value, bool):

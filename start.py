@@ -45,13 +45,14 @@ def ensure_env() -> str:
 def default_demo_faults(host: str) -> None:
     """Handler faults (slow/crash) are on by default only for a local run. A DEMO_FAULTS value in the real
     environment or in .env always wins, so this runs before the app loads .env and must check it too."""
-    if host not in {"127.0.0.1", "localhost"} or "DEMO_FAULTS" in os.environ:
+    if host not in {"127.0.0.1", "localhost"} or os.environ.get("DEMO_FAULTS", "").strip():
         return
     env_file = ROOT / ".env"
     if env_file.exists():
         for line in env_file.read_text(encoding="utf-8").splitlines():
-            if line.strip().split("=", 1)[0].strip() == "DEMO_FAULTS":
-                return
+            key, _, value = line.partition("=")
+            if key.strip() == "DEMO_FAULTS" and value.strip().strip('"').strip("'"):
+                return  # an empty DEMO_FAULTS= (as in .env.example) counts as not set
     os.environ["DEMO_FAULTS"] = "1"
 
 
