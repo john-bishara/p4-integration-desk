@@ -306,3 +306,21 @@ def test_cookie_word_in_prose_or_json_keeps_the_rest_visible():
 def test_plural_and_pagination_names(name, sensitive):
     from desk.masking import is_sensitive_name
     assert is_sensitive_name(name) is sensitive
+
+
+def test_run_together_header_names_are_masked_in_tool_results_and_pages(app, client):
+    import asyncio
+
+    from desk.tools import Toolbox
+    headers = {"X-AuthToken": "opaque-hdr-111", "X-Access-Token": "opaque-hdr-222", "X-Refreshtoken": "opaque-hdr-333"}
+    did = int(client.post("/webhooks/github", content=b"{}", headers=headers).headers["X-Desk-Delivery-Id"])
+    result = str(asyncio.run(Toolbox(app).run_tool("get_delivery", {"delivery_id": did})))
+    page = client.get(f"/deliveries/{did}").text
+    for secret in headers.values():
+        assert secret not in result and secret not in page
+
+
+@pytest.mark.parametrize("name", ["token2", "api_keys", "oauth", "OAuthToken", "refreshtoken", "x-authtoken"])
+def test_digit_suffixed_and_oauth_names_are_sensitive(name):
+    from desk.masking import is_sensitive_name
+    assert is_sensitive_name(name)

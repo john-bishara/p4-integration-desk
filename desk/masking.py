@@ -47,7 +47,7 @@ _PATTERNS: list[tuple[re.Pattern, str]] = [
 # stay visible while "x-api-key", "accessToken" and "client_secret" are redacted.
 _NAME_WORD = re.compile(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])")
 _SENSITIVE_WORDS = {"key", "apikey", "token", "secret", "password", "passwd", "pass", "auth", "authorization",
-                    "cookie", "session", "sessionid", "sid", "credential", "credentials"}
+                    "cookie", "session", "sessionid", "sid", "credential", "credentials", "oauth"}
 # run-together names: "clientsecret", "accesstoken", "jsessionid"
 _SENSITIVE_ENDINGS = ("token", "secret", "password", "passwd", "apikey", "accesskey", "secretkey", "privatekey",
                       "sessionid", "sessid", "cookie")
@@ -59,6 +59,7 @@ def is_sensitive_name(name: str) -> bool:
         return False
     if "page" in words or any(w.endswith("pagetoken") for w in words) or words == ["authenticated"]:
         return False  # pagination cursors and login flags are evidence, not secrets
+    words = [w.rstrip("0123456789") for w in words]  # "token2"
     words = [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in words]  # "secrets", "cookies"
     return any(w in _SENSITIVE_WORDS or w.endswith(_SENSITIVE_ENDINGS)
                or (w.startswith("auth") and not w.startswith("author")) for w in words)
