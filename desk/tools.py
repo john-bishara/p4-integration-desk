@@ -29,9 +29,11 @@ TOOL_SPECS = [
      "input_schema": {"type": "object", "properties": {"delivery_id": {"type": "integer"}},
                       "required": ["delivery_id"], "additionalProperties": False}},
     {"name": "list_recent_deliveries", "description": "The 10 most recent deliveries for an endpoint path "
-     "(e.g. /webhooks/stripe) or a provider name (stripe, github, demo_api). Use it to see patterns.",
-     "input_schema": {"type": "object", "properties": {"endpoint": {"type": "string"}},
-                      "required": ["endpoint"], "additionalProperties": False}},
+     "(e.g. /webhooks/stripe) or a provider name (stripe, github, demo_api). Use it to see patterns. "
+     "problems_only=true keeps only deliveries with a problem (HTTP status >= 400, a failed job, or a duplicate).",
+     "input_schema": {"type": "object", "properties": {"endpoint": {"type": "string"},
+                                                       "problems_only": {"type": "boolean"}},
+                      "required": ["endpoint", "problems_only"], "additionalProperties": False}},
     {"name": "verify_signature", "description": "Re-check the stored signature of a webhook delivery with "
      "the currently configured secret, at the time it was received.",
      "input_schema": {"type": "object", "properties": {"delivery_id": {"type": "integer"}},
@@ -111,15 +113,17 @@ class Toolbox:
             "processing": self.db.job(d["provider"], d["event_id"]) if d["kind"] == "webhook" else None,
         }
 
-    async def list_recent_deliveries(self, endpoint: str, limit: int = 10) -> dict:
+    async def list_recent_deliveries(self, endpoint: str, problems_only: bool = False, limit: int = 10) -> dict:
         limit = max(1, min(int(limit), 20))
         column = "path" if endpoint.startswith("/") else "provider"
+        problem = (" AND (d.status_code >= 400 OR e.state = 'failed' OR d.note = 'duplicate')"
+                   if problems_only else "")
         rows = self.db.all(
             f"SELECT d.id, d.received_at, d.path, d.provider, d.event_id, d.event_type, d.status_code, d.sig_reason, "
             f"d.latency_ms, d.note, d.replay_of, e.state AS job_state, e.last_error AS job_error FROM deliveries d "
             f"LEFT JOIN events e ON e.provider = d.provider AND e.event_id = d.event_id "
-            f"WHERE d.{column} = ? ORDER BY d.id DESC LIMIT ?", (endpoint, limit))
-        return {"endpoint": endpoint, "count": len(rows), "deliveries": rows}
+            f"WHERE d.{column} = ?{problem} ORDER BY d.id DESC LIMIT ?", (endpoint, limit))
+        return {"endpoint": endpoint, "problems_only": bool(problems_only), "count": len(rows), "deliveries": rows}
 
     async def verify_signature(self, delivery_id: int) -> dict:
         d = self.db.get_delivery(int(delivery_id))
