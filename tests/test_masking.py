@@ -346,3 +346,15 @@ def test_keys_after_escaped_newlines_in_stored_json_are_masked(obj, leaked):
 def test_value_ending_in_escaped_backslash_does_not_swallow_the_next_field():
     out = mask(json.dumps({"payload": json.dumps({"password": "x" + chr(92), "amount": 500})}))
     assert "amount" in out and "500" in out
+
+
+@pytest.mark.parametrize("line, leaked", [('password: "hunter2xyz"', "hunter2xyz"),
+                                          ('client_secret="s3cr3t-val" b', "s3cr3t-val")])
+def test_plain_key_with_escaped_quoted_value_in_stored_json_is_masked(line, leaked):
+    assert leaked not in mask(json.dumps({"log": line}))
+
+
+@pytest.mark.parametrize("name", ["authenticated_token", "authenticated_session_token"])
+def test_login_flag_exemption_does_not_hide_tokens(name):
+    from desk.masking import is_sensitive_name
+    assert is_sensitive_name(name)

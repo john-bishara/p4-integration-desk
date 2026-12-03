@@ -39,8 +39,8 @@ _PATTERNS: list[tuple[re.Pattern, str]] = [
     # plain quotes: "password": "ab\"cd" (an escaped quote is part of the value)
     (re.compile(_CRED_KEY + r"([\"']?\s*[:=]\s*)([\"'])(?:[^\"'\\\n]|\\[^\n]|(?!\3)[\"'])+(\3)", re.I),
      r"\1\2\3[REDACTED]\4"),
-    # escaped quotes, as in JSON stored inside a JSON string: {\"password\": \"...\"}
-    (re.compile(_CRED_KEY + r"(\\[\"']?\s*[:=]\s*)(\\([\"']))(?:[^\"'\\\n]|\\\\\\[\"']|\\(?!\4)[^\n]|(?!\4)[\"'])+(\\\4)", re.I),
+    # escaped quotes, as in JSON stored inside a JSON string: {\"password\": \"...\"} or a log line password: \"...\"
+    (re.compile(_CRED_KEY + r"(\\?[\"']?\s*[:=]\s*)(\\([\"']))(?:[^\"'\\\n]|\\\\\\[\"']|\\(?!\4)[^\n]|(?!\4)[\"'])+(\\\4)", re.I),
      r"\1\2\3[REDACTED]\5"),
     (re.compile(_CRED_KEY + r"(\\?[\"']?\s*[:=]\s*)(?!\\?[\"'\[])(?:[^\s\"',;\\]|\\[^\s\"'])(?:[^\s\"',;\\]|\\[^\s\"']){3,}+",
                 re.I), r"\1\2[REDACTED]"),
@@ -59,8 +59,9 @@ def is_sensitive_name(name: str) -> bool:
     words = [w.lower() for w in _NAME_WORD.findall(str(name))]
     if words[-2:] == ["idempotency", "key"]:  # a retry id, not a credential; support needs to see it
         return False
-    if words[-2:] == ["page", "token"] or (words and words[-1].endswith("pagetoken")) or "authenticated" in words:
-        return False  # pagination cursors and login flags are evidence, not secrets
+    if words[-2:] == ["page", "token"] or (words and words[-1].endswith("pagetoken")):
+        return False  # pagination cursors are evidence, not secrets
+    words = [w for w in words if w != "authenticated"]  # a login flag; other words in the name still count
     words = [w.rstrip("0123456789") for w in words]  # "token2"
     words += [w[:-1] for w in words if len(w) > 3 and w.endswith("s")]  # also "secrets" -> "secret"
     return any(w in _SENSITIVE_WORDS or w.endswith(_SENSITIVE_ENDINGS)
