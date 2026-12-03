@@ -1,0 +1,10 @@
+.env
+.claude/.check_attempts
+.claude/settings.local.json
+__pycache__/
+node_modules/
+.venv/
+data/
+.pytest_cache/
+evals/results/smoke.json
+docs/media/raw/
