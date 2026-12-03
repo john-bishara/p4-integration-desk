@@ -65,7 +65,7 @@ python start.py --seed
 ```
 <!-- install:end -->
 
-Then open http://127.0.0.1:8000. The first run creates `.venv` and installs the pinned requirements. `--seed` fills the log with one example of each fault. `scripts/check_install.py` runs exactly these commands on a clean copy; CI is set up to run it on Windows, macOS and Linux.
+Then open http://127.0.0.1:8000. The first run creates `.venv` and installs the pinned requirements. `--seed` fills the log with one example of each fault. `scripts/check_install.py` runs exactly these commands on a clean copy; CI runs it on Windows and Linux (macOS last passed on 2026-12-03, before GitHub ran out of macOS runners; see DECISIONS #28).
 
 With Docker: `docker compose up --build`. The image sets `OPEN_ACTIONS=0`, so break-it and diagnosing need the reviewer login; set `REVIEWER_PASSWORD` in `.env`.
 
