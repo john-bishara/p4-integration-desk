@@ -17,6 +17,8 @@ fly launch --copy-config --now
 
 `fly.toml` already sets `DEMO_READ_ONLY=1`, `DEMO_FAULTS=0`, `DESK_ENGINE=offline`, `SESSION_HTTPS_ONLY=1` and `CLIENT_IP_HEADER=Fly-Client-IP`, so the per-IP limit sees real visitors behind Fly's proxy. It runs `python -m desk.seed` before starting; the seed turns faults on and read-only off for itself only. This file was written from Fly's documentation and has not been run yet. The machine stops when idle, so the cost stays near zero.
 
+If a database was seeded before 2026-12-03 (round 2), delete it and re-seed: older rows still hold the demo-fault header and demo token names that the tools would show.
+
 After deploying, put the URL in the README's demo-link line.
 
 ## Any other host with Docker

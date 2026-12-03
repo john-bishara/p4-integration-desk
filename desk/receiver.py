@@ -16,12 +16,16 @@ from desk.payload_schema import missing_fields
 from desk.signatures import verify_github, verify_stripe
 
 MAX_BODY_BYTES = 1_000_000
+FAULT_HEADER = "x-desk-demo-fault"
+DEMO_FAULT_KINDS = {"slow", "crash"}  # demo only; never stored with the delivery (see injected_faults)
 router = APIRouter()
 
 
 def headers_for_storage(request: Request) -> dict:
     keep = {}
     for key, value in request.headers.items():
+        if key.lower() == FAULT_HEADER:
+            continue
         if is_sensitive_name(key):
             value = "[REDACTED]"
         keep[key.lower()] = value
@@ -48,7 +52,8 @@ async def handle_event(provider: str, event_type: str | None, payload: dict, fau
     if fault == "slow":
         await asyncio.sleep(30)
     if fault == "crash":
-        raise RuntimeError("demo fault: handler crashed (KeyError in order sync)")
+        order: dict = {"id": payload.get("id"), "lines": []}
+        _ = order["shipping_address"]  # a realistic handler bug: KeyError: 'shipping_address'
 
 
 async def read_limited(request: Request, limit: int = MAX_BODY_BYTES) -> tuple[bytes, bool]:
@@ -106,13 +111,20 @@ async def receive(request: Request, provider: str) -> JSONResponse:
                        result={"error": "payload_schema_mismatch", "missing": missing}, started=started, **fields)
 
     db = request.app.state.db
+    # Demo faults are looked up before the claim, so a failing lookup can never leave an event claimed.
+    fault = None
+    if settings.demo_faults:  # remembered by event id, so a replay of the event fails the same way
+        fault = request.headers.get(FAULT_HEADER)
+        if fault in DEMO_FAULT_KINDS:
+            db.register_fault(provider, event_id, fault)
+        else:
+            fault = db.injected_fault(provider, event_id)
     # Claim the event first (atomic insert) so two concurrent copies cannot both be processed.
     claim_key = event_id
     if not db.mark_processed(provider, claim_key, 0):
         return respond(request, provider=provider, body=body, status=200, result={"status": "duplicate_ignored"},
                        started=started, note="duplicate", **fields)
 
-    fault = request.headers.get("x-desk-demo-fault") if settings.demo_faults else None
     done = False
     try:
         await asyncio.wait_for(handle_event(provider, event_type, payload, fault), settings.handler_timeout_s)
@@ -122,7 +134,8 @@ async def receive(request: Request, provider: str) -> JSONResponse:
                        started=started, **fields)
     except Exception as exc:  # the handler crashed
         return respond(request, provider=provider, body=body, status=500,
-                       result={"error": "handler_error", "detail": mask_cut(str(exc), 200)}, started=started, **fields)
+                       result={"error": "handler_error", "detail": mask_cut(f"{type(exc).__name__}: {exc}", 200)},
+                       started=started, **fields)
     finally:
         if not done:  # timeout, crash or cancellation: release the claim so the provider's retry is processed
             db.execute("DELETE FROM processed_events WHERE provider=? AND event_id=?", (provider, claim_key))

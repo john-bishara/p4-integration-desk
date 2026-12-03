@@ -49,8 +49,18 @@ def test_demo_faults_slow_and_crash(client, app):
     assert post_stripe(client, stripe_event("evt_s"), headers={"X-Desk-Demo-Fault": "slow"}).status_code == 504
     r = post_stripe(client, stripe_event("evt_c"), headers={"X-Desk-Demo-Fault": "crash"})
     assert r.status_code == 500 and r.json()["error"] == "handler_error"
-    # A failed event is not marked processed, so the provider's retry can still succeed.
+    assert "demo" not in r.json()["detail"].lower()  # a realistic error, not a label
+    # The fault is remembered by event id, so the provider's retry hits the same bug (like a real one) ...
+    assert post_stripe(client, stripe_event("evt_c")).status_code == 500
+    # ... and the failed event is not marked processed, so a retry after the fix succeeds.
+    app.state.db.execute("DELETE FROM injected_faults")
     assert post_stripe(client, stripe_event("evt_c")).json()["status"] == "processed"
+
+
+def test_fault_header_is_never_stored(client, app):
+    post_stripe(client, stripe_event("evt_h"), headers={"X-Desk-Demo-Fault": "crash"})
+    stored = app.state.db.one("SELECT headers_json FROM deliveries WHERE event_id='evt_h'")["headers_json"]
+    assert "fault" not in stored.lower()
 
 
 def test_demo_faults_ignored_when_disabled(client, app):

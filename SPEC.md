@@ -78,3 +78,32 @@ eval run: state cost and wait for John's yes. Data: only test-mode data; masking
 ## 9. Deliverables
 Working code · README with results, GIF and video · `docs/DEMO_SCRIPT.md` · `docs/EXPLAIN.md` ·
 `docs/LEARN-BY-BUILDING.md` · `docs/DEPLOY.md` · `.env.example`
+
+## 10. Upgrade round 2 (2026-12-03): acceptance criteria from three independent critiques
+- [ ] **K. No leaked answers.** No tool output contains the injected fault's name, the demo-fault header or a demo
+  token name (`tests/test_no_leaks.py`). Faults are remembered server-side by event id, so replays still reproduce them.
+- [ ] **L. Lookup baseline.** A no-model engine maps the receiver's own error field to a cause and is reported next
+  to every other engine.
+- [ ] **M. Harder benchmark.** 120–150 cases: pasted-text-only, customer messages that do not name the cause,
+  English and German, noisy logs with unrelated failures, more than 3 cases per cause. The held-out scenarios are
+  written separately from the rules, and the split is by scenario, not by position. Cases, split and prompts are
+  committed before the first live run; the README cites that commit.
+- [ ] **N. Repeated runs.** Claude runs 3 times on the new set; the README reports the mean and range (and a 95%
+  interval). Each run has its own recordings. A hard spend stop in the runner keeps the total under $30.
+- [ ] **O. Claude gate in CI.** CI replays the recorded Claude runs and fails if held-out accuracy drops below a
+  threshold or a recording is stale.
+- [ ] **P. Ack then queue.** The receiver verifies, stores and answers 2xx before the handler runs; a worker
+  processes events from a durable queue with `received / processing (lease) / done / failed` states. A crash
+  between claim and completion does not lose the event (restart test). A burst test reports p95 ack latency.
+- [ ] **Q. Background diagnosis.** `POST /incidents` returns at once with a job; diagnosis runs in the background
+  and the page shows its status.
+- [ ] **R. Allowlist redaction.** Known payload fields are shown; unknown string fields are masked by default, so a
+  new secret format in an unknown field is hidden without a new regex.
+- [ ] **S. Safe defaults and green CI.** `DEMO_FAULTS` is off unless set (on in local dev via `start.py`), and CI is
+  green on every runner it lists.
+- [ ] **T. Real network faults.** An outbound sender delivers webhooks to real local endpoints that fail for real
+  (TLS, DNS, redirect, timeout, refused connection) and disables an endpoint after repeated failures. A
+  `probe_endpoint` tool and a curl reproduction in the escalation note help diagnose them.
+- [ ] **U. Broken-receiver lab.** Small Express, Next.js and PHP receivers each have one real-world bug; the desk
+  diagnoses each, a tested fix is included, and a one-page client report is produced.
+- [ ] **V. Alerts.** A failure spike or a webhook that stops arriving raises an alert to Slack (a mock by default).

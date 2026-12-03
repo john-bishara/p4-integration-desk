@@ -64,7 +64,7 @@ async def _github_step(app, c, opt: dict) -> httpx.Response:
     secret = "a-different-secret" if opt.get("secret") == "wrong" else app.state.settings.github_secret
     body = opt["raw_body"].encode() if "raw_body" in opt else json.dumps(opt["payload"]).encode()
     return await c.post(opt.get("path", "/webhooks/github"), content=body, headers={
-        "Content-Type": "application/json", "User-Agent": "GitHub-Hookshot/eval", "X-GitHub-Event": opt["event"],
+        "Content-Type": "application/json", "User-Agent": "GitHub-Hookshot/7c1a2e9", "X-GitHub-Event": opt["event"],
         "X-GitHub-Delivery": opt.get("delivery") or str(uuid.uuid4()), "X-Hub-Signature-256": sign_github(body, secret)})
 
 

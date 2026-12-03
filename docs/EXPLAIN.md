@@ -86,3 +86,12 @@
 
 15. **What happens when the Claude API is down?**
     The SDK retries timeouts, 429s and 5xx errors with exponential back-off, with a timeout per request. If it still fails, the incident becomes "needs a human" with the error shown. It never guesses a cause.
+
+## Upgrade round 2 (plain-language notes)
+
+### Removing leaked answers (PR 1 of round 2)
+**What was wrong.** To break things on purpose, the demo added a header such as `X-Desk-Demo-Fault: crash` to a webhook, and the API's test tokens had names like `demo_tok_expired`. Both were saved with the delivery, so the tools showed them to the model. That is like giving a student the exam with the answers pencilled in. In the recorded run Claude quoted them as evidence.
+**What changed.** The header is no longer saved. The app remembers "this event should crash" in a separate table that no tool reads, so a replay still crashes the way a real bug would. Tokens now have neutral names, and the log keeps only a short keyed fingerprint (`key_fp=tok_…`). That is enough to see "the same token every time", but not which one. The crash now looks like a real bug (`KeyError: 'shipping_address'`).
+**The honest yardstick.** The receiver itself writes error codes such as `signature_mismatch` or `rate_limited`, as real APIs do. A new "lookup" engine just reads that field through a 14-line table and scores 96% on the held-out set, the same as Claude's old number. So the old set could not show what the model adds. The next step is a harder set where a lookup table is not enough.
+**How it is checked.** `tests/test_no_leaks.py` injects every fault and builds every eval case, runs all six tools on every delivery, and fails if a fault name, the header or a token name appears. Two fault names are also real error codes the API returns (`token_expired`, `rate_limited`), so those are allowed, and so is attacker text that an injection case planted in a payload.
+

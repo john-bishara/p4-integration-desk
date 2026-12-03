@@ -99,3 +99,14 @@ missing_info, tool_calls, usage, latency_ms, engine); `diagnose(incident, toolbo
 ### Task 12: Verification and ship
 - [x] checks.json green, tester READY, reviewer APPROVED, /code-review + /security-review clean.
 - [ ] git init → commit → public repo → PR → CI green → merge → report.
+
+## Upgrade round 2 (2026-12-03), one PR each (SPEC §10)
+- [x] **R2-1 Leak removal + lookup baseline (AC K, L).** Fault registry by event id, header not stored, neutral
+  tokens with fingerprints, realistic crash, `desk/diagnose/lookup.py`, `tests/test_no_leaks.py`, old run archived.
+- [ ] **R2-2 Reliability (AC P, Q, R, S).** Ack-then-queue worker with leases, crash/restart and burst tests,
+  background diagnosis jobs, allowlist redaction, `DEMO_FAULTS` off by default, CI green.
+- [ ] **R2-3 Harder benchmark + 3 live runs (AC M, N, O).** New generator and cases, scenario split committed
+  before the first live call, run index in the cassette key, spend stop, Claude gate in CI, README numbers, demo re-record.
+- [ ] **R2-4 Real network faults (AC T).** Outbound sender, failing local endpoints, auto-disable, `probe_endpoint`, curl repro.
+- [ ] **R2-5 Broken-receiver lab (AC U).** Express, Next.js and PHP receivers with one bug each, fixes, client report.
+- [ ] **R2-6 Alerts (AC V).** Failure-spike and silence alerts to a mock Slack.
