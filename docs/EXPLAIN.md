@@ -1,0 +1,80 @@
+# How it works: every module in a few lines, and 15 interview questions
+
+## Modules
+
+**`desk/signatures.py`**: verifies webhook signatures. GitHub sends `sha256=<HMAC of the raw body>`. Stripe sends `t=<time>,v1=<HMAC of "time.body">` and the time must be under 5 minutes old. Both use HMAC-SHA256 with a shared secret. Comparison uses `hmac.compare_digest`, so the time taken does not reveal how many characters matched.
+
+**`desk/receiver.py`**: the two webhook endpoints. Order: size limit, then signature, then JSON, then required fields, then idempotency claim, then handler with a timeout. Every request is stored, even failures, because the failures are what support needs to see. A catch-all stores POSTs to wrong URLs as 404s.
+
+**`desk/demo_api.py`**: a pretend customer-facing REST API with fake bearer tokens. It returns 401 for a missing, unknown or expired token, 403 for a missing scope and 429 when you go over 5 requests per 10 seconds, so the desk has real API errors to diagnose.
+
+**`desk/db.py`**: SQLite with four tables: deliveries, processed_events (one row per event id, the idempotency guard), incidents and audit. One connection behind a lock; simple and enough for one process.
+
+**`desk/masking.py`**: regexes that replace API keys, webhook secrets, GitHub tokens, bearer tokens, emails and card numbers (Luhn-checked) before text reaches the model or the screen.
+
+**`desk/faults.py`**: the break-it panel. Each fault sends a real request through the app's own endpoints, in-process via an ASGI transport, so nothing leaves the machine.
+
+**`desk/tools.py`**: the six investigation tools, shared by the offline agent, the Claude loop and the MCP server. Each call is audited and its result masked. Replay only goes to `/webhooks/stripe` or `/webhooks/github` inside the app, at most 3 times per delivery.
+
+**`desk/diagnose/`**: three engines with the same output (`Diagnosis`).
+- `baseline.py` maps the status code to a cause.
+- `offline.py` calls tools and applies fixed if/then rules.
+- `claude_loop.py` runs a Haiku triage call, then a plain `while` loop on Sonnet. It stops at 5 tool calls and only accepts a `submit_diagnosis` call whose evidence names tools it really called.
+- `engines.py` picks one; `models.py` holds the fixed cause list and the reply templates.
+
+**`desk/llm.py`**: Claude client with timeout and retries, prices, and cassettes. A live run can be recorded and replayed later without a key. A cassette is keyed to a hash of the prompts, tools and case, so stale recordings fail loudly.
+
+**`desk/web.py` + `templates/`**: server-rendered pages: deliveries, incidents, break-it, metrics, audit and login. Every form has a CSRF token. Approving needs the reviewer login and works only once. A read-only demo mode blocks all writes and rate-limits per IP.
+
+**`desk/mcp_server.py`**: the same tools over MCP (stdio), so Claude Desktop or Claude Code can investigate the desk directly.
+
+**`evals/run.py`**: builds each case's scenario in a fresh database, runs every engine and reports accuracy, needs-human precision, injection resistance, p50 latency and cost per split. It fails if the offline agent drops below the baseline.
+
+**`start.py`**: one command on any OS. It creates `.venv`, installs pinned requirements and starts the server, tests, evals or MCP server.
+
+## 15 interview questions
+
+1. **How do you verify a webhook signature, and why on the raw body?**
+   Compute HMAC-SHA256 of the exact bytes received with the shared secret and compare it to the header. If you parse and re-serialise the JSON first, whitespace or key order can change and the HMAC no longer matches.
+
+2. **Why `hmac.compare_digest` instead of `==`?**
+   `==` stops at the first different character, so response time leaks how much of a guess was right. `compare_digest` takes the same time either way, which blocks timing attacks.
+
+3. **Why does Stripe put a timestamp in the signature?**
+   To stop replay attacks. A captured request could be sent again later; with the timestamp inside the signed text, it is rejected after 5 minutes. GitHub has no timestamp, so we rely on the delivery GUID for repeats.
+
+4. **A customer says "your endpoint returns 401 to Stripe". What do you check?**
+   Our receiver returns 400 for bad signatures, so first read the real delivery. Then `verify_signature` tells apart a wrong secret (HMAC mismatch), an old timestamp, and a missing header. Customers often misremember the code; case f02 in the eval set is exactly this.
+
+5. **401 vs 403?**
+   401 means we don't know who you are: the token is missing, unknown or expired, so refresh or re-issue it. 403 means we know you but you may not do this: a missing scope or permission, so grant the scope. Re-issuing the same token does not fix a 403.
+
+6. **Can a 403 be a rate limit?**
+   Yes. GitHub returns 403 for secondary rate limits, with "rate limit" in the message. That is why a status-code-only rule is wrong there and the engines read the message (eval case f14).
+
+7. **How should a client handle 429?**
+   Honour `Retry-After`, back off exponentially with jitter, and cut request volume by batching or caching. Retrying immediately makes it worse.
+
+8. **What is idempotency here and how is it built?**
+   Processing the same event twice must have the same effect as once. Before running the handler we insert `(provider, event_id)` into `processed_events`; the primary key makes the insert fail for a repeat, so a duplicate is acknowledged with 200 and skipped. If the handler fails, the claim is removed so the provider's retry can still succeed.
+
+9. **Why answer 200 to a duplicate instead of an error?**
+   An error makes the provider retry again and again. The duplicate was handled correctly, so the honest answer is "received".
+
+10. **Why is replay safe?**
+    It can only target this app's own two receiver routes, chosen from the stored provider, never from a URL in the data. It runs in-process (no network) and is limited to 3 per delivery, and idempotency stops double processing. It refuses deliveries whose original signature was not valid when they arrived. Otherwise a forged request to a wrong URL could be re-signed with our secret and processed.
+
+11. **Why re-sign on replay, and what does a passing replay prove?**
+    The stored signature is too old for Stripe's 5-minute window, so a faithful replay would always fail. Re-signing tests whether a body that was genuinely signed can be processed now: whether a crash reproduces, or whether a 404 delivery works at the right URL. Signature problems are diagnosed with `verify_signature` on the stored headers, never by replay.
+
+12. **Why limit the model to 5 tool calls?**
+    Cost and latency stay bounded. The model cannot loop forever or replay things repeatedly because a payload told it to. And five is enough: most cases need two or three calls. Extra calls get a "budget used" result and are not executed.
+
+13. **How do you defend against prompt injection in payloads?**
+    Payloads, customer text and tool results are wrapped as untrusted data and the prompt says never to follow them. The output must be one cause from a fixed list via a strict schema. Evidence must cite tools that were really called. Replay is allowed only to our own endpoints. Secrets are masked before the model sees anything. Eight eval cases test this with canary strings, fake "system notes" and requests to leak a card number.
+
+14. **How were the evals built?**
+    46 labelled incidents: each fault type 3 times, 8 "not enough evidence" cases and 8 injection cases. They were split into dev and held-out on 2026-12-03 before any prompt was run, and the split is in `evals/split.json`. Each case builds its scenario by sending real requests through the app. The status-code baseline is reported next to every engine. Live Claude runs are recorded as cassettes so CI can replay them for free.
+
+15. **What happens when the Claude API is down?**
+    The SDK retries timeouts, 429s and 5xx errors with exponential back-off, with a timeout per request. If it still fails, the incident becomes "needs a human" with the error shown. It never guesses a cause.
