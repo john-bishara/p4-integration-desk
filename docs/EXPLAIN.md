@@ -2,6 +2,14 @@
 
 ## Modules
 
+**`desk/app.py`**: builds the FastAPI app: settings, database, the receiver, demo API and UI routes, `/health`, and a catch-all that stores POSTs to wrong URLs. It warns at start if a writable server still uses the public demo webhook secrets.
+
+**`desk/config.py`**: reads settings from environment variables and `.env` (real environment variables win). With no secrets set, it uses clearly labelled offline demo values so the app runs without any account.
+
+**`desk/payload_schema.py`** + `desk/schemas/`: the fields our handler needs for each event type, as small JSON files. Used by the receiver (422 when a field is missing) and by `compare_payload_schema`.
+
+**`desk/seed.py`**: fills an empty database with one example of each fault and its diagnosis, for the hosted demo and `python start.py --seed`.
+
 **`desk/signatures.py`**: verifies webhook signatures. GitHub sends `sha256=<HMAC of the raw body>`. Stripe sends `t=<time>,v1=<HMAC of "time.body">` and the time must be under 5 minutes old. Both use HMAC-SHA256 with a shared secret. Comparison uses `hmac.compare_digest`, so the time taken does not reveal how many characters matched.
 
 **`desk/receiver.py`**: the two webhook endpoints. Order: size limit, then signature, then JSON, then required fields, then idempotency claim, then handler with a timeout. Every request is stored, even failures, because the failures are what support needs to see. A catch-all stores POSTs to wrong URLs as 404s.

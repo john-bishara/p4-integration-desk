@@ -12,6 +12,13 @@ _PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"(?i)\b(bearer|token)\s+[A-Za-z0-9._\-~+/=]{6,}"), r"\1 [REDACTED_TOKEN]"),
     (re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"), "[EMAIL]"),
     (re.compile(r'("last4"\s*:\s*")\d{4}(")'), r"\1[CARD_LAST4]\2"),
+    # card fragments in free text: "ending in 4242", "last4 4242", "**** 4242"
+    (re.compile(r"(?i)\b(ending in|ends in|ends with|last ?4|last four(?: digits)?)(\s*:?\s*)\d{4}\b"),
+     r"\1\2[CARD_LAST4]"),
+    (re.compile(r"(?:[*•xX]{2,}[ \-]?)+\d{4}\b"), "[CARD_LAST4]"),
+    # generic credentials: "token: abc", "api_key=...", "password = ...", "secret: ..."
+    (re.compile(r"(?i)\b(token|api[_\-]?key|access[_\-]?key|password|passwd|secret)(\"?\s*[:=]\s*\"?)"
+                r"(?!\[REDACTED)[^\s\"',;]{4,}"), r"\1\2[REDACTED]"),
 ]
 _CARD = re.compile(r"\b(?:\d[ \-]?){12,18}\d\b")
 

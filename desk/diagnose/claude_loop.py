@@ -70,7 +70,13 @@ class ClaudeEngine:
 
     async def _call(self, incident_id, purpose: str, **kwargs):
         started = time.perf_counter()
-        response = await self.client.messages.create(**kwargs)
+        try:
+            response = await self.client.messages.create(**kwargs)
+        except Exception as exc:  # audit failed calls too, then let diagnose() fall back to a human
+            self.db.audit("model", f"model_call:{purpose}", incident_id, {"model": kwargs["model"]},
+                          {"error": f"{type(exc).__name__}: {str(exc)[:200]}",
+                           "ms": round((time.perf_counter() - started) * 1000)})
+            raise
         u = response.usage.model_dump() if hasattr(response.usage, "model_dump") else dict(response.usage)
         cost = cost_usd(kwargs["model"], u)
         self.usage["input_tokens"] += u.get("input_tokens", 0) + (u.get("cache_read_input_tokens") or 0)

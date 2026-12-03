@@ -98,3 +98,8 @@ def test_web_module_import_is_not_optional():
 
     from desk import app as app_module
     assert "except ImportError" not in inspect.getsource(app_module)
+
+
+def test_odd_event_types_never_build_a_schema_path():
+    from desk.payload_schema import required_fields
+    assert required_fields("stripe", "../../../etc/passwd") == required_fields("stripe", "unknown.event")

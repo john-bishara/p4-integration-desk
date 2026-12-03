@@ -26,6 +26,27 @@ docker build -t integration-desk .
 docker run -p 8000:8000 -e DEMO_READ_ONLY=1 -e DEMO_FAULTS=0 integration-desk sh -c "python -m desk.seed && python start.py"
 ```
 
+## Connect real test webhooks (local, through a tunnel)
+
+Run the desk locally (`python start.py`), then:
+
+**Stripe test mode**
+1. Sign in or sign up at the Stripe dashboard yourself and switch to **test mode**.
+2. Either:
+   - install the Stripe CLI, run `stripe login`, then `stripe listen --forward-to localhost:8000/webhooks/stripe`, and copy the `whsec_...` it prints; or
+   - in the dashboard (Developers → Webhooks), add an endpoint at `https://<your-tunnel>/webhooks/stripe` and copy its signing secret.
+3. Put it in `.env` as `STRIPE_WEBHOOK_SECRET=...` and restart the desk.
+4. Send a test event: `stripe trigger payment_intent.succeeded`. It should appear in `/deliveries` with signature `ok`.
+
+**GitHub (a throwaway repo)**
+1. Start a tunnel to port 8000 (for example `cloudflared tunnel --url http://localhost:8000`, or ngrok) and note its HTTPS URL.
+2. Generate a secret: `python -c "import secrets; print(secrets.token_hex(32))"`.
+3. In the throwaway repo: Settings → Webhooks → Add webhook. Set the payload URL to `https://<your-tunnel>/webhooks/github`, the content type to `application/json`, the secret from step 2, and the events to "Issues" (or "Send me everything").
+4. Put the same secret in `.env` as `GITHUB_WEBHOOK_SECRET=...` and restart the desk.
+5. GitHub sends a `ping` at once; open an issue to send an `issues` event. Both should appear in `/deliveries` with signature `ok`.
+
+Keep `DEMO_FAULTS=0` on any server reachable from the internet.
+
 ## TODO for John (needs your accounts or secrets)
 
 - [ ] Create the Fly.io app (or another host) and run the command above.

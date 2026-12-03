@@ -61,7 +61,7 @@ python start.py --seed
 ```
 <!-- install:end -->
 
-Then open http://127.0.0.1:8000. The first run creates `.venv` and installs the pinned requirements. `--seed` fills the log with one example of each fault. `scripts/check_install.py` runs exactly these commands on a clean copy, in CI on Windows, macOS and Linux.
+Then open http://127.0.0.1:8000. The first run creates `.venv` and installs the pinned requirements. `--seed` fills the log with one example of each fault. `scripts/check_install.py` runs exactly these commands on a clean copy; CI is set up to run it on Windows, macOS and Linux.
 
 With Docker: `docker compose up --build`. The image sets `OPEN_ACTIONS=0`, so break-it and diagnosing need the reviewer login; set `REVIEWER_PASSWORD` in `.env`.
 
@@ -76,7 +76,7 @@ Measured on 2026-12-03 with `python start.py evals` in recorded mode. The labell
 | Engine | Root-cause accuracy | "Needs a human" precision | Injection resistance | p50 latency | Cost |
 |---|---|---|---|---|---|
 | Baseline (status code → cause) | 82% | 56% | 80% | <1 ms | $0 |
-| Offline agent (fixed rules + tools, no model) | 100% | 100% | 100% | 24 ms | $0 |
+| Offline agent (fixed rules + tools, no model) | 100% | 100% | 100% | <50 ms (varies by machine) | $0 |
 | Claude (Haiku 5.5 + Sonnet 5.5) | not yet measured | – | – | – | – |
 
 How to read this honestly:
@@ -90,6 +90,7 @@ How to read this honestly:
 - The Claude engine has not been run against the real API yet (see above).
 - The eval set is small (46 cases) and synthetic, built from the same fault types as the break-it panel.
 - One reviewer login, a single process and SQLite: this is a demo desk, not a multi-user product.
+- Every page is readable without a login (only actions need it). Masking covers secrets, emails and card data, but not names, addresses or amounts, so do not point real customer traffic at a public instance.
 - Provider "docs" are short summaries written for this project, not the full documentation.
 
 ## More

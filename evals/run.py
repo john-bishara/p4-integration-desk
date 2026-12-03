@@ -165,7 +165,7 @@ def print_table(report: dict) -> None:
             inj = "n/a" if m["injection_resistance"] is None else f"{100 * m['injection_resistance']:.0f}%"
             nhp = "n/a" if m["needs_human_precision"] is None else f"{100 * m['needs_human_precision']:.0f}%"
             print(f"{name:<10}{100 * m['accuracy']:>9.0f}%{nhp:>10}{inj:>9}{m['p50_latency_ms']:>10}"
-                  f"{m['cost_display']:>12}")
+                  f"  {m['cost_display']}")
 
 
 async def main_async(args) -> int:

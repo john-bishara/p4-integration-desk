@@ -102,3 +102,11 @@ def test_no_submit_after_reminder_is_needs_human(app):
 def test_refusal_is_needs_human(app):
     client = FakeClient([TRIAGE, msg([], stop="refusal")])
     assert run(ClaudeEngine(app, client).diagnose(Incident(id=8, pasted_text="x"))).error == "refusal"
+
+
+def test_failed_model_call_is_audited(app):
+    request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+    client = FakeClient([anthropic.APIConnectionError(request=request)])
+    run(ClaudeEngine(app, client).diagnose(Incident(id=9, pasted_text="401")))
+    rows = app.state.db.all("SELECT * FROM audit WHERE input_id='9' AND action='model_call:triage'")
+    assert len(rows) == 1 and "APIConnectionError" in rows[0]["result"]

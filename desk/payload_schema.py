@@ -1,11 +1,15 @@
 """Tiny payload contract: each event type lists the dotted fields our handler needs."""
 import json
+import re
 from pathlib import Path
 
 SCHEMA_DIR = Path(__file__).parent / "schemas"
+SAFE_NAME = re.compile(r"[a-z0-9_.]{1,80}")  # event types come from untrusted bodies: never build odd paths
 
 
 def required_fields(provider: str, event_type: str | None) -> list[str]:
+    if event_type is not None and not SAFE_NAME.fullmatch(event_type):
+        event_type = "default"
     for name in (f"{provider}.{event_type}.json", f"{provider}.default.json"):
         path = SCHEMA_DIR / name
         if event_type is not None and path.exists():
