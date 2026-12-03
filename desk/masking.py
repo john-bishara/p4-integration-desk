@@ -6,7 +6,7 @@ import base64
 import binascii
 import re
 
-_CRED_KEY = r"(?<![A-Za-z0-9_\-])((?:[A-Za-z0-9]{1,30}[_\-]){0,4}(?:token|api[_\-]?key|access[_\-]?key|password|passwd|pass|secret|cookie|session[_\-]?id|sid))"
+_CRED_KEY = r"(?<![A-Za-z0-9_\-])((?:[A-Za-z0-9]{1,30}[_\-]){0,4}(?:token|api[_\-]?key|access[_\-]?key|password|passwd|pass|secret|cookie|session[_\-]?id|sid|(?:php)?sessid|jsessionid))"
 
 _PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\b(?:sk|pk|rk)_(?:test|live)_[A-Za-z0-9]{6,}"), "[REDACTED_API_KEY]"),
@@ -31,21 +31,35 @@ _PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"(?<![*•xX])(?<![*•xX]{2}[ \-])[*•xX]{3,}+(?:[ \-][*•xX]{2,}+)*+[ \-]?\d{4}\b"), "[CARD_LAST4]"),
     # generic credentials, also with a prefix: "client_secret": "...", access_token=..., password: ...
     # quotes may be escaped (\"), as in JSON stored inside a JSON string
-    (re.compile(_CRED_KEY + r"(\\?[\"']?\s*[:=]\s*)(\\?[\"'])[^\"'\\\n]+(\\?[\"'])", re.I), r"\1\2\3[REDACTED]\4"),
-    (re.compile(_CRED_KEY + r"(\\?[\"']?\s*[:=]\s*)(?!\\?[\"'\[])[^\s\"',;\\]{4,}", re.I), r"\1\2[REDACTED]"),
+    # The value runs to the same quote that opened it; escape sequences (é, \\) are part of the value.
+    (re.compile(r"(?i)\b((?:set-)?cookie[ \t]*:[ \t]*)[^\n]+"), r"\1[REDACTED]"),  # every pair on a Cookie line
+    # plain quotes: "password": "ab\"cd" (an escaped quote is part of the value)
+    (re.compile(_CRED_KEY + r"([\"']?\s*[:=]\s*)([\"'])(?:[^\"'\\\n]|\\[^\n]|(?!\3)[\"'])+(\3)", re.I),
+     r"\1\2\3[REDACTED]\4"),
+    # escaped quotes, as in JSON stored inside a JSON string: {\"password\": \"...\"}
+    (re.compile(_CRED_KEY + r"(\\[\"']?\s*[:=]\s*)(\\([\"']))(?:[^\"'\\\n]|\\(?!\4)[^\n]|(?!\4)[\"'])+(\\\4)", re.I),
+     r"\1\2\3[REDACTED]\5"),
+    (re.compile(_CRED_KEY + r"(\\?[\"']?\s*[:=]\s*)(?!\\?[\"'\[])(?:[^\s\"',;\\]|\\[^\s\"'])(?:[^\s\"',;\\]|\\[^\s\"']){3,}+",
+                re.I), r"\1\2[REDACTED]"),
 ]
 # Field and header names are split into words (snake, kebab and camelCase), so "author" or "keyboard"
 # stay visible while "x-api-key", "accessToken" and "client_secret" are redacted.
 _NAME_WORD = re.compile(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])")
 _SENSITIVE_WORDS = {"key", "apikey", "token", "secret", "password", "passwd", "pass", "auth", "authorization",
                     "cookie", "session", "sessionid", "sid", "credential", "credentials"}
+# run-together names: "clientsecret", "accesstoken", "jsessionid"
+_SENSITIVE_ENDINGS = ("token", "secret", "password", "passwd", "apikey", "accesskey", "secretkey", "privatekey",
+                      "sessionid", "sessid", "cookie")
 
 
 def is_sensitive_name(name: str) -> bool:
     words = [w.lower() for w in _NAME_WORD.findall(str(name))]
     if words[-2:] == ["idempotency", "key"]:  # a retry id, not a credential; support needs to see it
         return False
-    return any(w in _SENSITIVE_WORDS for w in words)
+    return any(w in _SENSITIVE_WORDS or w.endswith(_SENSITIVE_ENDINGS)
+               or (w.startswith("auth") and not w.startswith("author")) for w in words)
+
+
 _CARD = re.compile(r"(?<![+\d])\b(?:\d[ \-]?){12,18}\d\b")
 
 

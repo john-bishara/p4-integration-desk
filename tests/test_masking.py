@@ -258,3 +258,34 @@ def test_only_sensitive_name_segments_are_redacted():
     assert out["author_association"] == "OWNER" and out["keyboard_layout"] == "us"
     assert out["idempotency-key"] == "idem_1"
     assert out["x-api-key"] == out["client_secret"] == out["x-auth-token"] == "[REDACTED]"
+
+
+B = chr(92)  # a backslash, written this way so the cases below read as the raw text
+
+
+@pytest.mark.parametrize("text, leaked", [
+    ('{"password": "caf' + B + 'u00e9-hunter2"}', "hunter2"),
+    ('{"password": "ab' + B + B + 'cd1234"}', "cd1234"),
+    ("access_token=abc" + B + B + "def1234", "def1234"),
+    ("{" + B + '"password' + B + '": ' + B + '"hun' + B + B + "ter2xyz" + B + '"}', "ter2xyz"),
+    ('{"password": "it\'s-hunter2xyz"}', "hunter2xyz"),
+    ('{"token": "ab' + B + '"cd1234"}', "cd1234"),
+    ("{" + B + '"api_key' + B + '":' + B + '"x' + B + "u0041bcd1234" + B + '"}', "bcd1234"),
+    ("Cookie: theme=dark; session=abc123def456", "abc123def456"),
+    ("PHPSESSID=abcdef123456", "abcdef123456"),
+])
+def test_credential_values_with_escapes_and_mixed_quotes_are_masked(text, leaked):
+    assert leaked not in mask(text)
+
+
+@pytest.mark.parametrize("name", ["accesstoken", "authtoken", "secretkey", "privatekey", "webhooksecret",
+                                  "clientsecret", "jsessionid", "Authorization", "Set-Cookie"])
+def test_run_together_sensitive_names_are_redacted(name):
+    from desk.masking import is_sensitive_name
+    assert is_sensitive_name(name)
+
+
+@pytest.mark.parametrize("name", ["author", "author_association", "keyboard_layout", "Idempotency-Key"])
+def test_harmless_names_stay_visible(name):
+    from desk.masking import is_sensitive_name
+    assert not is_sensitive_name(name)
