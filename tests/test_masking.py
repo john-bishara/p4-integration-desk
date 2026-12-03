@@ -83,3 +83,35 @@ def test_sensitive_header_names_are_masked_in_tool_results(app, client):
     did = int(r.headers["X-Desk-Delivery-Id"])
     result = asyncio.run(Toolbox(app).run_tool("get_delivery", {"delivery_id": did}))
     assert "AKIAIOSFODNN7EXAMPLE" not in str(result)
+
+
+@pytest.mark.parametrize("text, leaked", [
+    ('access_token = "AT_live_9f8e7d6c5b4a"', "9f8e7d6c5b4a"),
+    ("client_secret: 'CS_q1w2e3r4t5y6'", "q1w2e3r4t5y6"),
+    ('api_key="AKIAIOSFODNN7EXAMPLE"', "AKIAIOSFODNN7EXAMPLE"),
+    ('token: "abcdef123456"', "abcdef123456"),
+    ('password: "correct horse battery staple"', "horse battery"),
+    ("last_4=4242", "4242"),
+    ("last_4: 4242", "4242"),
+    ("last-4 4242", "4242"),
+])
+def test_quoted_values_and_last4_variants(text, leaked):
+    assert leaked not in mask(text)
+
+
+@pytest.mark.parametrize("text", ["401: token expired", "Basic authentication required", "invalid token provided",
+                                  'WWW-Authenticate: Bearer error=\\"invalid_token\\"'])
+def test_plain_words_after_token_or_basic_are_kept(text):
+    assert mask(text) == text
+
+
+def test_expired_token_evidence_survives_masking(app, client):
+    import asyncio
+
+    from desk.tools import Toolbox
+    r = client.get("/demo-api/v1/orders", headers={"Authorization": "Bearer demo_tok_expired"})
+    box = Toolbox(app)
+    delivery = asyncio.run(box.run_tool("get_delivery", {"delivery_id": int(r.headers["X-Desk-Delivery-Id"])}))
+    assert "expired" in delivery["response_body"]
+    doc = asyncio.run(box.run_tool("get_provider_error_doc", {"provider": "demo_api", "code": "401"}))
+    assert "[REDACTED" not in doc["text"]
