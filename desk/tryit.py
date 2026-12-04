@@ -22,7 +22,6 @@ from desk.diagnose.models import Diagnosis, Incident, needs_human
 from desk.masking import mask
 
 MAX_PASTE_CHARS = 20_000           # longer pastes are refused, not cut, so the visitor knows
-MAX_BODY_BYTES = 64 * 1024         # request bodies for the try-it forms (checked before parsing)
 LIVE_RESERVE_USD = 0.30            # held per live call until its real cost is known (typical ~$0.02; a
                                    # long run with several Sonnet turns can approach this)
 LIVE_TIMEOUT_S = 90.0

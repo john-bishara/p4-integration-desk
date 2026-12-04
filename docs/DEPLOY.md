@@ -14,6 +14,8 @@ Why this host: a Docker Space runs free on "CPU basic" with no payment card. Fly
 
 John's steps (the button labels were current at the time of writing and may move a little):
 
+The Space builds from the `main` branch, so do this after the try-it pull request is merged (it is, if `/try` exists on `main`).
+
 1. Sign in at https://huggingface.co (or create an account). This is your step; I do not create accounts.
 2. Open https://huggingface.co/new-space.
 3. Fill in:
