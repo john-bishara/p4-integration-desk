@@ -91,3 +91,13 @@ def test_readme_links_upwork_cut_and_badge():
     assert "docs/demo/upwork-demo.mp4" in text
     assert "actions/workflows/ci.yml/badge.svg" in text
     assert "80-second" not in text
+
+
+def test_no_tracked_markdown_names_untracked_local_files():
+    import subprocess
+    files = subprocess.run(["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    for rel in files:
+        if rel.startswith(".superpowers/"):
+            continue
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert ".claude/checks.json" not in text and "CLAUDE.md" not in text, rel

@@ -118,7 +118,7 @@ Old → new (held-out accuracy):
 | Engine | v1: 46 cases, answers leaked | v2: 130 cases, leak-free |
 |---|---|---|
 | Baseline | 64% | 55.1% |
-| Lookup | 96% | 68.1% |
+| Lookup | 96% (v1, leaked; superseded) | 68.1% |
 | Offline agent | 100% | 76.8% |
 | Claude | 96% (withdrawn) | 91.8% (mean of 3 runs) |
 

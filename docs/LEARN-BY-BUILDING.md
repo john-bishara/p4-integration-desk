@@ -25,9 +25,9 @@ Both test files are marked `@pytest.mark.handwritten`.
 
 ## Why the Stop hook excludes these tests
 
-`.claude/checks.json` runs `pytest -m "not handwritten"`. While I am rewriting the code, the tests are supposed to fail, and the hook must not make Claude "fix" them by writing the code for me. CI on GitHub still runs **all** tests, so `main` stays correct.
+The project's local check list (kept out of the repo) runs `pytest -m "not handwritten"`. While I am rewriting the code, the tests are supposed to fail, and the hook must not make Claude "fix" them by writing the code for me. CI on GitHub still runs **all** tests, so `main` stays correct.
 
-When my version passes, remove `-m \"not handwritten\"` from `.claude/checks.json`.
+When my version passes, remove `-m \"not handwritten\"` from the local check list (kept out of the repo).
 
 ## Questions I should be able to answer afterwards
 
