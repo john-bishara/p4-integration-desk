@@ -1,13 +1,13 @@
 # Tech explained: the stack, in my own words
 
-This project was built with Claude Code under my direction. I wrote and own the spec, the acceptance tests, the evals and the handover. This page is how I explain each part in an interview. Each section says what the part does here, why I chose it, and a likely question with a short answer. For my background: Tier-3 support for Microsoft customers via Concentrix.
+This project was built with Claude Code under my direction. I own the spec, the acceptance tests, the evals and the handover. This page is how I explain each part in an interview. Each section says what the part does here, why I chose it, and a likely question with a short answer. For my background: Tier-3 support for Microsoft customers via Concentrix.
 
 The one headline number I quote: 91.8% right root cause on 69 held-out cases (mean of 3 live runs) vs 76.8% offline rules, about $0.02 per incident.
 
 ## FastAPI
 **What it does here:** `desk/app.py` builds the web app. `desk/receiver.py` holds the two webhook routes, `desk/demo_api.py` is the fake "Acme Orders" customer API that the desk diagnoses (it produces realistic 401/403/429 errors), and `desk/try_routes.py` serves the HTML "Try it" page at `/try`. Pinned at `fastapi==0.165.0`, served by `uvicorn==0.55.0` (`requirements.txt`).
-**Why I chose it:** it is async-first, validates requests from type hints and generates OpenAPI docs. The alternative was Flask, which is simpler and well known, but I would have added those pieces myself.
-**Likely interview question:** "Why not Flask?" Flask would also work. I wanted an async-first design, built-in validation and generated API docs, plus easy access to the raw request body, which signatures need.
+**Why I chose it:** it is async-first and validates requests from type hints. The alternative was Flask, which is simpler and well known, but I would have added those pieces myself.
+**Likely interview question:** "Why not Flask?" Flask would also work. (FastAPI can serve generated API docs; this app switches them off on purpose, `docs_url=None` in `desk/app.py`, because it is an operator tool, not a public API.) I wanted an async-first design and built-in validation, plus easy access to the raw request body, which signatures need.
 
 ## Jinja2
 **What it does here:** server-rendered pages live in `desk/templates/` (for example `base.html`, `audit.html`) and are rendered through `Jinja2Templates` in `desk/web.py`. Pinned at `Jinja2==3.1.6`.
@@ -21,13 +21,13 @@ The one headline number I quote: 91.8% right root cause on 69 held-out cases (me
 
 ## Anthropic SDK
 **What it does here:** `desk/llm.py` builds the client with a per-request timeout (`llm_timeout_s`, 60 s) and SDK retries with exponential back-off (`llm_max_retries`, 3). It also keeps a price table for cost accounting and records "cassettes": saved model responses that are replayed in CI, so tests need no API key. `desk/config.py` sets triage to Haiku 5.5 and the tool loop to Sonnet 5.5. The default engine is the offline rules (`DESK_ENGINE=offline`). Pinned at `anthropic==2.16.0`.
-**Why I chose it:** two models keep cost down (a cheap one sorts the incident, a stronger one investigates with tools). Cassettes make the evals repeatable and free to re-run. The alternative was calling the HTTP API by hand, which means writing retries myself.
+**Why I chose it:** I split the work in two: a cheap model (Haiku) sorts the incident and a stronger one (Sonnet) investigates with tools. The aim was to cut cost, but my own no-triage ablation scored similarly at about the same cost per incident, so I would question the extra step; that result is why I measure instead of assuming (README, DECISIONS #32). Cassettes make the evals repeatable and free to re-run. The alternative was calling the HTTP API by hand, which means writing retries myself.
 **Likely interview question:** "How do you know it works?" I score it on labelled held-out cases: 91.8% right root cause on 69 held-out cases (mean of 3 live runs) vs 76.8% offline rules, about $0.02 per incident.
 
 ## MCP
 **What it does here:** `desk/mcp_server.py` exposes the same six investigation tools the agent uses (get a delivery, list recent deliveries, verify a signature, replay a delivery, look up a provider error doc, compare a payload schema) over stdio, using `mcp==2.3.0`. It opens the same SQLite database, and every call is audited with actor "mcp". Run it with `python -m desk.mcp_server`.
 **Why I chose it:** MCP lets any compatible assistant use the desk's tools without custom glue. The alternative was a private function-calling format that only works with one client.
-**Likely interview question:** "Is MCP safe to expose?" The tools are the investigation set, and each call lands in the audit log with who made it.
+**Likely interview question:** "Is MCP safe to expose?" It runs over local stdio only, with no network listener. Replay is the one tool that is not read-only: it runs in-process, only for deliveries whose stored signature was valid, and is capped at 3 per delivery (DECISIONS #18 and #23). Every call is audited with actor "mcp".
 
 ## pytest
 **What it does here:** tests are in `tests/`, 300+ tests. One marker, `handwritten`, tags the webhook receiver and signature tests (`pyproject.toml`). Pinned at `pytest==9.2.0`. The `stripe` library (`stripe==17.1.0` in `requirements-dev.txt`) is used only in `tests/test_signatures.py`, as the reference implementation to check my Stripe signing against.

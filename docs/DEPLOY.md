@@ -27,7 +27,7 @@ Hugging Face refused the Space on 2026-12-04: Docker Spaces on free "CPU basic" 
 
 Do not add an `ANTHROPIC_API_KEY` secret unless you have decided to turn on live Claude.
 
-### Turning on live Claude later (John's decision, not done)
+### Turning on live Claude later (optional; not enabled)
 
 Only if you decide to:
 1. In the Anthropic Console, set a monthly spend limit for the key's workspace. This is the hard backstop.
@@ -58,20 +58,21 @@ Run the desk locally (`python start.py`), then:
 2. Either:
    - install the Stripe CLI, run `stripe login`, then `stripe listen --forward-to localhost:8000/webhooks/stripe`, and copy the `whsec_...` it prints; or
    - in the dashboard (Developers → Webhooks), add an endpoint at `https://<your-tunnel>/webhooks/stripe` and copy its signing secret.
-3. Put it in `.env` as `STRIPE_WEBHOOK_SECRET=...` and restart the desk.
-4. Send a test event: `stripe trigger payment_intent.succeeded`. It should appear in `/deliveries` with signature `ok`.
+3. Put it in `.env` as `STRIPE_WEBHOOK_SECRET=...` and restart the desk. With `stripe listen`, use the `whsec_...` value that `stripe listen` prints, not the dashboard endpoint's secret: they differ, and the wrong one gives `signature_mismatch`.
+4. Send a test event: `stripe trigger payment_intent.succeeded`. It should appear in `/deliveries` with signature `valid`.
 
 **GitHub (a throwaway repo)**
 1. Start a tunnel to port 8000 (for example `cloudflared tunnel --url http://localhost:8000`, or ngrok) and note its HTTPS URL.
 2. Generate a secret: `python -c "import secrets; print(secrets.token_hex(32))"`.
 3. In the throwaway repo: Settings → Webhooks → Add webhook. Set the payload URL to `https://<your-tunnel>/webhooks/github`, the content type to `application/json`, the secret from step 2, and the events to "Issues" (or "Send me everything").
 4. Put the same secret in `.env` as `GITHUB_WEBHOOK_SECRET=...` and restart the desk.
-5. GitHub sends a `ping` at once; open an issue to send an `issues` event. Both should appear in `/deliveries` with signature `ok`.
+5. GitHub sends a `ping` at once; open an issue to send an `issues` event. Both should appear in `/deliveries` with signature `valid`.
 
 Keep `DEMO_FAULTS=0` on any server reachable from the internet.
 
-## Connecting real Stripe or GitHub webhooks
+### On a hosted server
 
-- Stripe test mode: create a webhook endpoint pointing at `https://<your-host>/webhooks/stripe`. Copy its signing secret into the host's secrets as `STRIPE_WEBHOOK_SECRET`. A public webhook receiver needs `DEMO_READ_ONLY=0`. Use a separate, non-demo deployment with `DEMO_FAULTS=0` and a `REVIEWER_PASSWORD`; the Docker image already sets `OPEN_ACTIONS=0`, so break-it and diagnosing need the login there. Or use a local tunnel (`stripe listen --forward-to localhost:8000/webhooks/stripe`).
-- GitHub: in a throwaway repo, add a webhook to `https://<your-host>/webhooks/github` with content type `application/json` and a secret. Put the secret in `GITHUB_WEBHOOK_SECRET`.
+The steps above also work against a host with a public URL: point the Stripe endpoint at `https://<your-host>/webhooks/stripe` and the GitHub webhook at `https://<your-host>/webhooks/github`, and set `STRIPE_WEBHOOK_SECRET` and `GITHUB_WEBHOOK_SECRET` in the host's secrets.
+
+- A public webhook receiver needs `DEMO_READ_ONLY=0`. Use a separate, non-demo deployment with `DEMO_FAULTS=0` and a `REVIEWER_PASSWORD`; the Docker image already sets `OPEN_ACTIONS=0`, so break-it and diagnosing need the login there.
 - Never put `ANTHROPIC_API_KEY` on the public read-only demo.

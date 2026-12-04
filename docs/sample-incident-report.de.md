@@ -1,4 +1,3 @@
-<!-- German draft: John reviews this text before it is published. -->
 # Störungsbericht: Stripe-Webhooks nach Änderung des Signing Secrets abgelehnt
 
 **Kunde:** Example Shop GmbH · **Referenz:** INC-1042 · **Status:** behoben · **Erstellt:** 04.12.2026
@@ -22,18 +21,18 @@ neuen Secrets wurden die Zustellungen wieder angenommen.
 ## Ursache
 
 Stripe signiert jeden Webhook mit dem Signing Secret des jeweiligen Endpunkts (`whsec_…`). Bei Ihnen war ein älteres,
-rotiertes Secret hinterlegt. Die von uns berechnete Signatur stimmte deshalb nicht mit der im Header
+rotiertes Secret hinterlegt. Die von Ihrem Endpunkt berechnete Signatur stimmte deshalb nicht mit der im Header
 `Stripe-Signature` überein, und die Anfrage wurde abgewiesen, bevor ihr Inhalt verwendet wurde. Das ist das
 vorgesehene, sichere Verhalten.
 
 ## Belege
 
-Alle Zeiten in UTC. Aus dem Zustellungsprotokoll und der Diagnose des Desks (Zustellung 1, Vorfall INC-1042):
+Alle Zeiten in UTC. Aus dem Zustellungsprotokoll und der Diagnose des Desks (erste abgelehnte Zustellung: Zustellung 1, Vorfall INC-1042):
 
 - 09:12:04: `POST /webhooks/stripe` lieferte `HTTP 400 signature_mismatch`.
 - Erneute Prüfung der Signatur mit dem aktuellen Secret: keine Übereinstimmung.
-- Letzte Zustellungen an `/webhooks/stripe`: Die einzige erfasste Zustellung bestand die Signaturprüfung nicht.
-- Ausgeschlossen: eine geänderte Nutzlast (der Inhalt wurde nie gelesen) und ein Fehler in unserem Handler
+- Letzte Zustellungen an `/webhooks/stripe`: 14 der letzten 14 bestanden die Signaturprüfung nicht.
+- Ausgeschlossen: eine geänderte Nutzlast (der Inhalt wurde nie gelesen) und ein Fehler in Ihrem Handler
   (wurde nie erreicht).
 
 In diesem Beispiel begannen die Fehler zum Zeitpunkt der Secret-Rotation bei Stripe; dieser Ablauf stammt aus der
@@ -41,7 +40,7 @@ Schilderung des Kunden, nicht aus den Aufzeichnungen des Desks.
 
 ## Behebung
 
-1. 09:41 Uhr: Sie haben das aktuelle Signing Secret dieses Endpunkts (gleicher Modus, live) aus dem
+1. 09:41 Uhr: Sie haben das aktuelle Signing Secret dieses Endpunkts (im selben Modus wie bei den fehlgeschlagenen Ereignissen) aus dem
    Stripe-Dashboard in Ihre Konfiguration übernommen.
 2. 09:47 Uhr: Die ausstehenden Ereignisse wurden aus dem Dashboard erneut gesendet und angenommen (HTTP 200).
    Alle 14 Bestellungen wurden verarbeitet.
