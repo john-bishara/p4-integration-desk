@@ -179,13 +179,25 @@ def test_incident_page_never_shows_signing_secret(client, app):
         "approved_at='now' WHERE id=?",
         (f"MARK_PASTE Authorization: Bearer {sk}\nwebhook secret {whsec}", f"MARK_MSG my key is {sk}",
          f"MARK_REPLY we saw {whsec}", incident_id))
-    expected = {f"/incidents/{incident_id}": ["MARK_PASTE", "MARK_MSG", "MARK_REPLY"],
-                f"/deliveries/{delivery_id}": ["MARK_BODY", "MARK_HDR"]}
+    # the stored diagnosis (what an engine wrote) is rendered too: plant secrets in every free-text field
+    import json
+    row = app.state.db.one("SELECT diagnosis_json FROM incidents WHERE id=?", (incident_id,))
+    dx = json.loads(row["diagnosis_json"])
+    dx["evidence"] = [{"tool": "t", "fact": f"MARK_EVID header was {whsec}"}]
+    dx["customer_reply"] = f"MARK_DXREPLY use {sk}"
+    dx["escalation_note"] = f"MARK_NOTE secret {whsec}"
+    dx["missing_info"] = [f"MARK_MISSING {sk}"]
+    dx["tool_calls"] = [{"name": "get_delivery", "args": {"note": f"MARK_ARGS {whsec}"}}]
+    dx["error"] = f"MARK_ERR {sk}"
+    app.state.db.execute("UPDATE incidents SET diagnosis_json=?, engine=? WHERE id=?",
+                         (json.dumps(dx), f"MARK_ENG {sk}", incident_id))
+    app.state.db.execute("UPDATE deliveries SET event_type=? WHERE id=?", (f"MARK_TYPE {whsec}", delivery_id))
+    dx_markers = ["MARK_EVID", "MARK_NOTE", "MARK_MISSING", "MARK_ARGS", "MARK_ERR"]
+    expected = {f"/incidents/{incident_id}": ["MARK_PASTE", "MARK_MSG", "MARK_REPLY"] + dx_markers,
+                f"/deliveries/{delivery_id}": ["MARK_BODY", "MARK_HDR"],
+                "/incidents": ["MARK_ENG"], "/deliveries": ["MARK_TYPE"]}
     for url, markers in expected.items():
         text = client.get(url).text
         for m in markers:
             assert m in text, f"{m} not rendered on {url}: the check would be vacuous"
-        assert "whsec_" not in text and "sk_test_" not in text, url
-    for url in ("/incidents", "/deliveries"):
-        text = client.get(url).text
         assert "whsec_" not in text and "sk_test_" not in text, url
