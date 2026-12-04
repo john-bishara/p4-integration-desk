@@ -70,3 +70,24 @@ def test_gate_fails_on_offline_regression_and_on_a_stale_or_worse_claude(monkeyp
     assert runner.gate({"heldout": {**held, "claude": {"measured": False, "note": "stale"}}})
     fine = {"measured": True, "accuracy": 0.85}
     assert runner.gate({"heldout": {**held, "claude": fine, "claude_notriage": {"measured": False, "note": "stale"}}})
+
+
+def test_no_template_leftovers_tracked():
+    import subprocess
+    files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
+    leftovers = [f for f in files if f in ("HOW-TO-USE.md", "CLAUDE.md") or f.startswith(".claude/")]
+    assert leftovers == []
+
+
+def test_no_owner_notes_in_docs():
+    for path in (ROOT / "docs").rglob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        assert "TODO for John" not in text, path
+        assert "Do not say you wrote" not in text, path
+
+
+def test_readme_links_upwork_cut_and_badge():
+    text = read("README.md")
+    assert "docs/demo/upwork-demo.mp4" in text
+    assert "actions/workflows/ci.yml/badge.svg" in text
+    assert "80-second" not in text

@@ -1,10 +1,12 @@
 # Integration incident desk
 
+[![CI](https://github.com/john-bishara/p4-integration-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/john-bishara/p4-integration-desk/actions/workflows/ci.yml)
+
 A support engineer's desk for "your webhook stopped working" and "the API returns 401". It stores every Stripe/GitHub webhook and API call, lets you break them on purpose, and finds the root cause with evidence. A human approves the reply before it is marked sent.
 
 [![Demo: break a webhook, diagnose it, approve the reply](docs/media/demo.gif)](docs/media/demo.mp4)
 
-▶ [Watch the 80-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · [Try it live in your browser](https://john-bishara.github.io/p4-integration-desk/) (GitHub Pages)
+▶ [Watch the 82-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · [Try it live in your browser](https://john-bishara.github.io/p4-integration-desk/) (GitHub Pages) · [55-second cut (MP4)](docs/demo/upwork-demo.mp4)
 
 _The video was re-recorded after the leak-free benchmark; its results card shows the measured held-out numbers from Results._
 

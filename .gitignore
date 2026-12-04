@@ -1,6 +1,4 @@
 .env
-.claude/.check_attempts
-.claude/settings.local.json
 __pycache__/
 node_modules/
 .venv/
@@ -10,3 +8,5 @@ evals/results/smoke.json
 docs/media/raw/
 .cache/
 _site/
+CLAUDE.md
+.claude/
