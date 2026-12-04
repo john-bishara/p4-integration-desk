@@ -4,11 +4,28 @@ A support engineer's desk for "your webhook stopped working" and "the API return
 
 [![Demo: break a webhook, diagnose it, approve the reply](docs/media/demo.gif)](docs/media/demo.mp4)
 
-▶ [Watch the 80-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · Hosted read-only demo: _link coming when it is deployed (see [docs/DEPLOY.md](docs/DEPLOY.md))_
+▶ [Watch the 80-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · [Try it live](#try-it-live) (link coming once it is deployed)
 
 _The video was re-recorded after the leak-free benchmark; its results card shows the measured held-out numbers from Results._
 
 Built with Claude Code under my direction: I set the requirements and reviewed the spec, tests and results.
+
+## Try it live
+
+**Hosted read-only demo:** _not deployed yet: it goes up once the Hugging Face Space is created (see [docs/DEPLOY.md](docs/DEPLOY.md))._ Locally: `python start.py`, then open http://127.0.0.1:8000/try.
+
+| On the page | What runs | Live or replayed |
+|---|---|---|
+| Paste an error, log lines or a webhook response | The offline rules engine (no model) with the same tools, on a throwaway in-memory database | **Live**, no API call. It scores 76.8% on the held-out benchmark; your own text may do better or worse. |
+| Pick one of the 69 held-out benchmark incidents | Claude's answer from recorded live run 1 (Haiku 5.5 triage + Sonnet 5.5 tool loop), next to the label and the offline answer | **Replayed** from recordings: no API call, no cost. Misses are shown too. Claude scored 91.8% on held-out cases, averaged over 3 runs. |
+| Live Claude on your paste | The Claude engine | **Off** on the hosted demo. It can be switched on only with a key and `TRY_LIVE_CLAUDE=1`, behind a daily spend cap kept in the database (default $1) and 3 tries per visitor address per day. |
+
+Safety on the public page:
+- Pastes are capped at 20,000 characters (64 KB per request).
+- Pasted text is masked before it is shown, is used only for that request and is never written to disk.
+- No tool fetches a URL a visitor typed.
+- Every other write is blocked, and each visitor address is rate-limited.
+- The page asks visitors not to paste real secrets.
 
 ## The problem
 
@@ -27,6 +44,7 @@ A SaaS customer reports a broken integration. The support engineer has to read t
 | Offline engine | **Real code, no model:** fixed if/then rules that call the same tools. It runs without an API key. |
 | Claude engine (Haiku 5.5 triage, Sonnet 5.5 tool loop, max 5 tool calls) | **Real code, measured live** on 2026-12-03: 3 runs over the leak-free 130-case benchmark plus a no-triage ablation, $9.91 in total. CI replays those recordings. An earlier run on a leaky set is withdrawn (see Results). |
 | MCP server with the same 6 tools | **Real** (`python start.py mcp`) |
+| "Try it" page (`/try`) | **Real** offline rules on your paste; benchmark incidents are **recorded** Claude answers, replayed. Live Claude on pastes exists but is **off** (see Try it live) |
 | Sending replies | **Never.** Approval only marks the reply "sent" in the database. |
 
 ## Architecture
@@ -123,6 +141,7 @@ How to read this honestly:
 - One reviewer login, a single process and SQLite (the queue is an SQLite table, not a broker): this is a demo desk, not a multi-user product.
 - Every page is readable without a login (only actions need it). Masking is pattern-based: it covers common secret formats, emails and card data, but not names, addresses, phone numbers or amounts (DECISIONS #25 lists the known gaps), so do not point real customer traffic at a public instance.
 - Provider "docs" are short summaries written for this project, not the full documentation.
+- On the Try it page, pasted text gets keyword rules only. The receiver can't re-check a signature without the sender's secret, so a paste is never diagnosed as fully as a stored delivery.
 
 ## More
 

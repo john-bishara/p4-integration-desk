@@ -1,25 +1,49 @@
-# Deploy the read-only demo
+# Deploy the public demo
 
-Not deployed yet; John does this step. The demo runs in **read-only offline mode**:
+Not deployed yet; John does the account steps. The hosted demo is **read-only and offline**:
 
-- no API key;
-- every POST is blocked, webhooks included;
-- each visitor IP is limited to 60 requests per minute;
+- it opens on the "Try it" page (`/try`): pastes go to the offline rules engine, and benchmark incidents show recorded Claude answers;
+- it has no API key and makes no paid call; live Claude is off (`TRY_LIVE_CLAUDE=0`);
+- every POST is blocked except the two try-it forms, which are limited to 64 KB, never stored and masked on display;
+- each visitor address is limited to 60 requests per minute and 20 pastes per minute;
 - at start the log is seeded with one example of each fault and its diagnosis.
 
-## One command (Fly.io)
+## Hugging Face Spaces (recommended: free, no card)
 
-Prerequisites: a Fly.io account and `flyctl` installed and logged in (`fly auth login`).
+Why this host: a Docker Space runs free on "CPU basic" with no payment card. Fly.io no longer has a free tier for new accounts, and Render's free tier sleeps after a short idle time. A free Space sleeps only after long inactivity and wakes on the next visit. The Space holds just two files (`deploy/huggingface/`). Its Dockerfile clones this public repo at build time, so the Space needs no GitHub token.
 
-```
-fly launch --copy-config --now
-```
+John's steps (the button labels were current at the time of writing and may move a little):
 
-`fly.toml` already sets `DEMO_READ_ONLY=1`, `DEMO_FAULTS=0`, `DESK_ENGINE=offline`, `SESSION_HTTPS_ONLY=1` and `CLIENT_IP_HEADER=Fly-Client-IP`, so the per-IP limit sees real visitors behind Fly's proxy. It runs `python -m desk.seed` before starting; the seed turns faults on and read-only off for itself only. This file was written from Fly's documentation and has not been run yet. The machine stops when idle, so the cost stays near zero.
+1. Sign in at https://huggingface.co (or create an account). This is your step; I do not create accounts.
+2. Open https://huggingface.co/new-space.
+3. Fill in:
+   - **Space name:** `integration-incident-desk`
+   - **Select the Space SDK:** **Docker**, template **Blank**
+   - **Space hardware:** **CPU basic · FREE**
+   - **Visibility:** **Public**
+   Then click **Create Space**.
+4. In the new Space open the **Files** tab and click **+ Contribute → Upload files**. Drag in `deploy/huggingface/Dockerfile` and `deploy/huggingface/README.md` from this repo; the README replaces the generated one. Click **Commit changes to main**.
+5. Open the **App** tab. It shows "Building", then "Running", after a few minutes. If it says "Build error", open **Logs** and send me the last lines.
+6. The direct link is `https://<your-username>-integration-incident-desk.hf.space/try`. Send it to me and I will put it in the README's "Try it live" section.
 
-If a database was seeded before 2026-12-03 (round 2), delete it and re-seed: older rows still hold the demo-fault header and demo token names that the tools would show.
+Do **not** add an `ANTHROPIC_API_KEY` secret. To pick up new commits from `main` later, use **Settings → Factory rebuild**.
 
-After deploying, put the URL in the README's demo-link line.
+The proxy note: `CLIENT_IP_HEADER=X-Forwarded-For` uses the last address in that header, which the Space's proxy writes. If that turns out to be an internal address, all visitors share one rate limit. That is stricter, never looser.
+
+### Turning on live Claude later (John's decision, not done)
+
+Only if you decide to:
+1. In the Anthropic Console, set a monthly spend limit for the key's workspace. This is the hard backstop.
+2. In the Space's **Settings → Variables and secrets**:
+   - add the secret `ANTHROPIC_API_KEY`;
+   - add the variables `TRY_LIVE_CLAUDE=1`, `TRY_LIVE_DAILY_CAP_USD=1` and `TRY_LIVE_PER_IP_PER_DAY=3`.
+3. The daily cap is kept in SQLite, and a free Space has no persistent disk, so a restart resets the day's count. That is why step 1 matters.
+
+## Fly.io (paid: no free tier for new accounts)
+
+`fly.toml` is still here for a paid account: `fly launch --copy-config --now`. It sets `DEMO_READ_ONLY=1`, `DEMO_FAULTS=0`, `DESK_ENGINE=offline`, `SESSION_HTTPS_ONLY=1` and `CLIENT_IP_HEADER=Fly-Client-IP`. It has not been run.
+
+If a database was seeded before 2026-12-03 (round 2), delete it and re-seed. Older rows still hold the demo-fault header and demo token names, which the tools would show.
 
 ## Any other host with Docker
 
@@ -51,7 +75,7 @@ Keep `DEMO_FAULTS=0` on any server reachable from the internet.
 
 ## TODO for John (needs your accounts or secrets)
 
-- [ ] Create the Fly.io app (or another host) and run the command above.
+- [ ] Create the Hugging Face Space and upload the two files (steps above), then send me the link.
 - [ ] Stripe test mode: create a webhook endpoint pointing at `https://<your-host>/webhooks/stripe`. Copy its signing secret into the host's secrets as `STRIPE_WEBHOOK_SECRET`. A public webhook receiver needs `DEMO_READ_ONLY=0`. Use a separate, non-demo deployment with `DEMO_FAULTS=0` and a `REVIEWER_PASSWORD`; the Docker image already sets `OPEN_ACTIONS=0`, so break-it and diagnosing need the login there. Or use a local tunnel (`stripe listen --forward-to localhost:8000/webhooks/stripe`).
 - [ ] GitHub: in a throwaway repo, add a webhook to `https://<your-host>/webhooks/github` with content type `application/json` and a secret. Put the secret in `GITHUB_WEBHOOK_SECRET`.
 - [ ] Never put `ANTHROPIC_API_KEY` on the public read-only demo.

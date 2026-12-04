@@ -111,4 +111,9 @@ Working code · README with results, GIF and video · `docs/DEMO_SCRIPT.md` · `
   `probe_endpoint` tool and a curl reproduction in the escalation note help diagnose them.
 - [ ] **U. Broken-receiver lab.** Small Express, Next.js and PHP receivers each have one real-world bug; the desk
   diagnoses each, a tested fix is included, and a one-page client report is produced.
+- [x] **W. Public try-it demo.** A visitor can paste an error (offline rules, no API call) or open a held-out
+  benchmark incident (recorded Claude answer, replayed), labelled with the measured 76.8% / 91.8%; the withdrawn 96%
+  never appears. Input is size-limited, never stored and masked on display; no visitor URL is fetched. Optional live
+  Claude is off by default, with a daily spend cap kept in the database and a per-visitor daily limit. Free Docker
+  hosting config is committed; account steps are John's.
 - [ ] **V. Alerts.** A failure spike or a webhook that stops arriving raises an alert to Slack (a mock by default).

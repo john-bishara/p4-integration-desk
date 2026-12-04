@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 
-from desk import demo_api, receiver, web, worker
+from desk import demo_api, receiver, try_routes, web, worker
 from desk.config import OFFLINE_DEMO_GITHUB_SECRET, OFFLINE_DEMO_STRIPE_SECRET, Settings, load_settings
 from desk.db import Db
 
@@ -42,6 +42,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(receiver.router)
     app.include_router(demo_api.router)
     web.install(app)
+    try_routes.install(app)
     warn_if_demo_secrets(settings)
 
     @app.get("/health")

@@ -30,6 +30,9 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 MAX_SHOWN_CHARS = 50_000
 
 
+TRY_POST_PATHS = {"/try", "/try/live"}   # the only POSTs a read-only demo accepts (desk/try_routes.py)
+MAX_TRY_BODY_BYTES = 64 * 1024
+
 def status_class(code: int) -> str:
     return "ok" if code < 300 else "warn" if code < 500 else "fault"
 
@@ -56,7 +59,8 @@ def client_ip(request: Request) -> str:
     """The visitor's IP. Behind a host proxy, use the header that proxy sets (configured, never guessed)."""
     header = request.app.state.settings.client_ip_header
     if header and request.headers.get(header):
-        return request.headers[header].strip()
+        # X-Forwarded-For is a list; only the last entry was written by the host's own proxy
+        return request.headers[header].split(",")[-1].strip()
     return request.client.host if request.client else "unknown"
 
 
@@ -116,10 +120,18 @@ def install(app: FastAPI) -> None:
             allowed, retry = visitor_limiter.allow(client_ip(request))
             if not allowed:
                 return JSONResponse({"error": "rate_limited"}, status_code=429, headers={"Retry-After": str(retry)})
-            if request.method not in SAFE_METHODS or request.url.path.startswith("/demo-api/"):
+            try_post = request.method == "POST" and request.url.path in TRY_POST_PATHS
+            if (request.method not in SAFE_METHODS and not try_post) or request.url.path.startswith("/demo-api/"):
                 return JSONResponse({"error": "read_only_demo",
                                      "message": "This hosted demo is read-only. Run it locally to break things."},
                                     status_code=403)
+        if request.method == "POST" and request.url.path in TRY_POST_PATHS:
+            length = request.headers.get("content-length", "")
+            if not length.isdigit():
+                return JSONResponse({"error": "length_required"}, status_code=411)
+            if int(length) > MAX_TRY_BODY_BYTES:
+                return JSONResponse({"error": "too_large", "message": "Paste at most 20,000 characters."},
+                                    status_code=413)
         return await call_next(request)
 
     # Added after the middleware above, so it wraps it and request.session works everywhere.
@@ -130,7 +142,7 @@ def install(app: FastAPI) -> None:
 
     @app.get("/", include_in_schema=False)
     async def home():
-        return RedirectResponse("/deliveries")
+        return RedirectResponse("/try" if settings.read_only else "/deliveries")
 
     # --- deliveries --------------------------------------------------------
     @app.get("/deliveries", response_class=HTMLResponse)

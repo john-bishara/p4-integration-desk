@@ -1,0 +1,24 @@
+{# One diagnosis, read-only. Needs: dx (dict or Diagnosis), causes, by (line above the verdict). #}
+<div class="verdict {{ 'human' if dx.root_cause == 'needs_human' else '' }}">
+  <p class="by">{{ by }}</p>
+  <h2 class="verdict-title">{{ causes[dx.root_cause].label }}</h2>
+  <p class="conf">Confidence: <b>{{ dx.confidence }}</b> · {{ dx.tool_calls|length }} of 5 tool calls</p>
+</div>
+<div class="two wide-left">
+  <div>
+    <section><h3>Evidence</h3>
+      {% if dx.evidence %}<ul class="evidence">{% for e in dx.evidence %}<li><span class="src">{{ e.tool }}</span>{{ e.fact }}</li>{% endfor %}</ul>
+      {% else %}<p class="muted">No evidence was strong enough to name a cause.</p>{% endif %}
+      {% if dx.missing_info %}<h3>What a human would ask for</h3><ul>{% for m in dx.missing_info %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+    </section>
+    <section><h3>Draft reply to the customer</h3><blockquote>{{ dx.customer_reply }}</blockquote>
+      <p class="muted small">On the desk a reviewer edits and approves this before it counts as sent.</p></section>
+    <section><h3>Escalation note for engineering</h3><pre class="note">{{ dx.escalation_note }}</pre></section>
+  </div>
+  <aside>
+    <h3>Tool trail</h3>
+    {% if dx.tool_calls %}<ol class="trail">{% for c in dx.tool_calls %}<li><span class="mono">{{ c.name }}</span><span class="muted small">{{ c.args | tojson }}</span></li>{% endfor %}</ol>
+    {% else %}<p class="muted">No tools were needed.</p>{% endif %}
+    <div class="budget" aria-label="{{ dx.tool_calls|length }} of 5 tool calls used">{% for i in range(5) %}<span class="{{ 'used' if i < dx.tool_calls|length else '' }}"></span>{% endfor %}</div>
+  </aside>
+</div>
