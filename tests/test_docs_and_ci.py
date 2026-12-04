@@ -107,7 +107,7 @@ def test_runbook_has_sections():
     text = read("docs/RUNBOOK.md")
     for heading in ["Triage in 5 minutes", "Common root causes", "What to check in the logs", "When to escalate",
                     "Handover"]:
-        assert heading in text, heading
+        assert re.search(rf"^#+\s+{re.escape(heading)}\s*$", text, flags=re.M), heading
 
 
 def test_sample_report_has_sections():

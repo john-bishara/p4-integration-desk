@@ -1,4 +1,4 @@
-<!-- German draft: to be reviewed by John before publishing claims about it. -->
+<!-- German draft: John reviews this text before it is published. -->
 # Störungsbericht: Stripe-Webhooks nach Änderung des Signing Secrets abgelehnt
 
 **Kunde:** Example Shop GmbH · **Referenz:** INC-1042 · **Status:** behoben · **Erstellt:** 04.12.2026
@@ -31,12 +31,13 @@ vorgesehene, sichere Verhalten.
 Alle Zeiten in UTC. Aus dem Zustellungsprotokoll und der Diagnose des Desks (Zustellung 1, Vorfall INC-1042):
 
 - 09:12:04: `POST /webhooks/stripe` lieferte `HTTP 400 signature_mismatch`.
-- Erneute Prüfung der Signatur mit dem aktuellen Secret: keine Übereinstimmung. Der Zeitstempel im Header war
-  aktuell, es liegt also weder ein Replay noch ein Uhrenproblem vor.
-- 1 von den letzten 1 Zustellungen an `/webhooks/stripe` bestand die Signaturprüfung nicht; alle Zustellungen
-  nach der Rotation schlugen auf dieselbe Weise fehl.
+- Erneute Prüfung der Signatur mit dem aktuellen Secret: keine Übereinstimmung.
+- Letzte Zustellungen an `/webhooks/stripe`: Die einzige erfasste Zustellung bestand die Signaturprüfung nicht.
 - Ausgeschlossen: eine geänderte Nutzlast (der Inhalt wurde nie gelesen) und ein Fehler in unserem Handler
   (wurde nie erreicht).
+
+In diesem Beispiel begannen die Fehler zum Zeitpunkt der Secret-Rotation bei Stripe; dieser Ablauf stammt aus der
+Schilderung des Kunden, nicht aus den Aufzeichnungen des Desks.
 
 ## Behebung
 

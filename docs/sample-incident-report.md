@@ -27,11 +27,12 @@ therefore rejected before any of its content was used. This is the intended safe
 All times UTC. Taken from the desk's delivery record and diagnosis (delivery 1, incident INC-1042):
 
 - 09:12:04: `POST /webhooks/stripe` returned `HTTP 400 signature_mismatch`.
-- Re-check of the signature with the current secret: mismatch. The timestamp in the header was fresh, so this is
-  not a replay or a clock problem.
-- 1 of the last 1 deliveries to `/webhooks/stripe` failed the signature check; every delivery after the
-  rotation failed the same way.
+- Re-check of the signature with the current secret: mismatch.
+- Recent deliveries to `/webhooks/stripe`: the only delivery on record failed the signature check.
 - Ruled out: a changed payload (the body was never parsed) and an error in our handler (never reached).
+
+In this example, the failures began at the time the secret was rotated on the Stripe side; that timeline comes from the
+customer's account of the change, not from the desk's record.
 
 ## Fix
 
