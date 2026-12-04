@@ -4,7 +4,7 @@ A support engineer's desk for "your webhook stopped working" and "the API return
 
 [![Demo: break a webhook, diagnose it, approve the reply](docs/media/demo.gif)](docs/media/demo.mp4)
 
-▶ [Watch the 80-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · [Try it live in your browser](#try-it-live) (GitHub Pages; live once Pages is switched on)
+▶ [Watch the 80-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · [Try it live in your browser](https://john-bishara.github.io/p4-integration-desk/) (GitHub Pages)
 
 _The video was re-recorded after the leak-free benchmark; its results card shows the measured held-out numbers from Results._
 
@@ -12,7 +12,7 @@ Built with Claude Code under my direction: I set the requirements and reviewed t
 
 ## Try it live
 
-**Hosted read-only demo:** https://john-bishara.github.io/p4-integration-desk/ (_pending: it goes live once GitHub Pages is switched on, see [docs/DEPLOY.md](docs/DEPLOY.md)_). It is a static page that runs entirely in your browser: no server and no API key. You can also run the full desk locally: `python start.py`, then open http://127.0.0.1:8000/try.
+**Hosted read-only demo:** [https://john-bishara.github.io/p4-integration-desk/](https://john-bishara.github.io/p4-integration-desk/) (live on GitHub Pages; how it is deployed: [docs/DEPLOY.md](docs/DEPLOY.md)). It is a static page that runs entirely in your browser: no server and no API key. You can also run the full desk locally: `python start.py`, then open http://127.0.0.1:8000/try.
 
 | On the page | What runs | Live or replayed |
 |---|---|---|
