@@ -38,6 +38,8 @@
 
 **`desk/web.py` + `templates/`**: server-rendered pages: deliveries, incidents, break-it, metrics, audit and login. Every form has a CSRF token. Approving needs the reviewer login and works only once. A read-only demo mode blocks all writes and rate-limits per IP.
 
+**`desk/tryit.py`** + `desk/try_routes.py`: the public "Try it" page. A paste goes to the offline rules engine on a throwaway in-memory database. Benchmark incidents come from `desk/showcase/heldout.json`, which `scripts/build_showcase.py` builds by replaying recorded run 1. An optional live Claude mode is off by default and sits behind a daily spend cap kept in the database. Size limits and per-visitor limits apply; nothing pasted is stored.
+
 **`desk/mcp_server.py`**: the same tools over MCP (stdio), so Claude Desktop or Claude Code can investigate the desk directly.
 
 **`evals/run.py`**: builds each case's scenario in a fresh database, runs every engine (Claude 3 times, plus one run without triage) and reports accuracy with a 95% interval, needs-human precision, injection resistance, p50 latency and cost per split. A hard spend stop ends a live run before it passes the cap. It fails if the offline agent drops below 75% or the replayed Claude mean below 88% on the held-out set, or if a recording is stale.
@@ -114,3 +116,9 @@
 **What the extra run showed.** One extra run skipped the cheap Haiku "triage" step and scored the same, slightly faster. So on this set triage is not earning its place. The README says so instead of hiding it.
 **How CI keeps it honest.** Each live answer was recorded. CI replays the recordings for free and fails if accuracy drops below 88%. It also fails if anyone changes a prompt, a tool or a case without recording again. The whole live benchmark cost $9.91.
 
+
+### The public "Try it" page
+**What a visitor can do.** Paste an error message, log lines or a webhook response and get a diagnosis with evidence, a draft customer reply and an escalation note. Or open one of the 69 held-out benchmark incidents and compare the correct answer, Claude's recorded answer and the rules engine's answer.
+**Why nothing costs money.** Pastes go to the offline rules engine, which uses no model. Benchmark incidents show answers recorded during the live benchmark: the page replays them, just as CI does. A live Claude mode exists but stays off unless someone sets a key and switches it on, and even then a daily dollar cap and a per-visitor limit stop it.
+**Why it is safe to put online.** Pastes are size-limited. They are processed in a throwaway in-memory database and never written to disk. Secrets, emails and card numbers are masked before anything is shown. No tool ever fetches a URL a visitor typed. Every other write on the server is blocked.
+**Honest labels.** The page says which parts are live and which are recorded, and quotes the measured numbers (76.8% for rules, 91.8% for Claude on held-out cases). It also shows the incidents Claude got wrong.

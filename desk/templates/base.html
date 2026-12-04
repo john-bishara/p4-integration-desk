@@ -14,6 +14,7 @@
   <a class="brand" href="/deliveries"><span class="wire"></span>Integration desk</a>
   <nav>
     {% set here = request.url.path %}
+    <a href="/try" {% if here.startswith('/try') %}aria-current="page"{% endif %}>Try it</a>
     <a href="/deliveries" {% if here.startswith('/deliveries') %}aria-current="page"{% endif %}>Deliveries</a>
     <a href="/incidents" {% if here.startswith('/incidents') %}aria-current="page"{% endif %}>Incidents</a>
     <a href="/break-it" {% if here.startswith('/break-it') %}aria-current="page"{% endif %}>Break it</a>

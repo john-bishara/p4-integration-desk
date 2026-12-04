@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Try it · Integration desk{% endblock %}
+{% block content %}
+<h1>Try the desk</h1>
+<p class="lede">Paste a failing webhook or API error and the desk names the root cause with evidence. Or open one of the 69 held-out benchmark incidents to see what the Claude engine answered in a recorded run.</p>
+
+<ul class="modes">
+  <li><b>Your paste:</b> diagnosed live by the offline rules engine (no model, no API call). On the held-out benchmark it scores {{ '%.1f' % (100 * show.offline_accuracy) }}%; on your own text it may do better or worse.</li>
+  <li><b>Benchmark incidents:</b> recorded answers, replayed. Claude (Haiku 5.5 triage + Sonnet 5.5 tool loop) scored {{ '%.1f' % (100 * show.claude_mean_accuracy) }}% on the {{ show.heldout_cases }} held-out cases, averaged over 3 runs ({{ '%.1f' % (100 * show.claude_accuracy_min) }}–{{ '%.1f' % (100 * show.claude_accuracy_max) }}%). Run 1 is shown, misses included.</li>
+  {% if live %}<li><b>Live Claude:</b> on for this server, with a shared cap of ${{ '%.2f' % live_cap }} a day.</li>{% endif %}
+</ul>
+
+{% if error %}<p class="flash bad-flash" role="alert">{{ error }}</p>{% endif %}
+
+<div class="two try-grid">
+  <section class="card">
+    <h2>Paste an error</h2>
+    <form method="post" action="/try#result" class="form" id="paste-form">
+      <label for="paste">Error message, log lines or a webhook response</label>
+      <textarea id="paste" name="text" rows="9" maxlength="{{ max_chars }}" spellcheck="false" class="mono-input">{{ pasted }}</textarea>
+      <p class="warn-note">Do not paste real secrets or customer data. Text is masked before it is shown, used only for this request and never stored.</p>
+      <div class="row">
+        <button class="primary">Diagnose with offline rules</button>
+        {% if live %}<button class="secondary" formaction="/try/live#result">Diagnose with Claude (live)</button>{% endif %}
+      </div>
+    </form>
+    <p class="muted small samples">Examples:
+      {% for name in samples %}<a href="/try?sample={{ name | urlencode }}#paste">{{ name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  </section>
+
+  <section class="card">
+    <h2>Open a benchmark incident</h2>
+    <form method="get" action="/try#result" class="form">
+      <label for="case">Held-out incident (English and German)</label>
+      <select id="case" name="case">
+        {% for c in show.cases %}<option value="{{ c.id }}" {% if case and case.id == c.id %}selected{% endif %}>{{ c.id }} · {{ c.lang | upper }} · {{ (c.customer_message or c.pasted_text)[:70] }}{% if (c.customer_message or c.pasted_text)|length > 70 %}…{% endif %}</option>{% endfor %}
+      </select>
+      <div class="row"><button class="primary">Show recorded diagnosis</button></div>
+    </form>
+    <p class="muted small">Replayed from the recorded live run: no API call, no cost. Each incident was built in a throwaway database (its webhooks and API calls) and Claude investigated it with the same six tools.</p>
+  </section>
+</div>
+
+{% if result %}
+<section class="result" id="result">
+  <h2>Diagnosis of your paste</h2>
+  {% set dx = result %}
+  {% set by = ("Claude, live · $%.4f" % dx.usage.cost_usd) if live_used else "Offline rules engine · no model · " ~ ('%.0f' % dx.latency_ms) ~ " ms" %}
+  {% include "_diagnosis.html" %}
+  {% if dx.error %}<p class="muted small">Engine note: {{ dx.error }}</p>{% endif %}
+  <h3>What was diagnosed (masked)</h3><pre class="code-block">{{ pasted }}</pre>
+</section>
+{% endif %}
+
+{% if case %}
+<section class="result" id="result">
+  <h2>Benchmark incident {{ case.id }}</h2>
+  <div class="facts">
+    <div><dt>Correct answer (label)</dt><dd>{{ causes[case.label].label }}</dd></div>
+    <div><dt>Claude, recorded run 1</dt><dd>{% if case.claude.root_cause == case.label %}<span class="tag good">right</span>{% else %}<span class="tag bad">missed</span>{% endif %} {{ causes[case.claude.root_cause].label }}</dd></div>
+    <div><dt>Offline rules engine</dt><dd>{% if case.offline.root_cause == case.label %}<span class="tag good">right</span>{% else %}<span class="tag bad">missed</span>{% endif %} {{ causes[case.offline.root_cause].label }}</dd></div>
+    <div><dt>Case</dt><dd>{{ case.lang | upper }} · {{ case.tags | map('replace', '_', ' ') | join(', ') or 'plain' }}{% if case.has_delivery %} · has a stored delivery{% else %} · no delivery id{% endif %}</dd></div>
+  </div>
+  <h3>What the customer sent</h3>
+  {% if case.customer_message %}<blockquote>{{ case.customer_message }}</blockquote>{% endif %}
+  {% if case.pasted_text %}<pre class="code-block">{{ case.pasted_text }}</pre>{% endif %}
+  {% set dx = case.claude %}
+  {% set by = "Claude (recorded run 1) · " ~ ('%.1f' % (dx.latency_ms / 1000)) ~ " s · $" ~ ('%.4f' % dx.usage.cost_usd) ~ " when recorded" %}
+  {% include "_diagnosis.html" %}
+</section>
+{% endif %}
+{% endblock %}

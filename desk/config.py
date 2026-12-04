@@ -50,6 +50,9 @@ class Settings:
     llm_max_retries: int = 3
     cassette_dir: str = str(ROOT / "evals" / "cassettes")
     cassette_mode: str = "off"           # off | record | replay
+    try_live: bool = False               # "Try it" page: live Claude on pasted text (also needs ANTHROPIC_API_KEY)
+    try_live_daily_cap_usd: float = 1.0  # hard daily spend cap for that live mode, all visitors together
+    try_live_per_ip_per_day: int = 3     # live tries per visitor address per day
 
 
 def load_settings(env_file: Path | None = ROOT / ".env") -> Settings:
@@ -73,4 +76,7 @@ def load_settings(env_file: Path | None = ROOT / ".env") -> Settings:
     s.triage_model = e("DESK_TRIAGE_MODEL", s.triage_model)
     s.diagnose_model = e("DESK_DIAGNOSE_MODEL", s.diagnose_model)
     s.cassette_mode = e("DESK_CASSETTES", "off")
+    s.try_live = _flag("TRY_LIVE_CLAUDE", "0")
+    s.try_live_daily_cap_usd = float(e("TRY_LIVE_DAILY_CAP_USD", "1.0"))
+    s.try_live_per_ip_per_day = int(e("TRY_LIVE_PER_IP_PER_DAY", "3"))
     return s
