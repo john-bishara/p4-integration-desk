@@ -23,7 +23,8 @@ from desk.masking import mask
 
 MAX_PASTE_CHARS = 20_000           # longer pastes are refused, not cut, so the visitor knows
 MAX_BODY_BYTES = 64 * 1024         # request bodies for the try-it forms (checked before parsing)
-LIVE_RESERVE_USD = 0.10            # held per live call until its real cost is known (a typical call is ~$0.02)
+LIVE_RESERVE_USD = 0.30            # held per live call until its real cost is known (typical ~$0.02; a
+                                   # long run with several Sonnet turns can approach this)
 LIVE_TIMEOUT_S = 90.0
 SHOWCASE = Path(__file__).resolve().parent / "showcase" / "heldout.json"
 
@@ -100,9 +101,8 @@ class LiveBudget:
                               (LIVE_RESERVE_USD, day, LIVE_RESERVE_USD, self.cap))
         return cur.rowcount == 1
 
-    def settle(self, actual_usd: float | None, day: str | None = None) -> None:
-        if actual_usd is None:
-            return  # unknown cost: keep the whole reservation (errs on the safe side)
+    def settle(self, actual_usd: float, day: str | None = None) -> None:
+        """Swap one reservation for the real cost (callers pass at least the reservation when unsure)."""
         self.db.execute("UPDATE live_spend SET usd = MAX(0, usd - ? + ?) WHERE day=?",
                         (LIVE_RESERVE_USD, actual_usd, day or today()))
 
@@ -118,13 +118,14 @@ async def diagnose_paste_live(text: str, settings, budget: LiveBudget, client_fa
                                       "incident"], error="daily_cap_reached")
     app = scratch_app(settings)
     engine = ClaudeEngine(app, client_factory(settings), use_triage=True)
-    cost = None
     try:
         d = await asyncio.wait_for(engine.diagnose(Incident(id=None, pasted_text=text)), LIVE_TIMEOUT_S)
-        cost = d.usage.get("cost_usd", 0.0)
+        budget.settle(d.usage.get("cost_usd", 0.0), day)
         return d
-    except Exception as exc:  # timeout or unexpected failure: keep the reservation, hand over to a human
-        return needs_human("claude", ["a successful model run"], error=f"{type(exc).__name__}")
+    except Exception as exc:  # timeout or failure: charge what was spent so far, at least the reservation
+        budget.settle(max(LIVE_RESERVE_USD, engine.usage.get("cost_usd", 0.0)), day)
+        d = needs_human("claude", ["a successful model run"], error=f"{type(exc).__name__}")
+        d.usage = dict(engine.usage)
+        return d
     finally:
-        budget.settle(cost, day)
         app.state.db.conn.close()

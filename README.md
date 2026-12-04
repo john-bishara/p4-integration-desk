@@ -21,7 +21,7 @@ Built with Claude Code under my direction: I set the requirements and reviewed t
 | Live Claude on your paste | The Claude engine | **Off** on the hosted demo. It can be switched on only with a key and `TRY_LIVE_CLAUDE=1`, behind a daily spend cap kept in the database (default $1) and 3 tries per visitor address per day. |
 
 Safety on the public page:
-- Pastes are capped at 20,000 characters (64 KB per request).
+- Pastes are capped at 20,000 characters (200 KB per request).
 - Pasted text is masked before it is shown, is used only for that request and is never written to disk.
 - No tool fetches a URL a visitor typed.
 - Every other write is blocked, and each visitor address is rate-limited.

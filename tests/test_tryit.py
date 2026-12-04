@@ -52,7 +52,10 @@ def test_paste_is_diagnosed_offline_masked_and_not_stored(demo, settings):
     assert "Webhook signing secret mismatch" in r.text and "Offline rules engine" in r.text
     assert "sk_live_abcdef" not in r.text and "ops@example.com" not in r.text
     after = {t: db.one(f"SELECT COUNT(*) n FROM {t}")["n"] for t in ("deliveries", "incidents", "audit")}
-    assert after == before
+    assert after == {**before, "audit": before["audit"] + 1}  # one audit line, without the pasted text
+    line = db.one("SELECT * FROM audit ORDER BY id DESC LIMIT 1")
+    assert line["action"] == "try_paste" and "signature_mismatch" in line["result"]
+    assert "No signatures" not in (line["detail"] + line["result"]) and "127.0.0.1" not in line["detail"]
     raw = b"".join(p.read_bytes() for p in Path(settings.db_path).parent.glob("desk.db*"))
     assert b"sk_live_abcdef" not in raw and b"No signatures found" not in raw
 
@@ -73,7 +76,7 @@ def test_size_limits(demo):
     token = csrf(demo)
     r = demo.post("/try", data={"csrf": token, "text": "x" * (tryit.MAX_PASTE_CHARS + 1)})
     assert r.status_code == 200 and "at most 20,000 characters" in r.text
-    r = demo.post("/try", content=b"a" * (70 * 1024), headers={"Content-Type": "application/x-www-form-urlencoded"})
+    r = demo.post("/try", content=b"a" * (210 * 1024), headers={"Content-Type": "application/x-www-form-urlencoded"})
     assert r.status_code == 413
 
 
@@ -128,14 +131,15 @@ def test_client_ip_uses_the_last_forwarded_entry(settings):
 
 # --- live mode (never calls the real API in tests) ---------------------------------------------------
 def test_budget_reserves_settles_and_stops_at_the_cap(app):
-    budget = tryit.LiveBudget(app.state.db, cap_usd=0.25)
+    r = tryit.LIVE_RESERVE_USD
+    budget = tryit.LiveBudget(app.state.db, cap_usd=2.5 * r)
     assert budget.reserve("2026-12-04") and budget.reserve("2026-12-04")
-    assert not budget.reserve("2026-12-04")                      # a third 0.10 reservation would pass 0.25
+    assert not budget.reserve("2026-12-04")                      # a third reservation would pass the cap
     budget.settle(0.02, "2026-12-04")                             # real cost replaces one reservation
-    assert budget.spent("2026-12-04") == pytest.approx(0.12)
-    budget.settle(None, "2026-12-04")                             # unknown cost keeps the reservation
-    assert budget.spent("2026-12-04") == pytest.approx(0.12)
-    assert budget.reserve("2026-12-04") and budget.spent("2026-12-04") == pytest.approx(0.22)
+    assert budget.spent("2026-12-04") == pytest.approx(r + 0.02)
+    budget.settle(r, "2026-12-04")                                # unknown cost: charged the full reservation
+    assert budget.spent("2026-12-04") == pytest.approx(r + 0.02)
+    assert budget.reserve("2026-12-04") and budget.spent("2026-12-04") == pytest.approx(2 * r + 0.02)
     assert budget.reserve("2026-12-05")                           # a new day starts at zero
 
 
@@ -151,17 +155,20 @@ class FailingClient:
 def test_live_mode_cap_and_per_visitor_limit(settings, monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
     settings.read_only, settings.try_live, settings.try_live_per_ip_per_day = True, True, 2
-    settings.try_live_daily_cap_usd = 0.15
+    settings.try_live_daily_cap_usd = 1.5 * tryit.LIVE_RESERVE_USD
     demo = TestClient(create_app(settings))
     demo.app.state.try_client_factory = FailingClient
     assert "Diagnose with Claude" in demo.get("/try").text
     token = csrf(demo)
     first = demo.post("/try/live", data={"csrf": token, "text": "GET /orders -> 401 token_expired"})
     assert first.status_code == 200 and "Needs a human" in first.text
-    budget = tryit.LiveBudget(demo.app.state.db, 0.15)
+    budget = tryit.LiveBudget(demo.app.state.db, 1.5 * tryit.LIVE_RESERVE_USD)
     assert budget.spent() == pytest.approx(0.0)  # the failed call cost nothing, so its reservation was released
     budget.reserve()                              # someone else used most of today's budget
     second = demo.post("/try/live", data={"csrf": token, "text": "401"})
     assert "live budget is used up" in second.text
     third = demo.post("/try/live", data={"csrf": token, "text": "401"})
     assert "live tries from this address" in third.text
+    assert demo.post("/try/live", data={"text": "  "}).status_code == 200  # empty text uses no try
+    logged = demo.app.state.db.all("SELECT * FROM audit WHERE action='try_live'")
+    assert len(logged) == 2 and all("401" not in (a["detail"] or "") for a in logged)

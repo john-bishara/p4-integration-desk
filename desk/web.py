@@ -31,7 +31,7 @@ MAX_SHOWN_CHARS = 50_000
 
 
 TRY_POST_PATHS = {"/try", "/try/live"}   # the only POSTs a read-only demo accepts (desk/try_routes.py)
-MAX_TRY_BODY_BYTES = 64 * 1024
+MAX_TRY_BODY_BYTES = 200 * 1024  # 20,000 characters, URL-encoded (non-ASCII can take 9 bytes each)
 
 def status_class(code: int) -> str:
     return "ok" if code < 300 else "warn" if code < 500 else "fault"

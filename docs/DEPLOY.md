@@ -4,7 +4,7 @@ Not deployed yet; John does the account steps. The hosted demo is **read-only an
 
 - it opens on the "Try it" page (`/try`): pastes go to the offline rules engine, and benchmark incidents show recorded Claude answers;
 - it has no API key and makes no paid call; live Claude is off (`TRY_LIVE_CLAUDE=0`);
-- every POST is blocked except the two try-it forms, which are limited to 64 KB, never stored and masked on display;
+- every POST is blocked except the two try-it forms, which are limited to 200 KB, never stored and masked on display;
 - each visitor address is limited to 60 requests per minute and 20 pastes per minute;
 - at start the log is seeded with one example of each fault and its diagnosis.
 

@@ -1,4 +1,6 @@
 """Routes for the public "Try it" page (see desk/tryit.py for the safety rules)."""
+import hashlib
+import hmac
 import os
 
 from fastapi import FastAPI, Form, HTTPException, Request
@@ -9,6 +11,12 @@ from desk.demo_api import RateLimiter
 from desk.diagnose.models import ROOT_CAUSES
 from desk.llm import make_client
 from desk.web import client_ip, render
+
+
+def visitor_key(request: Request) -> str:
+    """A short keyed hash of the visitor address: enough to spot abuse in the audit log, not the address."""
+    secret = request.app.state.settings.session_secret.encode()
+    return hmac.new(secret, client_ip(request).encode(), hashlib.sha256).hexdigest()[:12]
 
 
 def live_ready(settings) -> bool:
@@ -43,13 +51,13 @@ def install(app: FastAPI) -> None:
     # No CSRF token here, on purpose: these forms carry no login and change nothing stored, and a hosted Space
     # is shown inside an iframe where the strict session cookie is not sent (DECISIONS #34).
     async def _paste(request: Request, text: str, live: bool) -> HTMLResponse:
+        if not text.strip():
+            return page(request, error="Paste an error message, log lines or a webhook body first.")
         limiter = live_limiter if live else paste_limiter
         if not limiter.allow(client_ip(request))[0]:
             msg = ("You have used today's live tries from this address." if live
                    else "Too many tries in a minute. Wait a moment.")
             return page(request, pasted=tryit.mask(text[:tryit.MAX_PASTE_CHARS]), error=msg)
-        if not text.strip():
-            return page(request, error="Paste an error message, log lines or a webhook body first.")
         try:
             if live:
                 result = await tryit.diagnose_paste_live(text, settings, budget, app.state.try_client_factory)
@@ -57,6 +65,11 @@ def install(app: FastAPI) -> None:
                 result = await tryit.diagnose_paste(text, settings)
         except tryit.PasteTooLong as exc:
             return page(request, error=str(exc))
+        # a lasting record of every automated diagnosis, without the pasted text itself
+        app.state.db.audit("visitor", "try_live" if live else "try_paste", None,
+                           {"visitor": visitor_key(request), "chars": len(text)},
+                           {"root_cause": result.root_cause, "cost_usd": result.usage.get("cost_usd", 0.0),
+                            "error": result.error})
         return page(request, result=result, pasted=tryit.mask(text.strip()), live_used=live)
 
     @app.post("/try", response_class=HTMLResponse)
