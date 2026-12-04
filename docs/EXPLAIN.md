@@ -122,3 +122,10 @@
 **Why nothing costs money.** Pastes go to the offline rules engine, which uses no model. Benchmark incidents show answers recorded during the live benchmark: the page replays them, just as CI does. A live Claude mode exists but stays off unless someone sets a key and switches it on, and even then a daily dollar cap and a per-visitor limit stop it.
 **Why it is safe to put online.** Pastes are size-limited. They are processed in a throwaway in-memory database and never written to disk. Secrets, emails and card numbers are masked before anything is shown. No tool ever fetches a URL a visitor typed. Every other write on the server is blocked.
 **Honest labels.** The page says which parts are live and which are recorded, and quotes the measured numbers (76.8% for rules, 91.8% for Claude on held-out cases). It also shows the incidents Claude got wrong.
+
+### The static demo on GitHub Pages
+**Why static.** Free hosting for a server that runs Docker now needs a paid plan. A static page needs no server at all: GitHub serves the files and the visitor's browser does the work.
+**Same code, in the browser.** Pyodide is Python compiled to WebAssembly, so a browser can run normal Python. The page loads the desk's own engine files, unchanged, and runs them on what the visitor pastes. A test runs all 130 benchmark inputs through ordinary Python and through Pyodide and checks that the answers are identical. So the 76.8% figure on the page describes the code that is actually running.
+**Nothing leaves the page.** The page allows only its own files to load (a Content-Security-Policy), uses no analytics, and keeps the pasted text in the tab. Pyodide is a pinned version, checked against its published checksum when the site is built.
+**Recorded Claude answers.** The benchmark incidents are a JSON file exported from the recorded live run, so they cost nothing to show and look the same for every visitor.
+

@@ -8,3 +8,5 @@ data/
 .pytest_cache/
 evals/results/smoke.json
 docs/media/raw/
+.cache/
+_site/

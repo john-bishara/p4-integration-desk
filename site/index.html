@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Only this site's own files may load; nothing can be sent anywhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Try it · Integration incident desk</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="bar">
+  <span class="brand"><span class="wire"></span>Integration desk</span>
+  <nav><a href="https://github.com/john-bishara/p4-integration-desk">Code, evals and limitations on GitHub</a></nav>
+  <div class="who"><span class="pill">Static demo · runs in your browser</span></div>
+</header>
+<main>
+<h1>Try the desk</h1>
+<p class="lede">Paste a failing webhook or API error and the desk names the root cause with evidence. Or open one of the held-out benchmark incidents to see what the Claude engine answered in a recorded run.</p>
+
+<ul class="modes" id="modes">
+  <li><b>Your paste:</b> diagnosed in your browser by the desk's own offline rules engine (the same Python code, no model). <span id="offline-figures">Loading figures…</span></li>
+  <li><b>Benchmark incidents:</b> recorded, replayed. <span id="claude-figures"></span></li>
+  <li><b>Privacy:</b> everything runs in this page. Nothing you paste leaves your browser, nothing is stored, and there are no analytics.</li>
+</ul>
+
+<p class="flash bad-flash" id="error" role="alert" hidden></p>
+
+<div class="two try-grid">
+  <section class="card">
+    <h2>Paste an error</h2>
+    <form class="form" id="paste-form">
+      <label for="paste">Error message, log lines or a webhook response</label>
+      <textarea id="paste" rows="9" maxlength="20000" spellcheck="false" class="mono-input"></textarea>
+      <p class="warn-note">Do not paste real secrets or customer data. Secrets, emails and card numbers are masked before anything is shown.</p>
+      <div class="row">
+        <button class="primary" id="paste-go" type="submit">Diagnose with offline rules</button>
+        <span class="muted small" id="engine-status" aria-live="polite">The engine (about 6 MB download) loads on first use.</span>
+      </div>
+    </form>
+    <p class="muted small samples" id="samples">Examples: </p>
+  </section>
+
+  <section class="card">
+    <h2>Open a benchmark incident</h2>
+    <form class="form" id="case-form">
+      <label for="case">Held-out incident (English and German)</label>
+      <select id="case"></select>
+      <div class="row"><button class="primary" type="submit">Show recorded diagnosis</button></div>
+    </form>
+    <p class="muted small">Each incident was built in a throwaway database (its webhooks and API calls), and Claude investigated it with the same six tools. This page replays the recorded answer: no API call, no cost.</p>
+  </section>
+</div>
+
+<section class="result" id="result" hidden></section>
+</main>
+</body>
+</html>

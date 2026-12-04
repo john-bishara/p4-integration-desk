@@ -1,0 +1,19 @@
+/* Static try-it page: extends the desk's style.css. */
+.lede { max-width: 72ch; font-size: 17px; margin: 0 0 14px; }
+.modes { max-width: 90ch; margin: 0 0 22px; padding-left: 20px; }
+.modes li { margin-bottom: 6px; }
+.try-grid { align-items: start; }
+.try-grid .card { margin-bottom: 0; }
+.mono-input { font: 13px/1.45 var(--mono); width: 100%; }
+.form select { width: 100%; }
+.warn-note { margin: 0 0 12px; padding: 8px 12px; border-left: 4px solid var(--warn); background: #fdf3e7; font-size: 14px; }
+.bad-flash { background: #fbe9e9; border-left-color: var(--fault); }
+.samples { margin: 14px 0 0; }
+.samples button { background: none; border: 0; padding: 0; color: var(--wire); text-decoration: underline; cursor: pointer; font: inherit; }
+.result { margin-top: 32px; }
+.result > h2 { margin-bottom: 12px; }
+.verdict-title { font-size: 26px; margin: 2px 0; }
+.result .facts { margin-bottom: 20px; }
+.brand { font-weight: 700; display: flex; align-items: center; gap: 10px; }
+button[disabled] { opacity: .6; cursor: progress; }
+@media (max-width: 860px) { .try-grid { grid-template-columns: 1fr; } }

@@ -1,36 +1,31 @@
 # Deploy the public demo
 
-Not deployed yet; John does the account steps. The hosted demo is **read-only and offline**:
+## GitHub Pages (the public demo: free, static, nothing to run)
 
-- it opens on the "Try it" page (`/try`): pastes go to the offline rules engine, and benchmark incidents show recorded Claude answers;
-- it has no API key and makes no paid call; live Claude is off (`TRY_LIVE_CLAUDE=0`);
-- every POST is blocked except the two try-it forms, which are limited to 200 KB, never stored and masked on display;
-- each visitor address is limited to 60 requests per minute and 20 pastes per minute;
-- at start the log is seeded with one example of each fault and its diagnosis.
+The public demo is a static page: `site/`, built by `scripts/build_site.py`. It runs the desk's offline engine in the visitor's browser through Pyodide, and it shows the recorded benchmark incidents. `.github/workflows/pages.yml` builds it on every push and pull request and deploys it from `main`.
 
-## Hugging Face Spaces (recommended: free, no card)
+**John's one step:** in the repository on GitHub, open **Settings → Pages**, and under **Build and deployment → Source** choose **GitHub Actions**.
 
-Why this host: a Docker Space runs free on "CPU basic" with no payment card. Fly.io no longer has a free tier for new accounts, and Render's free tier sleeps after a short idle time. A free Space sleeps only after long inactivity and wakes on the next visit. The Space holds just two files (`deploy/huggingface/`). Its Dockerfile clones this public repo at build time, so the Space needs no GitHub token.
+After that, the next push to `main` deploys it. To deploy at once, open **Actions → pages → Run workflow**, or run `gh workflow run pages.yml`. The site will be at https://john-bishara.github.io/p4-integration-desk/. Until Pages is switched on, the deploy step is skipped (with a notice), not failed.
 
-John's steps (the button labels were current at the time of writing and may move a little):
+The same switch from the command line, with your existing `gh` login (John decides; I have not run it):
 
-The Space builds from the `main` branch, so do this after the try-it pull request is merged (it is, if `/try` exists on `main`).
+```
+gh api -X POST repos/john-bishara/p4-integration-desk/pages -f build_type=workflow
+```
 
-1. Sign in at https://huggingface.co (or create an account). This is your step; I do not create accounts.
-2. Open https://huggingface.co/new-space.
-3. Fill in:
-   - **Space name:** `integration-incident-desk`
-   - **Select the Space SDK:** **Docker**, template **Blank**
-   - **Space hardware:** **CPU basic · FREE**
-   - **Visibility:** **Public**
-   Then click **Create Space**.
-4. In the new Space open the **Files** tab and click **+ Contribute → Upload files**. Drag in `deploy/huggingface/Dockerfile` and `deploy/huggingface/README.md` from this repo; the README replaces the generated one. Click **Commit changes to main**.
-5. Open the **App** tab. It shows "Building", then "Running", after a few minutes. If it says "Build error", open **Logs** and send me the last lines.
-6. The direct link is `https://<your-username>-integration-incident-desk.hf.space/try`. Send it to me and I will put it in the README's "Try it live" section.
+Build it locally: `python scripts/build_site.py`, then serve `_site/` with any static server that sends `.mjs` files as JavaScript.
 
-Do **not** add an `ANTHROPIC_API_KEY` secret. To pick up new commits from `main` later, use **Settings → Factory rebuild**.
+## Hugging Face Spaces (needs a PRO subscription now)
 
-The proxy note: `CLIENT_IP_HEADER=X-Forwarded-For` uses the last address in that header, which the Space's proxy writes. If that turns out to be an internal address, all visitors share one rate limit. That is stricter, never looser.
+Hugging Face refused the Space on 2026-12-04: Docker Spaces on free "CPU basic" now need a PRO subscription (API 402), and nothing was created. The files in `deploy/huggingface/` still work for an account with PRO. They run the full server desk read-only, with the `/try` page. These were the steps:
+
+1. Sign in at https://huggingface.co.
+2. Open https://huggingface.co/new-space and create a Space: name `integration-incident-desk`, SDK **Docker**, template **Blank**, visibility **Public**.
+3. In **Files → + Contribute → Upload files**, upload `deploy/huggingface/Dockerfile` and `deploy/huggingface/README.md`, then commit.
+4. Wait for "Running". The site is at `https://<username>-integration-incident-desk.hf.space/try`.
+
+Do not add an `ANTHROPIC_API_KEY` secret unless you have decided to turn on live Claude.
 
 ### Turning on live Claude later (John's decision, not done)
 
@@ -77,7 +72,7 @@ Keep `DEMO_FAULTS=0` on any server reachable from the internet.
 
 ## TODO for John (needs your accounts or secrets)
 
-- [ ] Create the Hugging Face Space and upload the two files (steps above), then send me the link.
+- [ ] Switch on GitHub Pages: Settings → Pages → Source: GitHub Actions (above).
 - [ ] Stripe test mode: create a webhook endpoint pointing at `https://<your-host>/webhooks/stripe`. Copy its signing secret into the host's secrets as `STRIPE_WEBHOOK_SECRET`. A public webhook receiver needs `DEMO_READ_ONLY=0`. Use a separate, non-demo deployment with `DEMO_FAULTS=0` and a `REVIEWER_PASSWORD`; the Docker image already sets `OPEN_ACTIONS=0`, so break-it and diagnosing need the login there. Or use a local tunnel (`stripe listen --forward-to localhost:8000/webhooks/stripe`).
 - [ ] GitHub: in a throwaway repo, add a webhook to `https://<your-host>/webhooks/github` with content type `application/json` and a secret. Put the secret in `GITHUB_WEBHOOK_SECRET`.
 - [ ] Never put `ANTHROPIC_API_KEY` on the public read-only demo.

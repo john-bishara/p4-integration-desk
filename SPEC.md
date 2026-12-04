@@ -116,4 +116,7 @@ Working code · README with results, GIF and video · `docs/DEMO_SCRIPT.md` · `
   never appears. Input is size-limited, never stored and masked on display; no visitor URL is fetched. Optional live
   Claude is off by default, with a daily spend cap kept in the database and a per-visitor daily limit. Free Docker
   hosting config is committed; account steps are John's.
+- [x] **W2. Static public demo.** The same try-it page as a static GitHub Pages site: pastes run the unchanged offline
+  engine in the browser (Pyodide), with CPython/Pyodide parity on all 130 cases in CI; benchmark incidents come from
+  static JSON; no request leaves the page's own origin; deploy by GitHub Actions; John's one step is Settings → Pages.
 - [ ] **V. Alerts.** A failure spike or a webhook that stops arriving raises an alert to Slack (a mock by default).
