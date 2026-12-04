@@ -4,14 +4,14 @@
 
 The public demo is a static page: `site/`, built by `scripts/build_site.py`. It runs the desk's offline engine in the visitor's browser through Pyodide, and it shows the recorded benchmark incidents. `.github/workflows/pages.yml` builds it on every push and pull request and deploys it from `main`.
 
-**John's one step:** in the repository on GitHub, open **Settings → Pages**, and under **Build and deployment → Source** choose **GitHub Actions**.
+**Live:** https://john-bishara.github.io/p4-integration-desk/ (Pages switched on 2026-12-04 with Source: **GitHub Actions**).
 
-After that, the next push to `main` deploys it. To deploy at once, open **Actions → pages → Run workflow**, or run `gh workflow run pages.yml`. The site will be at https://john-bishara.github.io/p4-integration-desk/. Until Pages is switched on, the deploy step is skipped (with a notice), not failed.
+Every push to `main` deploys it. To deploy at once, open **Actions → pages → Run workflow**, or run `gh workflow run pages.yml`. If Pages is ever switched off, the deploy step is skipped (with a notice), not failed; any other error from the Pages API fails the job.
 
-The same switch from the command line, with your existing `gh` login (John decides; I have not run it):
+To set it up again on a fork: **Settings → Pages → Build and deployment → Source: GitHub Actions**, or from the command line:
 
 ```
-gh api -X POST repos/john-bishara/p4-integration-desk/pages -f build_type=workflow
+gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow
 ```
 
 Build it locally: `python scripts/build_site.py`, then serve `_site/` with any static server that sends `.mjs` files as JavaScript.
@@ -72,7 +72,7 @@ Keep `DEMO_FAULTS=0` on any server reachable from the internet.
 
 ## TODO for John (needs your accounts or secrets)
 
-- [ ] Switch on GitHub Pages: Settings → Pages → Source: GitHub Actions (above).
+- [x] Switch on GitHub Pages: Settings → Pages → Source: GitHub Actions (done 2026-12-04).
 - [ ] Stripe test mode: create a webhook endpoint pointing at `https://<your-host>/webhooks/stripe`. Copy its signing secret into the host's secrets as `STRIPE_WEBHOOK_SECRET`. A public webhook receiver needs `DEMO_READ_ONLY=0`. Use a separate, non-demo deployment with `DEMO_FAULTS=0` and a `REVIEWER_PASSWORD`; the Docker image already sets `OPEN_ACTIONS=0`, so break-it and diagnosing need the login there. Or use a local tunnel (`stripe listen --forward-to localhost:8000/webhooks/stripe`).
 - [ ] GitHub: in a throwaway repo, add a webhook to `https://<your-host>/webhooks/github` with content type `application/json` and a secret. Put the secret in `GITHUB_WEBHOOK_SECRET`.
 - [ ] Never put `ANTHROPIC_API_KEY` on the public read-only demo.
