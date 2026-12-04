@@ -156,5 +156,6 @@ How to read this honestly:
 - [docs/EXPLAIN.md](docs/EXPLAIN.md): every module in a few lines, plus 15 interview questions with answers
 - [docs/LEARN-BY-BUILDING.md](docs/LEARN-BY-BUILDING.md): the receiver and signature check as an exercise to rewrite by hand
 - [docs/DEPLOY.md](docs/DEPLOY.md): the hosted read-only demo
+- [docs/TECH-EXPLAINED.md](docs/TECH-EXPLAINED.md): the stack explained in plain English, with interview answers
 - [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): voice-over script for the video
 - [SPEC.md](SPEC.md), [PLAN.md](PLAN.md), [DECISIONS.md](DECISIONS.md)

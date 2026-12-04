@@ -129,3 +129,14 @@ def test_readme_links_resolve():
             continue
         rel = target.split("#")[0]
         assert (ROOT / rel).exists(), f"broken README link: {target}"
+
+
+def test_tech_explained_covers_stack():
+    text = read("docs/TECH-EXPLAINED.md")
+    for heading in ["## FastAPI", "## Jinja2", "## httpx", "## Anthropic SDK", "## MCP", "## pytest",
+                    "## Docker and compose", "## fly.toml", "## GitHub Pages demo", "## CI",
+                    "## Stripe and GitHub signatures (HMAC and timestamp tolerance)"]:
+        assert heading in text, heading
+    assert "built with claude code under my direction" in text.lower()
+    for banned in ["96%", "Ex-Microsoft", "130 held-out"]:
+        assert banned not in text, banned
