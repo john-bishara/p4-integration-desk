@@ -14,6 +14,16 @@ def read(rel: str) -> str:
     return (ROOT / rel).read_text(encoding="utf-8")
 
 
+def tracked(pattern: str = "") -> list[str]:
+    """Tracked files from git; skips the test where there is no git or no .git folder (e.g. a source archive)."""
+    import shutil
+    import subprocess
+    if shutil.which("git") is None or not (ROOT / ".git").exists():
+        pytest.skip("git or the .git folder is not available")
+    cmd = ["git", "ls-files"] + ([pattern] if pattern else [])
+    return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
+
+
 def test_readme_has_the_required_parts():
     text = read("README.md")
     assert "docs/media/demo.gif" in text and "docs/media/demo.mp4" in text
@@ -73,17 +83,19 @@ def test_gate_fails_on_offline_regression_and_on_a_stale_or_worse_claude(monkeyp
 
 
 def test_no_template_leftovers_tracked():
-    import subprocess
-    files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
+    files = tracked()
     leftovers = [f for f in files if f in ("HOW-TO-USE.md", "CLAUDE.md") or f.startswith(".claude/")]
     assert leftovers == []
 
 
 def test_no_owner_notes_in_docs():
-    for path in (ROOT / "docs").rglob("*.md"):
-        text = path.read_text(encoding="utf-8")
-        assert "TODO for John" not in text, path
-        assert "Do not say you wrote" not in text, path
+    phrases = ["TODO for John", "Do not say you wrote", "John reviews", "John's decision", "reviews this text"]
+    for rel in tracked("*.md"):
+        if not rel or rel.startswith(".superpowers/"):
+            continue
+        text = read(rel)
+        for phrase in phrases:
+            assert phrase not in text, f"{rel}: {phrase}"
 
 
 def test_readme_links_upwork_cut_and_badge():
@@ -94,10 +106,8 @@ def test_readme_links_upwork_cut_and_badge():
 
 
 def test_no_tracked_markdown_names_untracked_local_files():
-    import subprocess
-    files = subprocess.run(["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
-    for rel in files:
-        if rel.startswith(".superpowers/"):
+    for rel in tracked("*.md"):
+        if not rel or rel.startswith(".superpowers/"):
             continue
         text = (ROOT / rel).read_text(encoding="utf-8")
         assert ".claude/checks.json" not in text and "CLAUDE.md" not in text, rel
@@ -124,7 +134,11 @@ def test_german_sample_report_has_german_sections():
 
 def test_readme_links_resolve():
     text = read("README.md")
-    for target in re.findall(r"\]\(([^)\s]+)\)", text):
+    targets = re.findall(r"\]\(\s*<([^>]+)>[^)]*\)", text)  # [x](<path with spaces> "t")
+    targets += re.findall(r"\]\(\s*([^)\s<]+)(?:\s+[\"'][^)]*[\"'])?\s*\)", text)  # [x](path) and [x](path "t")
+    targets += re.findall(r"^\s{0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?", text, flags=re.M)  # [ref]: path
+    assert targets, "no links found: the pattern is broken"
+    for target in targets:
         if target.startswith(("http://", "https://", "mailto:", "#")):
             continue
         rel = target.split("#")[0]
@@ -136,7 +150,7 @@ def test_tech_explained_covers_stack():
     for heading in ["## FastAPI", "## Jinja2", "## httpx", "## Anthropic SDK", "## MCP", "## pytest",
                     "## Docker and compose", "## fly.toml", "## GitHub Pages demo", "## CI",
                     "## Stripe and GitHub signatures (HMAC and timestamp tolerance)"]:
-        assert heading in text, heading
+        assert re.search(rf"^{re.escape(heading)}\s*$", text, flags=re.M), heading
     assert "built with claude code under my direction" in text.lower()
     for banned in ["96%", "Ex-Microsoft", "130 held-out"]:
         assert banned not in text, banned
