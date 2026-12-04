@@ -28,6 +28,11 @@ jobs:
           node-version: "22"
       - name: Install
         run: pip install -r requirements-dev.txt
+      - name: Cache the pinned Pyodide download (checksum still verified on every build)
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: pyodide-${{ hashFiles('scripts/build_site.py') }}
       - name: Build the static site (pinned Pyodide, checksum-verified)
         run: python scripts/build_site.py _site
       - name: Same answers in the browser engine as in CPython (all 130 cases), no outside requests
@@ -52,11 +57,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh api "repos/${{ github.repository }}/pages" --jq .build_type > build_type.txt 2>/dev/null; then
+          # Only "404 Not Found" means Pages is off; any other failure (403, outage) fails the job instead of
+          # silently skipping the deploy.
+          if gh api "repos/${{ github.repository }}/pages" --jq .build_type > build_type.txt 2> api_error.txt; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
+          elif grep -q "HTTP 404" api_error.txt; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "::notice::GitHub Pages is not switched on yet (Settings -> Pages -> Source: GitHub Actions); skipping deploy."
+          else
+            cat api_error.txt
+            echo "::error::Could not check whether GitHub Pages is switched on."
+            exit 1
           fi
       - name: Deploy
         id: deployment

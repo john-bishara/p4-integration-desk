@@ -69,6 +69,20 @@ def test_cpython_reference_masks_and_limits(tmp_path):
     assert "error" in out["empty"] and "at most 20,000" in out["too_long"]["error"]
 
 
+def test_harness_matches_the_recorded_offline_eval_on_pasted_only_cases(tmp_path):
+    """Ties the page's pasted-only figure to the code it ships: the harness answers as the eval recorded."""
+    cases = [json.loads(line) for line in (ROOT / "evals" / "cases.jsonl").read_text(encoding="utf-8").splitlines()
+             if line.strip()]
+    pasted = {c["id"]: c["incident"]["pasted_text"] for c in cases if "pasted_only" in c["tags"]}
+    results = json.loads((ROOT / "evals" / "results" / "latest.json").read_text(encoding="utf-8"))
+    recorded = {r["case"]: r["predicted"] for r in results["cases"]["offline"] if r["case"] in pasted}
+    assert len(pasted) >= 20 and recorded.keys() == pasted.keys()
+    path = tmp_path / "in.json"
+    path.write_text(json.dumps(pasted), encoding="utf-8")
+    out = cpython_reference(path)
+    assert {k: v["diagnosis"]["root_cause"] for k, v in out.items()} == recorded
+
+
 def test_pyodide_gives_identical_answers_on_all_130_cases(site, tmp_path):
     node = shutil.which("node")
     if node is None:
@@ -95,6 +109,9 @@ def test_page_loads_nothing_from_other_hosts(site):
         for tag in re.findall(r"<(?:script|link|img|iframe)[^>]*>", text):
             assert "http" not in tag, tag  # every asset is a relative path on this site
         assert "fetch(\"http" not in text and "import(\"http" not in text
+    for name in ("style.css", "site.css"):
+        css = (site / name).read_text(encoding="utf-8")
+        assert "url(http" not in css.replace(" ", "") and "@import" not in css, name
     js = (site / "app.js").read_text(encoding="utf-8")
     assert "innerHTML" not in js  # everything is rendered as text
     assert "analytics" not in js.lower() and "gtag" not in js
@@ -107,6 +124,11 @@ def test_figures_match_the_recorded_results_and_no_withdrawn_number(site):
     assert data["offline_accuracy"] == results["heldout"]["offline"]["accuracy"] == 0.768
     run1 = {r["case"]: r["predicted"] for r in results["cases"]["claude#run1"] if r["split"] == "heldout"}
     assert len(data["cases"]) == 69 and all(c["claude"]["root_cause"] == run1[c["id"]] for c in data["cases"])
+    offline = {r["case"]: r["predicted"] for r in results["cases"]["offline"] if r["split"] == "heldout"}
+    labels = {json.loads(line)["id"]: json.loads(line)["label"]
+              for line in (ROOT / "evals" / "cases.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()}
+    for c in data["cases"]:
+        assert c["label"] == labels[c["id"]] and c["offline"]["root_cause"] == offline[c["id"]], c["id"]
     assert any(c["claude"]["root_cause"] != c["label"] for c in data["cases"])  # misses are included
     for name in ("index.html", "app.js", "benchmark.json"):
         assert "96%" not in (site / name).read_text(encoding="utf-8")

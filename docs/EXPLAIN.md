@@ -125,7 +125,7 @@
 
 ### The static demo on GitHub Pages
 **Why static.** Free hosting for a server that runs Docker now needs a paid plan. A static page needs no server at all: GitHub serves the files and the visitor's browser does the work.
-**Same code, in the browser.** Pyodide is Python compiled to WebAssembly, so a browser can run normal Python. The page loads the desk's own engine files, unchanged, and runs them on what the visitor pastes. A test runs all 130 benchmark inputs through ordinary Python and through Pyodide and checks that the answers are identical. So the 76.8% figure on the page describes the code that is actually running.
+**Same code, in the browser.** Pyodide is Python compiled to WebAssembly, so a browser can run normal Python. The page loads the desk's own engine files, unchanged, and runs them on what the visitor pastes. A test runs all 130 benchmark inputs through ordinary Python and through Pyodide and checks that the answers are identical. So the figures on the page describe the code that is actually running. For pastes the fair figure is 10 of 14 held-out pasted-only cases: the 76.8% was measured with stored deliveries the browser does not have.
 **Nothing leaves the page.** The page allows only its own files to load (a Content-Security-Policy), uses no analytics, and keeps the pasted text in the tab. Pyodide is a pinned version, checked against its published checksum when the site is built.
 **Recorded Claude answers.** The benchmark incidents are a JSON file exported from the recorded live run, so they cost nothing to show and look the same for every visitor.
 

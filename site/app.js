@@ -23,6 +23,11 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 const pct = (x) => `${(100 * x).toFixed(1)}%`;
+async function getFile(name) {
+  const r = await fetch(name);
+  if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
+  return r;
+}
 const label = (cause) => (data && data.causes[cause]) || cause;
 
 function showError(message) {
@@ -37,7 +42,7 @@ function loadEngine() {
       $("engine-status").textContent = "Loading engine… (first time only)";
       const { loadPyodide } = await import("./pyodide/pyodide.mjs");
       const pyodide = await loadPyodide({ indexURL: new URL("./pyodide/", document.baseURI).href });
-      const zip = await (await fetch("engine.zip")).arrayBuffer();
+      const zip = await (await getFile("engine.zip")).arrayBuffer();
       pyodide.unpackArchive(zip, "zip", { extractDir: "/home/pyodide/engine" });
       pyodide.runPython("import sys; sys.path.insert(0, '/home/pyodide/engine')");
       $("engine-status").textContent = "Engine ready. It runs in this tab.";
@@ -90,7 +95,10 @@ async function onPaste(event) {
   const button = $("paste-go");
   button.disabled = true;
   try {
-    const mod = await loadEngine();
+    let mod;
+    try { mod = await loadEngine(); } catch (err) {
+      return showError(`The engine did not download (${err.message}). Check your connection and try again.`);
+    }
     const started = performance.now();
     const out = JSON.parse(await mod.diagnose(text));
     if (out.error) return showError(out.error);
@@ -132,7 +140,7 @@ async function init() {
   }
   $("paste-form").addEventListener("submit", onPaste);
   try {
-    data = await (await fetch("benchmark.json")).json();
+    data = await (await getFile("benchmark.json")).json();
   } catch (err) {
     return showError("The benchmark data did not load. Reload the page.");
   }
