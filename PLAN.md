@@ -110,5 +110,6 @@ missing_info, tool_calls, usage, latency_ms, engine); `diagnose(incident, toolbo
 - [ ] **R2-4 Real network faults (AC T).** Outbound sender, failing local endpoints, auto-disable, `probe_endpoint`, curl repro.
 - [ ] **R2-5 Broken-receiver lab (AC U).** Express, Next.js and PHP receivers with one bug each, fixes, client report.
 - [ ] **R2-6 Alerts (AC V).** Failure-spike and silence alerts to a mock Slack.
+- [x] **R2-8 Static Pages demo (AC W2).** `site/`, `scripts/build_site.py`, Pyodide parity test, `pages.yml`.
 - [x] **R2-7 Public try-it demo (AC W).** `/try` page, showcase built from recorded run 1, live mode off with a
   daily cap, Hugging Face Space config in `deploy/huggingface/`, DEPLOY steps for John.

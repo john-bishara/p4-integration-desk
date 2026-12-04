@@ -21,6 +21,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: cache the pinned Pyodide download (checksum still verified on every build)
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: pyodide-${{ hashFiles('scripts/build_site.py') }}
       - name: all tests (including the handwritten signature tests)
         run: python start.py pytest -q
       - name: recorded evals
