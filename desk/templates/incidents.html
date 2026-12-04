@@ -24,7 +24,7 @@
     <td><a href="/incidents/{{ r.id }}">{{ r.id }}</a></td>
     <td>{% if r.diagnosis %}<a href="/incidents/{{ r.id }}">{{ causes[r.diagnosis.root_cause].label }}</a>{% else %}—{% endif %}</td>
     <td>{{ r.diagnosis.confidence if r.diagnosis else '' }}</td>
-    <td>{{ r.engine }}</td>
+    <td>{{ r.engine | mask }}</td>
     <td>{% if r.delivery_id %}<a href="/deliveries/{{ r.delivery_id }}">delivery {{ r.delivery_id }}</a>{% else %}pasted error{% endif %}</td>
     <td><span class="tag {% if r.status=='sent' %}good{% endif %}">{{ 'approved, marked sent' if r.status=='sent' else r.status }}</span></td>
   </tr>{% endfor %}</tbody>

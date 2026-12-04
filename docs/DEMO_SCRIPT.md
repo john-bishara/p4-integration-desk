@@ -29,5 +29,4 @@ The video `docs/media/demo.mp4` is silent. It has a visible cursor, a spotlight 
 Facts to keep true if you change the wording:
 - The engine in the video is the **offline** engine: fixed rules, no model.
 - Do not say a real Stripe or GitHub webhook arrived. In the video, the traffic comes from the break-it panel.
-- Do not say you wrote the receiver by hand unless you have done the exercise in `docs/LEARN-BY-BUILDING.md`.
-- The Claude numbers are the mean of three live runs (2026-12-03) on the 130-case benchmark, and the results card reads them from `evals/results/latest.json`. If you re-run the live eval, re-record and update the last line.
+- The Claude numbers are the mean of three live runs (2026-12-03) on the 69 held-out cases of the 130-case benchmark, and the results card reads them from `evals/results/latest.json`. If you re-run the live eval, re-record and update the last line.

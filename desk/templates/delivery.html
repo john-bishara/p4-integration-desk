@@ -5,7 +5,7 @@
   <div>
     <p class="crumb"><a href="/deliveries">Deliveries</a> / {{ d.id }}</p>
     <h1><span class="code big {{ status_class(d.status_code) }}">{{ d.status_code }}</span> {{ d.method }} <span class="mono">{{ d.path }}</span></h1>
-    <p class="lede">{{ d.provider }} {{ d.kind.replace('_',' ') }}{% if d.event_type %}, event <span class="mono">{{ d.event_type }}</span>{% endif %}, received {{ d.received_at[:19].replace('T',' ') }} UTC, answered in {{ '%.0f' % d.latency_ms }} ms.</p>
+    <p class="lede">{{ d.provider }} {{ d.kind.replace('_',' ') }}{% if d.event_type %}, event <span class="mono">{{ d.event_type | mask }}</span>{% endif %}, received {{ d.received_at[:19].replace('T',' ') }} UTC, answered in {{ '%.0f' % d.latency_ms }} ms.</p>
   </div>
   {% if not settings.read_only %}
   <form method="post" action="/incidents" class="diagnose">

@@ -1,10 +1,12 @@
 # Integration incident desk
 
+[![CI](https://github.com/john-bishara/p4-integration-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/john-bishara/p4-integration-desk/actions/workflows/ci.yml)
+
 A support engineer's desk for "your webhook stopped working" and "the API returns 401". It stores every Stripe/GitHub webhook and API call, lets you break them on purpose, and finds the root cause with evidence. A human approves the reply before it is marked sent.
 
 [![Demo: break a webhook, diagnose it, approve the reply](docs/media/demo.gif)](docs/media/demo.mp4)
 
-▶ [Watch the 80-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · [Try it live in your browser](https://john-bishara.github.io/p4-integration-desk/) (GitHub Pages)
+▶ [Watch the 82-second walkthrough (MP4, silent, with cursor, highlights and step captions)](docs/media/demo.mp4) · [Try it live in your browser](https://john-bishara.github.io/p4-integration-desk/) (GitHub Pages) · [55-second cut (MP4)](docs/demo/upwork-demo.mp4)
 
 _The video was re-recorded after the leak-free benchmark; its results card shows the measured held-out numbers from Results._
 
@@ -116,7 +118,7 @@ Old → new (held-out accuracy):
 | Engine | v1: 46 cases, answers leaked | v2: 130 cases, leak-free |
 |---|---|---|
 | Baseline | 64% | 55.1% |
-| Lookup | 96% | 68.1% |
+| Lookup | 96% (v1, leaked; superseded) | 68.1% |
 | Offline agent | 100% | 76.8% |
 | Claude | 96% (withdrawn) | 91.8% (mean of 3 runs) |
 
@@ -150,8 +152,10 @@ How to read this honestly:
 
 ## More
 
+- **For support teams:** [operator runbook](docs/RUNBOOK.md) · [sample incident report](docs/sample-incident-report.md) · [Deutsche Fassung](docs/sample-incident-report.de.md)
 - [docs/EXPLAIN.md](docs/EXPLAIN.md): every module in a few lines, plus 15 interview questions with answers
 - [docs/LEARN-BY-BUILDING.md](docs/LEARN-BY-BUILDING.md): the receiver and signature check as an exercise to rewrite by hand
 - [docs/DEPLOY.md](docs/DEPLOY.md): the hosted read-only demo
+- [docs/TECH-EXPLAINED.md](docs/TECH-EXPLAINED.md): the stack explained in plain English, with interview answers
 - [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): voice-over script for the video
 - [SPEC.md](SPEC.md), [PLAN.md](PLAN.md), [DECISIONS.md](DECISIONS.md)

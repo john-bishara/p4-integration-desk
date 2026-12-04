@@ -131,3 +131,73 @@ def test_content_length_over_limit_rejected_before_reading(client):
 def test_non_ascii_digit_timestamp_does_not_crash():
     from desk.signatures import verify_stripe
     assert verify_stripe(b"{}", "t=²,v1=x", "s", now=1).reason == "malformed_header"
+
+
+@pytest.mark.parametrize("event_type", ["charge.succeeded", "customer.created"])
+def test_unknown_stripe_event_type_falls_back_to_default_schema(client, app, event_type):
+    """No stripe.<type>.json exists, so stripe.default.json (id, type, data.object) is the contract."""
+    from desk.payload_schema import SCHEMA_DIR, required_fields
+    assert not (SCHEMA_DIR / f"stripe.{event_type}.json").exists()
+    assert required_fields("stripe", event_type) == json.loads(
+        (SCHEMA_DIR / "stripe.default.json").read_text())["required"]
+    event = {"id": "evt_live_1", "type": event_type, "data": {"object": {"id": "ch_1", "amount": 500}}}
+    r = post_stripe(client, event)
+    assert 200 <= r.status_code < 300 and r.json()["status"] == "queued"
+    assert last_delivery(app)["event_type"] == event_type
+    # the default schema is really enforced: drop data.object and it is a 422, not a 500
+    bad = post_stripe(client, {"id": "evt_live_2", "type": event_type})
+    assert bad.status_code == 422 and bad.json()["missing"] == ["data.object"]
+
+
+def test_github_ping_is_acknowledged(client, app):
+    before = app.state.db.one("SELECT COUNT(*) AS n FROM incidents")["n"]
+    r = post_github(client, {"zen": "Keep it logically awesome.", "hook_id": 123,
+                             "hook": {"type": "Repository"}, "repository": {"full_name": "acme/demo"}}, event="ping")
+    assert 200 <= r.status_code < 300
+    d = last_delivery(app)
+    assert d["event_type"] == "ping" and d["sig_ok"] == 1
+    job = app.state.db.job("github", d["event_id"])
+    assert job["state"] == "done" and job["last_error"] is None  # acknowledged and handled as a no-op, not failed
+    assert app.state.db.one("SELECT COUNT(*) AS n FROM incidents")["n"] == before
+
+
+def test_incident_page_never_shows_signing_secret(client, app):
+    """Secrets in stored headers, the body and raw incident text must not reach the HTML pages.
+    Each secret sits next to a marker in a field that is rendered; the marker proves the field was shown."""
+    import re
+    whsec, sk = "whsec_test123abc", "sk_test_abc123"
+    r = post_stripe(client, stripe_event(description=f"MARK_BODY key {sk} secret {whsec}"),
+                    headers={"Authorization": f"Bearer {sk}", "X-Debug-Signing": f"MARK_HDR {whsec}",
+                             "Cookie": f"s={whsec}"})
+    delivery_id = int(r.headers["X-Desk-Delivery-Id"])
+    token = re.search(r'name="csrf" value="([^"]+)"', client.get("/incidents").text).group(1)
+    r = client.post("/incidents", data={"csrf": token, "delivery_id": str(delivery_id), "engine": "offline"})
+    incident_id = int(r.url.path.rsplit("/", 1)[1])
+    # raw secrets written straight into the incident row, bypassing input masking: the page must still hide them
+    app.state.db.execute(
+        "UPDATE incidents SET pasted_text=?, customer_message=?, reply_final=?, status='sent', approved_by='t', "
+        "approved_at='now' WHERE id=?",
+        (f"MARK_PASTE Authorization: Bearer {sk}\nwebhook secret {whsec}", f"MARK_MSG my key is {sk}",
+         f"MARK_REPLY we saw {whsec}", incident_id))
+    # the stored diagnosis (what an engine wrote) is rendered too: plant secrets in every free-text field
+    import json
+    row = app.state.db.one("SELECT diagnosis_json FROM incidents WHERE id=?", (incident_id,))
+    dx = json.loads(row["diagnosis_json"])
+    dx["evidence"] = [{"tool": "t", "fact": f"MARK_EVID header was {whsec}"}]
+    dx["customer_reply"] = f"MARK_DXREPLY use {sk}"
+    dx["escalation_note"] = f"MARK_NOTE secret {whsec}"
+    dx["missing_info"] = [f"MARK_MISSING {sk}"]
+    dx["tool_calls"] = [{"name": "get_delivery", "args": {"note": f"MARK_ARGS {whsec}"}}]
+    dx["error"] = f"MARK_ERR {sk}"
+    app.state.db.execute("UPDATE incidents SET diagnosis_json=?, engine=? WHERE id=?",
+                         (json.dumps(dx), f"MARK_ENG {sk}", incident_id))
+    app.state.db.execute("UPDATE deliveries SET event_type=? WHERE id=?", (f"MARK_TYPE {whsec}", delivery_id))
+    dx_markers = ["MARK_EVID", "MARK_NOTE", "MARK_MISSING", "MARK_ARGS", "MARK_ERR"]
+    expected = {f"/incidents/{incident_id}": ["MARK_PASTE", "MARK_MSG", "MARK_REPLY"] + dx_markers,
+                f"/deliveries/{delivery_id}": ["MARK_BODY", "MARK_HDR"],
+                "/incidents": ["MARK_ENG"], "/deliveries": ["MARK_TYPE"]}
+    for url, markers in expected.items():
+        text = client.get(url).text
+        for m in markers:
+            assert m in text, f"{m} not rendered on {url}: the check would be vacuous"
+        assert "whsec_" not in text and "sk_test_" not in text, url
