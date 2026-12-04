@@ -101,3 +101,31 @@ def test_no_tracked_markdown_names_untracked_local_files():
             continue
         text = (ROOT / rel).read_text(encoding="utf-8")
         assert ".claude/checks.json" not in text and "CLAUDE.md" not in text, rel
+
+
+def test_runbook_has_sections():
+    text = read("docs/RUNBOOK.md")
+    for heading in ["Triage in 5 minutes", "Common root causes", "What to check in the logs", "When to escalate",
+                    "Handover"]:
+        assert heading in text, heading
+
+
+def test_sample_report_has_sections():
+    text = read("docs/sample-incident-report.md")
+    for heading in ["Summary", "Impact", "Root cause", "Evidence", "Fix", "Prevention"]:
+        assert re.search(rf"^#+ {heading}\s*$", text, flags=re.M), heading
+
+
+def test_german_sample_report_has_german_sections():
+    text = read("docs/sample-incident-report.de.md")
+    for heading in ["Zusammenfassung", "Auswirkung", "Ursache", "Belege", "Behebung", "Vorbeugung"]:
+        assert re.search(rf"^#+ {heading}\s*$", text, flags=re.M), heading
+
+
+def test_readme_links_resolve():
+    text = read("README.md")
+    for target in re.findall(r"\]\(([^)\s]+)\)", text):
+        if target.startswith(("http://", "https://", "mailto:", "#")):
+            continue
+        rel = target.split("#")[0]
+        assert (ROOT / rel).exists(), f"broken README link: {target}"

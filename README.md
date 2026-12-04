@@ -152,6 +152,7 @@ How to read this honestly:
 
 ## More
 
+- **For support teams:** [operator runbook](docs/RUNBOOK.md) · [sample incident report](docs/sample-incident-report.md) · [Deutsche Fassung](docs/sample-incident-report.de.md)
 - [docs/EXPLAIN.md](docs/EXPLAIN.md): every module in a few lines, plus 15 interview questions with answers
 - [docs/LEARN-BY-BUILDING.md](docs/LEARN-BY-BUILDING.md): the receiver and signature check as an exercise to rewrite by hand
 - [docs/DEPLOY.md](docs/DEPLOY.md): the hosted read-only demo
