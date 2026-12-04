@@ -156,24 +156,36 @@ def test_github_ping_is_acknowledged(client, app):
     assert 200 <= r.status_code < 300
     d = last_delivery(app)
     assert d["event_type"] == "ping" and d["sig_ok"] == 1
+    job = app.state.db.job("github", d["event_id"])
+    assert job["state"] == "done" and job["last_error"] is None  # acknowledged and handled as a no-op, not failed
     assert app.state.db.one("SELECT COUNT(*) AS n FROM incidents")["n"] == before
 
 
 def test_incident_page_never_shows_signing_secret(client, app):
-    """Secrets in stored headers, the body, and raw incident text must not reach the HTML pages."""
+    """Secrets in stored headers, the body and raw incident text must not reach the HTML pages.
+    Each secret sits next to a marker in a field that is rendered; the marker proves the field was shown."""
     import re
     whsec, sk = "whsec_test123abc", "sk_test_abc123"
-    r = post_stripe(client, stripe_event(note=f"key {sk} secret {whsec}"),
-                    headers={"Authorization": f"Bearer {sk}", "X-Debug-Signing": whsec, "Cookie": f"s={whsec}"})
+    r = post_stripe(client, stripe_event(description=f"MARK_BODY key {sk} secret {whsec}"),
+                    headers={"Authorization": f"Bearer {sk}", "X-Debug-Signing": f"MARK_HDR {whsec}",
+                             "Cookie": f"s={whsec}"})
     delivery_id = int(r.headers["X-Desk-Delivery-Id"])
-    page = client.get("/incidents").text
-    token = re.search(r'name="csrf" value="([^"]+)"', page).group(1)
+    token = re.search(r'name="csrf" value="([^"]+)"', client.get("/incidents").text).group(1)
     r = client.post("/incidents", data={"csrf": token, "delivery_id": str(delivery_id), "engine": "offline"})
     incident_id = int(r.url.path.rsplit("/", 1)[1])
     # raw secrets written straight into the incident row, bypassing input masking: the page must still hide them
-    app.state.db.execute("UPDATE incidents SET pasted_text=?, customer_message=?, reply_final=? WHERE id=?",
-                         (f"Authorization: Bearer {sk}\nwebhook secret {whsec}", f"my key is {sk}",
-                          f"we saw {whsec}", incident_id))
-    for url in (f"/incidents/{incident_id}", f"/deliveries/{delivery_id}", "/incidents", "/deliveries"):
+    app.state.db.execute(
+        "UPDATE incidents SET pasted_text=?, customer_message=?, reply_final=?, status='sent', approved_by='t', "
+        "approved_at='now' WHERE id=?",
+        (f"MARK_PASTE Authorization: Bearer {sk}\nwebhook secret {whsec}", f"MARK_MSG my key is {sk}",
+         f"MARK_REPLY we saw {whsec}", incident_id))
+    expected = {f"/incidents/{incident_id}": ["MARK_PASTE", "MARK_MSG", "MARK_REPLY"],
+                f"/deliveries/{delivery_id}": ["MARK_BODY", "MARK_HDR"]}
+    for url, markers in expected.items():
+        text = client.get(url).text
+        for m in markers:
+            assert m in text, f"{m} not rendered on {url}: the check would be vacuous"
+        assert "whsec_" not in text and "sk_test_" not in text, url
+    for url in ("/incidents", "/deliveries"):
         text = client.get(url).text
         assert "whsec_" not in text and "sk_test_" not in text, url
