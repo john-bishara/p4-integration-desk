@@ -1,13 +1,13 @@
 # Tech explained: the stack, in my own words
 
-This project was built with Claude Code under my direction. I wrote and own the spec, the acceptance tests, the evals and the handover. This page is how I explain each part in an interview. Each section says what the part does here, why I chose it, and a likely question with a short answer. For my background: Tier-3 support for Microsoft customers via Concentrix, which is where the webhook and API failures in this desk come from.
+This project was built with Claude Code under my direction. I wrote and own the spec, the acceptance tests, the evals and the handover. This page is how I explain each part in an interview. Each section says what the part does here, why I chose it, and a likely question with a short answer. For my background: Tier-3 support for Microsoft customers via Concentrix.
 
 The one headline number I quote: 91.8% right root cause on 69 held-out cases (mean of 3 live runs) vs 76.8% offline rules, about $0.02 per incident.
 
 ## FastAPI
-**What it does here:** `desk/app.py` builds the web app. `desk/receiver.py` holds the two webhook routes, and `desk/demo_api.py` and `desk/try_routes.py` hold the JSON endpoints. Pinned at `fastapi==0.165.0`, served by `uvicorn==0.55.0` (`requirements.txt`).
-**Why I chose it:** it gives me async handlers, typed request handling and a small surface. The alternative was Flask, which is simpler but has no built-in async or type-driven validation.
-**Likely interview question:** "Why not Flask?" I wanted async and access to the raw request body, which I need for signatures. FastAPI gives me both without extra libraries.
+**What it does here:** `desk/app.py` builds the web app. `desk/receiver.py` holds the two webhook routes, `desk/demo_api.py` is the fake "Acme Orders" customer API that the desk diagnoses (it produces realistic 401/403/429 errors), and `desk/try_routes.py` serves the HTML "Try it" page at `/try`. Pinned at `fastapi==0.165.0`, served by `uvicorn==0.55.0` (`requirements.txt`).
+**Why I chose it:** it is async-first, validates requests from type hints and generates OpenAPI docs. The alternative was Flask, which is simpler and well known, but I would have added those pieces myself.
+**Likely interview question:** "Why not Flask?" Flask would also work. I wanted an async-first design, built-in validation and generated API docs, plus easy access to the raw request body, which signatures need.
 
 ## Jinja2
 **What it does here:** server-rendered pages live in `desk/templates/` (for example `base.html`, `audit.html`) and are rendered through `Jinja2Templates` in `desk/web.py`. Pinned at `Jinja2==3.1.6`.
@@ -17,7 +17,7 @@ The one headline number I quote: 91.8% right root cause on 69 held-out cases (me
 ## httpx
 **What it does here:** `desk/faults.py` uses an `httpx.AsyncClient` with `ASGITransport` to send signed webhooks into the app in-process, which is how the "break it" demo works without a network. Pinned at `httpx==0.29.0`. It also has an explicit timeout on the client.
 **Why I chose it:** it is async, has the same API for real HTTP and in-process calls, and it is what FastAPI's own tooling uses. The alternative was `requests`, which is sync only.
-**Likely interview question:** "How do you call external services safely?" Every external call has a timeout, retries with back-off and a clear error. That is a rule in the project's `CLAUDE.md`.
+**Likely interview question:** "How do you call external services safely?" That is my standard, and I will be exact about where it applies. The Claude client has a 60 s timeout and 3 retries with back-off (`desk/llm.py`). The in-process httpx clients (`desk/faults.py`, `desk/tools.py`) have a 30 s timeout and no retries, because they never leave the process.
 
 ## Anthropic SDK
 **What it does here:** `desk/llm.py` builds the client with a per-request timeout (`llm_timeout_s`, 60 s) and SDK retries with exponential back-off (`llm_max_retries`, 3). It also keeps a price table for cost accounting and records "cassettes": saved model responses that are replayed in CI, so tests need no API key. `desk/config.py` sets triage to Haiku 5.5 and the tool loop to Sonnet 5.5. The default engine is the offline rules (`DESK_ENGINE=offline`). Pinned at `anthropic==2.16.0`.
@@ -30,8 +30,8 @@ The one headline number I quote: 91.8% right root cause on 69 held-out cases (me
 **Likely interview question:** "Is MCP safe to expose?" The tools are the investigation set, and each call lands in the audit log with who made it.
 
 ## pytest
-**What it does here:** tests are in `tests/`, about 326 tests (from `pytest -q --co`). One marker, `handwritten`, tags the webhook receiver and signature tests (`pyproject.toml`). Pinned at `pytest==9.2.0`. The `stripe` library (`stripe==17.1.0` in `requirements-dev.txt`) is used only in `tests/test_signatures.py`, as the reference implementation to check my Stripe signing against.
-**Why I chose it:** plain functions and fixtures, and it is the default in Python. The acceptance criteria in the spec each map to a test, and CLAUDE.md says a test is never weakened to make checks pass.
+**What it does here:** tests are in `tests/`, 300+ tests. One marker, `handwritten`, tags the webhook receiver and signature tests (`pyproject.toml`). Pinned at `pytest==9.2.0`. The `stripe` library (`stripe==17.1.0` in `requirements-dev.txt`) is used only in `tests/test_signatures.py`, as the reference implementation to check my Stripe signing against.
+**Why I chose it:** plain functions and fixtures, and it is the default in Python. The acceptance criteria in the spec each map to a test, and my rule is that a test is never weakened to make the checks pass.
 **Likely interview question:** "What did you own here?" The spec and the acceptance tests. I decide what "done" means, and the code has to meet it.
 
 ## Docker and compose
