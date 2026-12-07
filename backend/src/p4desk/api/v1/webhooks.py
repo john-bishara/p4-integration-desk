@@ -1,6 +1,7 @@
 """Webhook gateway: verify -> Redis SETNX dedup -> store -> enqueue -> 202."""
 
 import json
+import math
 import re
 import time
 import uuid
@@ -98,9 +99,23 @@ def _reject_constant(name: str) -> Any:
     raise ValueError(name)
 
 
+def _parse_float(text: str) -> float:
+    f = float(text)
+    if math.isinf(f):
+        raise ValueError("float overflow")
+    return f
+
+
 def _has_nul(v: Any) -> bool:
+    """True for strings Postgres JSONB/UTF-8 cannot store: NUL or lone surrogates."""
     if isinstance(v, str):
-        return "\x00" in v
+        if "\x00" in v:
+            return True
+        try:
+            v.encode("utf-8")
+        except UnicodeEncodeError:
+            return True
+        return False
     if isinstance(v, dict):
         return any(_has_nul(k) or _has_nul(x) for k, x in v.items())
     if isinstance(v, list):
@@ -157,7 +172,7 @@ async def receive_webhook(
         result = verify_github(body, request.headers.get("x-hub-signature-256"), secret)
 
     try:
-        payload = json.loads(body, parse_constant=_reject_constant)
+        payload = json.loads(body, parse_constant=_reject_constant, parse_float=_parse_float)
     except (ValueError, UnicodeDecodeError):
         return reply(400, {"error": "invalid_json"})
     if not isinstance(payload, dict) or _has_nul(payload):
