@@ -300,7 +300,8 @@ async def test_concurrent_identical_posts_yield_one_row_one_job(env: Env) -> Non
     assert len(env.arq.calls) == 1
 
 
-@pytest.mark.parametrize("body", [b'{"id":"evt_n","x":NaN}', b'{"id":"evt_n","x":Infinity}', b'{"id":"evt_n","x":"a\\u0000b"}'])
+_BODIES = [b'{"id":"evt_n","x":NaN}', b'{"id":"evt_n","x":Infinity}', b'{"id":"evt_n","x":"a\u0000b"}']
+@pytest.mark.parametrize("body", _BODIES)
 async def test_jsonb_unsafe_json_is_400(env: Env, body: bytes) -> None:
     raw, h = _stripe(body)
     r = await env.client.post(f"/api/v1/webhooks/stripe/{env.ws_id}", content=raw, headers=h)
