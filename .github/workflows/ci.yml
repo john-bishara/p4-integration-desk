@@ -67,7 +67,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # the frozen-benchmark test compares against tag v1.0
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0 (no floating v10 tag exists)
         with:
           python-version: "3.12"
           working-directory: backend
