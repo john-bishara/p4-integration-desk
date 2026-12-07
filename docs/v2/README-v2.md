@@ -124,7 +124,7 @@ CI below is the Wilson 95 percent interval, as stored in the JSON. Values are me
 - **Graph latency** (wall-clock per case, includes the local query embedding; the mean of the 3 per-run p50s, all 130 cases): offline 54.8 ms, lookup 72.4 ms, baseline 79.2 ms. Baseline ran first and offline third, so the drop is mostly warm-up and run order, not engine cost.
 <!-- v2-measured:end -->
 
-After this run, one sentence in `runbooks/rate_limited.md` was reworded (DESIGN §14). The full benchmark was re-run on 8 Dec 2026 with the same settings (fastembed, 4 engines × 3 runs): all 1,560 of 1,560 rows were identical on predicted cause, confidence, route, RAG hit@3 and correctness, so every figure above still holds. That re-run's JSON was not committed.
+After this run, one sentence in `runbooks/rate_limited.md` was reworded (DESIGN §14). The full benchmark was re-run on 8 Dec 2026 with the same settings (fastembed, 4 engines × 3 runs): all 1,560 of 1,560 rows were identical on predicted cause, confidence, route, RAG hit@3 and correctness, so the accuracy, gate and retrieval figures above still hold. Latency was not compared. That re-run's JSON was not committed.
 
 Intervals for the gate and retrieval rates, computed from the counts in the same JSON (the file stores only the accuracy intervals): offline auto-approve precision 32/32 held-out, Wilson 95% CI 89.3–100%; offline held-out auto-approve rate 32/69, CI 35.1–58.0%; RAG hit@3 74/111 overall, CI 57.5–74.7%, and 39/57 held-out, CI 55.5–79.0%. With 32 approvals, "100% precision" means "no wrong approval seen, true rate likely above about 89%", not "never wrong".
 
@@ -143,7 +143,7 @@ v1's README reports, on the same 69 held-out cases (3 Dec 2026): Claude 91.8% (m
 - The benchmark is synthetic, written for this project, and measures v1's engines through the v2 graph; it is not a measurement of a v2 Claude classifier (see above).
 - The break-it channels are simulated. No real Stripe or GitHub traffic has reached v2.
 - No login throttle: `POST /api/v1/auth/token` has no attempt limit.
-- Posts with an invalid signature are stored (for diagnosis) and triaged without a rate limit. They never trigger a probe of a URL from their payload and never reach Claude (the rules classify them, and the verdict says so), but a flood of junk posts still grows the table and costs CPU for the retrieval embedding.
+- Posts with an invalid signature are stored (for diagnosis) and triaged without a rate limit. They never trigger a probe of a URL from their payload and never reach Claude (the rules classify them, and the verdict says so), but a flood of junk posts still grows the table and costs CPU: one retrieval embedding and one `provider_inspector` child process start per post.
 - GitHub signs no timestamp and does not sign `X-GitHub-Delivery`, so a captured signed GitHub body can be replayed with a fresh delivery header and is accepted as new. The 300 s replay window covers Stripe only. This is inherent to GitHub's scheme.
 - Every delivery is triaged, including healthy ones. A correctly signed delivery with no failure signal currently ends `needs_human`/low and is escalated, so under real traffic the inbox would fill with false escalations. Whether to short-circuit healthy deliveries is John's product call.
 - `GET /incidents` shows `root_cause` only once an incident is finalized; while it awaits approval, the detail route's `proposal` carries the draft.

@@ -16,6 +16,7 @@ async def test_healthz_reports_dependencies(pg_url: str, redis_url: str) -> None
 async def test_healthz_degraded_when_dependencies_down() -> None:
     app = create_app(
         Settings(
+            _env_file=None,  # type: ignore[call-arg]  # a developer .env with real secrets must not flip "config"
             database_url="postgresql+asyncpg://p4:p4@127.0.0.1:1/p4",
             redis_url="redis://127.0.0.1:1/0",
         )
