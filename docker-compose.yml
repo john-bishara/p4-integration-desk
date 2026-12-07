@@ -51,7 +51,7 @@ services:
     <<: *backend
     command: ["uvicorn", "p4desk.api.main:app", "--host", "0.0.0.0", "--port", "8080"]
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -91,7 +91,7 @@ services:
 
   langfuse-clickhouse:
     profiles: ["langfuse"]
-    image: clickhouse/clickhouse-server
+    image: clickhouse/clickhouse-server:24.12
     user: "101:101"
     environment:
       CLICKHOUSE_DB: default
@@ -108,7 +108,7 @@ services:
 
   langfuse-minio:
     profiles: ["langfuse"]
-    image: minio/minio
+    image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
     entrypoint: sh
     command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
     environment:
@@ -167,7 +167,7 @@ services:
     image: langfuse/langfuse:3
     depends_on: *lf-deps
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment: *lf-env
 
 volumes:
