@@ -1,8 +1,10 @@
 """Webhook gateway: verify -> Redis SETNX dedup -> store -> enqueue -> 202."""
 
 import json
+import re
 import time
 import uuid
+from collections.abc import Awaitable
 from typing import Annotated, Any
 
 import structlog
@@ -10,7 +12,7 @@ from cryptography.fernet import InvalidToken
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
-from sqlalchemy import delete, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette.background import BackgroundTask
 
@@ -24,6 +26,7 @@ from p4desk.db.repositories import get_workspace_secret, insert_delivery
 router = APIRouter(prefix="/api/v1/webhooks")
 log = structlog.get_logger(__name__)
 
+_CID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 MAX_BODY = 1_048_576
 DEDUP_TTL_S = 86400
 _SIGNATURE_HEADERS = {"stripe-signature", "x-hub-signature-256", "x-hub-signature"}
@@ -50,6 +53,8 @@ def _sanitise_headers(request: Request) -> dict[str, str]:
     out: dict[str, str] = {}
     for k, v in request.headers.items():
         k = k.lower()
+        if k.startswith("x-p4-"):
+            continue
         if k in _SIGNATURE_HEADERS or k in _SECRET_HEADERS:
             out[k] = "<present>"
         else:
@@ -70,6 +75,39 @@ async def _record_processing_ms(
         log.warning("processing_ms_update_failed", error_type=type(exc).__name__)
 
 
+async def _row_exists(session: AsyncSession, ws_id: uuid.UUID, ext: str) -> bool:
+    q = select(WebhookDelivery.id).where(
+        WebhookDelivery.workspace_id == ws_id, WebhookDelivery.external_delivery_id == ext
+    )
+    return (await session.execute(q)).first() is not None
+
+
+async def _delete_row(session: AsyncSession, delivery_id: uuid.UUID) -> None:
+    await session.execute(delete(WebhookDelivery).where(WebhookDelivery.id == delivery_id))
+    await session.commit()
+
+
+async def _guarded(op: Awaitable[Any], name: str) -> None:
+    try:
+        await op
+    except Exception as exc:
+        log.error("cleanup_failed", step=name, error_type=type(exc).__name__)
+
+
+def _reject_constant(name: str) -> Any:
+    raise ValueError(name)
+
+
+def _has_nul(v: Any) -> bool:
+    if isinstance(v, str):
+        return "\x00" in v
+    if isinstance(v, dict):
+        return any(_has_nul(k) or _has_nul(x) for k, x in v.items())
+    if isinstance(v, list):
+        return any(_has_nul(x) for x in v)
+    return False
+
+
 @router.post("/{provider}/{workspace_id}")
 async def receive_webhook(
     provider: str,
@@ -81,9 +119,10 @@ async def receive_webhook(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> JSONResponse:
     started = time.perf_counter()
+    supplied = request.headers.get("x-correlation-id")
+    cid = bind_correlation_id(supplied if supplied and _CID_RE.fullmatch(supplied) else None)
     if arq is None:
-        return JSONResponse({"error": "queue_unavailable"}, status_code=503)
-    cid = bind_correlation_id(request.headers.get("x-correlation-id"))
+        return JSONResponse({"error": "queue_unavailable"}, status_code=503, headers={"X-Correlation-Id": cid})
 
     def reply(status: int, body: dict[str, Any], bg: BackgroundTask | None = None) -> JSONResponse:
         return JSONResponse(body, status_code=status, headers={"X-Correlation-Id": cid}, background=bg)
@@ -118,10 +157,10 @@ async def receive_webhook(
         result = verify_github(body, request.headers.get("x-hub-signature-256"), secret)
 
     try:
-        payload = json.loads(body)
+        payload = json.loads(body, parse_constant=_reject_constant)
     except (ValueError, UnicodeDecodeError):
         return reply(400, {"error": "invalid_json"})
-    if not isinstance(payload, dict):
+    if not isinstance(payload, dict) or _has_nul(payload):
         return reply(400, {"error": "invalid_json"})
 
     if prov is Provider.stripe:
@@ -132,50 +171,59 @@ async def receive_webhook(
         return reply(400, {"error": "missing_event_id"})
 
     headers = _sanitise_headers(request)
-    key: str | None = None
     store_ext = ext
-    if result.ok:
-        key = f"dedup:{ws_id}:{prov.value}:{ext}"
-        if not await redis.set(key, "1", nx=True, ex=DEDUP_TTL_S):
+    key = f"dedup:{ws_id}:{prov.value}:{ext}"
+    owns_key = False
+    done = False
+    try:
+        if result.ok:
+            if await redis.set(key, "1", nx=True, ex=DEDUP_TTL_S):
+                owns_key = True
+            elif await _row_exists(session, ws_id, ext):
+                done = True
+                return reply(202, {"status": "duplicate"})
+            # else: stale key (failed compensation); fall through, ON CONFLICT still guards the race
+        else:
+            # Unverified requests must never claim the real id (pre-claim attack): unique synthetic id, no SETNX.
+            store_ext = f"unverified:{ext}:{uuid.uuid4().hex}"
+            headers["x-p4-claimed-delivery-id"] = ext
+
+        try:
+            delivery = await insert_delivery(
+                session,
+                workspace_id=ws_id,
+                provider=prov,
+                external_delivery_id=store_ext,
+                signature_valid=result.ok,
+                signature_reason=result.reason,
+                headers=headers,
+                payload=payload,
+                http_status=202 if result.ok else 401,
+                processing_ms=None,
+            )
+            await session.commit()
+        except Exception:
+            await _guarded(session.rollback(), "rollback")
+            raise
+        if delivery is None:
+            done = True
             return reply(202, {"status": "duplicate"})
-    else:
-        # Unverified requests must never claim the real id (pre-claim attack): unique synthetic id, no SETNX.
-        store_ext = f"unverified:{ext}:{uuid.uuid4().hex}"
-        headers["x-p4-claimed-delivery-id"] = ext
 
-    http_status = 202 if result.ok else 401
-    try:
-        delivery = await insert_delivery(
-            session,
-            workspace_id=ws_id,
-            provider=prov,
-            external_delivery_id=store_ext,
-            signature_valid=result.ok,
-            signature_reason=result.reason,
-            headers=headers,
-            payload=payload,
-            http_status=http_status,
-            processing_ms=0,
-        )
-        await session.commit()
-    except Exception:
-        await session.rollback()
-        if key:
-            await redis.delete(key)  # let the provider's retry through
-        raise
-    if delivery is None:
-        return reply(202, {"status": "duplicate"})
+        did = str(delivery.id)
+        try:
+            await arq.enqueue_job("triage_delivery", did, _job_id=did)
+        except Exception as exc:
+            log.error("enqueue_failed", delivery_id=did, error_type=type(exc).__name__)
+            if owns_key:  # release the key first, then undo the row; each step guarded on its own
+                owns_key = False
+                await _guarded(redis.delete(key), "dedup_release")
+            await _guarded(_delete_row(session, delivery.id), "row_cleanup")
+            return reply(503, {"error": "queue_unavailable"})
+        done = True
+    finally:
+        if owns_key and not done:  # exception or cancellation before a durable outcome
+            await _guarded(redis.delete(key), "dedup_release")
 
-    did = str(delivery.id)
-    try:
-        await arq.enqueue_job("triage_delivery", did, _job_id=did)
-    except Exception as exc:
-        log.error("enqueue_failed", delivery_id=did, error_type=type(exc).__name__)
-        await session.execute(delete(WebhookDelivery).where(WebhookDelivery.id == delivery.id))
-        await session.commit()
-        if key:
-            await redis.delete(key)
-        return reply(503, {"error": "queue_unavailable"})
     # receipt -> just before the response; persisted by a background task after the ack is sent
     processing_ms = int(round((time.perf_counter() - started) * 1000))
     bg = BackgroundTask(_record_processing_ms, request.app.state.sessionmaker, delivery.id, processing_ms)

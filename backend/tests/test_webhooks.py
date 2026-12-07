@@ -1,4 +1,6 @@
+import asyncio
 import json
+import math
 import statistics
 import time
 import uuid
@@ -9,6 +11,7 @@ from typing import Any
 import httpx
 import pytest
 from cryptography.fernet import Fernet
+from fastapi import FastAPI
 from redis.asyncio import Redis
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -44,6 +47,7 @@ class FlakyArq(FakeArq):
 
 @dataclass
 class Env:
+    app: FastAPI
     client: httpx.AsyncClient
     ws_id: uuid.UUID
     arq: FakeArq
@@ -62,7 +66,7 @@ async def env(pg_url: str, redis_url: str, db_session: AsyncSession) -> AsyncIte
         app.state.arq = fake
         await app.state.redis.flushdb()
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
-            yield Env(c, ws.id, fake, db_session, app.state.redis)
+            yield Env(app, c, ws.id, fake, db_session, app.state.redis)
 
 
 async def _count(s: AsyncSession) -> int:
@@ -209,10 +213,12 @@ async def test_ack_latency_p95_under_50ms(env: Env) -> None:
         raw, h = _stripe({"id": f"evt_lat_{i}", "type": "invoice.paid", "data": {"n": i}})
         assert (await env.client.post(url, content=raw, headers=h)).status_code == 202
     rows = (await env.session.execute(text("SELECT processing_ms FROM webhook_deliveries"))).all()
+    assert all(r[0] is not None for r in rows)
     ms = sorted(float(r[0]) for r in rows)
+    assert ms[0] > 0
     assert len(ms) == 50
     p50 = statistics.median(ms)
-    p95 = ms[int(0.95 * len(ms)) - 1]
+    p95 = ms[math.ceil(0.95 * len(ms)) - 1]
     print(f"ACK_LATENCY n=50 p50={p50}ms p95={p95}ms max={ms[-1]}ms")
     assert p95 < 50
 
@@ -234,7 +240,7 @@ async def test_forged_delivery_cannot_preclaim_event_id(env: Env) -> None:
 
 async def test_enqueue_failure_rolls_back_and_retry_succeeds(env: Env) -> None:
     flaky = FlakyArq()
-    env.client._transport.app.state.arq = flaky  # type: ignore[attr-defined]
+    env.app.state.arq = flaky
     raw, h = _stripe({"id": "evt_Q"})
     url = f"/api/v1/webhooks/stripe/{env.ws_id}"
     r1 = await env.client.post(url, content=raw, headers=h)
@@ -244,3 +250,71 @@ async def test_enqueue_failure_rolls_back_and_retry_succeeds(env: Env) -> None:
     assert r2.status_code == 202 and r2.json()["status"] == "queued"
     assert await _count(env.session) == 1
     assert len(flaky.calls) == 1
+
+
+async def test_insert_failure_releases_key_and_retry_succeeds(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    from p4desk.api.v1 import webhooks as w
+
+    real = w.insert_delivery
+    calls = {"n": 0}
+
+    async def boom(*a: Any, **k: Any) -> Any:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("db down")
+        return await real(*a, **k)
+
+    monkeypatch.setattr(w, "insert_delivery", boom)
+    raw, h = _stripe({"id": "evt_I"})
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    with pytest.raises(RuntimeError):
+        await env.client.post(url, content=raw, headers=h)
+    assert await env.redis.exists(f"dedup:{env.ws_id}:stripe:evt_I") == 0
+    r = await env.client.post(url, content=raw, headers=h)
+    assert r.status_code == 202 and r.json()["status"] == "queued"
+    assert await _count(env.session) == 1
+
+
+async def test_enqueue_failure_with_failed_key_release_still_retries(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    env.app.state.arq = FlakyArq()
+
+    async def bad_delete(*a: Any, **k: Any) -> int:
+        raise ConnectionError("redis hiccup")
+
+    monkeypatch.setattr(env.redis, "delete", bad_delete)
+    raw, h = _stripe({"id": "evt_K"})
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    assert (await env.client.post(url, content=raw, headers=h)).status_code == 503
+    assert await env.redis.exists(f"dedup:{env.ws_id}:stripe:evt_K") == 1  # stale key left behind
+    r = await env.client.post(url, content=raw, headers=h)
+    assert r.status_code == 202 and r.json()["status"] == "queued"
+    assert await _count(env.session) == 1
+
+
+async def test_concurrent_identical_posts_yield_one_row_one_job(env: Env) -> None:
+    raw, h = _stripe({"id": "evt_C"})
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    rs = await asyncio.gather(*[env.client.post(url, content=raw, headers=h) for _ in range(2)])
+    assert sorted(r.json()["status"] for r in rs) == ["duplicate", "queued"]
+    assert await _count(env.session) == 1
+    assert len(env.arq.calls) == 1
+
+
+@pytest.mark.parametrize("body", [b'{"id":"evt_n","x":NaN}', b'{"id":"evt_n","x":Infinity}', b'{"id":"evt_n","x":"a\\u0000b"}'])
+async def test_jsonb_unsafe_json_is_400(env: Env, body: bytes) -> None:
+    raw, h = _stripe(body)
+    r = await env.client.post(f"/api/v1/webhooks/stripe/{env.ws_id}", content=raw, headers=h)
+    assert r.status_code == 400 and r.json()["error"] == "invalid_json"
+    assert await _count(env.session) == 0
+
+
+async def test_bad_correlation_id_replaced_and_client_p4_headers_dropped(env: Env) -> None:
+    raw, h = _stripe({"id": "evt_H"})
+    r = await env.client.post(
+        f"/api/v1/webhooks/stripe/{env.ws_id}",
+        content=raw,
+        headers={**h, "X-Correlation-Id": "bad id!\t", "X-P4-Claimed-Delivery-Id": "spoof"},
+    )
+    assert r.headers["x-correlation-id"] != "bad id!\t" and len(r.headers["x-correlation-id"]) == 32
+    row = (await env.session.execute(select(WebhookDelivery))).scalar_one()
+    assert "x-p4-claimed-delivery-id" not in row.headers
