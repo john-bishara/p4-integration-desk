@@ -5,13 +5,16 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 import structlog
+from arq import create_pool
+from arq.connections import RedisSettings
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
 from sqlalchemy import text
 
+from p4desk.api.v1.webhooks import router as webhooks_router
 from p4desk.core.config import Settings, get_settings
-from p4desk.db.session import make_engine
+from p4desk.db.session import make_engine, make_sessionmaker
 
 _PROBE_TIMEOUT_S = 2.0
 log = structlog.get_logger(__name__)
@@ -24,14 +27,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.settings = cfg
         app.state.engine = make_engine(cfg.database_url)
+        app.state.sessionmaker = make_sessionmaker(app.state.engine)
         app.state.redis = Redis.from_url(cfg.redis_url)
+        arq_settings = RedisSettings.from_dsn(cfg.redis_url)
+        arq_settings.conn_retries = 0  # fail fast so /healthz can still report a dead Redis
+        arq_pool = None
+        try:
+            arq_pool = await create_pool(arq_settings)
+        except Exception as exc:
+            log.error("arq_pool_unavailable", error_type=type(exc).__name__)
+        app.state.arq = arq_pool
         try:
             yield
         finally:
+            if arq_pool is not None:
+                await arq_pool.close()
             await app.state.redis.aclose()
             await app.state.engine.dispose()
 
     app = FastAPI(title="p4 integration desk v2", lifespan=lifespan)
+
+    app.include_router(webhooks_router)
 
     async def _db_probe() -> None:
         async with app.state.engine.connect() as conn:
