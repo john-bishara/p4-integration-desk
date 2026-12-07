@@ -138,13 +138,28 @@ async def test_list_and_detail_are_workspace_scoped(env: ApiEnv, db_session: Asy
 
 
 class SpyRunner:
-    """Stands in for TriageRunner.resume: counts calls and writes the final status like finalize would."""
+    """Stands in for TriageRunner: counts resume calls and writes the final status like finalize would."""
 
-    def __init__(self, sm: Any, delay: float = 0.2, fail: Exception | None = None) -> None:
+    def __init__(
+        self,
+        sm: Any,
+        delay: float = 0.2,
+        fail: Exception | None = None,
+        pending: bool = True,
+        converge: DeliveryStatus | Exception = DeliveryStatus.escalated,
+    ) -> None:
         self.sm = sm
         self.delay = delay
         self.fail = fail
+        self.pending = pending
+        self.converge = converge
         self.calls: list[tuple[uuid.UUID, dict[str, Any]]] = []
+        self.run_calls = 0
+
+    async def _set(self, delivery_id: uuid.UUID, status: DeliveryStatus) -> None:
+        async with self.sm() as s:
+            await set_delivery_status(s, delivery_id, status)
+            await s.commit()
 
     async def resume(self, delivery_id: uuid.UUID, decision: dict[str, Any]) -> DeliveryStatus:
         self.calls.append((delivery_id, decision))
@@ -152,10 +167,18 @@ class SpyRunner:
         if self.fail is not None:
             raise self.fail
         status = DeliveryStatus.resolved if decision["action"] == "approve" else DeliveryStatus.escalated
-        async with self.sm() as s:
-            await set_delivery_status(s, delivery_id, status)
-            await s.commit()
+        await self._set(delivery_id, status)
         return status
+
+    async def pending_approval(self, delivery_id: uuid.UUID) -> bool:
+        return self.pending
+
+    async def run_triage(self, delivery_id: uuid.UUID) -> DeliveryStatus:
+        self.run_calls += 1
+        if isinstance(self.converge, Exception):
+            raise self.converge
+        await self._set(delivery_id, self.converge)
+        return self.converge
 
 
 async def test_decision_auth_and_status_rules(env: ApiEnv, db_session: AsyncSession) -> None:
@@ -235,18 +258,89 @@ async def test_db_guard_blocks_second_decision_even_without_redis_lock(env: ApiE
     assert len(spy.calls) == 1
 
 
-@pytest.mark.parametrize("exc", [NotAwaitingApproval("x"), RuntimeError("boom")])
-async def test_failed_resume_restores_awaiting_and_releases_lock(
-    env: ApiEnv, db_session: AsyncSession, exc: Exception
+@pytest.mark.parametrize(
+    ("exc", "pending", "converge", "code", "final", "runs"),
+    [
+        # interrupt still pending: nothing consumed -> restore awaiting_approval, never converge
+        (RuntimeError("boom"), True, DeliveryStatus.escalated, 500, DeliveryStatus.awaiting_approval, 0),
+        (NotAwaitingApproval("x"), True, DeliveryStatus.escalated, 409, DeliveryStatus.awaiting_approval, 0),
+        # interrupt consumed: never restore (that would 409 forever); run the thread once to converge
+        (RuntimeError("boom"), False, DeliveryStatus.resolved, 200, DeliveryStatus.resolved, 1),
+        (NotAwaitingApproval("x"), False, DeliveryStatus.escalated, 409, DeliveryStatus.escalated, 1),
+        (RuntimeError("boom"), False, RuntimeError("again"), 500, DeliveryStatus.failed, 1),
+    ],
+)
+async def test_failed_resume_follows_r17(
+    env: ApiEnv,
+    db_session: AsyncSession,
+    exc: Exception,
+    pending: bool,
+    converge: DeliveryStatus | Exception,
+    code: int,
+    final: DeliveryStatus,
+    runs: int,
 ) -> None:
-    env.app.state.runner = SpyRunner(env.app.state.sessionmaker, delay=0, fail=exc)
+    spy = SpyRunner(env.app.state.sessionmaker, delay=0, fail=exc, pending=pending, converge=converge)
+    env.app.state.runner = spy
     ws = await make_ws(db_session)
     a = await make_user(db_session, ws, Role.engineer)
     did = await _delivery(db_session, ws)
     r = await env.client.post(f"/api/v1/incidents/{did}/decision", json={"action": "approve"}, headers=bearer(a))
-    assert r.status_code == (409 if isinstance(exc, NotAwaitingApproval) else 500)
-    assert await _status(db_session, did) is DeliveryStatus.awaiting_approval
+    assert r.status_code == code
+    assert await _status(db_session, did) is final
+    assert spy.run_calls == runs
     assert await env.app.state.redis.exists(f"decision:{did}") == 0
+
+
+async def test_finalize_failure_after_consumed_interrupt_converges(
+    env: ApiEnv, db_session: AsyncSession, pg_url_psycopg: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """R17 regression with the real runner: finalize fails once during resume; the row must end resolved with
+    decided_by set, never stuck in awaiting_approval."""
+    from p4desk.agent import nodes
+
+    real_finalize = nodes.finalize
+    failures = {"left": 1}
+
+    async def flaky_finalize(state: Any, *, session: AsyncSession) -> dict[str, Any]:
+        if failures["left"]:
+            failures["left"] -= 1
+            raise RuntimeError("db hiccup in finalize")
+        return await real_finalize(state, session=session)
+
+    monkeypatch.setattr(nodes, "finalize", flaky_finalize)
+    sm = env.app.state.sessionmaker
+    deps = GraphDeps(
+        sessionmaker=sm,
+        embedder=FakeEmbedder(),
+        diagnostics=InProcessDiagnostics(sm),
+        classifier=FixedClassifier("rate_limited", "high"),
+        redis=env.app.state.redis,
+    )
+    runner = TriageRunner(deps, pg_url_psycopg)
+    env.app.state.runner = runner
+    ws = await make_ws(db_session)
+    eng = await make_user(db_session, ws, Role.engineer)
+    auth, eng_id = bearer(eng), eng.id
+    did = await _delivery(db_session, ws, DeliveryStatus.queued)
+    assert await runner.run_triage(did) is DeliveryStatus.awaiting_approval
+
+    r = await env.client.post(f"/api/v1/incidents/{did}/decision", json={"action": "approve"}, headers=auth)
+    assert r.status_code == 200 and r.json()["status"] == "resolved"
+    assert failures["left"] == 0
+    assert await _status(db_session, did) is DeliveryStatus.resolved
+    res = (
+        await db_session.execute(select(IncidentResolution).where(IncidentResolution.delivery_id == did))
+    ).scalar_one()
+    assert res.decision == "approve" and res.decided_by == eng_id and res.approved_by == eng_id
+
+    # a finished thread re-run while its row says triaging writes the thread's final status back
+    async with sm() as s:
+        await set_delivery_status(s, did, DeliveryStatus.triaging)
+        await s.commit()
+    assert await runner.run_triage(did) is DeliveryStatus.resolved
+    assert await _status(db_session, did) is DeliveryStatus.resolved
+    assert await runner.pending_approval(did) is False
 
 
 async def test_real_runner_reject_records_who_decided(
@@ -385,3 +479,56 @@ async def test_db_guard_rejects_when_row_moved_after_lock(
     assert r.status_code == 409
     assert spy.calls == []
     assert await _status(db_session, did) is DeliveryStatus.triaging  # a lost CAS never "restores"
+
+
+async def test_sse_client_disconnect_releases_pubsub_connection(env: ApiEnv, db_session: AsyncSession) -> None:
+    """Drive the ASGI app directly (httpx's ASGITransport buffers): read one frame, disconnect, check the pool."""
+    env.app.state.sse_heartbeat_s = 0.1
+    ws = await make_ws(db_session)
+    v = await make_user(db_session, ws, Role.viewer)
+    did = await _delivery(db_session, ws, DeliveryStatus.triaging)
+    pool = env.app.state.redis.connection_pool
+    await env.app.state.redis.ping()
+    baseline = len(pool._in_use_connections)
+
+    first_body = asyncio.Event()
+    disconnect = asyncio.Event()
+    request_sent = False
+
+    async def receive() -> dict[str, Any]:
+        nonlocal request_sent
+        if not request_sent:
+            request_sent = True
+            return {"type": "http.request", "body": b"", "more_body": False}
+        await disconnect.wait()
+        return {"type": "http.disconnect"}
+
+    async def send(message: dict[str, Any]) -> None:
+        if message["type"] == "http.response.body" and message.get("body"):
+            first_body.set()
+
+    auth = bearer(v)["Authorization"].encode()
+    scope = {
+        "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "GET", "scheme": "http",
+        "path": f"/api/v1/incidents/{did}/stream", "raw_path": f"/api/v1/incidents/{did}/stream".encode(),
+        "query_string": b"", "root_path": "", "headers": [(b"host", b"t"), (b"authorization", auth)],
+        "client": ("127.0.0.1", 1), "server": ("t", 80),
+    }  # fmt: skip
+    task = asyncio.create_task(env.app(scope, receive, send))
+    async with asyncio.timeout(5):
+        await first_body.wait()
+        assert len(pool._in_use_connections) > baseline  # the pubsub holds one
+        disconnect.set()
+        await task
+        while len(pool._in_use_connections) > baseline:
+            await asyncio.sleep(0.05)
+    assert len(pool._in_use_connections) == baseline
+
+
+async def test_sse_terminal_incident_without_history_ends_at_once(env: ApiEnv, db_session: AsyncSession) -> None:
+    ws = await make_ws(db_session)
+    v = await make_user(db_session, ws, Role.viewer)
+    did = await _delivery(db_session, ws, DeliveryStatus.escalated)  # default 300 s max, 15 s heartbeat
+    async with asyncio.timeout(3):
+        r = await env.client.get(f"/api/v1/incidents/{did}/stream", headers=bearer(v))
+    assert r.status_code == 200 and "retry: 3000" in r.text and _sse_events(r.text) == []

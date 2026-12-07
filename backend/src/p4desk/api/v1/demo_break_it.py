@@ -113,11 +113,11 @@ async def break_it(body: BreakItIn, request: Request, user: Writer) -> JSONRespo
             raise HTTPException(500, "server_misconfigured")
         secret_for = {p: await get_workspace_secret(s, ws.id, p, settings.fernet_key) for p in Provider}
 
+    planned = _requests(body.scenario, secret_for)  # a 409 (missing secret) does not burn the rate-limit slot
     redis = request.app.state.redis
     if not await redis.set(f"breakit:{user.id}", "1", nx=True, ex=RATE_LIMIT_S):
         raise HTTPException(429, "slow_down", headers={"Retry-After": str(RATE_LIMIT_S)})
 
-    planned = _requests(body.scenario, secret_for)
     delivery_ids: list[str] = []
     responses: list[dict[str, Any]] = []
     transport = httpx.ASGITransport(app=request.app)

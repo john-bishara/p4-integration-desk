@@ -19,14 +19,14 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from p4desk.core.config import Settings, get_settings
 from p4desk.core.enums import Role
 from p4desk.core.security import hash_password
 from p4desk.db.models import IncidentResolution, User, WebhookDelivery, Workspace
-from p4desk.db.repositories import create_workspace
+from p4desk.db.repositories import create_user, create_workspace
 from p4desk.db.session import make_engine, make_sessionmaker
 from p4desk.rag.doc_ingestor import ingest_dir
 from p4desk.rag.embedder import make_embedder
@@ -63,13 +63,10 @@ async def _delete_demo(s: AsyncSession, ws_ids: list[uuid.UUID]) -> None:
     """FK order, demo workspace rows only."""
     deliveries = select(WebhookDelivery.id).where(WebhookDelivery.workspace_id.in_(ws_ids))
     users = select(User.id).where(User.workspace_id.in_(ws_ids))
-    await s.execute(
-        delete(IncidentResolution).where(
-            IncidentResolution.delivery_id.in_(deliveries)
-            | IncidentResolution.approved_by.in_(users)
-            | IncidentResolution.decided_by.in_(users)
-        )
-    )
+    await s.execute(delete(IncidentResolution).where(IncidentResolution.delivery_id.in_(deliveries)))
+    # rows outside the demo workspace are never deleted; a stray reference to a demo user is cleared instead
+    for col in (IncidentResolution.approved_by, IncidentResolution.decided_by):
+        await s.execute(update(IncidentResolution).where(col.in_(users)).values({col.key: None}))
     await s.execute(delete(WebhookDelivery).where(WebhookDelivery.workspace_id.in_(ws_ids)))
     await s.execute(delete(User).where(User.workspace_id.in_(ws_ids)))
     await s.execute(delete(Workspace).where(Workspace.id.in_(ws_ids)))
@@ -108,11 +105,11 @@ async def seed(
                 changed = True
             creds.setdefault("users", {})
             for role in Role:
-                email = DEMO_EMAIL.format(role=role.value)
+                email = DEMO_EMAIL.format(role=role.value).lower()  # login looks e-mails up lower-cased
                 if (await s.execute(select(User.id).where(User.email == email))).first() is not None:
                     continue
                 pw = _password()
-                s.add(User(workspace_id=ws.id, email=email, password_hash=hash_password(pw), role=role))
+                await create_user(s, ws.id, email, hash_password(pw), role)
                 creds["users"][role.value] = {"email": email, "password": pw}
                 changed = True
             await s.commit()

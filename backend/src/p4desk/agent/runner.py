@@ -22,7 +22,7 @@ from p4desk.core import tracing
 from p4desk.core.config import Settings, get_settings
 from p4desk.core.logging import bind_correlation_id
 from p4desk.db.models import DeliveryStatus
-from p4desk.db.repositories import set_delivery_status
+from p4desk.db.repositories import set_delivery_status, set_delivery_status_if
 
 log = structlog.get_logger(__name__)
 
@@ -75,6 +75,20 @@ class TriageRunner:
             await s.commit()
         return DeliveryStatus.awaiting_approval
 
+    async def _sync_final(self, delivery_id: uuid.UUID, status: DeliveryStatus) -> DeliveryStatus:
+        """A finished thread whose row is still `triaging` (e.g. a decision request died after finalize's
+        checkpoint) gets the thread's final status; any other row status is left alone."""
+        async with self.deps.sessionmaker() as s:
+            await set_delivery_status_if(s, delivery_id, status, [DeliveryStatus.triaging])
+            await s.commit()
+        return status
+
+    async def pending_approval(self, delivery_id: uuid.UUID) -> bool:
+        """True while the thread still waits at the approval interrupt (no decision consumed yet)."""
+        async with open_saver(self.checkpoint_url) as saver:
+            snap = await build_graph(self.deps, saver).aget_state(_config(delivery_id))
+            return bool(snap.interrupts)
+
     async def run_triage(self, delivery_id: uuid.UUID) -> DeliveryStatus:
         """Run to the end or to the approval interrupt.
 
@@ -91,7 +105,7 @@ class TriageRunner:
                 if snap.interrupts:
                     return await self._mark_awaiting(delivery_id)
                 if snap.values and not snap.next and snap.values.get("final_status"):
-                    return DeliveryStatus(snap.values["final_status"])
+                    return await self._sync_final(delivery_id, DeliveryStatus(snap.values["final_status"]))
                 start = None if snap.next else {"delivery_id": str(delivery_id), "correlation_id": cid}
                 with tracing.span("triage", delivery_id=str(delivery_id), correlation_id=cid):
                     await graph.ainvoke(start, config)

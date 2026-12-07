@@ -29,7 +29,7 @@ async def token(
 ) -> JSONResponse:
     async with request.app.state.sessionmaker() as s:
         user = (await s.execute(select(User).where(User.email == email.strip().lower()))).scalar_one_or_none()
-    stored = user.password_hash if user is not None else dummy_password_hash()
+    stored = user.password_hash if user is not None else await asyncio.to_thread(dummy_password_hash)
     ok = await asyncio.to_thread(verify_password, password, stored)  # scrypt is CPU-bound: off the event loop
     if user is None or not ok:
         return JSONResponse({"detail": "invalid_credentials"}, status_code=401, headers={"WWW-Authenticate": "Bearer"})

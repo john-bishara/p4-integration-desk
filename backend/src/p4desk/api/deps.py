@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from p4desk.core.config import Settings
 from p4desk.core.enums import Role
-from p4desk.core.security import AuthError, PermissionDenied, TokenClaims, decode_token, require_role
+from p4desk.core.security import AuthError, decode_token
 from p4desk.db.models import User
 
 
@@ -67,10 +67,8 @@ async def get_current_user(request: Request) -> CurrentUser:
 
 def require_roles(*allowed: Role) -> Callable[[CurrentUser], Awaitable[CurrentUser]]:
     async def dep(user: Annotated[CurrentUser, Depends(get_current_user)]) -> CurrentUser:
-        try:
-            require_role(TokenClaims(user.id, user.role, 0, 0), *allowed)
-        except PermissionDenied:
-            raise HTTPException(403, "forbidden") from None
+        if user.role not in allowed:
+            raise HTTPException(403, "forbidden")
         return user
 
     return dep

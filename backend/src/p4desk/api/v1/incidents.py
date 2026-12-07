@@ -11,6 +11,7 @@ import uuid
 from collections.abc import AsyncIterable
 from typing import Annotated, Any, Literal
 
+import anyio
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
@@ -32,6 +33,8 @@ DECISION_LOCK_TTL_S = 60
 SSE_RETRY_MS = 3000
 SSE_HEARTBEAT_S = 15.0
 SSE_MAX_S = 300.0
+PUBSUB_CLOSE_TIMEOUT_S = 5.0
+TERMINAL = (DeliveryStatus.resolved, DeliveryStatus.escalated, DeliveryStatus.failed)
 
 Viewer = Annotated[CurrentUser, Depends(get_current_user)]
 Writer = Annotated[CurrentUser, Depends(require_roles(Role.admin, Role.engineer))]
@@ -167,16 +170,19 @@ async def stream_incident(
     loop = asyncio.get_running_loop()
     deadline = loop.time() + max_s
     pubsub = redis.pubsub()
-    await pubsub.subscribe(events.channel(did))
     try:
+        await pubsub.subscribe(events.channel(did))
         yield ServerSentEvent(comment="incident trace", retry=SSE_RETRY_MS)
         seen: set[bytes] = set()
-        for raw in await redis.lrange(events.log_key(did), 0, -1):
+        history = await redis.lrange(events.log_key(did), 0, -1)
+        for raw in history:
             seen.add(raw)
             event = json.loads(raw)
             yield ServerSentEvent(event="node", data=event)
             if event.get("node") == "finalize":
                 return
+        if not history and d.status in TERMINAL:
+            return  # nothing recorded and nothing more will come
         next_beat = loop.time() + heartbeat_s
         while (now := loop.time()) < deadline:
             wait = max(min(next_beat, deadline) - now, 0.01)
@@ -190,11 +196,13 @@ async def stream_incident(
                 yield ServerSentEvent(comment="heartbeat")
                 next_beat = loop.time() + heartbeat_s
     finally:
-        try:
-            await pubsub.unsubscribe()
-            await pubsub.aclose()
-        except Exception as exc:  # the client is gone; never mask the original exit
-            log.warning("sse_pubsub_close_failed", error_type=type(exc).__name__)
+        # A client disconnect cancels this generator (often inside get_message); shield the teardown so the
+        # pubsub connection is always returned to the pool. aclose() drops the subscription with the socket.
+        with anyio.move_on_after(PUBSUB_CLOSE_TIMEOUT_S, shield=True):
+            try:
+                await pubsub.aclose()
+            except Exception as exc:
+                log.warning("sse_pubsub_close_failed", error_type=type(exc).__name__)
 
 
 class DecisionIn(BaseModel):
@@ -243,20 +251,57 @@ async def decide(
         try:
             status: DeliveryStatus = await runner.resume(d.id, decision)
         except Exception as exc:
-            restored = await _move_status(
-                request, d.id, user.workspace_id, DeliveryStatus.awaiting_approval, DeliveryStatus.triaging
-            )
-            log.error("decision_resume_failed", delivery_id=str(d.id), error_type=type(exc).__name__, restored=restored)
-            if isinstance(exc, NotAwaitingApproval):
-                raise HTTPException(409, "not_awaiting_approval") from None
-            raise HTTPException(500, "resume_failed") from None
+            return await _after_failed_resume(request, runner, d.id, user.workspace_id, exc)
         log.info(
             "decision_applied", delivery_id=str(d.id), action=body.action, user_id=str(user.id), status=status.value
         )
         return JSONResponse({"id": str(d.id), "status": DeliveryStatus(status).value})
     finally:
         try:
-            if (await redis.get(lock_key)) == token.encode():
-                await redis.delete(lock_key)
+            await redis.eval(_RELEASE_LUA, 1, lock_key, token)  # atomic compare-and-delete
         except Exception as exc:
             log.warning("decision_lock_release_failed", error_type=type(exc).__name__)
+
+
+_RELEASE_LUA = """
+if redis.call('get', KEYS[1]) == ARGV[1] then
+    return redis.call('del', KEYS[1])
+end
+return 0
+"""
+
+
+async def _after_failed_resume(
+    request: Request, runner: Any, did: uuid.UUID, ws: uuid.UUID, exc: Exception
+) -> JSONResponse:
+    """Ruling R17. Interrupt still pending: nothing was consumed, so restore awaiting_approval (from triaging only).
+    Interrupt consumed (the decision is in the thread state): never restore, which would 409 forever; run the
+    thread once to converge (finalize re-runs with the decision). If that fails too, the row becomes failed."""
+    error_type = type(exc).__name__
+    try:
+        pending = bool(await runner.pending_approval(did))
+    except Exception as check_exc:
+        log.error("decision_pending_check_failed", delivery_id=str(did), error_type=type(check_exc).__name__)
+        pending = False
+    if pending:
+        restored = await _move_status(request, did, ws, DeliveryStatus.awaiting_approval, DeliveryStatus.triaging)
+        log.error("decision_resume_failed", delivery_id=str(did), error_type=error_type, restored=restored)
+        if isinstance(exc, NotAwaitingApproval):
+            raise HTTPException(409, "not_awaiting_approval")
+        raise HTTPException(500, "resume_failed")
+    try:
+        status = DeliveryStatus(await runner.run_triage(did))
+    except Exception as conv_exc:
+        failed = await _move_status(request, did, ws, DeliveryStatus.failed, DeliveryStatus.triaging)
+        log.error(
+            "decision_converge_failed",
+            delivery_id=str(did),
+            error_type=error_type,
+            converge_error_type=type(conv_exc).__name__,
+            marked_failed=failed,
+        )
+        raise HTTPException(500, "resume_failed") from None
+    log.warning("decision_converged_after_failure", delivery_id=str(did), error_type=error_type, status=status.value)
+    if isinstance(exc, NotAwaitingApproval):  # this request's decision was not the one applied
+        raise HTTPException(409, "not_awaiting_approval")
+    return JSONResponse({"id": str(did), "status": status.value})

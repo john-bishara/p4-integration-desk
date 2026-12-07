@@ -7,7 +7,8 @@ from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from p4desk.db.models import DeliveryStatus, IncidentResolution, Provider, WebhookDelivery, Workspace
+from p4desk.core.enums import Role
+from p4desk.db.models import DeliveryStatus, IncidentResolution, Provider, User, WebhookDelivery, Workspace
 
 
 async def create_workspace(s: AsyncSession, name: str, secrets: dict[str, str], fernet_key: str) -> Workspace:
@@ -17,6 +18,16 @@ async def create_workspace(s: AsyncSession, name: str, secrets: dict[str, str], 
     s.add(ws)
     await s.flush()
     return ws
+
+
+async def create_user(
+    s: AsyncSession, workspace_id: uuid.UUID, email: str, password_hash: str, role: Role
+) -> User:
+    """E-mails are stored lower-cased (login looks them up lower-cased)."""
+    user = User(workspace_id=workspace_id, email=email.strip().lower(), password_hash=password_hash, role=role)
+    s.add(user)
+    await s.flush()
+    return user
 
 
 async def get_workspace_secret(

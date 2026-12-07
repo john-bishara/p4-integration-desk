@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import uuid
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from p4desk import cli
 from p4desk.core.config import Settings
+from p4desk.core.enums import Role
 from p4desk.core.security import verify_password
 from p4desk.db.models import Provider, RunbookChunk, User, Workspace
 from p4desk.db.repositories import get_workspace_secret
@@ -98,3 +100,42 @@ async def test_credentials_survive_a_failed_ingest(
     users = {u.email: u for u in (await db_session.execute(select(User))).scalars()}
     assert len(users) == 3
     assert all(verify_password(i["password"], users[i["email"]].password_hash) for i in data["users"].values())
+
+
+async def test_reset_deletes_demo_rows_in_fk_order(
+    pg_url: str, db_session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from p4desk.db.models import IncidentResolution, WebhookDelivery
+    from p4desk.db.repositories import create_user, create_workspace, insert_delivery, upsert_resolution
+
+    monkeypatch.delenv("P4_SEED_PASSWORD", raising=False)
+    creds = tmp_path / "c.json"
+    await cli.seed(_settings(pg_url), credentials_path=creds)
+    demo = (await db_session.execute(select(Workspace).where(Workspace.name == "demo"))).scalar_one()
+    admin = (await db_session.execute(select(User).where(User.email == "admin@demo.p4desk.test"))).scalar_one()
+    other = await create_workspace(db_session, "other", {"stripe": "x"}, KEY)
+    keeper = await create_user(db_session, other.id, "Keeper@Other.TEST", "h", Role.engineer)
+    assert keeper.email == "keeper@other.test"  # e-mails are stored lower-cased
+    ids = []
+    for ws in (demo.id, other.id):
+        d = await insert_delivery(
+            db_session, workspace_id=ws, provider=Provider.stripe, external_delivery_id=uuid.uuid4().hex,
+            signature_valid=True, signature_reason="ok", headers={}, payload={}, http_status=202,
+        )  # fmt: skip
+        assert d is not None
+        ids.append(d.id)
+        await upsert_resolution(
+            db_session, d.id, root_cause_code="rate_limited", confidence=0.9, decision="approve",
+            approved_by=admin.id, decided_by=admin.id,
+        )  # fmt: skip
+    await db_session.commit()
+
+    await cli.seed(_settings(pg_url), credentials_path=creds, reset=True)
+    db_session.expire_all()
+    remaining = set((await db_session.execute(select(WebhookDelivery.id))).scalars())
+    assert remaining == {ids[1]}  # only the demo workspace's delivery went
+    res = (await db_session.execute(select(IncidentResolution))).scalars().all()
+    assert [r.delivery_id for r in res] == [ids[1]]  # the other workspace's resolution survives...
+    assert res[0].approved_by is None and res[0].decided_by is None  # ...with its demo-user references cleared
+    assert (await db_session.execute(select(User.id).where(User.email == "keeper@other.test"))).first() is not None
+    assert (await _counts(db_session))[:1] == (1,)
