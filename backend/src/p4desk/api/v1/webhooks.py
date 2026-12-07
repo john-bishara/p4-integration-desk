@@ -173,9 +173,13 @@ async def receive_webhook(
 
     try:
         payload = json.loads(body, parse_constant=_reject_constant, parse_float=_parse_float)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         return reply(400, {"error": "invalid_json"})
-    if not isinstance(payload, dict) or _has_nul(payload):
+    try:
+        unsafe = not isinstance(payload, dict) or _has_nul(payload)
+    except RecursionError:
+        unsafe = True
+    if unsafe:
         return reply(400, {"error": "invalid_json"})
 
     if prov is Provider.stripe:

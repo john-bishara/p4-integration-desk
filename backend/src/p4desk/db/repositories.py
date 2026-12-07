@@ -2,7 +2,7 @@ import uuid
 from typing import Any
 
 from cryptography.fernet import Fernet
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -45,7 +45,8 @@ async def insert_delivery(s: AsyncSession, **fields: Any) -> WebhookDelivery | N
 
 
 async def set_delivery_status(s: AsyncSession, delivery_id: uuid.UUID, status: DeliveryStatus) -> None:
-    await s.execute(update(WebhookDelivery).where(WebhookDelivery.id == delivery_id).values(status=status))
+    stmt = update(WebhookDelivery).where(WebhookDelivery.id == delivery_id)
+    await s.execute(stmt.values(status=status, updated_at=func.now()))
 
 
 async def get_delivery(s: AsyncSession, delivery_id: uuid.UUID) -> WebhookDelivery | None:

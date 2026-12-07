@@ -1,19 +1,21 @@
+import asyncio
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
-from arq import create_pool
+from arq import Retry, create_pool
 from arq.connections import ArqRedis, RedisSettings
 from arq.worker import Worker
+from cryptography.fernet import Fernet
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from p4desk.db.models import DeliveryStatus, Provider, WebhookDelivery
-from p4desk.db.repositories import create_workspace, get_delivery, insert_delivery
+from p4desk.db.repositories import create_workspace, get_delivery, insert_delivery, set_delivery_status
 from p4desk.db.session import make_engine, make_sessionmaker
 from p4desk.worker import arq_worker
-from p4desk.worker.arq_worker import reconcile_queued, triage_delivery
+from p4desk.worker.arq_worker import WorkerSettings, reconcile_queued, triage_delivery
 
 
 @pytest.fixture(autouse=True)
@@ -70,8 +72,6 @@ async def _delivery(s: AsyncSession, age_s: int = 0) -> uuid.UUID:
     await s.commit()
     return d.id
 
-
-from cryptography.fernet import Fernet  # noqa: E402
 
 _KEY = Fernet.generate_key().decode()
 
@@ -156,5 +156,65 @@ async def test_reconciler_enqueues_old_queued_once(pool: ArqRedis, sm: Any, db_s
     ctx = {"sessionmaker": sm, "redis": pool}
     assert await reconcile_queued(ctx) == 1
     assert await reconcile_queued(ctx) == 0  # job already exists
-    assert await pool.queued_jobs() and [j.job_id for j in await pool.queued_jobs()] == [str(old)]
-    assert str(fresh) not in [j.job_id for j in await pool.queued_jobs()]
+    assert [j.job_id for j in await pool.queued_jobs()] == [str(old)]
+    assert fresh != old
+
+
+async def _age(s: AsyncSession, did: uuid.UUID, status: DeliveryStatus, age_s: int) -> None:
+    await s.execute(
+        update(WebhookDelivery)
+        .where(WebhookDelivery.id == did)
+        .values(status=status, updated_at=datetime.now(UTC) - timedelta(seconds=age_s))
+    )
+    await s.commit()
+
+
+async def test_reconciler_handles_stuck_triaging(pool: ArqRedis, sm: Any, db_session: AsyncSession) -> None:
+    stale = await _delivery(db_session)
+    fresh = await _delivery(db_session)
+    blocked = await _delivery(db_session)
+    await _age(db_session, stale, DeliveryStatus.triaging, 400)
+    await _age(db_session, fresh, DeliveryStatus.triaging, 100)
+    await _age(db_session, blocked, DeliveryStatus.triaging, 400)
+    await pool.enqueue_job("triage_delivery", str(blocked), _job_id=str(blocked))  # job/result still exists
+    ctx = {"sessionmaker": sm, "redis": pool}
+    assert await reconcile_queued(ctx) == 1
+    assert sorted(j.job_id for j in await pool.queued_jobs()) == sorted([str(stale), str(blocked)])
+    assert await _status(db_session, blocked) is DeliveryStatus.failed
+    assert await _status(db_session, stale) is DeliveryStatus.triaging
+    assert await _status(db_session, fresh) is DeliveryStatus.triaging
+
+
+async def test_set_delivery_status_bumps_updated_at(sm: Any, db_session: AsyncSession) -> None:
+    did = await _delivery(db_session)
+    await _age(db_session, did, DeliveryStatus.queued, 500)
+    async with sm() as s:
+        await set_delivery_status(s, did, DeliveryStatus.triaging)
+        await s.commit()
+    d = await get_delivery(db_session, did)
+    assert d is not None and d.updated_at > datetime.now(UTC) - timedelta(seconds=30)
+
+
+async def test_hanging_triage_times_out_into_retry_then_failed(
+    sm: Any, db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(arq_worker, "TRIAGE_TIMEOUT_S", 0.05)
+
+    async def hang(_: uuid.UUID) -> DeliveryStatus:
+        await asyncio.sleep(30)
+        return DeliveryStatus.resolved
+
+    did = await _delivery(db_session)
+    with pytest.raises(Retry):
+        await triage_delivery({"sessionmaker": sm, "run_triage": hang, "job_try": 1}, str(did))
+    with pytest.raises(TimeoutError):
+        await triage_delivery({"sessionmaker": sm, "run_triage": hang, "job_try": 4}, str(did))
+    assert await _status(db_session, did) is DeliveryStatus.failed
+
+
+def test_worker_settings_smoke() -> None:
+    assert WorkerSettings.max_tries == 4
+    assert WorkerSettings.job_timeout == 300
+    assert WorkerSettings.functions == [triage_delivery]
+    assert [c.coroutine for c in WorkerSettings.cron_jobs] == [reconcile_queued]
+    assert arq_worker.TRIAGE_TIMEOUT_S < WorkerSettings.job_timeout

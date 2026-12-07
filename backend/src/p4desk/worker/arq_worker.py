@@ -1,5 +1,6 @@
 """ARQ worker: triage jobs plus a reconciler that rescues deliveries stuck in `queued`."""
 
+import asyncio
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -20,6 +21,9 @@ log = structlog.get_logger(__name__)
 MAX_TRIES = 4
 RETRY_BACKOFF_S: float = 10  # defer = job_try * RETRY_BACKOFF_S
 RECONCILE_AGE_S = 60
+JOB_TIMEOUT_S = 300
+TRIAGE_TIMEOUT_S: float = 240  # must stay below JOB_TIMEOUT_S so a hang becomes TimeoutError, not CancelledError
+STUCK_TRIAGING_S = JOB_TIMEOUT_S + 60
 
 
 async def _stub_run_triage(delivery_id: uuid.UUID) -> DeliveryStatus:
@@ -37,7 +41,8 @@ async def triage_delivery(ctx: dict[str, Any], delivery_id: str) -> str:
         await set_delivery_status(s, did, DeliveryStatus.triaging)
         await s.commit()
     try:
-        status: DeliveryStatus = await ctx["run_triage"](did)
+        async with asyncio.timeout(TRIAGE_TIMEOUT_S):
+            status: DeliveryStatus = await ctx["run_triage"](did)
     except Exception as exc:
         try_no: int = ctx["job_try"]
         log.error("triage_failed", delivery_id=delivery_id, job_try=try_no, error_type=type(exc).__name__)
@@ -54,20 +59,39 @@ async def triage_delivery(ctx: dict[str, Any], delivery_id: str) -> str:
 
 
 async def reconcile_queued(ctx: dict[str, Any]) -> int:
-    """Re-enqueue deliveries still `queued` after 60 s. Same _job_id, so existing jobs make it a no-op."""
+    """Rescue stuck deliveries; returns how many jobs were enqueued.
+
+    - `queued` for > 60 s: re-enqueue (same _job_id, so an existing job makes it a no-op).
+    - `triaging` with no status change for > job_timeout + 60 s (worker killed, tries exhausted, Redis flushed):
+      re-enqueue; if arq refuses because a job/result still exists under that id, mark the row `failed`.
+    """
     sm: async_sessionmaker[AsyncSession] = ctx["sessionmaker"]
-    cutoff = datetime.now(UTC) - timedelta(seconds=RECONCILE_AGE_S)
+    now = datetime.now(UTC)
     async with sm() as s:
-        q = select(WebhookDelivery.id).where(
-            WebhookDelivery.status == DeliveryStatus.queued, WebhookDelivery.created_at < cutoff
+        queued = select(WebhookDelivery.id).where(
+            WebhookDelivery.status == DeliveryStatus.queued,
+            WebhookDelivery.created_at < now - timedelta(seconds=RECONCILE_AGE_S),
         )
-        ids = [str(i) for i in (await s.execute(q)).scalars()]
+        stuck = select(WebhookDelivery.id).where(
+            WebhookDelivery.status == DeliveryStatus.triaging,
+            WebhookDelivery.updated_at < now - timedelta(seconds=STUCK_TRIAGING_S),
+        )
+        queued_ids = [str(i) for i in (await s.execute(queued)).scalars()]
+        stuck_ids = [str(i) for i in (await s.execute(stuck)).scalars()]
     enqueued = 0
-    for did in ids:
+    for did in queued_ids:
         if await ctx["redis"].enqueue_job("triage_delivery", did, _job_id=did) is not None:
             enqueued += 1
+    for did in stuck_ids:
+        if await ctx["redis"].enqueue_job("triage_delivery", did, _job_id=did) is not None:
+            enqueued += 1
+            continue
+        log.error("stuck_triaging_marked_failed", delivery_id=did)
+        async with sm() as s:
+            await set_delivery_status(s, uuid.UUID(did), DeliveryStatus.failed)
+            await s.commit()
     if enqueued:
-        log.info("reconciled_queued", count=enqueued)
+        log.info("reconciled", count=enqueued)
     return enqueued
 
 
@@ -89,4 +113,4 @@ class WorkerSettings:
     on_shutdown = on_shutdown
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)
     max_tries = MAX_TRIES
-    job_timeout = 300
+    job_timeout = JOB_TIMEOUT_S

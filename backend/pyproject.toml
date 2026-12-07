@@ -51,6 +51,8 @@ packages = ["src/p4desk"]
 testpaths = ["tests"]
 pythonpath = ["src", "."]
 asyncio_mode = "auto"
+addopts = '-m "not perf"'
+markers = ["perf: timing-sensitive; run explicitly with -m perf"]
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 

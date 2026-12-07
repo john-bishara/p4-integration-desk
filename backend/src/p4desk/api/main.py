@@ -41,7 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             yield
         finally:
             if arq_pool is not None:
-                await arq_pool.close()
+                await arq_pool.aclose()  # type: ignore[attr-defined]
             await app.state.redis.aclose()
             await app.state.engine.dispose()
 

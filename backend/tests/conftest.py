@@ -1,4 +1,5 @@
 import asyncio
+import os
 import sys
 from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
@@ -13,6 +14,9 @@ if sys.platform == "win32":
 
 @pytest.fixture(scope="session")
 def _pg_container() -> Iterator[object]:
+    if os.environ.get("P4_TEST_PG_URL"):  # long-lived container supplied by the environment
+        yield None
+        return
     from testcontainers.postgres import PostgresContainer
 
     with PostgresContainer("pgvector/pgvector:pg16", username="p4", password="p4", dbname="p4") as pg:
@@ -21,18 +25,25 @@ def _pg_container() -> Iterator[object]:
 
 @pytest.fixture(scope="session")
 def pg_url(_pg_container: object) -> str:
+    if env_url := os.environ.get("P4_TEST_PG_URL"):
+        return env_url
     c = _pg_container
     return f"postgresql+asyncpg://p4:p4@{c.get_container_host_ip()}:{c.get_exposed_port(5432)}/p4"  # type: ignore[attr-defined]
 
 
 @pytest.fixture(scope="session")
 def pg_url_psycopg(_pg_container: object) -> str:
+    if env_url := os.environ.get("P4_TEST_PG_URL_PSYCOPG"):
+        return env_url
     c = _pg_container
     return f"postgresql://p4:p4@{c.get_container_host_ip()}:{c.get_exposed_port(5432)}/p4"  # type: ignore[attr-defined]
 
 
 @pytest.fixture(scope="session")
 def redis_url() -> Iterator[str]:
+    if env_url := os.environ.get("P4_TEST_REDIS_URL"):
+        yield env_url
+        return
     from testcontainers.redis import RedisContainer
 
     with RedisContainer("redis:7-alpine") as r:

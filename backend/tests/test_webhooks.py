@@ -207,6 +207,7 @@ async def test_missing_fernet_key_is_500_server_misconfigured(pg_url: str, redis
     assert r.status_code == 500 and r.json()["error"] == "server_misconfigured"
 
 
+@pytest.mark.perf
 async def test_ack_latency_p95_under_50ms(env: Env) -> None:
     url = f"/api/v1/webhooks/stripe/{env.ws_id}"
     for i in range(50):
@@ -312,6 +313,13 @@ _BODIES = [
 @pytest.mark.parametrize("body", _BODIES)
 async def test_jsonb_unsafe_json_is_400(env: Env, body: bytes) -> None:
     raw, h = _stripe(body)
+    r = await env.client.post(f"/api/v1/webhooks/stripe/{env.ws_id}", content=raw, headers=h)
+    assert r.status_code == 400 and r.json()["error"] == "invalid_json"
+    assert await _count(env.session) == 0
+
+
+async def test_deeply_nested_json_is_400(env: Env) -> None:
+    raw, h = _stripe(b"[" * 100_000 + b"]" * 100_000)
     r = await env.client.post(f"/api/v1/webhooks/stripe/{env.ws_id}", content=raw, headers=h)
     assert r.status_code == 400 and r.json()["error"] == "invalid_json"
     assert await _count(env.session) == 0
