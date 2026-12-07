@@ -358,3 +358,30 @@ async def test_list_includes_only_own_workspace_rows(env: ApiEnv, db_session: As
     assert len(items) == 3 and all(i["root_cause"] is None and i["confidence"] is None for i in items)
     total = len((await db_session.execute(select(WebhookDelivery.id))).all())
     assert total == 3
+
+
+async def test_db_guard_rejects_when_row_moved_after_lock(
+    env: ApiEnv, db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The row leaves awaiting_approval between the status read and the CAS: the conditional UPDATE says 409."""
+    spy = SpyRunner(env.app.state.sessionmaker, delay=0)
+    env.app.state.runner = spy
+    ws = await make_ws(db_session)
+    a = await make_user(db_session, ws, Role.engineer)
+    did = await _delivery(db_session, ws)
+    redis = env.app.state.redis
+    real_set = redis.set
+
+    async def set_then_race(name: Any, *args: Any, **kwargs: Any) -> Any:
+        out = await real_set(name, *args, **kwargs)
+        if str(name).startswith("decision:"):
+            async with env.app.state.sessionmaker() as s:  # e.g. a worker or another node moved it
+                await set_delivery_status(s, did, DeliveryStatus.triaging)
+                await s.commit()
+        return out
+
+    monkeypatch.setattr(redis, "set", set_then_race)
+    r = await env.client.post(f"/api/v1/incidents/{did}/decision", json={"action": "approve"}, headers=bearer(a))
+    assert r.status_code == 409
+    assert spy.calls == []
+    assert await _status(db_session, did) is DeliveryStatus.triaging  # a lost CAS never "restores"

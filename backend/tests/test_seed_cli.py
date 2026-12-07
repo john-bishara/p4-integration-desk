@@ -85,3 +85,16 @@ async def test_seed_refuses_without_fernet_key(tmp_path: Path) -> None:
 def test_seed_credentials_file_is_git_ignored() -> None:
     ignore = (Path(__file__).resolve().parents[2] / ".gitignore").read_text(encoding="utf-8")
     assert "backend/.seed-credentials.local.json" in ignore.splitlines()
+
+
+async def test_credentials_survive_a_failed_ingest(
+    pg_url: str, db_session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("P4_SEED_PASSWORD", raising=False)
+    creds = tmp_path / "c.json"
+    with pytest.raises(ValueError):  # no runbooks found
+        await cli.seed(_settings(pg_url), credentials_path=creds, runbooks_dir=tmp_path / "missing")
+    data = json.loads(creds.read_text(encoding="utf-8"))
+    users = {u.email: u for u in (await db_session.execute(select(User))).scalars()}
+    assert len(users) == 3
+    assert all(verify_password(i["password"], users[i["email"]].password_hash) for i in data["users"].values())
