@@ -218,3 +218,35 @@ def test_worker_settings_smoke() -> None:
     assert WorkerSettings.functions == [triage_delivery]
     assert [c.coroutine for c in WorkerSettings.cron_jobs] == [reconcile_queued]
     assert arq_worker.TRIAGE_TIMEOUT_S < WorkerSettings.job_timeout
+
+
+async def test_reconciler_does_not_overwrite_a_row_that_left_triaging(sm: Any, db_session: AsyncSession) -> None:
+    did = await _delivery(db_session)
+    await _age(db_session, did, DeliveryStatus.triaging, 400)
+
+    class RacingRedis:
+        """arq refuses the enqueue; meanwhile the leftover job finished and moved the row on."""
+
+        async def enqueue_job(self, *args: Any, **kwargs: Any) -> None:
+            async with sm() as s:
+                await set_delivery_status(s, did, DeliveryStatus.resolved)
+                await s.commit()
+            return None
+
+    assert await reconcile_queued({"sessionmaker": sm, "redis": RacingRedis()}) == 0
+    assert await _status(db_session, did) is DeliveryStatus.resolved
+
+
+async def test_on_startup_injects_real_runner() -> None:
+    from p4desk.agent.classifiers import RulesClassifier
+    from p4desk.agent.runner import TriageRunner
+
+    ctx: dict[str, Any] = {"redis": object()}
+    await arq_worker.on_startup(ctx)
+    try:
+        runner = ctx["run_triage"].__self__
+        assert isinstance(runner, TriageRunner)
+        assert isinstance(runner.deps.classifier, RulesClassifier)  # llm_mode defaults to "off"
+        assert runner.deps.sessionmaker is ctx["sessionmaker"] and runner.deps.redis is ctx["redis"]
+    finally:
+        await arq_worker.on_shutdown(ctx)

@@ -54,9 +54,21 @@ def chunk_markdown(text: str, max_words: int = 110) -> list[str]:
 
 
 async def ingest_dir(session: AsyncSession, embedder: Embedder, root: Path) -> int:
+    """Make runbook_chunks mirror the *.md files in `root` exactly (idempotent).
+
+    Every file is parsed and validated before anything is deleted: duplicate titles or an empty directory
+    raise ValueError and leave the table untouched. Chunks of titles no longer present are removed.
+    """
+    docs = [parse_runbook(path) for path in sorted(root.glob("*.md"))]
+    if not docs:
+        raise ValueError(f"no runbooks found in {root}")
+    titles = [d.title for d in docs]
+    dupes = sorted({t for t in titles if titles.count(t) > 1})
+    if dupes:
+        raise ValueError(f"duplicate runbook titles: {', '.join(dupes)}")
+    await session.execute(delete(RunbookChunk).where(RunbookChunk.doc_title.notin_(titles)))
     total = 0
-    for path in sorted(root.glob("*.md")):
-        doc = parse_runbook(path)
+    for doc in docs:
         chunks = chunk_markdown(doc.body)
         vectors = embedder.embed(chunks)
         await session.execute(delete(RunbookChunk).where(RunbookChunk.doc_title == doc.title))

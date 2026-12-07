@@ -1,0 +1,22 @@
+{
+  "_note": "hand-made fake response for tests, not a recorded model output",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_fake_2",
+          "name": "submit_diagnosis",
+          "input": {
+            "root_cause": "cosmic_rays",
+            "confidence": "high",
+            "evidence": [{"tool": "provider_inspector", "fact": "nothing useful"}],
+            "customer_reply": "Something odd happened.",
+            "escalation_note": "made-up cause"
+          }
+        }
+      ]
+    }
+  ]
+}

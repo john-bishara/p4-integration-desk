@@ -1,0 +1,170 @@
+"""Run and resume the triage graph on the Postgres checkpointer.
+
+Each call opens its own `AsyncPostgresSaver` connection and compiles a fresh graph, so a resume after a
+worker crash needs nothing from the process that hit `interrupt()`: thread id = delivery id is enough.
+`saver.setup()` (creates/migrates the checkpoint tables) runs once per process.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Any
+
+import structlog
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from langgraph.types import Command
+
+from p4desk.agent.graph import GraphDeps, build_graph
+from p4desk.core import tracing
+from p4desk.core.config import Settings, get_settings
+from p4desk.core.logging import bind_correlation_id
+from p4desk.db.models import DeliveryStatus
+from p4desk.db.repositories import set_delivery_status
+
+log = structlog.get_logger(__name__)
+
+_setup_done: set[str] = set()
+_setup_lock = asyncio.Lock()
+
+
+class NotAwaitingApproval(Exception):
+    """The delivery's graph thread has no pending approval interrupt."""
+
+
+@asynccontextmanager
+async def open_saver(conn_string: str) -> AsyncIterator[AsyncPostgresSaver]:
+    async with AsyncPostgresSaver.from_conn_string(conn_string) as saver:
+        if conn_string not in _setup_done:
+            async with _setup_lock:
+                if conn_string not in _setup_done:
+                    await saver.setup()
+                    _setup_done.add(conn_string)
+        yield saver
+
+
+def _config(delivery_id: uuid.UUID) -> dict[str, Any]:
+    return {"configurable": {"thread_id": str(delivery_id)}}
+
+
+def validate_decision(decision: dict[str, Any]) -> dict[str, Any]:
+    """Reject a bad decision before it consumes the interrupt (a failure after that would strand the thread)."""
+    action = decision.get("action")
+    if action not in ("approve", "reject"):
+        raise ValueError("decision action must be 'approve' or 'reject'")
+    try:
+        user_id = str(uuid.UUID(str(decision.get("user_id"))))
+    except ValueError as exc:
+        raise ValueError("decision user_id must be a UUID") from exc
+    edited = decision.get("edited_reply")
+    if edited is not None and not isinstance(edited, str):
+        raise ValueError("edited_reply must be a string")
+    return {"action": action, "edited_reply": edited or None, "user_id": user_id}
+
+
+class TriageRunner:
+    def __init__(self, deps: GraphDeps, checkpoint_url: str) -> None:
+        self.deps = deps
+        self.checkpoint_url = checkpoint_url
+
+    async def _mark_awaiting(self, delivery_id: uuid.UUID) -> DeliveryStatus:
+        async with self.deps.sessionmaker() as s:
+            await set_delivery_status(s, delivery_id, DeliveryStatus.awaiting_approval)
+            await s.commit()
+        return DeliveryStatus.awaiting_approval
+
+    async def run_triage(self, delivery_id: uuid.UUID) -> DeliveryStatus:
+        """Run to the end or to the approval interrupt.
+
+        Re-entry on the same thread (arq retry, leftover job) never re-runs over existing work: a pending
+        approval returns `awaiting_approval`, a finished thread returns its stored final status, and a thread
+        that crashed mid-way continues from its last checkpoint.
+        """
+        cid = bind_correlation_id()
+        config = _config(delivery_id)
+        try:
+            async with open_saver(self.checkpoint_url) as saver:
+                graph = build_graph(self.deps, saver)
+                snap = await graph.aget_state(config)
+                if snap.interrupts:
+                    return await self._mark_awaiting(delivery_id)
+                if snap.values and not snap.next and snap.values.get("final_status"):
+                    return DeliveryStatus(snap.values["final_status"])
+                start = None if snap.next else {"delivery_id": str(delivery_id), "correlation_id": cid}
+                await graph.ainvoke(start, config)
+                snap = await graph.aget_state(config)
+                if snap.interrupts:
+                    return await self._mark_awaiting(delivery_id)
+                return DeliveryStatus(snap.values["final_status"])
+        finally:
+            tracing.flush()
+
+    async def resume(self, delivery_id: uuid.UUID, decision: dict[str, Any]) -> DeliveryStatus:
+        clean = validate_decision(decision)
+        bind_correlation_id()
+        config = _config(delivery_id)
+        try:
+            async with open_saver(self.checkpoint_url) as saver:
+                graph = build_graph(self.deps, saver)
+                snap = await graph.aget_state(config)
+                if not snap.interrupts:
+                    raise NotAwaitingApproval(str(delivery_id))
+                await graph.ainvoke(Command(resume=clean), config)
+                snap = await graph.aget_state(config)
+                return DeliveryStatus(snap.values["final_status"])
+        finally:
+            tracing.flush()
+
+
+# ---------- process-wide default runner (worker / API) ----------
+
+_default: TriageRunner | None = None
+
+
+def configure(runner: TriageRunner | None) -> None:
+    global _default
+    _default = runner
+
+
+def default_deps(settings: Settings, sessionmaker: Any = None, redis: Any = None) -> GraphDeps:
+    import os
+
+    from redis.asyncio import Redis
+
+    from p4desk.agent.classifiers import Classifier, ClaudeClassifier, RulesClassifier
+    from p4desk.agent.mcp_client import InProcessDiagnostics
+    from p4desk.db.session import make_engine, make_sessionmaker
+    from p4desk.rag.embedder import make_embedder
+
+    sm = sessionmaker or make_sessionmaker(make_engine(settings.database_url))
+    classifier: Classifier = RulesClassifier()
+    if settings.llm_mode != "off" and os.environ.get("ANTHROPIC_API_KEY"):
+        import anthropic
+
+        classifier = ClaudeClassifier(anthropic.AsyncAnthropic(), settings.anthropic_model)
+    return GraphDeps(
+        sessionmaker=sm,
+        embedder=make_embedder(settings),
+        diagnostics=InProcessDiagnostics(sm),
+        classifier=classifier,
+        redis=redis if redis is not None else Redis.from_url(settings.redis_url),
+        threshold=settings.confidence_threshold,
+    )
+
+
+def get_runner() -> TriageRunner:
+    global _default
+    if _default is None:
+        settings = get_settings()
+        _default = TriageRunner(default_deps(settings), settings.checkpoint_database_url)
+    return _default
+
+
+async def run_triage(delivery_id: uuid.UUID) -> DeliveryStatus:
+    return await get_runner().run_triage(delivery_id)
+
+
+async def resume(delivery_id: uuid.UUID, decision: dict[str, Any]) -> DeliveryStatus:
+    return await get_runner().resume(delivery_id, decision)

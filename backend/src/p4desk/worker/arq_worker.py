@@ -8,7 +8,7 @@ from typing import Any
 import structlog
 from arq import Retry, cron
 from arq.connections import RedisSettings
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from p4desk.core.config import get_settings
@@ -24,11 +24,6 @@ RECONCILE_AGE_S = 60
 JOB_TIMEOUT_S = 300
 TRIAGE_TIMEOUT_S: float = 240  # must stay below JOB_TIMEOUT_S so a hang becomes TimeoutError, not CancelledError
 STUCK_TRIAGING_S = JOB_TIMEOUT_S + 60
-
-
-async def _stub_run_triage(delivery_id: uuid.UUID) -> DeliveryStatus:
-    """Placeholder until Task 9 supplies p4desk.agent.runner.run_triage."""
-    return DeliveryStatus.escalated
 
 
 async def triage_delivery(ctx: dict[str, Any], delivery_id: str) -> str:
@@ -63,7 +58,11 @@ async def reconcile_queued(ctx: dict[str, Any]) -> int:
 
     - `queued` for > 60 s: re-enqueue (same _job_id, so an existing job makes it a no-op).
     - `triaging` with no status change for > job_timeout + 60 s (worker killed, tries exhausted, Redis flushed):
-      re-enqueue; if arq refuses because a job/result still exists under that id, mark the row `failed`.
+      re-enqueue; if arq refuses because a job/result still exists under that id, mark the row `failed`
+      (only if it is still `triaging`, so a concurrent status change is never overwritten).
+
+    Note: a killed worker's leftover arq job may later re-run and overwrite `failed` with its real outcome.
+    That is acceptable and self-correcting: the graph resumes from its last checkpoint for the same thread.
     """
     sm: async_sessionmaker[AsyncSession] = ctx["sessionmaker"]
     now = datetime.now(UTC)
@@ -86,20 +85,29 @@ async def reconcile_queued(ctx: dict[str, Any]) -> int:
         if await ctx["redis"].enqueue_job("triage_delivery", did, _job_id=did) is not None:
             enqueued += 1
             continue
-        log.error("stuck_triaging_marked_failed", delivery_id=did)
         async with sm() as s:
-            await set_delivery_status(s, uuid.UUID(did), DeliveryStatus.failed)
+            res = await s.execute(
+                update(WebhookDelivery)
+                .where(WebhookDelivery.id == uuid.UUID(did), WebhookDelivery.status == DeliveryStatus.triaging)
+                .values(status=DeliveryStatus.failed, updated_at=func.now())
+            )
             await s.commit()
+        if getattr(res, "rowcount", 0):
+            log.error("stuck_triaging_marked_failed", delivery_id=did)
     if enqueued:
         log.info("reconciled", count=enqueued)
     return enqueued
 
 
 async def on_startup(ctx: dict[str, Any]) -> None:
-    engine = make_engine(get_settings().database_url)
+    from p4desk.agent.runner import TriageRunner, default_deps
+
+    settings = get_settings()
+    engine = make_engine(settings.database_url)
     ctx["engine"] = engine
     ctx["sessionmaker"] = make_sessionmaker(engine)
-    ctx["run_triage"] = _stub_run_triage  # Task 9 swaps in p4desk.agent.runner.run_triage
+    deps = default_deps(settings, sessionmaker=ctx["sessionmaker"], redis=ctx["redis"])
+    ctx["run_triage"] = TriageRunner(deps, settings.checkpoint_database_url).run_triage
 
 
 async def on_shutdown(ctx: dict[str, Any]) -> None:

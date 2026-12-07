@@ -1,0 +1,25 @@
+{
+  "_note": "hand-made fake response for tests, not a recorded model output",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_fake_1",
+          "name": "submit_diagnosis",
+          "input": {
+            "root_cause": "rate_limited",
+            "confidence": "high",
+            "evidence": [
+              {"tool": "provider_inspector", "fact": "upstream_status is 429"},
+              {"tool": "provider_inspector", "fact": "Retry-After header is 30"}
+            ],
+            "customer_reply": "The provider is limiting how fast requests are sent. Please wait for the Retry-After interval before retrying.",
+            "escalation_note": "429 with Retry-After; no action on our side."
+          }
+        }
+      ]
+    }
+  ]
+}

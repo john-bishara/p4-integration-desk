@@ -81,3 +81,36 @@ def test_fastembedder_real_model() -> None:
 
     vecs = FastEmbedder().embed(["webhook signature mismatch", "Signatur ungültig"])
     assert len(vecs) == 2 and len(vecs[0]) == 384
+
+
+def _write_runbook(root: Path, name: str, title: str, cause: str = "rate_limited") -> None:
+    (root / name).write_text(
+        f"---\ntitle: {title}\nprovider: github\ncause: {cause}\n---\nSome own-words runbook text about {cause}.\n",
+        encoding="utf-8",
+    )
+
+
+async def test_ingest_removes_docs_no_longer_present(db_session: AsyncSession, tmp_path: Path) -> None:
+    e = FakeEmbedder()
+    _write_runbook(tmp_path, "a.md", "Doc A")
+    _write_runbook(tmp_path, "b.md", "Doc B", "handler_error")
+    await ingest_dir(db_session, e, tmp_path)
+    (tmp_path / "b.md").unlink()
+    await ingest_dir(db_session, e, tmp_path)
+    titles = set((await db_session.execute(select(RunbookChunk.doc_title))).scalars())
+    assert titles == {"Doc A"}
+
+
+async def test_ingest_rejects_duplicate_titles_and_empty_dir(db_session: AsyncSession, tmp_path: Path) -> None:
+    e = FakeEmbedder()
+    _write_runbook(tmp_path, "a.md", "Doc A")
+    await ingest_dir(db_session, e, tmp_path)
+    _write_runbook(tmp_path, "b.md", "Doc A", "handler_error")
+    with pytest.raises(ValueError, match="duplicate"):
+        await ingest_dir(db_session, e, tmp_path)
+    await db_session.rollback()
+    assert await _count(db_session) == 1  # nothing was deleted or added
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    with pytest.raises(ValueError):
+        await ingest_dir(db_session, e, empty)
