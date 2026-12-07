@@ -7,7 +7,7 @@ cause: rate_limited
 
 HTTP `429 Too Many Requests` tells the client to slow down. Read the `Retry-After` header: it gives the seconds to wait, and the client should honour it. GitHub also reports `x-ratelimit-remaining: 0` and `x-ratelimit-reset` (epoch seconds) for primary limits, and may use 403 for secondary limits with a message mentioning the rate limit.
 
-Respond with exponential back-off plus jitter, cut down request bursts, cache results, and prefer webhooks over polling. Retrying immediately makes the limit window longer.
+Respond with exponential back-off plus jitter, cut down request bursts, cache results, and prefer webhooks over polling. Retrying immediately only adds requests that are likely to be refused as well.
 
 Kurzfassung (DE): Fehler 429, zu viele Anfragen (Ratenlimit überschritten). Retry-After abwarten, mit Backoff erneut versuchen.
 

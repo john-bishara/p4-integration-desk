@@ -1,0 +1,145 @@
+# Integration incident desk, v2 (draft)
+
+> Draft for branch `v2`. The live [README](../../README.md) still describes v1, and it stays that way until v2 is re-measured with Claude and John approves the swap (V2-RULES "Protect v1").
+
+A webhook triage service that acknowledges signed Stripe/GitHub deliveries at once, then runs a LangGraph agent in a queue worker to find the root cause with runbook evidence, and waits for an engineer's approval before anything is marked resolved.
+
+Built with Claude Code under my direction: I set the requirements, approved the design and reviewed the tests and results.
+
+## What changed from v1
+
+| | v1 (live) | v2 (this branch) |
+|---|---|---|
+| Ack path | Receiver verifies, stores in SQLite, queues in an SQLite table | FastAPI gateway: HMAC + 300 s timestamp window, Redis `SET NX` dedup, Postgres insert, ARQ job, `202` |
+| Diagnosis | One engine call in a background task | LangGraph graph with a Postgres checkpointer: extract → hybrid RAG → read-only MCP diagnostics → classifier → confidence gate → `interrupt()` for approval |
+| Retrieval | none | pgvector cosine + `simple` tsvector, fused with Reciprocal Rank Fusion (k=60), over 21 runbook chunks |
+| Tools | 6 in-process tools | 2 isolated, read-only MCP servers (`net_probe`, `provider_inspector`); SSRF check after DNS resolution |
+| Auth | One reviewer password | PyJWT bearer tokens, roles admin / engineer / viewer; viewer cannot decide |
+| UI | Jinja pages + GitHub Pages demo | API only (no v2 UI yet; the React inbox was out of time scope) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Stripe / GitHub<br/>signed POST] --> G[FastAPI gateway<br/>/api/v1/webhooks/provider/workspace]
+  B[break-it endpoint<br/>simulated faults] -->|in-process, same path| G
+  G -->|HMAC + 300 s window| G
+  G -->|SET NX EX 86400| R[(Redis)]
+  G -->|insert, UNIQUE key| PG[(Postgres 16<br/>+ pgvector)]
+  G -->|202 + ARQ job id = delivery id| Q[ARQ worker]
+  Q --> X[extract] --> RAG[hybrid RAG<br/>vector + tsvector, RRF]
+  RAG --> D[MCP diagnostics<br/>net_probe, provider_inspector]
+  D --> C[classifier<br/>rules, or Claude if live]
+  C --> GATE{confidence >= 0.80<br/>and not needs_human?}
+  GATE -->|no| ESC[escalated]
+  GATE -->|yes| INT[interrupt: awaiting approval<br/>checkpoint in Postgres]
+  INT -->|POST /incidents/id/decision<br/>JWT admin or engineer| FIN[finalize: resolved / escalated]
+  Q -.node events.-> SSE[GET /incidents/id/stream<br/>SSE trace]
+```
+
+Confidence levels map to `high 0.9 / medium 0.7 / low 0.4`; anything below 0.80, and every `needs_human`, escalates. Approving only marks the reply approved in the database: v2 sends nothing to a customer.
+
+## What is real and what is simulated
+
+| Part | Status |
+|---|---|
+| Webhook gateway (HMAC-SHA256, 300 s timestamp window, constant-time compare, 1 MB cap) | **Real**, tested |
+| Dedup (Redis `SET NX EX 86400` plus a Postgres unique key that still holds if Redis is flushed) | **Real**, tested |
+| ARQ worker, LangGraph graph, Postgres checkpointer, resume after a worker restart | **Real**, tested (`test_hitl_resume`) |
+| Hybrid RAG over the runbooks | **Real**. The runbooks are short notes written for this project; post-mortems in the corpus are synthetic and labelled so |
+| MCP servers | **Real**, read-only, stdio. SSRF guard tested with mocked DNS |
+| Break-it endpoint (invalid Stripe secret, missing GitHub repo scope, 429 burst with `Retry-After`, expired TLS certificate) | **Simulated.** Correctly signed (or deliberately mis-signed) requests sent in-process through the real gateway. The 403 and 429 are simulated statuses stored in the payload (`p4_simulated: true`), not real provider responses. The TLS case makes one real outbound probe to the public test site `expired.badssl.com` |
+| Live Stripe test-mode / GitHub webhooks | **Not connected** |
+| Claude classifier | **Code exists, not measured in v2.** Off unless `LLM_MODE=live` and a key is set |
+| Langfuse tracing | **Optional, off by default.** The self-host Compose profile has never been started |
+| Slack approvals, hosting, LiteLLM fallback | **Not built** (need John's accounts or money) |
+
+## Run it
+
+Not yet run end-to-end under Compose in this form: Task 4 verified `up` and `/healthz` only. You need Docker and a `.env` at the repo root with two values you set yourself:
+
+- `JWT_SECRET`: 32 or more characters (the built-in default is too short, so login answers 500).
+- `FERNET_KEY`: a Fernet key, for example from `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
+
+```
+docker compose -f docker-compose.yml up -d --build --wait
+docker compose -f docker-compose.yml exec api python -m p4desk.cli seed
+docker compose -f docker-compose.yml exec api cat /app/.seed-credentials.local.json
+```
+
+`seed` creates the demo workspace (random webhook secrets), an admin, an engineer and a viewer, and indexes the runbooks. It prints only the path of the credentials file, never the values.
+
+```
+TOKEN=$(curl -s -X POST http://127.0.0.1:8080/api/v1/auth/token \
+  -d email=engineer@demo.p4desk.test -d password=<engineer password from the credentials file> | jq -r .access_token)
+
+curl -s -X POST http://127.0.0.1:8080/api/v1/demo/break-it \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"scenario": "github_missing_repo_scope"}'
+
+curl -N http://127.0.0.1:8080/api/v1/incidents/<delivery_id>/stream -H "Authorization: Bearer $TOKEN"
+
+curl -s -X POST http://127.0.0.1:8080/api/v1/incidents/<delivery_id>/decision \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"action": "approve"}'
+```
+
+Tests: `cd backend && uv sync && uv run python -m pytest -q` (Postgres and Redis come from testcontainers, or from the URLs in `backend/.env.test.example`).
+
+## Results
+
+Run on 7 Dec 2026 with `backend/benchmarks/run_benchmark.py`; every figure in the block below comes from `backend/benchmarks/results/2026-12-07-baseline-lookup-offline-claude_v1_replay.json`.
+
+<!-- v2-measured:start -->
+**The benchmark is synthetic: 130 cases written for this project** (v1's frozen set, byte-identical to tag `v1.0`): 81 English and 49 German, split by scenario into 61 dev and 69 held-out cases. 4 engines × 3 runs = 1,560 graph runs, 0 error rows, $0 spent.
+
+What this run measures. The classifier inside the v2 graph is one of v1's engines, so accuracy is v1's by construction (every engine and run matched v1 on all 130 cases). What is new is everything around it: the confidence gate, the hybrid retrieval and the graph itself. The cases are built by v1's own scenario builder and mirrored into one v2 delivery row each, so these numbers are the v2 graph on top of v1's data layer, not v2's own Postgres store end to end. v1 evidence is relabelled as `delivery` evidence, so the R16 evidence-grounding rule never fires here; it is covered by unit tests only.
+
+CI below is the Wilson 95 percent interval, as stored in the JSON. Values are means over 3 runs; a range in brackets means the runs differed.
+
+| Engine | Split (cases) | Root-cause accuracy (CI) | Auto-approved | Precision of auto-approved | Escalated |
+|---|---|---|---|---|---|
+| Offline rules | held-out (69) | 76.8% (65.6%–85.2%), the same as v1's offline engine | 46.4% | 100.0% | 53.6% |
+| Offline rules | all (130) | 72.3% (64.1%–79.3%) | 46.9% | 100.0% | 53.1% |
+| Lookup | held-out (69) | 68.1% (56.4%–77.9%) | 0.0% | n/a | 100.0% |
+| Baseline | held-out (69) | 55.1% (43.4%–66.3%) | 0.0% | n/a | 100.0% |
+| claude_v1_replay, v1 parity via replay (no new paid run) | held-out (69) | 91.8% (runs 91.3%–92.8%; CI 82.9%–96.3%), v1 parity via replay (no new paid run) | 54.1% (52.2%–56.5%) | 100.0% | 45.9% |
+
+- **Gate.** Baseline and lookup only ever answer `medium` (0.7), below the 0.80 gate, so they escalate everything. The offline engine auto-approved 32 of 69 held-out cases in each run, and all 32 had the right cause; the other 37 went to a human.
+- **claude_v1_replay** is labelled in the JSON "v1 parity (replayed v1 recordings, not a v2 measurement)": v1's recorded Claude answers replayed inside the v2 graph, v1 parity via replay (no new paid run). Its graph latency is replay time, not Claude latency, so it is not quoted here.
+- **RAG hit@3** (a chunk from the correct cause's runbook in the top 3; the 19 `needs_human` cases have no runbook and are excluded): 66.7% of 111 cases overall, 68.4% of 57 held-out, 64.8% of 54 dev. Retrieval does not depend on the engine, so it is the same for all four. That average hides a split by what the case gives retrieval to work with:
+
+  | What the case has (`mirror_kind`) | All (hits / cases) | Held-out |
+  |---|---|---|
+  | a Stripe/GitHub webhook delivery | 32 / 44 | 18 / 25 |
+  | an API-call delivery | 17 / 17 | 7 / 7 |
+  | pasted error text only | 17 / 22 | 10 / 13 |
+  | no delivery and no pasted text | 8 / 28 | 4 / 12 |
+
+  In the last row the retrieval query is close to empty (in effect only the fallback provider name), so a hit there is mostly luck. Retrieval is strong when there is a delivery or error text, and that is where it is used.
+- **Graph latency** (wall-clock per case, includes the local query embedding, p50 of 3 runs): offline 54.8 ms, lookup 72.4 ms, baseline 79.2 ms. Baseline ran first and offline third, so the drop is mostly warm-up and run order, not engine cost.
+<!-- v2-measured:end -->
+
+Intervals for the gate and retrieval rates, computed from the counts in the same JSON (the file stores only the accuracy intervals): offline auto-approve precision 32/32 held-out, Wilson 95% CI 89.3–100%; offline held-out auto-approve rate 32/69, CI 35.1–58.0%; RAG hit@3 74/111 overall, CI 57.5–74.7%, and 39/57 held-out, CI 55.5–79.0%. With 32 approvals, "100% precision" means "no wrong approval seen, true rate likely above about 89%", not "never wrong".
+
+### Compared with v1
+
+v1's README reports, on the same 69 held-out cases (3 Dec 2026): Claude 91.8% (mean of 3 live runs, $9.91 in total), which the table above reproduces as v1 parity via replay (no new paid run); and offline rules 76.8%. The v2 graph reproduces both, case for case, because it runs the same engines.
+
+**Claude v2: not yet measured.** The v2 Claude classifier puts the retrieved runbook chunks in the prompt, so v1's recordings cannot be replayed for it and it needs a live run. Estimate, not a measurement: v1 cost $0.019 per incident, so 130 cases × 3 runs ≈ 390 × $0.019 ≈ $7.40 (about $2.50 per run). That is above the $2-per-run stop in V2-RULES, so it waits on John's OK.
+
+### Gateway ack latency
+
+`uv run python -m pytest -m perf -q`, run twice on 7 Dec 2026 on a Windows dev machine with Postgres and Redis in local Docker containers on a shared host, 50 signed webhooks each: p50 37.0 ms and 35.0 ms, p95 56.0 ms and 51.0 ms. The test's own target, p95 under 50 ms, was **not met** on this host in either run. Nothing was tuned to make it pass.
+
+## Limitations
+
+- The benchmark is synthetic, written for this project, and measures v1's engines through the v2 graph; it is not a measurement of a v2 Claude classifier (see above).
+- The break-it channels are simulated. No real Stripe or GitHub traffic has reached v2.
+- No login throttle: `POST /api/v1/auth/token` has no attempt limit.
+- Posts with an invalid signature are stored (for diagnosis) without a rate limit, so a flood of junk posts grows the table.
+- The SSE trace needs an `Authorization: Bearer` header. A browser `EventSource` cannot send one, so a browser client has to use fetch streaming. Tokens are kept out of URLs on purpose.
+- Compose needs `JWT_SECRET` (32+ characters) and `FERNET_KEY` in `.env`, which John sets himself; without them login or seeding refuses to run.
+- The v2 CI job (`.github/workflows/ci.yml`) has not run on GitHub yet, because nothing has been pushed.
+- Langfuse is optional and off by default; its Compose profile has never been started.
+- One provider enum (`stripe`, `github`). Benchmark cases from v1's demo API or with no delivery are mirrored under a documented fallback provider (`github`).
+- No v2 UI; the API is the product surface for now.

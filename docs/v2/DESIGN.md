@@ -35,6 +35,7 @@ Facts checked with Context7 on 7 Dec 2026: fastembed model list, Langfuse self-h
 - **Ruling:** tracing goes through the Langfuse SDK only when `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` are set. Otherwise a no-op tracer is used and `correlation_id` goes to the structlog JSON logs. The self-hosted stack is an opt-in Compose profile (`--profile langfuse`). It is not part of the default `docker compose up`.
 - **Why:** the Langfuse docs list minimum requirements for self-hosting v3: web and worker containers (2 CPU / 4 GiB each), Postgres, Redis, ClickHouse (2 CPU / 8 GiB) and S3/MinIO. That is roughly 25 GiB on paper, too much for the default demo on a laptop. Cloud has a free tier but needs John's account, so it waits on him.
 - **Cost if wrong:** none for correctness, since traces are an add-on. Switching it on is three env vars.
+- **Amendment (Task 12):** the `langfuse` Compose profile pins the v3 images (`langfuse/langfuse:3`, `langfuse/langfuse-worker:3`), while the current Langfuse docs show v4. The MinIO tag in that profile (`quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z`) was not verified: Docker Hub's `minio/minio` could not be pulled in Task 4. The profile has never been started. Before anyone uses it: check the v4 self-host docs, re-pin, and start it once.
 
 ## 6. Queue
 - **Ruling:**
@@ -121,3 +122,26 @@ Facts checked with Context7 on 7 Dec 2026: fastembed model list, Langfuse self-h
   - A spend ledger is kept in `docs/v2/SPEND.md`. Current total: $0.00.
 - **Why:** one decisions log, and no build blocked by exercises.
 - **Cost if wrong:** none.
+
+## 14. Amendments from the build (rulings R2–R19, recorded in Task 12)
+Format as above, shortened. R1 is in §3.
+- **R2:** the extract node uses `upstream_status = payload.simulated_response_status or http_status`. `http_status` stays our own ack code; break-it's simulated 403/429 live in the payload, labelled simulated. Cost: one indirection.
+- **R3, R6:** the backend pins fastapi, httpx, anthropic and mcp exactly as v1 does, plus Jinja2, python-multipart and itsdangerous, so v1 imports inside the benchmark. All other exact pins live in `backend/uv.lock`. Cost: v2 is tied to v1's pins until both move together.
+- **R4:** the docs test checks only percentages between the `v2-measured` markers in `README-v2.md` against the results JSON; v1 figures quoted for comparison sit outside. Cost: none.
+- **R5:** Windows Application Control blocks uv's exe shims, so tools run as `uv run python -m pytest|ruff|mypy`.
+- **R7–R9 (gateway):** `processing_ms` runs through the enqueue. Invalid-signature deliveries never claim the dedup key or the real external id (stored as `unverified:{id}:{uuid}`). If the enqueue fails, the row and the dedup key are deleted and the gateway answers 503, so the provider's retry succeeds. Cost: an extra delete path.
+- **R10:** a worker cron re-enqueues deliveries still `queued` after 60 s (same job id, idempotent). This closes the "row committed, job lost" hole.
+- **R11, R12:** the ack-latency test is `@pytest.mark.perf` and deselected by default. Tests can reuse long-lived Postgres/Redis containers through `P4_TEST_*` URLs instead of testcontainers.
+- **R13:** `webhook_deliveries.updated_at` (migration 0002) is updated on every status change. The reconciler uses it to recover stale `triaging` rows.
+- **R14:** provider-inspector output has `upstream_status` and `ack_status` and no `http_status`. Diagnostics errors are `{"error": "tool_error", "error_type": ...}`.
+- **R15:** `llm_mode=live` with a key selects Claude. `replay` falls back to the rules classifier, because no v2 cassettes exist.
+- **R16:** a verdict's evidence must cite a tool that ran without error. A non-`needs_human` verdict with no grounded evidence becomes `needs_human`/low.
+- **R17:** after a failed resume, the row goes back to `awaiting_approval` only if the graph still has a pending interrupt. Otherwise it converges through `run_triage` or is marked failed.
+- **R18, R19:** the full benchmark ran against the long-lived test Postgres in a separate `p4bench` database, not Compose. `claude_v1_replay` runs in replay mode only: `ANTHROPIC_API_KEY` is unset and a missing cassette would be an error row. There were 0 error rows.
+- **§8 deviations (Task 11):**
+  - 65 of 130 cases have no v1 delivery, and the provider enum has only stripe and github. So each case gets one mirrored row under a documented rule, fixed before any result: demo-API, unknown and no-delivery cases use `github` as a fallback provider, and pasted text becomes `payload.message`.
+  - v1 evidence is relabelled `delivery`, so R16 never fires for v1 engines in the benchmark. Only unit tests cover it.
+  - Cost: retrieval for the 28 cases with neither a delivery nor text is near-blind (8 of 28 hits), and the README says so.
+- **§11 SSRF list (as built):** wider than written above. It also blocks 198.18.0.0/15, 255.255.255.255, multicast, reserved and unspecified addresses, fe80::/10, ::/128, and IPv4 addresses embedded in IPv6 (mapped, compatible, NAT64 64:ff9b::/96 and 64:ff9b:1::/48).
+- **§12 scope (as built):** the React inbox was not built, so v2 is API-only. The SSE route needs a Bearer header, so a browser client must use fetch streaming rather than `EventSource`.
+- **Runbook edit after measurement (Task 12):** in `runbooks/rate_limited.md`, the claim that an immediate retry "makes the limit window longer" became a hedged sentence. This changed the corpus after the 7 Dec benchmark run, which was not re-run. The edit swaps one sentence in one chunk, so its effect on hit@3 is expected to be small but is unmeasured.
