@@ -15,16 +15,18 @@ def _url() -> str:
 
 
 def _run(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
     with context.begin_transaction():
         context.run_migrations()
 
 
 async def _run_async() -> None:
     engine = create_async_engine(_url())
-    async with engine.connect() as conn:
-        await conn.run_sync(_run)
-    await engine.dispose()
+    try:
+        async with engine.connect() as conn:
+            await conn.run_sync(_run)
+    finally:
+        await engine.dispose()
 
 
 if context.is_offline_mode():

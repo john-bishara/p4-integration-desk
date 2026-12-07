@@ -67,11 +67,13 @@ async def db_session(_migrated: str) -> AsyncIterator[AsyncSession]:
     async with make_sessionmaker(engine)() as session:
         yield session
         await session.rollback()
-    async with engine.begin() as conn:
-        await conn.execute(
-            text(
-                "TRUNCATE incident_resolutions, webhook_deliveries, users, runbook_chunks, workspaces "
-                "RESTART IDENTITY CASCADE"
+    try:
+        async with engine.begin() as conn:
+            await conn.execute(
+                text(
+                    "TRUNCATE incident_resolutions, webhook_deliveries, users, runbook_chunks, workspaces "
+                    "RESTART IDENTITY CASCADE"
+                )
             )
-        )
-    await engine.dispose()
+    finally:
+        await engine.dispose()

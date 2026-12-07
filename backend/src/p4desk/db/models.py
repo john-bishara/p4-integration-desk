@@ -4,7 +4,20 @@ from enum import StrEnum
 from typing import Any
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import Boolean, Computed, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import (
+    Boolean,
+    Computed,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects import postgresql as pg
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -41,7 +54,7 @@ class Workspace(Base):
     __tablename__ = "workspaces"
     id: Mapped[uuid.UUID] = mapped_column(pg.UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String)
-    webhook_secrets_enc: Mapped[dict[str, str]] = mapped_column(pg.JSONB, default=dict)
+    webhook_secrets_enc: Mapped[dict[str, str]] = mapped_column(pg.JSONB, default=dict, server_default=text("'{}'"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -63,8 +76,8 @@ class WebhookDelivery(Base):
     external_delivery_id: Mapped[str] = mapped_column(String)
     signature_valid: Mapped[bool] = mapped_column(Boolean)
     signature_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
-    headers: Mapped[dict[str, Any]] = mapped_column(pg.JSONB, default=dict)
-    payload: Mapped[dict[str, Any]] = mapped_column(pg.JSONB, default=dict)
+    headers: Mapped[dict[str, Any]] = mapped_column(pg.JSONB, default=dict, server_default=text("'{}'"))
+    payload: Mapped[dict[str, Any]] = mapped_column(pg.JSONB, default=dict, server_default=text("'{}'"))
     http_status: Mapped[int | None] = mapped_column(Integer, nullable=True)
     processing_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
     status: Mapped[DeliveryStatus] = mapped_column(
@@ -76,6 +89,15 @@ class WebhookDelivery(Base):
 
 class RunbookChunk(Base):
     __tablename__ = "runbook_chunks"
+    __table_args__ = (
+        Index(
+            "ix_runbook_chunks_embedding",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+        Index("ix_runbook_chunks_tsv", "tsv", postgresql_using="gin"),
+    )
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     provider: Mapped[str] = mapped_column(String)
     doc_title: Mapped[str] = mapped_column(String)
@@ -93,8 +115,8 @@ class IncidentResolution(Base):
     delivery_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("webhook_deliveries.id"), unique=True)
     root_cause_code: Mapped[str] = mapped_column(String)
     confidence: Mapped[float] = mapped_column(Float)
-    evidence_citations: Mapped[list[Any]] = mapped_column(pg.JSONB, default=list)
-    drafted_reply: Mapped[str] = mapped_column(Text, default="")
+    evidence_citations: Mapped[list[Any]] = mapped_column(pg.JSONB, default=list, server_default=text("'[]'"))
+    drafted_reply: Mapped[str] = mapped_column(Text, default="", server_default="")
     escalation_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     decision: Mapped[str | None] = mapped_column(String, nullable=True)
     approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
