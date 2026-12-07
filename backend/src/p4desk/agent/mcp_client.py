@@ -14,7 +14,7 @@ from mcp import ClientSession, StdioServerParameters, stdio_client
 from mcp.types import CallToolResult, TextContent
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from p4desk.mcp_servers import net_probe_server, provider_inspector_server
+from p4desk.mcp_servers import is_leaky, net_probe_server, provider_inspector_server
 
 ServerName = Literal["net_probe", "provider_inspector"]
 MODULES: dict[str, str] = {
@@ -37,7 +37,7 @@ def unwrap_result(result: CallToolResult) -> dict[str, Any]:
     """Structured content of a dict-returning tool; tool errors become {"error": ...}."""
     text = "".join(c.text for c in result.content if isinstance(c, TextContent))
     if result.is_error:
-        return {"error": f"tool_error: {text[:200]}"}
+        return {"error": "tool_error"} if is_leaky(text) else {"error": f"tool_error: {text[:200]}"}
     data: Any = result.structured_content
     if not isinstance(data, dict):
         try:
@@ -50,11 +50,16 @@ def unwrap_result(result: CallToolResult) -> dict[str, Any]:
 class DiagnosticsClient:
     def __init__(self, python: str = sys.executable, database_url: str | None = None, timeout_s: float = 20.0) -> None:
         self._python = python
-        self._env = {"DATABASE_URL": database_url} if database_url else None  # child env is allow-listed
+        self._database_url = database_url
         self._timeout_s = timeout_s
 
     def _params(self, server: ServerName) -> StdioServerParameters:
-        return StdioServerParameters(command=self._python, args=["-m", MODULES[server]], env=self._env)
+        env = None
+        if server == "provider_inspector":  # the child env is allow-listed: forward the DB URL explicitly
+            from p4desk.core.config import get_settings
+
+            env = {"DATABASE_URL": self._database_url or get_settings().database_url}
+        return StdioServerParameters(command=self._python, args=["-m", MODULES[server]], env=env)
 
     async def list_tools(self, server: ServerName) -> list[str]:
         async with stdio_client(self._params(server)) as (read, write), ClientSession(read, write) as session:

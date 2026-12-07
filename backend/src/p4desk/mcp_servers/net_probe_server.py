@@ -21,6 +21,7 @@ from p4desk.core.security import SSRFBlocked, default_resolver, is_blocked_ip, r
 from p4desk.mcp_servers import is_leaky
 
 PROBE_TIMEOUT_S = 5.0
+TOTAL_DEADLINE_S = 15.0  # DNS + all connects; under the stdio client read timeout (20 s)
 MAX_READ_BYTES = 64 * 1024
 DEFAULT_PORTS = {"https": 443, "http": 80}
 _X509_V_ERR_CERT_HAS_EXPIRED = 10
@@ -167,7 +168,13 @@ def _err(url: str, error: str) -> dict[str, Any]:
 
 async def probe(url: str, resolver: Resolver = default_resolver, connector: Connector | None = None) -> dict[str, Any]:
     conn: Connector = connector or socket_connector
-    if not isinstance(url, str) or len(url) > 2048 or any(ord(c) <= 0x20 or ord(c) == 0x7F for c in url):
+    deadline = asyncio.get_running_loop().time() + TOTAL_DEADLINE_S  # covers DNS and every connect attempt
+    if (
+        not isinstance(url, str)
+        or len(url) > 2048
+        or not url.isascii()
+        or any(ord(c) <= 0x20 or ord(c) == 0x7F for c in url)
+    ):
         return _err(str(url)[:200], "invalid_url")
     try:
         parts = urlsplit(url)
@@ -191,7 +198,9 @@ async def probe(url: str, resolver: Resolver = default_resolver, connector: Conn
                 raise SSRFBlocked("literal")
             ips = [host]
         else:
-            ips = await asyncio.to_thread(resolve_public, host, port, resolver)
+            ips = await asyncio.wait_for(asyncio.to_thread(resolve_public, host, port, resolver), PROBE_TIMEOUT_S)
+    except TimeoutError:
+        return _err(url, "dns_timeout")
     except SSRFBlocked:
         return _scrub({"url": url, "blocked": True, "reason": "resolves to a non-public or unresolvable address"})
     path = parts.path or "/"
@@ -200,13 +209,19 @@ async def probe(url: str, resolver: Resolver = default_resolver, connector: Conn
     out: dict[str, Any] = {"url": url, "resolved_ips": ips, "blocked": False}
     out.update(dict.fromkeys(_RESULT_KEYS))
     facts: dict[str, Any] = {}
-    for ip in ips:  # every ip was checked; try them in order until one connects
+    for ip in ips:  # every ip was checked; try them in order until one connects, within one overall deadline
+        remaining = deadline - asyncio.get_running_loop().time()
+        if remaining <= 0:
+            facts = {"error": "timeout"}
+            break
         try:
             facts = await asyncio.wait_for(
-                conn(ip, port, host, PROBE_TIMEOUT_S, use_tls=scheme == "https", path=path), PROBE_TIMEOUT_S * 2
+                conn(ip, port, host, PROBE_TIMEOUT_S, use_tls=scheme == "https", path=path), remaining
             )
         except TimeoutError:
             facts = {"error": "timeout"}
+        except Exception as exc:  # a probe tool returns facts, never raises
+            facts = {"error": f"probe_failed: {type(exc).__name__}"}
         out["connected_ip"] = ip
         if not str(facts.get("error") or "").startswith("connect_failed"):
             break

@@ -78,7 +78,15 @@ async def test_ip_literal_loopback_is_blocked() -> None:
 
 
 @pytest.mark.parametrize(
-    "url", ["ftp://files.example/a", "file:///etc/passwd", "gopher://x/", "https://", "http://a:99999/"]
+    "url",
+    [
+        "ftp://files.example/a",
+        "file:///etc/passwd",
+        "gopher://x/",
+        "https://",
+        "http://a:99999/",
+        "https://a.example/ü",
+    ],
 )
 async def test_bad_url_is_error_without_resolve_or_connect(url: str) -> None:
     conn = FakeConnector()
@@ -313,11 +321,33 @@ async def test_stdio_smoke_net_probe_blocked() -> None:
 
 
 @pytest.mark.slow
-async def test_stdio_provider_inspector_against_db(db_session: AsyncSession, pg_url: str) -> None:
+async def test_stdio_provider_inspector_against_db(
+    db_session: AsyncSession, pg_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from p4desk.core.config import get_settings
+
+    monkeypatch.setenv("DATABASE_URL", pg_url)  # default client must forward the parent's DB URL to the child
+    get_settings.cache_clear()
     ws = await _workspace(db_session)
     did = await _delivery(db_session, ws, headers={"retry-after": "30"}, http_status=202)
     await db_session.commit()
-    client = DiagnosticsClient(python=sys.executable, database_url=pg_url)
+    client = DiagnosticsClient()
     assert "inspect_delivery" in await client.list_tools("provider_inspector")
     out = await client.call("provider_inspector", "inspect_delivery", {"delivery_id": str(did)})
+    get_settings.cache_clear()
     assert out["rate_limit"]["retry_after"] == "30" and out["provider"] == "github"
+
+
+async def test_connector_exception_becomes_error_dict() -> None:
+    async def explode(ip: str, port: int, server_hostname: str, timeout: float, *, use_tls: bool, path: str) -> dict:
+        raise RuntimeError("boom")
+
+    out = await nps.probe("https://api.example/", resolver=_resolver({"api.example": [PUBLIC_IP]}), connector=explode)
+    assert out["blocked"] is False and out["error"] == "probe_failed: RuntimeError"
+
+
+def test_unwrap_result_scrubs_leaky_tool_error() -> None:
+    from mcp.types import CallToolResult, TextContent
+
+    res = CallToolResult(content=[TextContent(type="text", text="KeyError demo_tok_expired")], is_error=True)
+    assert unwrap_result(res) == {"error": "tool_error"}
