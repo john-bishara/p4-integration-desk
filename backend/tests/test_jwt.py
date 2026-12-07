@@ -50,6 +50,7 @@ def _payload(**over: object) -> dict:
     return {k: v for k, v in base.items() if v is not None}
 
 
+@pytest.mark.filterwarnings("ignore:The HMAC key is:Warning")
 def test_wrong_algorithms_rejected() -> None:
     with pytest.raises(AuthError):
         decode_token(_raw(_payload(), "HS512"), SECRET)
