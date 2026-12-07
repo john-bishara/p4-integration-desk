@@ -32,6 +32,16 @@ class FakeArq:
         return object()
 
 
+class FlakyArq(FakeArq):
+    failures: int = 1
+
+    async def enqueue_job(self, name: str, *args: Any, **kwargs: Any) -> object:
+        if self.failures > 0:
+            self.failures -= 1
+            raise ConnectionError("redis down")
+        return await super().enqueue_job(name, *args, **kwargs)
+
+
 @dataclass
 class Env:
     client: httpx.AsyncClient
@@ -205,3 +215,32 @@ async def test_ack_latency_p95_under_50ms(env: Env) -> None:
     p95 = ms[int(0.95 * len(ms)) - 1]
     print(f"ACK_LATENCY n=50 p50={p50}ms p95={p95}ms max={ms[-1]}ms")
     assert p95 < 50
+
+
+async def test_forged_delivery_cannot_preclaim_event_id(env: Env) -> None:
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    raw, bad = _stripe({"id": "evt_X"}, secret="wrong")
+    r1 = await env.client.post(url, content=raw, headers=bad)
+    assert r1.status_code == 401
+    forged = (await env.session.execute(select(WebhookDelivery))).scalar_one()
+    assert forged.external_delivery_id.startswith("unverified:evt_X:")
+    assert forged.headers["x-p4-claimed-delivery-id"] == "evt_X"
+    raw, good = _stripe({"id": "evt_X"})
+    r2 = await env.client.post(url, content=raw, headers=good)
+    assert r2.status_code == 202 and r2.json()["status"] == "queued"
+    assert await _count(env.session) == 2
+    assert len(env.arq.calls) == 2
+
+
+async def test_enqueue_failure_rolls_back_and_retry_succeeds(env: Env) -> None:
+    flaky = FlakyArq()
+    env.client._transport.app.state.arq = flaky  # type: ignore[attr-defined]
+    raw, h = _stripe({"id": "evt_Q"})
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    r1 = await env.client.post(url, content=raw, headers=h)
+    assert r1.status_code == 503 and r1.json()["error"] == "queue_unavailable"
+    assert await _count(env.session) == 0
+    r2 = await env.client.post(url, content=raw, headers=h)
+    assert r2.status_code == 202 and r2.json()["status"] == "queued"
+    assert await _count(env.session) == 1
+    assert len(flaky.calls) == 1

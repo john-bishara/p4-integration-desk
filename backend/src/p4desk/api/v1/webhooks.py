@@ -10,13 +10,15 @@ from cryptography.fernet import InvalidToken
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import delete, update
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from starlette.background import BackgroundTask
 
 from p4desk.api.deps import get_arq, get_redis, get_session, get_settings_dep
 from p4desk.core.config import Settings
 from p4desk.core.logging import bind_correlation_id
 from p4desk.core.security import VerifyResult, verify_github, verify_stripe
-from p4desk.db.models import Provider
+from p4desk.db.models import Provider, WebhookDelivery
 from p4desk.db.repositories import get_workspace_secret, insert_delivery
 
 router = APIRouter(prefix="/api/v1/webhooks")
@@ -55,6 +57,19 @@ def _sanitise_headers(request: Request) -> dict[str, str]:
     return out
 
 
+async def _record_processing_ms(
+    sessionmaker: async_sessionmaker[AsyncSession], delivery_id: uuid.UUID, processing_ms: int
+) -> None:
+    try:
+        async with sessionmaker() as s:
+            await s.execute(
+                update(WebhookDelivery).where(WebhookDelivery.id == delivery_id).values(processing_ms=processing_ms)
+            )
+            await s.commit()
+    except Exception as exc:
+        log.warning("processing_ms_update_failed", error_type=type(exc).__name__)
+
+
 @router.post("/{provider}/{workspace_id}")
 async def receive_webhook(
     provider: str,
@@ -70,8 +85,8 @@ async def receive_webhook(
         return JSONResponse({"error": "queue_unavailable"}, status_code=503)
     cid = bind_correlation_id(request.headers.get("x-correlation-id"))
 
-    def reply(status: int, body: dict[str, Any]) -> JSONResponse:
-        return JSONResponse(body, status_code=status, headers={"X-Correlation-Id": cid})
+    def reply(status: int, body: dict[str, Any], bg: BackgroundTask | None = None) -> JSONResponse:
+        return JSONResponse(body, status_code=status, headers={"X-Correlation-Id": cid}, background=bg)
 
     try:
         prov = Provider(provider)
@@ -116,35 +131,55 @@ async def receive_webhook(
     if not isinstance(ext, str) or not ext:
         return reply(400, {"error": "missing_event_id"})
 
-    key = f"dedup:{ws_id}:{prov.value}:{ext}"
-    if not await redis.set(key, "1", nx=True, ex=DEDUP_TTL_S):
-        return reply(202, {"status": "duplicate"})
+    headers = _sanitise_headers(request)
+    key: str | None = None
+    store_ext = ext
+    if result.ok:
+        key = f"dedup:{ws_id}:{prov.value}:{ext}"
+        if not await redis.set(key, "1", nx=True, ex=DEDUP_TTL_S):
+            return reply(202, {"status": "duplicate"})
+    else:
+        # Unverified requests must never claim the real id (pre-claim attack): unique synthetic id, no SETNX.
+        store_ext = f"unverified:{ext}:{uuid.uuid4().hex}"
+        headers["x-p4-claimed-delivery-id"] = ext
 
     http_status = 202 if result.ok else 401
-    processing_ms = int(round((time.perf_counter() - started) * 1000))
     try:
         delivery = await insert_delivery(
             session,
             workspace_id=ws_id,
             provider=prov,
-            external_delivery_id=ext,
+            external_delivery_id=store_ext,
             signature_valid=result.ok,
             signature_reason=result.reason,
-            headers=_sanitise_headers(request),
+            headers=headers,
             payload=payload,
             http_status=http_status,
-            processing_ms=processing_ms,
+            processing_ms=0,
         )
         await session.commit()
     except Exception:
-        await redis.delete(key)  # let the provider's retry through
+        await session.rollback()
+        if key:
+            await redis.delete(key)  # let the provider's retry through
         raise
     if delivery is None:
         return reply(202, {"status": "duplicate"})
 
     did = str(delivery.id)
-    await arq.enqueue_job("triage_delivery", did, _job_id=did)
+    try:
+        await arq.enqueue_job("triage_delivery", did, _job_id=did)
+    except Exception as exc:
+        log.error("enqueue_failed", delivery_id=did, error_type=type(exc).__name__)
+        await session.execute(delete(WebhookDelivery).where(WebhookDelivery.id == delivery.id))
+        await session.commit()
+        if key:
+            await redis.delete(key)
+        return reply(503, {"error": "queue_unavailable"})
+    # receipt -> just before the response; persisted by a background task after the ack is sent
+    processing_ms = int(round((time.perf_counter() - started) * 1000))
+    bg = BackgroundTask(_record_processing_ms, request.app.state.sessionmaker, delivery.id, processing_ms)
     log.info("webhook_accepted", delivery_id=did, provider=prov.value, signature_valid=result.ok)
     if result.ok:
-        return reply(202, {"status": "queued", "delivery_id": did})
-    return reply(401, {"error": result.reason, "delivery_id": did})
+        return reply(202, {"status": "queued", "delivery_id": did}, bg)
+    return reply(401, {"error": result.reason, "delivery_id": did}, bg)
