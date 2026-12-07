@@ -76,23 +76,50 @@ def _masked_headers(raw: Any) -> dict[str, str]:
     }
 
 
+_RESOLUTION_COLUMNS = (
+    "root_cause_code", "confidence", "evidence_citations", "drafted_reply", "escalation_note",
+    "decision", "decided_by", "decided_at", "approved_by", "approved_at",
+)  # fmt: skip
+
+
+def _resolution_view(f: dict[str, Any]) -> dict[str, Any]:
+    """One shape for a stored resolution and for a pending proposal (same fields finalize writes)."""
+    items = [i for i in (f.get("evidence_citations") or []) if isinstance(i, dict)]
+    return {
+        "root_cause": f.get("root_cause_code"),
+        "confidence": f.get("confidence"),
+        "citations": [i for i in items if "chunk_id" in i],
+        "evidence": [i for i in items if "tool" in i],
+        "drafted_reply": f.get("drafted_reply"),
+        "escalation_note": f.get("escalation_note"),
+        "decision": f.get("decision"),
+        "decided_by": _str(f.get("decided_by")),
+        "decided_at": _iso(f.get("decided_at")),
+        "approved_by": _str(f.get("approved_by")),
+        "approved_at": _iso(f.get("approved_at")),
+    }
+
+
 def _resolution(res: IncidentResolution | None) -> dict[str, Any] | None:
     if res is None:
         return None
-    items = [i for i in (res.evidence_citations or []) if isinstance(i, dict)]
-    return {
-        "root_cause": res.root_cause_code,
-        "confidence": res.confidence,
-        "citations": [i for i in items if "chunk_id" in i],
-        "evidence": [i for i in items if "tool" in i],
-        "drafted_reply": res.drafted_reply,
-        "escalation_note": res.escalation_note,
-        "decision": res.decision,
-        "decided_by": _str(res.decided_by),
-        "decided_at": _iso(res.decided_at),
-        "approved_by": _str(res.approved_by),
-        "approved_at": _iso(res.approved_at),
-    }
+    return _resolution_view({c: getattr(res, c) for c in _RESOLUTION_COLUMNS})
+
+
+async def _proposal(request: Request, d: WebhookDelivery) -> dict[str, Any] | None:
+    """While awaiting approval, the draft, verdict and evidence the approver is asked to approve, read from the
+    graph thread waiting at the interrupt. None for any other status, or if it cannot be read."""
+    if d.status is not DeliveryStatus.awaiting_approval:
+        return None
+    proposal = getattr(get_runner(request), "proposal", None)
+    if proposal is None:
+        return None
+    try:
+        fields = await proposal(d.id)
+    except Exception as exc:
+        log.warning("proposal_read_failed", delivery_id=str(d.id), error_type=type(exc).__name__)
+        return None
+    return _resolution_view(fields) if fields else None
 
 
 @router.get("")
@@ -151,7 +178,8 @@ async def get_incident(request: Request, d: Annotated[WebhookDelivery, Depends(o
         "updated_at": _iso(d.updated_at),
     }
     history = await events.history(request.app.state.redis, str(d.id))
-    return JSONResponse({"delivery": delivery, "resolution": _resolution(res), "events": history})
+    proposal = await _proposal(request, d)
+    return JSONResponse({"delivery": delivery, "resolution": _resolution(res), "proposal": proposal, "events": history})
 
 
 @router.get("/{incident_id}/stream", response_class=EventSourceResponse)
@@ -302,6 +330,11 @@ async def _after_failed_resume(
         )
         raise HTTPException(500, "resume_failed") from None
     log.warning("decision_converged_after_failure", delivery_id=str(did), error_type=error_type, status=status.value)
+    if status is DeliveryStatus.awaiting_approval:
+        # Final review M-5: the thread is still waiting, so this decision was NOT applied (the row is back in
+        # awaiting_approval via run_triage, so the client can decide again). Never answer 200 here.
+        await _move_status(request, did, ws, DeliveryStatus.awaiting_approval, DeliveryStatus.triaging)
+        raise HTTPException(500, "resume_failed")
     if isinstance(exc, NotAwaitingApproval):  # this request's decision was not the one applied
         raise HTTPException(409, "not_awaiting_approval")
     return JSONResponse({"id": str(did), "status": status.value})

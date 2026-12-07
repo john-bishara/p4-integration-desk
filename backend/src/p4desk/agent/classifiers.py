@@ -126,6 +126,26 @@ class RulesClassifier:
         )
 
 
+UNSIGNED_NOTE = "Unsigned delivery: classified by the rules only (no LLM call, no endpoint probe)."
+
+
+class UnsignedUsesRules:
+    """Production guard (final review I-4): a delivery whose signature failed is unauthenticated input, so it
+    never reaches a paid classifier. The rules answer it (deterministic signature verdict) and the verdict's
+    escalation note says so. Signed deliveries go to the wrapped classifier."""
+
+    def __init__(self, inner: Classifier) -> None:
+        self._inner = inner
+        self._rules = RulesClassifier()
+
+    async def classify(self, state: TriageState) -> dict[str, Any]:
+        if (state.get("facts") or {}).get("signature_valid") is False:
+            verdict = await self._rules.classify(state)
+            verdict["escalation_note"] = f"{verdict.get('escalation_note') or ''} {UNSIGNED_NOTE}".strip()
+            return verdict
+        return await self._inner.classify(state)
+
+
 # ---------- Claude ----------
 
 SUBMIT_TOOL: dict[str, Any] = {

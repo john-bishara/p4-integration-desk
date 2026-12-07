@@ -230,7 +230,7 @@ async def receive_webhook(
 
         did = str(delivery.id)
         try:
-            await arq.enqueue_job("triage_delivery", did, _job_id=did)
+            await arq.enqueue_job("triage_delivery", did, cid, _job_id=did)  # worker logs under the same cid
         except Exception as exc:
             log.error("enqueue_failed", delivery_id=did, error_type=type(exc).__name__)
             if owns_key:  # release the key first, then undo the row; each step guarded on its own

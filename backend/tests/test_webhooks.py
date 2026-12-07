@@ -90,7 +90,8 @@ async def test_valid_stripe_is_stored_and_enqueued(env: Env) -> None:
     assert row.signature_valid and row.signature_reason == "ok" and row.http_status == 202
     assert row.headers["stripe-signature"] == "<present>"
     assert str(row.id) == r.json()["delivery_id"]
-    assert env.arq.calls == [("triage_delivery", (str(row.id),), {"_job_id": str(row.id)})]
+    cid = r.headers["x-correlation-id"]
+    assert env.arq.calls == [("triage_delivery", (str(row.id), cid), {"_job_id": str(row.id)})]
 
 
 async def test_correlation_id_echoed(env: Env) -> None:

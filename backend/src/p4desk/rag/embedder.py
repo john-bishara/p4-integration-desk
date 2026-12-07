@@ -3,6 +3,7 @@
 import hashlib
 import math
 import re
+import threading
 from typing import Any, Protocol
 
 from p4desk.core.config import Settings
@@ -25,13 +26,19 @@ class FastEmbedder:
     def __init__(self, model: str = MODEL_NAME) -> None:
         self.model_name = model
         self._model: Any = None
+        self._lock = threading.Lock()  # embed() runs in asyncio.to_thread from concurrent jobs: load once
+
+    def _load(self) -> Any:
+        if self._model is None:  # lazy: importing/loading downloads the ONNX model on first use
+            with self._lock:
+                if self._model is None:
+                    from fastembed import TextEmbedding
+
+                    self._model = TextEmbedding(model_name=self.model_name)
+        return self._model
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        if self._model is None:  # lazy: importing/loading downloads the ONNX model on first use
-            from fastembed import TextEmbedding
-
-            self._model = TextEmbedding(model_name=self.model_name)
-        return [[float(x) for x in v] for v in self._model.embed(texts)]
+        return [[float(x) for x in v] for v in self._load().embed(texts)]
 
 
 class FakeEmbedder:

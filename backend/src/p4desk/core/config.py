@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://p4:p4@localhost:5432/p4"
     checkpoint_database_url: str = "postgresql://p4:p4@localhost:5432/p4"
     redis_url: str = "redis://localhost:6379/0"
-    jwt_secret: str = "dev-only-change-me"
+    jwt_secret: str = "dev-only-change-me"  # PUBLIC_JWT_DEFAULT: refused at startup
     jwt_ttl_s: int = 3600
     fernet_key: str | None = None
     embedder: Literal["fastembed", "fake"] = "fastembed"
@@ -27,6 +27,31 @@ class Settings(BaseSettings):
     anthropic_model: str = "claude-sonnet-5-5"
     llm_mode: Literal["off", "replay", "live"] = "off"
     anthropic_api_key: str | None = None
+    # "test" lets the app start with the public defaults below (and /healthz reports them); anything else refuses.
+    app_env: Literal["production", "test"] = "production"
+
+
+PUBLIC_JWT_DEFAULT = "dev-only-change-me"
+MIN_JWT_SECRET_LEN = 32
+
+
+def config_problems(settings: Settings) -> list[str]:
+    """Secrets the app must not run without. Messages name the env var, never a value."""
+    problems = []
+    if settings.jwt_secret == PUBLIC_JWT_DEFAULT or len(settings.jwt_secret) < MIN_JWT_SECRET_LEN:
+        problems.append(f"JWT_SECRET is the public default or shorter than {MIN_JWT_SECRET_LEN} characters")
+    if not settings.fernet_key:
+        problems.append("FERNET_KEY is not set")
+    return problems
+
+
+def enforce_config(settings: Settings) -> None:
+    """Refuse to start outside test settings when a required secret is missing or public."""
+    problems = config_problems(settings)
+    if problems and settings.app_env != "test":
+        raise RuntimeError(
+            "refusing to start: " + "; ".join(problems) + ". Set JWT_SECRET and FERNET_KEY in the repo-root .env."
+        )
 
 
 @lru_cache

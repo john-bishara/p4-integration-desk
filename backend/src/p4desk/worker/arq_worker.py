@@ -11,7 +11,8 @@ from arq.connections import RedisSettings
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from p4desk.core.config import get_settings
+from p4desk.core.config import enforce_config, get_settings
+from p4desk.core.logging import bind_correlation_id, configure_logging
 from p4desk.db.models import DeliveryStatus, WebhookDelivery
 from p4desk.db.repositories import get_delivery, set_delivery_status_if
 from p4desk.db.session import make_engine, make_sessionmaker
@@ -27,9 +28,12 @@ STUCK_TRIAGING_S = JOB_TIMEOUT_S + 60
 STARTABLE = (DeliveryStatus.queued, DeliveryStatus.triaging, DeliveryStatus.failed)
 
 
-async def triage_delivery(ctx: dict[str, Any], delivery_id: str) -> str:
+async def triage_delivery(ctx: dict[str, Any], delivery_id: str, correlation_id: str | None = None) -> str:
+    """`correlation_id` is the gateway's id (absent for reconciler re-enqueues and jobs queued before it existed)."""
     sm: async_sessionmaker[AsyncSession] = ctx["sessionmaker"]
     did = uuid.UUID(delivery_id)
+    if correlation_id:
+        bind_correlation_id(correlation_id)  # the worker's own log lines carry the gateway's id too
     async with sm() as s:
         d = await get_delivery(s, did)
         if d is None:
@@ -42,7 +46,7 @@ async def triage_delivery(ctx: dict[str, Any], delivery_id: str) -> str:
         await s.commit()
     try:
         async with asyncio.timeout(TRIAGE_TIMEOUT_S):
-            status: DeliveryStatus = await ctx["run_triage"](did)
+            status: DeliveryStatus = await ctx["run_triage"](did, correlation_id=correlation_id)
     except Exception as exc:
         try_no: int = ctx["job_try"]
         log.error("triage_failed", delivery_id=delivery_id, job_try=try_no, error_type=type(exc).__name__)
@@ -104,7 +108,9 @@ async def reconcile_queued(ctx: dict[str, Any]) -> int:
 async def on_startup(ctx: dict[str, Any]) -> None:
     from p4desk.agent.runner import TriageRunner, default_deps
 
+    configure_logging()
     settings = get_settings()
+    enforce_config(settings)  # same refusal as the API (M-1): one .env serves both
     engine = make_engine(settings.database_url)
     ctx["engine"] = engine
     ctx["sessionmaker"] = make_sessionmaker(engine)

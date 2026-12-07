@@ -16,7 +16,8 @@ from p4desk.api.v1.auth import router as auth_router
 from p4desk.api.v1.demo_break_it import router as break_it_router
 from p4desk.api.v1.incidents import router as incidents_router
 from p4desk.api.v1.webhooks import router as webhooks_router
-from p4desk.core.config import Settings, get_settings
+from p4desk.core.config import Settings, config_problems, enforce_config, get_settings
+from p4desk.core.logging import configure_logging
 from p4desk.db.session import make_engine, make_sessionmaker
 
 _PROBE_TIMEOUT_S = 2.0
@@ -28,7 +29,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        configure_logging()  # structlog JSON lines keyed by correlation_id
+        problems = config_problems(cfg)
+        for problem in problems:
+            log.error("config_problem", problem=problem)
+        enforce_config(cfg)  # outside test settings: refuse to start (M-1)
         app.state.settings = cfg
+        app.state.config_ok = not problems
         app.state.engine = make_engine(cfg.database_url)
         app.state.sessionmaker = make_sessionmaker(app.state.engine)
         app.state.redis = Redis.from_url(cfg.redis_url)
@@ -74,9 +81,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/healthz")
     async def healthz() -> JSONResponse:
         db, redis = await asyncio.gather(_check("db", _db_probe), _check("redis", _redis_probe))
-        ok = db and redis
+        config = bool(getattr(app.state, "config_ok", False))  # JWT_SECRET / FERNET_KEY usable (names only)
+        ok = db and redis and config
         return JSONResponse(
-            {"status": "ok" if ok else "degraded", "db": db, "redis": redis},
+            {"status": "ok" if ok else "degraded", "db": db, "redis": redis, "config": config},
             status_code=200 if ok else 503,
         )
 

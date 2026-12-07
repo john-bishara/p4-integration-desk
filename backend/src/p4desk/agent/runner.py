@@ -8,6 +8,7 @@ worker crash needs nothing from the process that hit `interrupt()`: thread id = 
 from __future__ import annotations
 
 import asyncio
+import sys
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -18,6 +19,7 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.types import Command
 
 from p4desk.agent.graph import GraphDeps, build_graph
+from p4desk.agent.nodes import resolution_fields
 from p4desk.core import tracing
 from p4desk.core.config import Settings, get_settings
 from p4desk.core.logging import bind_correlation_id
@@ -89,19 +91,29 @@ class TriageRunner:
             snap = await build_graph(self.deps, saver).aget_state(_config(delivery_id))
             return bool(snap.interrupts)
 
-    async def run_triage(self, delivery_id: uuid.UUID) -> DeliveryStatus:
+    async def proposal(self, delivery_id: uuid.UUID) -> dict[str, Any] | None:
+        """What an approver is asked to approve: the resolution fields finalize would write with no decision,
+        read from the thread waiting at the interrupt. None when no approval is pending."""
+        async with open_saver(self.checkpoint_url) as saver:
+            snap = await build_graph(self.deps, saver).aget_state(_config(delivery_id))
+        if not snap.interrupts or not (snap.values or {}).get("verdict"):
+            return None
+        return resolution_fields(snap.values)
+
+    async def run_triage(self, delivery_id: uuid.UUID, correlation_id: str | None = None) -> DeliveryStatus:
         """Run to the end or to the approval interrupt.
 
         Re-entry on the same thread (arq retry, leftover job) never re-runs over existing work: a pending
         approval returns `awaiting_approval`, a finished thread returns its stored final status, and a thread
-        that crashed mid-way continues from its last checkpoint. An existing thread keeps its correlation id.
+        that crashed mid-way continues from its last checkpoint. Correlation id: the thread's stored id, else
+        the one passed in (the gateway's, carried by the job), else a new one.
         """
         config = _config(delivery_id)
         try:
             async with open_saver(self.checkpoint_url) as saver:
                 graph = build_graph(self.deps, saver)
                 snap = await graph.aget_state(config)
-                cid = bind_correlation_id((snap.values or {}).get("correlation_id"))
+                cid = bind_correlation_id((snap.values or {}).get("correlation_id") or correlation_id)
                 if snap.interrupts:
                     return await self._mark_awaiting(delivery_id)
                 if snap.values and not snap.next and snap.values.get("final_status"):
@@ -148,12 +160,19 @@ LIVE_CLIENT_TIMEOUT_S = 60.0  # x3 tenacity attempts stays under the worker's TR
 
 
 def default_deps(settings: Settings, sessionmaker: Any = None, redis: Any = None) -> GraphDeps:
-    """Production wiring. Claude only when llm_mode == "live" and a key is configured (env or .env);
-    "replay" has no v2 cassettes yet (DESIGN §9), so it falls back to the rules classifier, never a live call."""
+    """Production wiring (worker and API).
+
+    - Diagnostics: real MCP over stdio, one child process per tool call (`DiagnosticsClient`). The probe child
+      gets mcp's allow-listed environment only; the inspector child gets only DATABASE_URL.
+      `InProcessDiagnostics` is for tests and the benchmark.
+    - Classifier: Claude only when llm_mode == "live" and a key is configured (env or .env), and never for a
+      delivery whose signature failed (`UnsignedUsesRules`); "replay" has no v2 cassettes yet (DESIGN §9), so it
+      falls back to the rules classifier, never a live call.
+    """
     from redis.asyncio import Redis
 
-    from p4desk.agent.classifiers import Classifier, ClaudeClassifier, RulesClassifier
-    from p4desk.agent.mcp_client import InProcessDiagnostics
+    from p4desk.agent.classifiers import Classifier, ClaudeClassifier, RulesClassifier, UnsignedUsesRules
+    from p4desk.agent.mcp_client import DiagnosticsClient
     from p4desk.db.session import make_engine, make_sessionmaker
     from p4desk.rag.embedder import make_embedder
 
@@ -171,8 +190,8 @@ def default_deps(settings: Settings, sessionmaker: Any = None, redis: Any = None
     return GraphDeps(
         sessionmaker=sm,
         embedder=make_embedder(settings),
-        diagnostics=InProcessDiagnostics(sm),
-        classifier=classifier,
+        diagnostics=DiagnosticsClient(python=sys.executable, database_url=settings.database_url),
+        classifier=UnsignedUsesRules(classifier),  # every mode, so every unsigned incident carries the same note
         redis=redis if redis is not None else Redis.from_url(settings.redis_url),
         threshold=settings.confidence_threshold,
     )
@@ -186,8 +205,8 @@ def get_runner() -> TriageRunner:
     return _default
 
 
-async def run_triage(delivery_id: uuid.UUID) -> DeliveryStatus:
-    return await get_runner().run_triage(delivery_id)
+async def run_triage(delivery_id: uuid.UUID, correlation_id: str | None = None) -> DeliveryStatus:
+    return await get_runner().run_triage(delivery_id, correlation_id)
 
 
 async def resume(delivery_id: uuid.UUID, decision: dict[str, Any]) -> DeliveryStatus:

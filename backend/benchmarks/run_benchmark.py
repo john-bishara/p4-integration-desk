@@ -1,13 +1,18 @@
 """Run v1's frozen 130-case benchmark through the v2 LangGraph triage graph (DESIGN §8).
 
     cd backend
-    uv run python -m benchmarks.run_benchmark --engines offline --runs 1 --embedder fake --limit 20
+    uv run python -m benchmarks.run_benchmark --engines offline --runs 1 --embedder fake --limit 20 \
+        --database-url postgresql+asyncpg://.../p4bench
     uv run python -m benchmarks.run_benchmark --engines baseline,lookup,offline,claude_v1_replay --runs 3 \
         --embedder fastembed --database-url postgresql+asyncpg://...
 
 For every case, engine and run: v1's builder sets up the scenario in a throwaway v1 app, the case is mirrored into
 one v2 delivery row (see `v1_adapter`), and the v2 graph runs extract → retrieve → diagnose_tools → classify →
 gate on a fresh in-memory checkpointer. It stops at the approval interrupt: no human approves inside a benchmark.
+
+The run re-ingests the runbooks into the target database, replacing every runbook chunk. So `--embedder fake`
+needs `--database-url` given explicitly (or a default database whose name contains "test" or "bench"): hash
+vectors must never silently replace an app database's real embeddings.
 
 `claude_v1_replay` replays v1's recorded cassettes from evals/cassettes (never a live call; a missing cassette is
 an error row). It is v1 parity, not a v2 measurement. Results go to backend/benchmarks/results/ only; nothing is
@@ -254,12 +259,24 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args.engine_list = engines
     if args.runs < 1:
         p.error("--runs must be >= 1")
+    if args.embedder == "fake" and args.database_url is None and not is_scratch_database(default_database_url()):
+        p.error(
+            "--embedder fake re-ingests the runbooks with hash vectors: pass --database-url explicitly "
+            "(or use a default DATABASE_URL whose database name contains 'test' or 'bench')"
+        )
     if args.out is None:
         args.out = str(RESULTS / f"{datetime.now(UTC):%Y-%m-%d}-{'-'.join(engines)}.json")
     out = Path(args.out).resolve()
     if out == FORBIDDEN_OUT or FORBIDDEN_OUT in out.parents:
         p.error("never write under evals/results/ (v1's frozen results)")
     return args
+
+
+def is_scratch_database(url: str) -> bool:
+    from sqlalchemy.engine import make_url
+
+    name = (make_url(url).database or "").lower()
+    return "test" in name or "bench" in name
 
 
 def default_database_url() -> str:

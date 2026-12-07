@@ -68,7 +68,10 @@ async def extract(state: TriageState, *, session: AsyncSession) -> dict[str, Any
         "error_summary": error_summary(payload),
     }
     url = payload.get("endpoint_url")
-    if isinstance(url, str):
+    if isinstance(url, str) and not d.signature_valid:
+        # Final review I-4: an unauthenticated post never chooses where the service sends a request.
+        facts["endpoint_url_skipped"] = "unsigned"
+    elif isinstance(url, str):
         masked = mask_secrets(url)[:2048]
         if masked == url:
             facts["endpoint_url"] = masked
@@ -166,11 +169,11 @@ async def escalate(state: TriageState) -> dict[str, Any]:
     return {"verdict": verdict, "decision": None}
 
 
-async def finalize(state: TriageState, *, session: AsyncSession) -> dict[str, Any]:
-    did = uuid.UUID(state["delivery_id"])
+def resolution_fields(state: TriageState | dict[str, Any]) -> dict[str, Any]:
+    """The incident_resolutions columns for this state, before any decision is applied. Shared by finalize and
+    the approval preview (`TriageRunner.proposal`), so the approver sees exactly what finalize would store."""
     verdict = state["verdict"]
-    decision = state.get("decision") if state.get("route") == "approve" else None
-    fields: dict[str, Any] = {
+    return {
         "root_cause_code": verdict["root_cause"],
         "confidence": float(state.get("confidence", 0.0)),
         "evidence_citations": [
@@ -185,6 +188,12 @@ async def finalize(state: TriageState, *, session: AsyncSession) -> dict[str, An
         "decided_by": None,
         "decided_at": None,
     }
+
+
+async def finalize(state: TriageState, *, session: AsyncSession) -> dict[str, Any]:
+    did = uuid.UUID(state["delivery_id"])
+    decision = state.get("decision") if state.get("route") == "approve" else None
+    fields = resolution_fields(state)
     if decision is not None:  # who decided is recorded for approve AND reject
         fields.update(decided_by=uuid.UUID(str(decision["user_id"])), decided_at=datetime.now(UTC))
     status = DeliveryStatus.escalated

@@ -15,7 +15,7 @@ from tenacity import wait_none
 
 from p4desk.agent import events, nodes
 from p4desk.agent.causes import CAUSE_NAMES
-from p4desk.agent.classifiers import ClaudeClassifier, ReplayClient, RulesClassifier, load_prompt
+from p4desk.agent.classifiers import ClaudeClassifier, ReplayClient, RulesClassifier, UnsignedUsesRules, load_prompt
 from p4desk.agent.confidence_gate import gate, to_score
 from p4desk.agent.graph import GraphDeps, build_graph
 from p4desk.agent.mcp_client import InProcessDiagnostics
@@ -339,7 +339,8 @@ def test_default_deps_classifier_choice(mode: str, key: str | None, expected: ty
 
     s = Settings(_env_file=None, llm_mode=mode, anthropic_api_key=key, embedder="fake")  # type: ignore[call-arg, arg-type]
     deps = default_deps(s, sessionmaker=object(), redis=object())  # constructing a client makes no network call
-    assert isinstance(deps.classifier, expected)
+    assert isinstance(deps.classifier, UnsignedUsesRules)  # final review I-4: unsigned deliveries use rules
+    assert isinstance(deps.classifier._inner, expected)
 
 
 async def test_claude_non_retryable_error_goes_straight_to_needs_human() -> None:

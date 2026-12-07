@@ -79,4 +79,4 @@ jobs:
         run: |
           cd backend
           uv run alembic upgrade head
-          uv run python -m benchmarks.run_benchmark --engines offline --runs 1 --embedder fake --limit 20 --out "$RUNNER_TEMP/bench-smoke.json"
+          uv run python -m benchmarks.run_benchmark --engines offline --runs 1 --embedder fake --limit 20 --database-url "$DATABASE_URL" --out "$RUNNER_TEMP/bench-smoke.json"

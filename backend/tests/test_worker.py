@@ -29,7 +29,7 @@ class Runner:
         self.result = result
         self.calls: list[uuid.UUID] = []
 
-    async def __call__(self, delivery_id: uuid.UUID) -> DeliveryStatus:
+    async def __call__(self, delivery_id: uuid.UUID, correlation_id: str | None = None) -> DeliveryStatus:
         self.calls.append(delivery_id)
         if len(self.calls) <= self.fail_times:
             raise RuntimeError("graph blew up")
@@ -200,7 +200,7 @@ async def test_hanging_triage_times_out_into_retry_then_failed(
 ) -> None:
     monkeypatch.setattr(arq_worker, "TRIAGE_TIMEOUT_S", 0.05)
 
-    async def hang(_: uuid.UUID) -> DeliveryStatus:
+    async def hang(_: uuid.UUID, correlation_id: str | None = None) -> DeliveryStatus:
         await asyncio.sleep(30)
         return DeliveryStatus.resolved
 
@@ -239,6 +239,7 @@ async def test_reconciler_does_not_overwrite_a_row_that_left_triaging(sm: Any, d
 
 async def test_on_startup_injects_real_runner(monkeypatch: pytest.MonkeyPatch) -> None:
     from p4desk.agent.classifiers import RulesClassifier
+    from p4desk.agent.mcp_client import DiagnosticsClient
     from p4desk.agent.runner import TriageRunner
     from p4desk.core.config import Settings
 
@@ -249,7 +250,8 @@ async def test_on_startup_injects_real_runner(monkeypatch: pytest.MonkeyPatch) -
     try:
         runner = ctx["run_triage"].__self__
         assert isinstance(runner, TriageRunner)
-        assert isinstance(runner.deps.classifier, RulesClassifier)  # llm_mode "off"
+        assert isinstance(runner.deps.classifier._inner, RulesClassifier)  # llm_mode "off" (unsigned guard wraps it)
+        assert isinstance(runner.deps.diagnostics, DiagnosticsClient)  # production talks MCP over stdio
         assert runner.deps.sessionmaker is ctx["sessionmaker"] and runner.deps.redis is ctx["redis"]
     finally:
         await arq_worker.on_shutdown(ctx)
@@ -260,7 +262,7 @@ async def test_result_not_written_if_row_moved_on_meanwhile(
 ) -> None:
     did = await _delivery(db_session)
 
-    async def decided_meanwhile(delivery_id: uuid.UUID) -> DeliveryStatus:
+    async def decided_meanwhile(delivery_id: uuid.UUID, correlation_id: str | None = None) -> DeliveryStatus:
         async with sm() as s:
             await set_delivery_status(s, delivery_id, DeliveryStatus.resolved)
             await s.commit()

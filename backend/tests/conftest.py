@@ -51,6 +51,12 @@ def redis_url() -> Iterator[str]:
 
 
 @pytest.fixture(autouse=True)
+def _test_app_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Test settings: the app may start with the public JWT default / no FERNET_KEY (production refuses, M-1)."""
+    monkeypatch.setenv("APP_ENV", "test")
+
+
+@pytest.fixture(autouse=True)
 def _tracing_off(monkeypatch: pytest.MonkeyPatch) -> None:
     """Hermetic: Langfuse keys in a developer's .env must never build a real client in tests."""
     from p4desk.core import tracing
