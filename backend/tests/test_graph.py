@@ -276,3 +276,61 @@ async def _resolution_id(s: AsyncSession, did: uuid.UUID) -> uuid.UUID:
 
     rid = (await s.execute(select(IncidentResolution.id).where(IncidentResolution.delivery_id == did))).scalar_one()
     return rid
+
+
+class FakeConnector:
+    def __init__(self, facts: dict[str, Any]) -> None:
+        self.facts = facts
+        self.calls: list[str] = []
+
+    async def __call__(
+        self, ip: str, port: int, server_hostname: str, timeout: float, *, use_tls: bool, path: str
+    ) -> dict[str, Any]:
+        self.calls.append(ip)
+        return dict(self.facts)
+
+
+async def test_expired_cert_end_to_end_through_real_probe(
+    sm: async_sessionmaker[AsyncSession], redis: Redis, db_session: AsyncSession
+) -> None:
+    did = await make_delivery(db_session, payload={"endpoint_url": "https://hooks.example.com/in"})
+    conn = FakeConnector(
+        {"tls_ok": False, "cert_not_after": "2026-11-30T00:00:00+00:00", "tls_error": "certificate has expired",
+         "error": "tls_handshake_failed"}
+    )  # fmt: skip
+    diag = InProcessDiagnostics(sm, resolver=lambda host, port: ["93.184.216.34"], connector=conn)
+    deps = GraphDeps(
+        sessionmaker=sm, embedder=FakeEmbedder(), diagnostics=diag, classifier=RulesClassifier(), redis=redis
+    )
+    out = await build_graph(deps, InMemorySaver()).ainvoke(
+        {"delivery_id": str(did)}, {"configurable": {"thread_id": str(did)}}
+    )
+    assert conn.calls == ["93.184.216.34"]
+    assert out["verdict"]["root_cause"] == "needs_human" and out["route"] == "escalate"
+    assert any("certificate expired on 2026-11-30" in e["fact"] for e in out["verdict"]["evidence"])
+    assert out["diagnostics"]["errors"] == [{"server": "net_probe", "error_type": "tls_handshake_failed"}]
+
+
+async def test_healthy_probe_is_not_an_error() -> None:
+    class Diag:
+        async def call(self, server: str, tool: str, args: dict[str, Any]) -> dict[str, Any]:
+            return {"provider": "github", "error": None} if server == "net_probe" else {"provider": "github"}
+
+    out = await nodes.diagnose_tools(
+        {"delivery_id": str(uuid.uuid4()), "facts": {"endpoint_url": "https://a.example/"}}, diagnostics=Diag()
+    )
+    assert out["diagnostics"]["errors"] == []
+
+
+@pytest.mark.parametrize(
+    ("mode", "key", "expected"),
+    [("off", "k", RulesClassifier), ("replay", "k", RulesClassifier), ("live", None, RulesClassifier),
+     ("live", "test-key-not-real", ClaudeClassifier)],
+)  # fmt: skip
+def test_default_deps_classifier_choice(mode: str, key: str | None, expected: type) -> None:
+    from p4desk.agent.runner import default_deps
+    from p4desk.core.config import Settings
+
+    s = Settings(_env_file=None, llm_mode=mode, anthropic_api_key=key, embedder="fake")  # type: ignore[call-arg, arg-type]
+    deps = default_deps(s, sessionmaker=object(), redis=object())  # constructing a client makes no network call
+    assert isinstance(deps.classifier, expected)

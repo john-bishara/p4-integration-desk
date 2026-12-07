@@ -237,16 +237,19 @@ async def test_reconciler_does_not_overwrite_a_row_that_left_triaging(sm: Any, d
     assert await _status(db_session, did) is DeliveryStatus.resolved
 
 
-async def test_on_startup_injects_real_runner() -> None:
+async def test_on_startup_injects_real_runner(monkeypatch: pytest.MonkeyPatch) -> None:
     from p4desk.agent.classifiers import RulesClassifier
     from p4desk.agent.runner import TriageRunner
+    from p4desk.core.config import Settings
 
+    settings = Settings(_env_file=None, llm_mode="off", anthropic_api_key=None, embedder="fake")  # type: ignore[call-arg]
+    monkeypatch.setattr(arq_worker, "get_settings", lambda: settings)
     ctx: dict[str, Any] = {"redis": object()}
     await arq_worker.on_startup(ctx)
     try:
         runner = ctx["run_triage"].__self__
         assert isinstance(runner, TriageRunner)
-        assert isinstance(runner.deps.classifier, RulesClassifier)  # llm_mode defaults to "off"
+        assert isinstance(runner.deps.classifier, RulesClassifier)  # llm_mode "off"
         assert runner.deps.sessionmaker is ctx["sessionmaker"] and runner.deps.redis is ctx["redis"]
     finally:
         await arq_worker.on_shutdown(ctx)

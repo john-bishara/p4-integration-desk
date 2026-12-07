@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     langfuse_host: str | None = None
     anthropic_model: str = "claude-sonnet-5-5"
     llm_mode: Literal["off", "replay", "live"] = "off"
+    anthropic_api_key: str | None = None
 
 
 @lru_cache

@@ -129,7 +129,7 @@ async def diagnose_tools(state: TriageState, *, diagnostics: Diagnostics) -> dic
         except Exception as exc:  # recorded, never raised: diagnostics are optional evidence
             result = {"error": "tool_error", "error_type": type(exc).__name__}
         out[server] = result
-        if isinstance(result, dict) and "error" in result:
+        if isinstance(result, dict) and result.get("error"):  # probe results always carry "error" (None if ok)
             errors.append({"server": server, "error_type": str(result.get("error_type") or result["error"])})
 
     await call("provider_inspector", "inspect_delivery", {"delivery_id": state["delivery_id"]})

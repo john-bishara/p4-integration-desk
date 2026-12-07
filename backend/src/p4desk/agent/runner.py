@@ -93,7 +93,8 @@ class TriageRunner:
                 if snap.values and not snap.next and snap.values.get("final_status"):
                     return DeliveryStatus(snap.values["final_status"])
                 start = None if snap.next else {"delivery_id": str(delivery_id), "correlation_id": cid}
-                await graph.ainvoke(start, config)
+                with tracing.span("triage", delivery_id=str(delivery_id), correlation_id=cid):
+                    await graph.ainvoke(start, config)
                 snap = await graph.aget_state(config)
                 if snap.interrupts:
                     return await self._mark_awaiting(delivery_id)
@@ -103,7 +104,7 @@ class TriageRunner:
 
     async def resume(self, delivery_id: uuid.UUID, decision: dict[str, Any]) -> DeliveryStatus:
         clean = validate_decision(decision)
-        bind_correlation_id()
+        cid = bind_correlation_id()
         config = _config(delivery_id)
         try:
             async with open_saver(self.checkpoint_url) as saver:
@@ -111,7 +112,8 @@ class TriageRunner:
                 snap = await graph.aget_state(config)
                 if not snap.interrupts:
                     raise NotAwaitingApproval(str(delivery_id))
-                await graph.ainvoke(Command(resume=clean), config)
+                with tracing.span("triage_resume", delivery_id=str(delivery_id), correlation_id=cid):
+                    await graph.ainvoke(Command(resume=clean), config)
                 snap = await graph.aget_state(config)
                 return DeliveryStatus(snap.values["final_status"])
         finally:
@@ -128,9 +130,12 @@ def configure(runner: TriageRunner | None) -> None:
     _default = runner
 
 
-def default_deps(settings: Settings, sessionmaker: Any = None, redis: Any = None) -> GraphDeps:
-    import os
+LIVE_CLIENT_TIMEOUT_S = 60.0  # x3 tenacity attempts stays under the worker's TRIAGE_TIMEOUT_S (240 s)
 
+
+def default_deps(settings: Settings, sessionmaker: Any = None, redis: Any = None) -> GraphDeps:
+    """Production wiring. Claude only when llm_mode == "live" and a key is configured (env or .env);
+    "replay" has no v2 cassettes yet (DESIGN §9), so it falls back to the rules classifier, never a live call."""
     from redis.asyncio import Redis
 
     from p4desk.agent.classifiers import Classifier, ClaudeClassifier, RulesClassifier
@@ -140,10 +145,15 @@ def default_deps(settings: Settings, sessionmaker: Any = None, redis: Any = None
 
     sm = sessionmaker or make_sessionmaker(make_engine(settings.database_url))
     classifier: Classifier = RulesClassifier()
-    if settings.llm_mode != "off" and os.environ.get("ANTHROPIC_API_KEY"):
+    if settings.llm_mode == "live" and settings.anthropic_api_key:
         import anthropic
 
-        classifier = ClaudeClassifier(anthropic.AsyncAnthropic(), settings.anthropic_model)
+        client = anthropic.AsyncAnthropic(
+            api_key=settings.anthropic_api_key, max_retries=0, timeout=LIVE_CLIENT_TIMEOUT_S
+        )  # tenacity owns the retries
+        classifier = ClaudeClassifier(client, settings.anthropic_model)
+    elif settings.llm_mode != "off":
+        log.warning("claude_classifier_unavailable", llm_mode=settings.llm_mode, using="rules")
     return GraphDeps(
         sessionmaker=sm,
         embedder=make_embedder(settings),

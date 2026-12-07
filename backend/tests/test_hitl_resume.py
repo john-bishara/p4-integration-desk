@@ -126,3 +126,29 @@ async def test_hitl_reject_escalates(
     assert await _status(db_session, did) is DeliveryStatus.escalated
     res = await _resolution(db_session, did)
     assert res.decision == "reject" and res.approved_by is None and res.approved_at is None
+
+
+class FailOnceClassifier(FixedClassifier):
+    async def classify(self, state):  # type: ignore[no-untyped-def]
+        self.calls += 1
+        if self.calls == 1:
+            raise RuntimeError("model blew up")
+        return dict(self.verdict)
+
+
+async def test_run_triage_continues_after_failure_and_is_idempotent_when_done(
+    sm: async_sessionmaker[AsyncSession], redis: Redis, db_session: AsyncSession, pg_url_psycopg: str
+) -> None:
+    did = await make_delivery(db_session, payload={"simulated_response_status": 401})
+    classifier = FailOnceClassifier("auth_missing_or_expired", "medium")
+    runner = TriageRunner(_deps(sm, redis, classifier), pg_url_psycopg)
+    with pytest.raises(RuntimeError):
+        await runner.run_triage(did)  # an arq retry follows
+    fresh = TriageRunner(_deps(sm, redis, classifier), pg_url_psycopg)
+    assert await fresh.run_triage(did) is DeliveryStatus.escalated  # continues from the last checkpoint
+    order = ["extract", "retrieve", "diagnose_tools", "classify", "gate_node", "escalate", "finalize"]
+    assert [e["node"] for e in await events.history(redis, str(did))] == order
+    assert await fresh.run_triage(did) is DeliveryStatus.escalated  # finished thread: nothing re-runs
+    assert [e["node"] for e in await events.history(redis, str(did))] == order
+    assert classifier.calls == 2
+    assert (await _resolution(db_session, did)).root_cause_code == "auth_missing_or_expired"

@@ -50,10 +50,12 @@ class RulesClassifier:
         facts = state.get("facts") or {}
         diag = state.get("diagnostics") or {}
         insp = diag.get("provider_inspector") or {}
-        if not isinstance(insp, dict) or "error" in insp:
+        if not isinstance(insp, dict) or insp.get("error"):
             insp = {}
+        # A probe result always has an "error" key; an expired cert arrives WITH error="tls_handshake_failed".
+        # Only a tool_error (the tool itself failed) makes the probe output unusable.
         probe = diag.get("net_probe") or {}
-        if not isinstance(probe, dict) or "error" in probe:
+        if not isinstance(probe, dict) or probe.get("error") == "tool_error":
             probe = {}
         headers = facts.get("headers") or {}
         status = facts.get("upstream_status")

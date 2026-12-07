@@ -14,11 +14,13 @@ from p4desk.core.config import get_settings
 _client: Any = None  # tests inject a fake here; production builds it lazily from settings
 
 
-def enabled() -> bool:
-    if _client is not None:
-        return True
+def keys_configured() -> bool:
     s = get_settings()
     return bool(s.langfuse_public_key and s.langfuse_secret_key and s.langfuse_host)
+
+
+def enabled() -> bool:
+    return _client is not None or keys_configured()
 
 
 def _get_client() -> Any:

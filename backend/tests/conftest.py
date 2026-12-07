@@ -51,6 +51,15 @@ def redis_url() -> Iterator[str]:
 
 
 @pytest.fixture(autouse=True)
+def _tracing_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Hermetic: Langfuse keys in a developer's .env must never build a real client in tests."""
+    from p4desk.core import tracing
+
+    monkeypatch.setattr(tracing, "_client", None)
+    monkeypatch.setattr(tracing, "keys_configured", lambda: False)
+
+
+@pytest.fixture(autouse=True)
 def _clear_structlog_context() -> Iterator[None]:
     yield
     structlog.contextvars.clear_contextvars()
