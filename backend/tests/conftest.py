@@ -80,11 +80,8 @@ async def db_session(_migrated: str) -> AsyncIterator[AsyncSession]:
         await session.rollback()
     try:
         async with engine.begin() as conn:
-            await conn.execute(
-                text(
-                    "TRUNCATE incident_resolutions, webhook_deliveries, users, runbook_chunks, workspaces "
-                    "RESTART IDENTITY CASCADE"
-                )
-            )
+            # DELETE in FK-safe order: TRUNCATE took ~20 s per test on the dev host.
+            for table in ("incident_resolutions", "webhook_deliveries", "users", "runbook_chunks", "workspaces"):
+                await conn.execute(text(f"DELETE FROM {table}"))
     finally:
         await engine.dispose()
