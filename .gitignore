@@ -10,3 +10,6 @@ docs/media/raw/
 _site/
 CLAUDE.md
 .claude/
+
+backend/.venv/
+backend/.cache/

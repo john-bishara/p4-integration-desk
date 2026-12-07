@@ -1,0 +1,69 @@
+[project]
+name = "p4desk"
+version = "2.0.0"
+description = "p4 integration desk v2 backend"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi==0.165.0",
+  "uvicorn",
+  "httpx==0.29.0",
+  "anthropic==2.16.0",
+  "mcp==2.3.0",
+  "Jinja2==3.1.6",
+  "python-multipart==0.0.34",
+  "itsdangerous==2.2.0",
+  "pydantic-settings",
+  "sqlalchemy[asyncio]",
+  "asyncpg",
+  "alembic",
+  "pgvector",
+  "redis",
+  "arq",
+  "langgraph",
+  "langgraph-checkpoint-postgres",
+  "psycopg[binary]",
+  "fastembed",
+  "structlog",
+  "pyjwt",
+  "cryptography",
+  "tenacity",
+  "langfuse",
+]
+
+[dependency-groups]
+dev = [
+  "pytest",
+  "pytest-asyncio",
+  "testcontainers[postgres,redis]",
+  "ruff",
+  "mypy",
+  "types-redis",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/p4desk"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+files = ["src"]
+python_version = "3.12"
+strict = false
+disallow_untyped_defs = true
+ignore_missing_imports = true
