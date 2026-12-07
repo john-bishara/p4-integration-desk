@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import uuid
 from typing import Any
@@ -86,6 +87,7 @@ async def test_inspect_ignores_non_int_simulated_status(db_session: AsyncSession
 
 async def test_probe_output_never_leaks() -> None:
     async def connector(ip: str, port: int, server_hostname: str, timeout: float, *, use_tls: bool, path: str) -> dict:
+        assert str(ipaddress.ip_address(ip)) == ip
         return {
             "tls_ok": False,
             "tls_error": "demo fault: tok_expired",

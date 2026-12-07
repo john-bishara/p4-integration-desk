@@ -123,8 +123,12 @@ async def socket_connector(
             _, w2 = await asyncio.wait_for(
                 asyncio.open_connection(ip, port, ssl=loose, server_hostname=server_hostname), timeout
             )
-            facts["cert_not_after"] = cert_not_after_from_der(await _peer_der(w2))
-            await _close(w2)
+            try:
+                facts["cert_not_after"] = cert_not_after_from_der(await _peer_der(w2))
+            finally:
+                await _close(w2)
+        if facts.get("cert_not_after") is not None:  # e.g. self-signed AND expired: OpenSSL reports only one
+            facts["cert_expired"] = bool(is_cert_expired(facts["cert_not_after"]))
         facts["error"] = "tls_handshake_failed"
         return facts
     except ssl.SSLError as exc:
@@ -162,6 +166,17 @@ def _scrub(out: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _normalise_ip(ip: str) -> str:
+    """Canonical, unscoped IP string; anything else is refused so the connector can never resolve a name."""
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError as exc:
+        raise SSRFBlocked("unparseable address") from exc
+    if isinstance(addr, ipaddress.IPv6Address) and addr.scope_id is not None:
+        raise SSRFBlocked("scoped address")
+    return str(addr)
+
+
 def _err(url: str, error: str) -> dict[str, Any]:
     return _scrub({"url": url, "blocked": False, "error": error})
 
@@ -182,23 +197,25 @@ async def probe(url: str, resolver: Resolver = default_resolver, connector: Conn
         if scheme not in DEFAULT_PORTS:
             return _err(url, f"unsupported_scheme: {scheme or 'none'}")
         host = (parts.hostname or "").rstrip(".")
-        port = parts.port or DEFAULT_PORTS[scheme]
+        port = parts.port if parts.port is not None else DEFAULT_PORTS[scheme]
     except ValueError:
+        return _err(url, "invalid_url")
+    if port == 0 or "%" in host:  # no DNS name contains '%'; scoped literals are refused, never re-resolved
         return _err(url, "invalid_url")
     if not host:
         return _err(url, "missing_host")
     try:
-        ipaddress.ip_address(host.split("%")[0])
-        literal = True
+        literal: ipaddress.IPv4Address | ipaddress.IPv6Address | None = ipaddress.ip_address(host)
     except ValueError:
-        literal = False
+        literal = None
     try:
-        if literal:
-            if is_blocked_ip(host):
+        if literal is not None:
+            raw_ips = [str(literal)]
+            if is_blocked_ip(raw_ips[0]):
                 raise SSRFBlocked("literal")
-            ips = [host]
         else:
-            ips = await asyncio.wait_for(asyncio.to_thread(resolve_public, host, port, resolver), PROBE_TIMEOUT_S)
+            raw_ips = await asyncio.wait_for(asyncio.to_thread(resolve_public, host, port, resolver), PROBE_TIMEOUT_S)
+        ips = [_normalise_ip(ip) for ip in raw_ips]
     except TimeoutError:
         return _err(url, "dns_timeout")
     except SSRFBlocked:
@@ -206,7 +223,7 @@ async def probe(url: str, resolver: Resolver = default_resolver, connector: Conn
     path = parts.path or "/"
     if parts.query:
         path += "?" + parts.query
-    out: dict[str, Any] = {"url": url, "resolved_ips": ips, "blocked": False}
+    out: dict[str, Any] = {"url": url, "resolved_ips": ips, "blocked": False, "connected_ip": None}
     out.update(dict.fromkeys(_RESULT_KEYS))
     facts: dict[str, Any] = {}
     for ip in ips:  # every ip was checked; try them in order until one connects, within one overall deadline
@@ -222,9 +239,12 @@ async def probe(url: str, resolver: Resolver = default_resolver, connector: Conn
             facts = {"error": "timeout"}
         except Exception as exc:  # a probe tool returns facts, never raises
             facts = {"error": f"probe_failed: {type(exc).__name__}"}
-        out["connected_ip"] = ip
-        if not str(facts.get("error") or "").startswith("connect_failed"):
-            break
+        error = str(facts.get("error") or "")
+        if error.startswith("connect_failed"):
+            continue
+        if not error.startswith(("timeout", "probe_failed")):
+            out["connected_ip"] = ip
+        break
     out.update({k: facts.get(k) for k in _RESULT_KEYS})
     if scheme == "https" and out["cert_expired"] is None:
         out["cert_expired"] = is_cert_expired(out["cert_not_after"])

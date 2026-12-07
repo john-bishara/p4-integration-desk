@@ -2,6 +2,8 @@
 
 Reads inside a `SET TRANSACTION READ ONLY` transaction. Returns header values only from HEADER_ALLOWLIST,
 never payload text, never secrets, never a client `x-p4-*` header, never a value naming a demo/fault/token.
+Status is reported only as `upstream_status` (ruling R2: payload `simulated_response_status` if an int,
+else the stored column) and `ack_status` (the stored column); no ambiguous `http_status` key (ruling R14).
 """
 
 from __future__ import annotations
@@ -82,7 +84,6 @@ async def _inspect_in_tx(session: AsyncSession, delivery_id: uuid.UUID) -> dict[
         "signature_header_present": any(name in lowered for name in SIGNATURE_HEADERS),
         "signature_valid": bool(d.signature_valid),
         "signature_reason": d.signature_reason if d.signature_reason in SIGNATURE_REASONS else None,
-        "http_status": upstream_status,
         "upstream_status": upstream_status,
         "upstream_status_simulated": simulated is not None,
         "ack_status": ack_status,

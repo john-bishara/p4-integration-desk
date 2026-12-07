@@ -14,7 +14,7 @@ from mcp import ClientSession, StdioServerParameters, stdio_client
 from mcp.types import CallToolResult, TextContent
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from p4desk.mcp_servers import is_leaky, net_probe_server, provider_inspector_server
+from p4desk.mcp_servers import net_probe_server, provider_inspector_server
 
 ServerName = Literal["net_probe", "provider_inspector"]
 MODULES: dict[str, str] = {
@@ -33,18 +33,25 @@ def _check(server: str, tool: str) -> None:
         raise ValueError(f"unknown tool {server}.{tool}")
 
 
+def tool_error(error_type: str) -> dict[str, Any]:
+    """The one error shape both clients return. Tool/exception text is never echoed (it could leak)."""
+    return {"error": "tool_error", "error_type": error_type}
+
+
 def unwrap_result(result: CallToolResult) -> dict[str, Any]:
-    """Structured content of a dict-returning tool; tool errors become {"error": ...}."""
-    text = "".join(c.text for c in result.content if isinstance(c, TextContent))
+    """Structured content of a dict-returning tool; anything else becomes tool_error()."""
+    if not isinstance(result, CallToolResult):
+        return tool_error(type(result).__name__)
     if result.is_error:
-        return {"error": "tool_error"} if is_leaky(text) else {"error": f"tool_error: {text[:200]}"}
+        return tool_error("ToolError")
     data: Any = result.structured_content
     if not isinstance(data, dict):
+        text = "".join(c.text for c in result.content if isinstance(c, TextContent))
         try:
             data = json.loads(text)
         except ValueError:
-            return {"error": "non_json_tool_result"}
-    return data if isinstance(data, dict) else {"error": "non_object_tool_result"}
+            return tool_error("NonJsonResult")
+    return data if isinstance(data, dict) else tool_error("NonObjectResult")
 
 
 class DiagnosticsClient:
@@ -67,11 +74,14 @@ class DiagnosticsClient:
             return [t.name for t in (await session.list_tools()).tools]
 
     async def call(self, server: ServerName, tool: str, args: dict[str, Any]) -> dict[str, Any]:
-        _check(server, tool)
-        async with stdio_client(self._params(server)) as (read, write), ClientSession(read, write) as session:
-            await session.initialize()
-            result = await session.call_tool(tool, args, read_timeout_seconds=self._timeout_s)
-            return unwrap_result(result)
+        _check(server, tool)  # an unknown tool is a programming error: raised by both clients
+        try:
+            async with stdio_client(self._params(server)) as (read, write), ClientSession(read, write) as session:
+                await session.initialize()
+                result = await session.call_tool(tool, args, read_timeout_seconds=self._timeout_s)
+                return unwrap_result(result)
+        except Exception as exc:  # spawn/transport/protocol failure: same shape as InProcessDiagnostics
+            return tool_error(type(exc).__name__)
 
 
 class InProcessDiagnostics:
@@ -86,7 +96,13 @@ class InProcessDiagnostics:
         self._connector = connector
 
     async def call(self, server: ServerName, tool: str, args: dict[str, Any]) -> dict[str, Any]:
-        _check(server, tool)
+        _check(server, tool)  # an unknown tool is a programming error: raised by both clients
+        try:
+            return await self._call(server, args)
+        except Exception as exc:
+            return tool_error(type(exc).__name__)
+
+    async def _call(self, server: ServerName, args: dict[str, Any]) -> dict[str, Any]:
         if server == "net_probe":
             return await net_probe_server.probe(str(args.get("url", "")), self._resolver, self._connector)
         did = provider_inspector_server.parse_delivery_id(args.get("delivery_id"))

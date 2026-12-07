@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
+import ipaddress
+import ssl
 import sys
+import tempfile
 import time
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -12,7 +16,7 @@ import pytest
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.hazmat.primitives.serialization import Encoding
+from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat
 from cryptography.x509.oid import NameOID
 from mcp import Client
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -33,6 +37,11 @@ def _resolver(mapping: dict[str, list[str]]) -> Any:
     return resolve
 
 
+def _assert_parsed_ip(ip: str) -> None:
+    """The connector must only ever see a normalised, unscoped IP address string (no hostname, no %zone)."""
+    assert "%" not in ip and str(ipaddress.ip_address(ip)) == ip
+
+
 class FakeConnector:
     def __init__(self, facts: dict[str, Any] | None = None) -> None:
         self.calls: list[dict[str, Any]] = []
@@ -41,9 +50,10 @@ class FakeConnector:
     async def __call__(
         self, ip: str, port: int, server_hostname: str, timeout: float, *, use_tls: bool, path: str
     ) -> dict[str, Any]:
-        self.calls.append(
+        self.calls.append(  # record first, so a swallowed assertion below still shows up in `calls`
             {"ip": ip, "port": port, "server_hostname": server_hostname, "use_tls": use_tls, "path": path}
         )
+        _assert_parsed_ip(ip)
         return dict(self.facts)
 
 
@@ -85,6 +95,8 @@ async def test_ip_literal_loopback_is_blocked() -> None:
         "gopher://x/",
         "https://",
         "http://a:99999/",
+        "http://a.example:0/",
+        "https://a.example:0/",
         "https://a.example/ü",
     ],
 )
@@ -246,7 +258,7 @@ async def test_inspect_reports_retry_after_from_429(db_session: AsyncSession) ->
     assert out["signature_header_present"] is True and out["signature_valid"] is True
     assert out["rate_limit"] == {"limit": "5000", "remaining": "0", "reset": "1765000000", "retry_after": "60"}
     assert out["oauth"] == {"scopes": "repo, read:org", "accepted_scopes": "repo"}
-    assert out["upstream_status"] == 429 and out["ack_status"] == 202 and out["http_status"] == 429
+    assert out["upstream_status"] == 429 and out["ack_status"] == 202 and "http_status" not in out
     assert out["last_valid_delivery_at"] == (t0 - timedelta(hours=2)).isoformat()
 
 
@@ -350,4 +362,118 @@ def test_unwrap_result_scrubs_leaky_tool_error() -> None:
     from mcp.types import CallToolResult, TextContent
 
     res = CallToolResult(content=[TextContent(type="text", text="KeyError demo_tok_expired")], is_error=True)
-    assert unwrap_result(res) == {"error": "tool_error"}
+    assert unwrap_result(res) == {"error": "tool_error", "error_type": "ToolError"}
+
+
+def test_unwrap_result_rejects_non_calltoolresult() -> None:
+    assert unwrap_result({"x": 1}) == {"error": "tool_error", "error_type": "dict"}  # type: ignore[arg-type]
+
+
+async def test_in_process_exceptions_become_tool_error() -> None:
+    diag = InProcessDiagnostics(sessionmaker=None)  # no sessionmaker: raises RuntimeError inside the call
+    out = await diag.call("provider_inspector", "inspect_delivery", {"delivery_id": str(uuid.uuid4())})
+    assert out == {"error": "tool_error", "error_type": "RuntimeError"}
+
+
+@pytest.mark.parametrize("resolver_kind", ["boom", "echo"])
+async def test_scoped_ipv4_literal_never_reaches_connector(resolver_kind: str) -> None:
+    conn = FakeConnector()
+
+    def boom(host: str, port: int) -> list[str]:
+        raise OSError("no such host")
+
+    def echo(host: str, port: int) -> list[str]:
+        return [host]
+
+    res = boom if resolver_kind == "boom" else echo
+    out = await nps.probe("http://93.184.216.34%25evil/", resolver=res, connector=conn)
+    assert out["blocked"] is True or out["error"] == "invalid_url"
+    assert conn.calls == []
+
+
+async def test_resolver_returning_scoped_or_junk_ip_is_refused() -> None:
+    for bad in (["93.184.216.34%eth0"], ["2001:4860:4860::8888%3"], ["not-an-ip"]):
+        conn = FakeConnector()
+        out = await nps.probe("https://h.example/", resolver=_resolver({"h.example": bad}), connector=conn)
+        assert out["blocked"] is True and conn.calls == [], bad
+
+
+async def test_resolved_ips_are_normalised_before_connect() -> None:
+    conn = FakeConnector()
+    out = await nps.probe(
+        "https://h.example/",
+        resolver=_resolver({"h.example": ["2606:4700:4700:0000:0000:0000:0000:1111"]}),
+        connector=conn,
+    )
+    assert conn.calls[0]["ip"] == "2606:4700:4700::1111" and out["connected_ip"] == "2606:4700:4700::1111"
+
+
+async def test_connected_ip_only_set_on_success() -> None:
+    conn = FakeConnector({"error": "connect_failed: OSError"})
+    out = await nps.probe("https://h.example/", resolver=_resolver({"h.example": [PUBLIC_IP]}), connector=conn)
+    assert out["connected_ip"] is None and out["error"] == "connect_failed: OSError"
+
+
+# ---- socket_connector against loopback only (bypasses probe's SSRF check on purpose; connector-only test) ----
+
+
+async def test_socket_connector_reports_302_location_over_plain_http() -> None:
+    seen: list[bytes] = []
+
+    async def handle(r: asyncio.StreamReader, w: asyncio.StreamWriter) -> None:
+        seen.append(await r.readuntil(b"\r\n\r\n"))
+        w.write(b"HTTP/1.1 302 Found\r\nLocation: https://elsewhere.example/next\r\nContent-Length: 0\r\n\r\n")
+        await w.drain()
+        w.close()
+
+    srv = await asyncio.start_server(handle, "127.0.0.1", 0)
+    try:
+        port = srv.sockets[0].getsockname()[1]
+        facts = await nps.socket_connector("127.0.0.1", port, "api.example", 2.0, use_tls=False, path="/a?b=1")
+    finally:
+        srv.close()
+        await srv.wait_closed()
+    assert facts["status"] == 302 and facts["location"] == "https://elsewhere.example/next"
+    assert seen[0].startswith(b"HEAD /a?b=1 HTTP/1.1\r\nHost: api.example:")
+    assert b"Connection: close" in seen[0]
+
+
+async def test_socket_connector_reports_expired_cert() -> None:
+    key = ec.generate_private_key(ec.SECP256R1())
+    not_after = datetime(2021, 1, 2, tzinfo=UTC)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "api.example")])
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(7)
+        .not_valid_before(not_after - timedelta(days=10))
+        .not_valid_after(not_after)
+        .sign(key, hashes.SHA256())
+    )
+    with tempfile.TemporaryDirectory() as d:
+        cert_path, key_path = f"{d}/c.pem", f"{d}/k.pem"
+        with open(cert_path, "wb") as f:
+            f.write(cert.public_bytes(Encoding.PEM))
+        with open(key_path, "wb") as f:
+            f.write(key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
+        server_ctx = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+        server_ctx.load_cert_chain(cert_path, key_path)
+
+    async def handle(r: asyncio.StreamReader, w: asyncio.StreamWriter) -> None:
+        try:
+            await asyncio.wait_for(r.read(100), 2.0)
+        except Exception:
+            pass
+        w.close()
+
+    srv = await asyncio.start_server(handle, "127.0.0.1", 0, ssl=server_ctx)
+    try:
+        port = srv.sockets[0].getsockname()[1]
+        facts = await nps.socket_connector("127.0.0.1", port, "api.example", 2.0, use_tls=True, path="/")
+    finally:
+        srv.close()
+        await srv.wait_closed()
+    assert facts["tls_ok"] is False and facts["cert_expired"] is True
+    assert facts["cert_not_after"] == not_after.isoformat() and facts.get("status") is None
