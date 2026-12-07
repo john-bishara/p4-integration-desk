@@ -4,7 +4,7 @@
 
 A webhook triage service that acknowledges signed Stripe/GitHub deliveries at once, then runs a LangGraph agent in a queue worker to find the root cause with runbook evidence, and waits for an engineer's approval before anything is marked resolved.
 
-Built with Claude Code under my direction: I set the requirements, approved the design and reviewed the tests and results.
+Built with Claude Code under my direction.
 
 ## What changed from v1
 
@@ -92,13 +92,13 @@ Run on 7 Dec 2026 with `backend/benchmarks/run_benchmark.py`; every figure in th
 <!-- v2-measured:start -->
 **The benchmark is synthetic: 130 cases written for this project** (v1's frozen set, byte-identical to tag `v1.0`): 81 English and 49 German, split by scenario into 61 dev and 69 held-out cases. 4 engines × 3 runs = 1,560 graph runs, 0 error rows, $0 spent.
 
-What this run measures. The classifier inside the v2 graph is one of v1's engines, so accuracy is v1's by construction (every engine and run matched v1 on all 130 cases). What is new is everything around it: the confidence gate, the hybrid retrieval and the graph itself. The cases are built by v1's own scenario builder and mirrored into one v2 delivery row each, so these numbers are the v2 graph on top of v1's data layer, not v2's own Postgres store end to end. v1 evidence is relabelled as `delivery` evidence, so the R16 evidence-grounding rule never fires here; it is covered by unit tests only.
+What this run measures. The classifier inside the v2 graph is one of v1's engines, so accuracy is v1's by construction (a read-only comparison with v1's `evals/results/latest.json`, in the Task 11 run notes, found every engine and run matching v1 on all 130 cases). What is new is everything around it: the confidence gate, the hybrid retrieval and the graph itself. The cases are built by v1's own scenario builder and mirrored into one v2 delivery row each, so these numbers are the v2 graph on top of v1's data layer, not v2's own Postgres store end to end. v1 evidence is relabelled as `delivery` evidence, so the R16 evidence-grounding rule never fires here; it is covered by unit tests only.
 
 CI below is the Wilson 95 percent interval, as stored in the JSON. Values are means over 3 runs; a range in brackets means the runs differed.
 
 | Engine | Split (cases) | Root-cause accuracy (CI) | Auto-approved | Precision of auto-approved | Escalated |
 |---|---|---|---|---|---|
-| Offline rules | held-out (69) | 76.8% (65.6%–85.2%), the same as v1's offline engine | 46.4% | 100.0% | 53.6% |
+| Offline rules | held-out (69) | v1's offline result, 76.8% (65.6%–85.2%), reproduced case for case | 46.4% | 100.0% | 53.6% |
 | Offline rules | all (130) | 72.3% (64.1%–79.3%) | 46.9% | 100.0% | 53.1% |
 | Lookup | held-out (69) | 68.1% (56.4%–77.9%) | 0.0% | n/a | 100.0% |
 | Baseline | held-out (69) | 55.1% (43.4%–66.3%) | 0.0% | n/a | 100.0% |
@@ -129,7 +129,7 @@ v1's README reports, on the same 69 held-out cases (3 Dec 2026): Claude 91.8% (m
 
 ### Gateway ack latency
 
-`uv run python -m pytest -m perf -q`, run twice on 7 Dec 2026 on a Windows dev machine with Postgres and Redis in local Docker containers on a shared host, 50 signed webhooks each: p50 37.0 ms and 35.0 ms, p95 56.0 ms and 51.0 ms. The test's own target, p95 under 50 ms, was **not met** on this host in either run. Nothing was tuned to make it pass.
+`uv run python -m pytest -m perf -q`, run twice right after the benchmark run (7–8 Dec 2026) on a Windows dev machine with Postgres and Redis in local Docker containers on a shared host, 50 signed webhooks each: p50 37.0 ms and 35.0 ms, p95 56.0 ms and 51.0 ms. The test's own target, p95 under 50 ms, was **not met** on this host in either run. Nothing was tuned to make it pass.
 
 ## Limitations
 
