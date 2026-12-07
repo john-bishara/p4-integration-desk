@@ -21,6 +21,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects import postgresql as pg
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from p4desk.core.enums import Role
+
 
 class Provider(StrEnum):
     stripe = "stripe"
@@ -35,11 +37,6 @@ class DeliveryStatus(StrEnum):
     resolved = "resolved"
     failed = "failed"
 
-
-class Role(StrEnum):
-    admin = "admin"
-    engineer = "engineer"
-    viewer = "viewer"
 
 
 def _enum(e: type[StrEnum], name: str) -> pg.ENUM:

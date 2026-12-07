@@ -44,3 +44,11 @@ def test_stripe_second_v1_matches() -> None:
     sig = good.split("v1=")[1]
     header = f"t={NOW},v1={'0' * 64},v1={sig}"
     assert verify_stripe(BODY, header, SECRET, NOW).ok
+
+
+def test_stripe_strict_timestamp_and_duplicates() -> None:
+    sig = _hdr(NOW).split("v1=")[1]
+    for t in ("1_800_000_000", "+1", "-1", " 5", "١٢"):
+        assert verify_stripe(BODY, f"t={t},v1={sig}", SECRET, NOW).reason == "malformed_header"
+    assert verify_stripe(BODY, f"t={NOW},t={NOW},v1={sig}", SECRET, NOW).reason == "malformed_header"
+    assert verify_stripe(BODY, f"t={NOW},v1=", SECRET, NOW).reason == "signature_mismatch"

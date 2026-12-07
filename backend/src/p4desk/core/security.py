@@ -14,7 +14,7 @@ from typing import Literal
 
 import jwt
 
-from p4desk.db.models import Role
+from p4desk.core.enums import Role
 
 Reason = Literal[
     "ok", "missing_header", "malformed_header", "timestamp_too_old", "timestamp_in_future", "signature_mismatch"
@@ -43,21 +43,24 @@ def verify_stripe(body: bytes, header: str | None, secret: str, now: int, tolera
     if not header:
         return VerifyResult(False, "missing_header")
     t_raw: str | None = None
+    seen_t = False
     sigs: list[str] = []
     for part in header.split(","):
         key, sep, value = part.strip().partition("=")
         if not sep:
             return VerifyResult(False, "malformed_header")
         if key == "t":
+            if seen_t:
+                return VerifyResult(False, "malformed_header")
+            seen_t = True
             t_raw = value
         elif key == "v1":
             sigs.append(value)
     if t_raw is None or not sigs:
         return VerifyResult(False, "malformed_header")
-    try:
-        t = int(t_raw)
-    except ValueError:
+    if not (t_raw.isascii() and t_raw.isdigit()):
         return VerifyResult(False, "malformed_header")
+    t = int(t_raw)
     if now - t > tolerance_s:
         return VerifyResult(False, "timestamp_too_old")
     if t - now > tolerance_s:
@@ -100,6 +103,10 @@ class TokenClaims:
 
 
 def issue_token(user_id: uuid.UUID, role: Role, secret: str, ttl_s: int, now: int | None = None) -> str:
+    if len(secret) < 32:
+        raise ValueError("secret must be at least 32 characters")
+    if ttl_s <= 0:
+        raise ValueError("ttl_s must be positive")
     iat = int(time.time()) if now is None else now
     payload = {"sub": str(user_id), "role": role.value, "iat": iat, "exp": iat + ttl_s}
     return jwt.encode(payload, secret, algorithm="HS256")
@@ -127,13 +134,28 @@ class SSRFBlocked(Exception):
     """Target resolves to an empty or non-public address set."""
 
 
-_BLOCKED_NETS = [
+_BLOCKED_V4 = [
     ipaddress.ip_network(n)
     for n in (
         "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12",
-        "192.168.0.0/16", "::1/128", "fc00::/7", "fe80::/10", "::/128",
+        "192.168.0.0/16", "198.18.0.0/15", "255.255.255.255/32",
     )
 ]  # fmt: skip
+_BLOCKED_V6 = [ipaddress.ip_network(n) for n in ("::1/128", "fc00::/7", "fe80::/10", "::/128")]
+_NAT64 = [ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("64:ff9b:1::/48")]
+_V4_COMPAT = ipaddress.ip_network("::/96")
+
+
+def _v4_blocked(addr: ipaddress.IPv4Address) -> bool:
+    return (
+        any(addr in net for net in _BLOCKED_V4)
+        or addr.is_multicast
+        or addr.is_reserved
+        or addr.is_unspecified
+        or addr.is_loopback
+        or addr.is_private
+        or addr.is_link_local
+    )
 
 
 def is_blocked_ip(ip: str) -> bool:
@@ -141,9 +163,29 @@ def is_blocked_ip(ip: str) -> bool:
         addr = ipaddress.ip_address(ip.split("%")[0])
     except ValueError:
         return True  # unparseable: fail closed
-    if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped is not None:
-        addr = addr.ipv4_mapped
-    return any(addr.version == net.version and addr in net for net in _BLOCKED_NETS)
+    if isinstance(addr, ipaddress.IPv4Address):
+        return _v4_blocked(addr)
+    embedded: list[ipaddress.IPv4Address] = []
+    if addr.ipv4_mapped is not None:
+        embedded.append(addr.ipv4_mapped)
+    if addr.sixtofour is not None:
+        embedded.append(addr.sixtofour)
+    if addr.teredo is not None:
+        embedded.extend(addr.teredo)  # (server, client)
+    low32 = ipaddress.IPv4Address(int(addr) & 0xFFFFFFFF)
+    if any(addr in net for net in _NAT64) or addr in _V4_COMPAT:
+        embedded.append(low32)
+    if any(_v4_blocked(v4) for v4 in embedded):
+        return True
+    return (
+        any(addr in net for net in _BLOCKED_V6)
+        or addr.is_multicast
+        or addr.is_reserved
+        or addr.is_unspecified
+        or addr.is_loopback
+        or addr.is_link_local
+        or addr.is_site_local
+    )
 
 
 def default_resolver(host: str, port: int) -> list[str]:
