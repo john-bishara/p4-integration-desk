@@ -1,8 +1,11 @@
 import asyncio
 import sys
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
+from pathlib import Path
 
 import pytest
+import structlog
+from sqlalchemy.ext.asyncio import AsyncSession
 
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
@@ -34,3 +37,41 @@ def redis_url() -> Iterator[str]:
 
     with RedisContainer("redis:7-alpine") as r:
         yield f"redis://{r.get_container_host_ip()}:{r.get_exposed_port(6379)}/0"
+
+
+@pytest.fixture(autouse=True)
+def _clear_structlog_context() -> Iterator[None]:
+    yield
+    structlog.contextvars.clear_contextvars()
+
+
+@pytest.fixture(scope="session")
+def _migrated(pg_url: str) -> str:
+    from alembic import command
+    from alembic.config import Config
+
+    cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    cfg.set_main_option("script_location", str(Path(__file__).resolve().parents[1] / "alembic"))
+    cfg.set_main_option("sqlalchemy.url", pg_url)
+    command.upgrade(cfg, "head")
+    return pg_url
+
+
+@pytest.fixture
+async def db_session(_migrated: str) -> AsyncIterator[AsyncSession]:
+    from sqlalchemy import text
+
+    from p4desk.db.session import make_engine, make_sessionmaker
+
+    engine = make_engine(_migrated)
+    async with make_sessionmaker(engine)() as session:
+        yield session
+        await session.rollback()
+    async with engine.begin() as conn:
+        await conn.execute(
+            text(
+                "TRUNCATE incident_resolutions, webhook_deliveries, users, runbook_chunks, workspaces "
+                "RESTART IDENTITY CASCADE"
+            )
+        )
+    await engine.dispose()

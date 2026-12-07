@@ -24,6 +24,7 @@ Facts checked with Context7 on 7 Dec 2026: fastembed model list, Langfuse self-h
   - On Windows, the tests switch to the selector event loop, because psycopg's async mode does not run on the Proactor loop. In Compose and CI everything runs on Linux.
 - **Why:** these are the standard driver for each library. The two drivers share one database but not one pool.
 - **Cost if wrong:** one extra connection pool. Switching the app to psycopg later is a URL change.
+- **Amendment (Task 2, R1):** schema additions beyond the blueprint: `webhook_deliveries.signature_reason` (nullable TEXT), `runbook_chunks.cause`, `incident_resolutions.escalation_note` and `incident_resolutions.decision`.
 
 ## 4. Embedding model and dimension
 - **Ruling:** `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` through fastembed (ONNX, CPU, no torch). Dimension **384**, so the column is `VECTOR(384)`. Tests and CI use a deterministic 384-dim hashing embedder (`FakeEmbedder`), so CI downloads nothing. Compose and the benchmark use the real model.

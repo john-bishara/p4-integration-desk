@@ -1,0 +1,74 @@
+import uuid
+from typing import Any
+
+from cryptography.fernet import Fernet
+from sqlalchemy import select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from p4desk.db.models import DeliveryStatus, IncidentResolution, Provider, WebhookDelivery, Workspace
+
+
+async def create_workspace(s: AsyncSession, name: str, secrets: dict[str, str], fernet_key: str) -> Workspace:
+    f = Fernet(fernet_key)
+    enc = {k: f.encrypt(v.encode()).decode() for k, v in secrets.items()}
+    ws = Workspace(name=name, webhook_secrets_enc=enc)
+    s.add(ws)
+    await s.flush()
+    return ws
+
+
+async def get_workspace_secret(
+    s: AsyncSession, workspace_id: uuid.UUID, provider: Provider, fernet_key: str
+) -> str | None:
+    ws = await s.get(Workspace, workspace_id)
+    if ws is None:
+        return None
+    token = ws.webhook_secrets_enc.get(Provider(provider).value)
+    if token is None:
+        return None
+    return Fernet(fernet_key).decrypt(token.encode()).decode()
+
+
+async def insert_delivery(s: AsyncSession, **fields: Any) -> WebhookDelivery | None:
+    fields.setdefault("id", uuid.uuid4())
+    stmt = (
+        pg_insert(WebhookDelivery)
+        .values(**fields)
+        .on_conflict_do_nothing(index_elements=["workspace_id", "external_delivery_id"])
+        .returning(WebhookDelivery.id)
+    )
+    new_id = (await s.execute(stmt)).scalar_one_or_none()
+    if new_id is None:
+        return None
+    return await s.get(WebhookDelivery, new_id, populate_existing=True)
+
+
+async def set_delivery_status(s: AsyncSession, delivery_id: uuid.UUID, status: DeliveryStatus) -> None:
+    await s.execute(update(WebhookDelivery).where(WebhookDelivery.id == delivery_id).values(status=status))
+
+
+async def get_delivery(s: AsyncSession, delivery_id: uuid.UUID) -> WebhookDelivery | None:
+    return await s.get(WebhookDelivery, delivery_id, populate_existing=True)
+
+
+async def upsert_resolution(s: AsyncSession, delivery_id: uuid.UUID, **fields: Any) -> IncidentResolution:
+    stmt = (
+        pg_insert(IncidentResolution)
+        .values(id=uuid.uuid4(), delivery_id=delivery_id, **fields)
+        .on_conflict_do_update(index_elements=["delivery_id"], set_=fields)
+        .returning(IncidentResolution.id)
+    )
+    rid = (await s.execute(stmt)).scalar_one()
+    res = await s.get(IncidentResolution, rid, populate_existing=True)
+    assert res is not None
+    return res
+
+
+async def list_incidents(
+    s: AsyncSession, workspace_id: uuid.UUID | None = None, limit: int = 50
+) -> list[WebhookDelivery]:
+    q = select(WebhookDelivery).order_by(WebhookDelivery.created_at.desc()).limit(limit)
+    if workspace_id is not None:
+        q = q.where(WebhookDelivery.workspace_id == workspace_id)
+    return list((await s.execute(q)).scalars().all())

@@ -4,8 +4,10 @@ from p4desk.core.config import Settings
 from p4desk.core.logging import bind_correlation_id, configure_logging, get_logger
 
 
-def test_settings_defaults() -> None:
-    s = Settings()
+def test_settings_defaults(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.delenv("CONFIDENCE_THRESHOLD", raising=False)
+    monkeypatch.delenv("HMAC_TOLERANCE_S", raising=False)
+    s = Settings(_env_file=None)
     assert s.confidence_threshold == 0.80
     assert s.hmac_tolerance_s == 300
 
