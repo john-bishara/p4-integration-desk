@@ -56,6 +56,8 @@ def test_gate() -> None:
     assert gate({"root_cause": "rate_limited", "confidence": "bogus"}, 0.8) == "escalate"
     assert to_score("high") == 0.9 and to_score("medium") == 0.7 and to_score("low") == 0.4
     assert to_score("certain") == 0.0
+    assert gate({"root_cause": "rate_limited", "confidence": "medium"}, 0.7) == "approve"  # boundary: >= approves
+    assert gate({"root_cause": "rate_limited", "confidence": "high"}, 0.9) == "approve"
 
 
 def test_cause_names_are_v1_list() -> None:
@@ -150,15 +152,19 @@ async def test_claude_classifier_invalid_enum_is_needs_human() -> None:
     assert v["root_cause"] == "needs_human"
 
 
+_REQ = httpx2.Request("POST", "https://example.invalid/v1/messages")
+
+
 class FlakyClient:
-    def __init__(self, fail: int, then: Any) -> None:
+    def __init__(self, fail: int, then: Any, exc: Exception | None = None) -> None:
         self.fail, self.then, self.attempts = fail, then, 0
+        self.exc = exc or anthropic.APIConnectionError(request=_REQ)
         self.messages = self
 
     async def create(self, **kwargs: Any) -> Any:
         self.attempts += 1
         if self.attempts <= self.fail:
-            raise anthropic.APIError("boom", httpx2.Request("POST", "https://example.invalid/v1/messages"), body=None)
+            raise self.exc
         return self.then
 
 
@@ -334,3 +340,97 @@ def test_default_deps_classifier_choice(mode: str, key: str | None, expected: ty
     s = Settings(_env_file=None, llm_mode=mode, anthropic_api_key=key, embedder="fake")  # type: ignore[call-arg, arg-type]
     deps = default_deps(s, sessionmaker=object(), redis=object())  # constructing a client makes no network call
     assert isinstance(deps.classifier, expected)
+
+
+async def test_claude_non_retryable_error_goes_straight_to_needs_human() -> None:
+    ok = ReplayClient.from_file(FIXTURES / "rate_limited_high.json").responses[0]
+    for exc in (
+        anthropic.BadRequestError("bad", response=httpx2.Response(400, request=_REQ), body=None),
+        anthropic.AuthenticationError("auth", response=httpx2.Response(401, request=_REQ), body=None),
+    ):
+        flaky = FlakyClient(fail=99, then=ok, exc=exc)
+        v = await ClaudeClassifier(flaky, "claude-test", wait=wait_none()).classify(_state({"provider": "github"}))  # type: ignore[arg-type]
+        assert flaky.attempts == 1 and v["root_cause"] == "needs_human"
+    for exc in (
+        anthropic.RateLimitError("slow", response=httpx2.Response(429, request=_REQ), body=None),
+        anthropic.InternalServerError("oops", response=httpx2.Response(500, request=_REQ), body=None),
+        anthropic.APITimeoutError(request=_REQ),
+    ):
+        flaky = FlakyClient(fail=1, then=ok, exc=exc)
+        v = await ClaudeClassifier(flaky, "claude-test", wait=wait_none()).classify(_state({"provider": "github"}))  # type: ignore[arg-type]
+        assert flaky.attempts == 2 and v["root_cause"] == "rate_limited"
+
+
+def test_submit_schema_restricts_evidence_sources() -> None:
+    from p4desk.agent.classifiers import SUBMIT_TOOL
+
+    item = SUBMIT_TOOL["input_schema"]["properties"]["evidence"]["items"]
+    assert item["properties"]["tool"]["enum"] == ["delivery", "provider_inspector", "net_probe"]
+
+
+async def test_ungrounded_claude_evidence_is_dropped_and_escalated() -> None:
+    client = ReplayClient.from_file(FIXTURES / "cites_unrun_probe.json")
+    state = _state({"provider": "github", "upstream_status": 504}, {"provider_inspector": {"provider": "github"}})
+    out = await nodes.classify(state, classifier=ClaudeClassifier(client, "claude-test"))  # type: ignore[arg-type]
+    v = out["verdict"]
+    assert (v["root_cause"], v["confidence"], v["evidence"]) == ("needs_human", "low", [])
+    assert "no grounded evidence" in v["escalation_note"]
+    assert gate(v, 0.8) == "escalate"
+
+
+async def test_evidence_from_a_failed_tool_is_dropped() -> None:
+    state = _state({"provider": "github"}, {"provider_inspector": {"error": "tool_error", "error_type": "X"}})
+    out = await nodes.classify(state, classifier=FixedClassifier("rate_limited", "high"))  # type: ignore[arg-type]
+    assert out["verdict"]["root_cause"] == "needs_human"
+
+
+async def test_rules_verdict_keeps_grounded_evidence() -> None:
+    state = _state(
+        {"provider": "github", "signature_valid": True, "upstream_status": 429, "headers": {"retry-after": "30"}},
+        {"provider_inspector": {"provider": "github", "rate_limit": {"retry_after": "30"}}},
+    )
+    v = (await nodes.classify(state, classifier=RulesClassifier()))["verdict"]  # type: ignore[arg-type]
+    assert (v["root_cause"], v["confidence"]) == ("rate_limited", "high")
+    assert {e["tool"] for e in v["evidence"]} == {"delivery", "provider_inspector"}
+
+
+async def test_retry_after_evidence_names_its_real_source() -> None:
+    rc = RulesClassifier()
+    v = await rc.classify(_state({"provider": "github", "signature_valid": True, "headers": {"retry-after": "9"}}))  # type: ignore[arg-type]
+    assert v["evidence"] == [{"tool": "delivery", "fact": "Retry-After header is 9"}]
+    v = await rc.classify(
+        _state(  # type: ignore[arg-type]
+            {"provider": "github", "signature_valid": True},
+            {"provider_inspector": {"rate_limit": {"retry_after": "9"}}},
+        )
+    )
+    assert v["evidence"] == [{"tool": "provider_inspector", "fact": "Retry-After header is 9"}]
+
+
+async def test_interrupt_ends_node_span_cleanly(monkeypatch: pytest.MonkeyPatch) -> None:
+    from langgraph.errors import GraphInterrupt
+
+    from p4desk.agent.graph import _instrument
+
+    exits: list[Any] = []
+
+    class CM:
+        def __enter__(self) -> None:
+            return None
+
+        def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+            exits.append(exc_type)
+
+    class Client:
+        def start_as_current_observation(self, **kw: Any) -> CM:
+            assert set(kw["metadata"]) <= {"delivery_id", "correlation_id"}  # ids only
+            return CM()
+
+    monkeypatch.setattr(tracing, "_client", Client())
+
+    async def node(state: Any) -> dict[str, Any]:
+        raise GraphInterrupt(())
+
+    with pytest.raises(GraphInterrupt):
+        await _instrument("await_approval", node, redis=None)({"delivery_id": "d", "correlation_id": "c"})  # type: ignore[arg-type,typeddict-item]
+    assert exits == [None]

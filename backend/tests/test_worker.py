@@ -253,3 +253,27 @@ async def test_on_startup_injects_real_runner(monkeypatch: pytest.MonkeyPatch) -
         assert runner.deps.sessionmaker is ctx["sessionmaker"] and runner.deps.redis is ctx["redis"]
     finally:
         await arq_worker.on_shutdown(ctx)
+
+
+async def test_result_not_written_if_row_moved_on_meanwhile(
+    pool: ArqRedis, sm: Any, db_session: AsyncSession
+) -> None:
+    did = await _delivery(db_session)
+
+    async def decided_meanwhile(delivery_id: uuid.UUID) -> DeliveryStatus:
+        async with sm() as s:
+            await set_delivery_status(s, delivery_id, DeliveryStatus.resolved)
+            await s.commit()
+        return DeliveryStatus.escalated
+
+    assert await triage_delivery({"sessionmaker": sm, "run_triage": decided_meanwhile, "job_try": 1}, str(did))
+    assert await _status(db_session, did) is DeliveryStatus.resolved
+
+
+async def test_job_does_not_restart_a_row_that_got_further(sm: Any, db_session: AsyncSession) -> None:
+    did = await _delivery(db_session)
+    await _age(db_session, did, DeliveryStatus.awaiting_approval, 10)
+    runner = Runner(result=DeliveryStatus.escalated)
+    out = await triage_delivery({"sessionmaker": sm, "run_triage": runner, "job_try": 1}, str(did))
+    assert out == "awaiting_approval" and runner.calls == []
+    assert await _status(db_session, did) is DeliveryStatus.awaiting_approval

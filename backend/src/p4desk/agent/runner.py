@@ -80,14 +80,14 @@ class TriageRunner:
 
         Re-entry on the same thread (arq retry, leftover job) never re-runs over existing work: a pending
         approval returns `awaiting_approval`, a finished thread returns its stored final status, and a thread
-        that crashed mid-way continues from its last checkpoint.
+        that crashed mid-way continues from its last checkpoint. An existing thread keeps its correlation id.
         """
-        cid = bind_correlation_id()
         config = _config(delivery_id)
         try:
             async with open_saver(self.checkpoint_url) as saver:
                 graph = build_graph(self.deps, saver)
                 snap = await graph.aget_state(config)
+                cid = bind_correlation_id((snap.values or {}).get("correlation_id"))
                 if snap.interrupts:
                     return await self._mark_awaiting(delivery_id)
                 if snap.values and not snap.next and snap.values.get("final_status"):
@@ -100,16 +100,16 @@ class TriageRunner:
                     return await self._mark_awaiting(delivery_id)
                 return DeliveryStatus(snap.values["final_status"])
         finally:
-            tracing.flush()
+            await asyncio.to_thread(tracing.flush)
 
     async def resume(self, delivery_id: uuid.UUID, decision: dict[str, Any]) -> DeliveryStatus:
         clean = validate_decision(decision)
-        cid = bind_correlation_id()
         config = _config(delivery_id)
         try:
             async with open_saver(self.checkpoint_url) as saver:
                 graph = build_graph(self.deps, saver)
                 snap = await graph.aget_state(config)
+                cid = bind_correlation_id((snap.values or {}).get("correlation_id"))
                 if not snap.interrupts:
                     raise NotAwaitingApproval(str(delivery_id))
                 with tracing.span("triage_resume", delivery_id=str(delivery_id), correlation_id=cid):
@@ -117,7 +117,7 @@ class TriageRunner:
                 snap = await graph.aget_state(config)
                 return DeliveryStatus(snap.values["final_status"])
         finally:
-            tracing.flush()
+            await asyncio.to_thread(tracing.flush)
 
 
 # ---------- process-wide default runner (worker / API) ----------

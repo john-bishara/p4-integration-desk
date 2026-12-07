@@ -4,6 +4,7 @@ import uuid
 from collections.abc import AsyncIterator
 
 import pytest
+import structlog
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from redis.asyncio import Redis
 from sqlalchemy import select
@@ -91,7 +92,9 @@ async def test_hitl_resume_after_restart(
     async with AsyncPostgresSaver.from_conn_string(pg_url_psycopg) as saver:
         snap = await build_graph(_deps(sm, redis, classifier), saver).aget_state(config)
         assert snap.interrupts and snap.interrupts[0].value["delivery_id"] == str(did)
+        cid = snap.values["correlation_id"]
     del first, saver, snap  # simulate the worker process dying: no graph or saver object survives
+    structlog.contextvars.clear_contextvars()
 
     fresh = TriageRunner(_deps(sm, redis, FixedClassifier("rate_limited", "high")), pg_url_psycopg)
     with pytest.raises(ValueError):
@@ -100,6 +103,7 @@ async def test_hitl_resume_after_restart(
         await fresh.resume(did, {"action": "approve", "user_id": "not-a-uuid"})
     status = await fresh.resume(did, {"action": "approve", "edited_reply": "X", "user_id": str(user_id)})
     assert status is DeliveryStatus.resolved
+    assert structlog.contextvars.get_contextvars()["correlation_id"] == cid  # the thread keeps its correlation id
     assert await _status(db_session, did) is DeliveryStatus.resolved
     res = await _resolution(db_session, did)
     assert res.drafted_reply == "X" and res.approved_by == user_id and res.approved_at is not None

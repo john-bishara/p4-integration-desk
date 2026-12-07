@@ -15,7 +15,7 @@ from typing import Any
 from langgraph.types import interrupt
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from p4desk.agent.causes import normalise_verdict
+from p4desk.agent.causes import ground_evidence, normalise_verdict
 from p4desk.agent.classifiers import Classifier
 from p4desk.agent.confidence_gate import gate, to_score
 from p4desk.agent.mcp_client import Diagnostics
@@ -141,7 +141,8 @@ async def diagnose_tools(state: TriageState, *, diagnostics: Diagnostics) -> dic
 
 
 async def classify(state: TriageState, *, classifier: Classifier) -> dict[str, Any]:
-    return {"verdict": normalise_verdict(await classifier.classify(state))}
+    verdict = normalise_verdict(await classifier.classify(state))
+    return {"verdict": ground_evidence(verdict, state.get("diagnostics") or {})}
 
 
 async def gate_node(state: TriageState, *, threshold: float) -> dict[str, Any]:

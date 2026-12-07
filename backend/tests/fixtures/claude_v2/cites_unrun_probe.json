@@ -1,0 +1,22 @@
+{
+  "_note": "hand-made fake response for tests, not a recorded model output",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_fake_3",
+          "name": "submit_diagnosis",
+          "input": {
+            "root_cause": "handler_timeout",
+            "confidence": "high",
+            "evidence": [{"tool": "net_probe", "fact": "HEAD request timed out after 30 s"}],
+            "customer_reply": "Your endpoint answered too slowly.",
+            "escalation_note": "cites a probe that never ran"
+          }
+        }
+      ]
+    }
+  ]
+}

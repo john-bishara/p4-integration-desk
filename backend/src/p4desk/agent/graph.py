@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 import structlog
+from langgraph.errors import GraphBubbleUp
 from langgraph.graph import END, START, StateGraph
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -44,8 +45,14 @@ class GraphDeps:
 def _instrument(name: str, fn: NodeFn, redis: Any) -> NodeFn:
     async def wrapped(state: TriageState) -> dict[str, Any]:
         did = state.get("delivery_id", "")
-        with tracing.span(name, delivery_id=did, correlation_id=state.get("correlation_id")):
-            update = await fn(state)
+        bubble: GraphBubbleUp | None = None
+        with tracing.span(name, delivery_id=did, correlation_id=state.get("correlation_id")):  # ids only
+            try:
+                update = await fn(state)
+            except GraphBubbleUp as exc:  # interrupt() is control flow, not a failure: end the span normally
+                bubble = exc
+        if bubble is not None:
+            raise bubble
         summary = nodes.summarize(name, update)
         await events.publish(redis, did, {"node": name, "ts": datetime.now(UTC).isoformat(), "summary": summary})
         log.info("triage_node", node=name, delivery_id=did, correlation_id=state.get("correlation_id"), summary=summary)

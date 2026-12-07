@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Collection
 from typing import Any
 
 from cryptography.fernet import Fernet
@@ -47,6 +48,19 @@ async def insert_delivery(s: AsyncSession, **fields: Any) -> WebhookDelivery | N
 async def set_delivery_status(s: AsyncSession, delivery_id: uuid.UUID, status: DeliveryStatus) -> None:
     stmt = update(WebhookDelivery).where(WebhookDelivery.id == delivery_id)
     await s.execute(stmt.values(status=status, updated_at=func.now()))
+
+
+async def set_delivery_status_if(
+    s: AsyncSession, delivery_id: uuid.UUID, status: DeliveryStatus, expected: Collection[DeliveryStatus]
+) -> bool:
+    """Compare-and-set: change the status only if the row is currently in one of `expected`."""
+    stmt = (
+        update(WebhookDelivery)
+        .where(WebhookDelivery.id == delivery_id, WebhookDelivery.status.in_(list(expected)))
+        .values(status=status, updated_at=func.now())
+    )
+    result = await s.execute(stmt)
+    return bool(getattr(result, "rowcount", 0))
 
 
 async def get_delivery(s: AsyncSession, delivery_id: uuid.UUID) -> WebhookDelivery | None:

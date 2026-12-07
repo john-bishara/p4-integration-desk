@@ -16,11 +16,17 @@ import anthropic
 from tenacity import AsyncRetrying, retry_if_exception_type, stop_after_attempt, wait_exponential
 from tenacity.wait import wait_base
 
-from p4desk.agent.causes import CAUSE_NAMES, CONFIDENCE_LEVELS, DEFAULT_REPLIES, normalise_verdict
+from p4desk.agent.causes import CAUSE_NAMES, CONFIDENCE_LEVELS, DEFAULT_REPLIES, EVIDENCE_SOURCES, normalise_verdict
 from p4desk.agent.state import TriageState
 from p4desk.core.masking import untrusted
 
 PROMPT_PATH = Path(__file__).resolve().parents[3] / "prompts" / "diagnose_v2.md"
+# Transient failures only; a 400/401/403/404 will not fix itself, so it goes straight to needs_human.
+RETRYABLE = (
+    anthropic.APIConnectionError,  # includes APITimeoutError
+    anthropic.RateLimitError,
+    anthropic.InternalServerError,
+)
 
 
 class Classifier(Protocol):
@@ -74,17 +80,22 @@ class RulesClassifier:
                 ev.append(("delivery", f"signature_reason is {reason}"))
             return _verdict("signature_mismatch", level, ev)
 
-        retry_after = (insp.get("rate_limit") or {}).get("retry_after") or headers.get("retry-after")
+        insp_retry = (insp.get("rate_limit") or {}).get("retry_after")
+        if insp_retry:
+            retry_after, retry_src = insp_retry, "provider_inspector"
+        else:
+            retry_after, retry_src = headers.get("retry-after"), "delivery"
         if status == 429 or retry_after:
             ev = []
             if status == 429:
                 ev.append(("delivery", "upstream status is 429"))
             if retry_after:
-                ev.append(("provider_inspector", f"Retry-After header is {retry_after}"))
+                ev.append((retry_src, f"Retry-After header is {retry_after}"))
             return _verdict("rate_limited", "high", ev)
 
         if status == 403:
             oauth = insp.get("oauth") or {}
+            scope_src = "provider_inspector" if oauth.get("accepted_scopes") else "delivery"
             have = _scopes(oauth.get("scopes") or headers.get("x-oauth-scopes"))
             need = _scopes(oauth.get("accepted_scopes") or headers.get("x-accepted-oauth-scopes"))
             if need and not need <= have:
@@ -92,7 +103,7 @@ class RulesClassifier:
                 return _verdict(
                     "insufficient_scope",
                     "high",
-                    [("delivery", "upstream status is 403"), ("provider_inspector", f"missing scope(s): {missing}")],
+                    [("delivery", "upstream status is 403"), (scope_src, f"missing scope(s): {missing}")],
                 )
 
         if status == 401:
@@ -133,7 +144,7 @@ SUBMIT_TOOL: dict[str, Any] = {
                     "type": "object",
                     "additionalProperties": False,
                     "required": ["tool", "fact"],
-                    "properties": {"tool": {"type": "string"}, "fact": {"type": "string"}},
+                    "properties": {"tool": {"type": "string", "enum": EVIDENCE_SOURCES}, "fact": {"type": "string"}},
                 },
             },
             "customer_reply": {"type": "string"},
@@ -182,15 +193,13 @@ class ClaudeClassifier:
         retrying = AsyncRetrying(
             stop=stop_after_attempt(3),
             wait=self._wait,
-            retry=retry_if_exception_type(anthropic.APIError),
+            retry=retry_if_exception_type(RETRYABLE),
             reraise=True,
         )
         try:
             response: Any = await retrying(self._client.messages.create, **kwargs)
         except anthropic.APIError as exc:
-            return _verdict(
-                "needs_human", "low", [], note=f"Claude API call failed after 3 attempts ({type(exc).__name__})."
-            )
+            return _verdict("needs_human", "low", [], note=f"Claude API call failed ({type(exc).__name__}).")
         for block in getattr(response, "content", None) or []:
             if getattr(block, "type", None) == "tool_use" and getattr(block, "name", None) == "submit_diagnosis":
                 return normalise_verdict(dict(block.input))

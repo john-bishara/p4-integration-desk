@@ -16,6 +16,7 @@ CAUSE_NAMES: list[str] = [
     "needs_human",
 ]
 CONFIDENCE_LEVELS: list[str] = ["high", "medium", "low"]
+EVIDENCE_SOURCES: list[str] = ["delivery", "provider_inspector", "net_probe"]
 
 # Short default customer replies, used when a classifier supplies none (own words, no promises).
 DEFAULT_REPLIES: dict[str, str] = {
@@ -39,6 +40,27 @@ DEFAULT_REPLIES: dict[str, str] = {
     "handler_error": "The event arrived but the handler failed while processing it. We are looking into it.",
     "needs_human": "We need an engineer to look at this one. We will get back to you.",
 }
+
+
+def ground_evidence(verdict: dict[str, Any], diagnostics: dict[str, Any]) -> dict[str, Any]:
+    """Ruling R16: keep only evidence from "delivery" or a diagnostics tool that ran without a tool_error.
+
+    A verdict naming a cause with no grounded evidence left becomes needs_human/low.
+    """
+    sources = {"delivery"} | {
+        k for k, v in diagnostics.items() if k != "errors" and isinstance(v, dict) and v.get("error") != "tool_error"
+    }
+    kept = [e for e in verdict.get("evidence") or [] if e.get("tool") in sources]
+    out = {**verdict, "evidence": kept}
+    if verdict.get("root_cause") != "needs_human" and not kept:
+        note = f"no grounded evidence for {verdict.get('root_cause')}. {verdict.get('escalation_note') or ''}".strip()
+        out.update(
+            root_cause="needs_human",
+            confidence="low",
+            escalation_note=note,
+            customer_reply=DEFAULT_REPLIES["needs_human"],
+        )
+    return out
 
 
 def normalise_verdict(raw: dict[str, Any]) -> dict[str, Any]:
