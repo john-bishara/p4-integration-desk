@@ -104,7 +104,7 @@ CI below is the Wilson 95 percent interval, as stored in the JSON. Values are me
 | Baseline | held-out (69) | 55.1% (43.4%–66.3%) | 0.0% | n/a | 100.0% |
 | claude_v1_replay, v1 parity via replay (no new paid run) | held-out (69) | 91.8% (runs 91.3%–92.8%; CI 82.9%–96.3%), v1 parity via replay (no new paid run) | 54.1% (52.2%–56.5%) | 100.0% | 45.9% |
 
-- **Gate.** Baseline and lookup only ever answer `medium` (0.7), below the 0.80 gate, so they escalate everything. The offline engine auto-approved 32 of 69 held-out cases in each run, and all 32 had the right cause; the other 37 went to a human.
+- **Gate.** Baseline and lookup never answer `high`: they give `medium` (0.7) when they name a cause and `low` (0.4) for `needs_human`, both below the 0.80 gate, so they escalate everything. The offline engine auto-approved 32 of 69 held-out cases in each run, and all 32 had the right cause; the other 37 went to a human.
 - **claude_v1_replay** is labelled in the JSON "v1 parity (replayed v1 recordings, not a v2 measurement)": v1's recorded Claude answers replayed inside the v2 graph, v1 parity via replay (no new paid run). Its graph latency is replay time, not Claude latency, so it is not quoted here.
 - **RAG hit@3** (a chunk from the correct cause's runbook in the top 3; the 19 `needs_human` cases have no runbook and are excluded): 66.7% of 111 cases overall, 68.4% of 57 held-out, 64.8% of 54 dev. Retrieval does not depend on the engine, so it is the same for all four. That average hides a split by what the case gives retrieval to work with:
 
