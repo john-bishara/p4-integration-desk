@@ -182,14 +182,18 @@ async def finalize(state: TriageState, *, session: AsyncSession) -> dict[str, An
         "decision": None,
         "approved_by": None,
         "approved_at": None,
+        "decided_by": None,
+        "decided_at": None,
     }
+    if decision is not None:  # who decided is recorded for approve AND reject
+        fields.update(decided_by=uuid.UUID(str(decision["user_id"])), decided_at=datetime.now(UTC))
     status = DeliveryStatus.escalated
     if decision is not None and decision.get("action") == "approve":
         status = DeliveryStatus.resolved
         fields.update(
             decision="approve",
-            approved_by=uuid.UUID(str(decision["user_id"])),
-            approved_at=datetime.now(UTC),
+            approved_by=fields["decided_by"],
+            approved_at=fields["decided_at"],
             drafted_reply=decision.get("edited_reply") or fields["drafted_reply"],
         )
     elif decision is not None:

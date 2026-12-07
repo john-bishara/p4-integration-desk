@@ -121,3 +121,5 @@ class IncidentResolution(Base):
     decision: Mapped[str | None] = mapped_column(String, nullable=True)
     approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)  # approve or reject
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

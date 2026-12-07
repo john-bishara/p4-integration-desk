@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import hmac
 import ipaddress
+import os
 import socket
 import time
 import uuid
@@ -81,6 +83,41 @@ def verify_github(body: bytes, header: str | None, secret: str) -> VerifyResult:
     if hmac.compare_digest(expected.encode(), header.encode()):
         return VerifyResult(True, "ok")
     return VerifyResult(False, "signature_mismatch")
+
+
+# ---- password hashing (scrypt) ----
+
+SCRYPT_N, SCRYPT_R, SCRYPT_P, SCRYPT_DKLEN, SALT_BYTES = 2**14, 8, 1, 32, 16
+
+
+def _scrypt(password: str, salt: bytes, n: int, r: int, p: int, dklen: int) -> bytes:
+    return hashlib.scrypt(password.encode(), salt=salt, n=n, r=r, p=p, dklen=dklen, maxmem=64 * 1024 * 1024)
+
+
+def hash_password(password: str) -> str:
+    """`scrypt$n$r$p$salt_hex$hash_hex` with a fresh 16-byte salt."""
+    salt = os.urandom(SALT_BYTES)
+    digest = _scrypt(password, salt, SCRYPT_N, SCRYPT_R, SCRYPT_P, SCRYPT_DKLEN)
+    return f"scrypt${SCRYPT_N}${SCRYPT_R}${SCRYPT_P}${salt.hex()}${digest.hex()}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    """Constant-time check; any malformed stored hash is simply False."""
+    try:
+        scheme, n, r, p, salt_hex, hash_hex = stored.split("$")
+        if scheme != "scrypt":
+            return False
+        expected = bytes.fromhex(hash_hex)
+        digest = _scrypt(password, bytes.fromhex(salt_hex), int(n), int(r), int(p), len(expected))
+    except (ValueError, TypeError):
+        return False
+    return hmac.compare_digest(digest, expected)
+
+
+@functools.cache
+def dummy_password_hash() -> str:
+    """A well-formed hash nobody's password matches: unknown e-mails cost the same scrypt work as known ones."""
+    return hash_password(os.urandom(16).hex())
 
 
 # ---- JWT RBAC ----

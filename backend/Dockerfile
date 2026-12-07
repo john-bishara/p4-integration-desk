@@ -11,6 +11,7 @@ COPY --chown=app:app alembic.ini ./
 COPY --chown=app:app alembic ./alembic
 COPY --chown=app:app src ./src
 COPY --chown=app:app prompts ./prompts
+COPY --chown=app:app runbooks ./runbooks
 RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH" FASTEMBED_CACHE_PATH=/models
 EXPOSE 8080

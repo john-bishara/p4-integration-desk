@@ -108,6 +108,7 @@ async def test_hitl_resume_after_restart(
     res = await _resolution(db_session, did)
     assert res.drafted_reply == "X" and res.approved_by == user_id and res.approved_at is not None
     assert res.decision == "approve" and res.confidence == 0.9
+    assert res.decided_by == user_id and res.decided_at is not None
 
     with pytest.raises(NotAwaitingApproval):  # a second decision cannot resume the graph again
         await fresh.resume(did, {"action": "reject", "user_id": str(user_id)})
@@ -130,6 +131,7 @@ async def test_hitl_reject_escalates(
     assert await _status(db_session, did) is DeliveryStatus.escalated
     res = await _resolution(db_session, did)
     assert res.decision == "reject" and res.approved_by is None and res.approved_at is None
+    assert res.decided_by == user_id and res.decided_at is not None  # who rejected is recorded too
 
 
 class FailOnceClassifier(FixedClassifier):

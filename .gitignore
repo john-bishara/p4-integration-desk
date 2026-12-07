@@ -13,3 +13,4 @@ CLAUDE.md
 
 backend/.venv/
 backend/.cache/
+backend/.seed-credentials.local.json

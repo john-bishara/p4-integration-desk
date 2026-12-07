@@ -12,6 +12,9 @@ from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
 from sqlalchemy import text
 
+from p4desk.api.v1.auth import router as auth_router
+from p4desk.api.v1.demo_break_it import router as break_it_router
+from p4desk.api.v1.incidents import router as incidents_router
 from p4desk.api.v1.webhooks import router as webhooks_router
 from p4desk.core.config import Settings, get_settings
 from p4desk.db.session import make_engine, make_sessionmaker
@@ -37,6 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except Exception as exc:
             log.error("arq_pool_unavailable", error_type=type(exc).__name__)
         app.state.arq = arq_pool
+        app.state.runner = None  # built lazily by api.deps.get_runner from this app's settings
         try:
             yield
         finally:
@@ -48,6 +52,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="p4 integration desk v2", lifespan=lifespan)
 
     app.include_router(webhooks_router)
+    app.include_router(auth_router)
+    app.include_router(incidents_router)
+    app.include_router(break_it_router)
 
     async def _db_probe() -> None:
         async with app.state.engine.connect() as conn:
