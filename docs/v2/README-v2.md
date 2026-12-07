@@ -10,10 +10,10 @@ Built with Claude Code under my direction.
 
 | | v1 (live) | v2 (this branch) |
 |---|---|---|
-| Ack path | Receiver verifies, stores in SQLite, queues in an SQLite table | FastAPI gateway: HMAC + 300 s timestamp window, Redis `SET NX` dedup, Postgres insert, ARQ job, `202` |
+| Ack path | Receiver verifies, stores in SQLite, queues in an SQLite table | FastAPI gateway: HMAC (Stripe also a 300 s timestamp window; GitHub signs no timestamp), Redis `SET NX` dedup, Postgres insert, ARQ job, `202` |
 | Diagnosis | One engine call in a background task | LangGraph graph with a Postgres checkpointer: extract → hybrid RAG → read-only MCP diagnostics → classifier → confidence gate → `interrupt()` for approval |
 | Retrieval | none | pgvector cosine + `simple` tsvector, fused with Reciprocal Rank Fusion (k=60), over 21 runbook chunks |
-| Tools | 6 in-process tools | 2 isolated, read-only MCP servers (`net_probe`, `provider_inspector`); SSRF check after DNS resolution |
+| Tools | 6 in-process tools | 2 isolated, read-only MCP servers (`net_probe`, `provider_inspector`), each called over stdio as a child process; SSRF check after DNS resolution |
 | Auth | One reviewer password | PyJWT bearer tokens, roles admin / engineer / viewer; viewer cannot decide |
 | UI | Jinja pages + GitHub Pages demo | API only (no v2 UI yet; the React inbox was out of time scope) |
 
@@ -23,7 +23,7 @@ Built with Claude Code under my direction.
 flowchart LR
   P[Stripe / GitHub<br/>signed POST] --> G[FastAPI gateway<br/>/api/v1/webhooks/provider/workspace]
   B[break-it endpoint<br/>simulated faults] -->|in-process, same path| G
-  G -->|HMAC + 300 s window| G
+  G -->|HMAC, Stripe 300 s window| G
   G -->|SET NX EX 86400| R[(Redis)]
   G -->|insert, UNIQUE key| PG[(Postgres 16<br/>+ pgvector)]
   G -->|202 + ARQ job id = delivery id| Q[ARQ worker]
@@ -43,11 +43,11 @@ Confidence levels map to `high 0.9 / medium 0.7 / low 0.4`; anything below 0.80,
 
 | Part | Status |
 |---|---|
-| Webhook gateway (HMAC-SHA256, 300 s timestamp window, constant-time compare, 1 MB cap) | **Real**, tested |
+| Webhook gateway (HMAC-SHA256, constant-time compare, 1 MB cap; 300 s timestamp window for Stripe only, since GitHub signatures carry no timestamp) | **Real**, tested |
 | Dedup (Redis `SET NX EX 86400` plus a Postgres unique key that still holds if Redis is flushed) | **Real**, tested |
 | ARQ worker, LangGraph graph, Postgres checkpointer, resume after a worker restart | **Real**, tested (`test_hitl_resume`) |
 | Hybrid RAG over the runbooks | **Real**. The runbooks are short notes written for this project; post-mortems in the corpus are synthetic and labelled so |
-| MCP servers | **Real**, read-only, stdio. SSRF guard tested with mocked DNS |
+| MCP servers | **Real**, read-only, stdio. The worker starts one child process per tool call: the probe child gets only the MCP SDK's allow-listed environment (no app secrets), the inspector child only `DATABASE_URL`. Tests and the benchmark call the same functions in-process. SSRF guard tested with mocked DNS |
 | Break-it endpoint (invalid Stripe secret, missing GitHub repo scope, 429 burst with `Retry-After`, expired TLS certificate) | **Simulated.** Correctly signed (or deliberately mis-signed) requests sent in-process through the real gateway. The 403 and 429 are simulated statuses stored in the payload (`p4_simulated: true`), not real provider responses. The TLS case makes one real outbound probe to the public test site `expired.badssl.com` |
 | Live Stripe test-mode / GitHub webhooks | **Not connected** |
 | Claude classifier | **Code exists, not measured in v2.** Off unless `LLM_MODE=live` and a key is set |
@@ -56,10 +56,12 @@ Confidence levels map to `high 0.9 / medium 0.7 / low 0.4`; anything below 0.80,
 
 ## Run it
 
-Not yet run end-to-end under Compose in this form: Task 4 verified `up` and `/healthz` only. You need Docker and a `.env` at the repo root with two values you set yourself:
+Not yet run end-to-end under Compose in this form: Task 4 verified `up` and `/healthz` only. You need Docker and a `.env` at the repo root with two values. John sets these in `.env` himself; nothing in the repo writes them:
 
-- `JWT_SECRET`: 32 or more characters (the built-in default is too short, so login answers 500).
+- `JWT_SECRET`: 32 or more characters.
 - `FERNET_KEY`: a Fernet key, for example from `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
+
+Without them the API and the worker refuse to start and log which variable is wrong (never its value). The public built-in `JWT_SECRET` default is refused too. Only the test suite (`APP_ENV=test`) starts without them, and then `/healthz` reports `"config": false` with status 503.
 
 ```
 docker compose -f docker-compose.yml up -d --build --wait
@@ -78,6 +80,9 @@ curl -s -X POST http://127.0.0.1:8080/api/v1/demo/break-it \
   -d '{"scenario": "github_missing_repo_scope"}'
 
 curl -N http://127.0.0.1:8080/api/v1/incidents/<delivery_id>/stream -H "Authorization: Bearer $TOKEN"
+
+# while it is awaiting_approval, "proposal" holds the draft reply, cause, confidence, citations and evidence
+curl -s http://127.0.0.1:8080/api/v1/incidents/<delivery_id> -H "Authorization: Bearer $TOKEN"
 
 curl -s -X POST http://127.0.0.1:8080/api/v1/incidents/<delivery_id>/decision \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"action": "approve"}'
@@ -116,29 +121,40 @@ CI below is the Wilson 95 percent interval, as stored in the JSON. Values are me
   | no delivery and no pasted text | 8 / 28 | 4 / 12 |
 
   In the last row the retrieval query is close to empty (in effect only the fallback provider name), so a hit there is mostly luck. Retrieval is strong when there is a delivery or error text, and that is where it is used.
-- **Graph latency** (wall-clock per case, includes the local query embedding, p50 of 3 runs): offline 54.8 ms, lookup 72.4 ms, baseline 79.2 ms. Baseline ran first and offline third, so the drop is mostly warm-up and run order, not engine cost.
+- **Graph latency** (wall-clock per case, includes the local query embedding; the mean of the 3 per-run p50s, all 130 cases): offline 54.8 ms, lookup 72.4 ms, baseline 79.2 ms. Baseline ran first and offline third, so the drop is mostly warm-up and run order, not engine cost.
 <!-- v2-measured:end -->
+
+After this run, one sentence in `runbooks/rate_limited.md` was reworded (DESIGN §14). The full benchmark was re-run on 8 Dec 2026 with the same settings (fastembed, 4 engines × 3 runs): all 1,560 of 1,560 rows were identical on predicted cause, confidence, route, RAG hit@3 and correctness, so every figure above still holds. That re-run's JSON was not committed.
 
 Intervals for the gate and retrieval rates, computed from the counts in the same JSON (the file stores only the accuracy intervals): offline auto-approve precision 32/32 held-out, Wilson 95% CI 89.3–100%; offline held-out auto-approve rate 32/69, CI 35.1–58.0%; RAG hit@3 74/111 overall, CI 57.5–74.7%, and 39/57 held-out, CI 55.5–79.0%. With 32 approvals, "100% precision" means "no wrong approval seen, true rate likely above about 89%", not "never wrong".
 
 ### Compared with v1
 
-v1's README reports, on the same 69 held-out cases (3 Dec 2026): Claude 91.8% (mean of 3 live runs, $9.91 in total), which the table above reproduces as v1 parity via replay (no new paid run); and offline rules 76.8%. The v2 graph reproduces both, case for case, because it runs the same engines.
+v1's README reports, on the same 69 held-out cases (3 Dec 2026): Claude 91.8% (mean of 3 live runs; $9.91 was the cost of all 4 of v1's live runs, including a no-triage ablation run), which the table above reproduces as v1 parity via replay (no new paid run); and offline rules 76.8%. The v2 graph reproduces both, case for case, because it runs the same engines.
 
 **Claude v2: not yet measured.** The v2 Claude classifier puts the retrieved runbook chunks in the prompt, so v1's recordings cannot be replayed for it and it needs a live run. Estimate, not a measurement: v1 cost $0.019 per incident, so 130 cases × 3 runs ≈ 390 × $0.019 ≈ $7.40 (about $2.50 per run). That is above the $2-per-run stop in V2-RULES, so it waits on John's OK.
 
 ### Gateway ack latency
 
-`uv run python -m pytest -m perf -q`, run twice right after the benchmark run (7–8 Dec 2026) on a Windows dev machine with Postgres and Redis in local Docker containers on a shared host, 50 signed webhooks each: p50 37.0 ms and 35.0 ms, p95 56.0 ms and 51.0 ms. The test's own target, p95 under 50 ms, was **not met** on this host in either run. Nothing was tuned to make it pass.
+`uv run python -m pytest -m perf -q`, run twice right after the benchmark run (7–8 Dec 2026) on a Windows dev machine with Postgres and Redis in local Docker containers on an idle host, 50 signed webhooks each: p50 37.0 ms and 35.0 ms, p95 56.0 ms and 51.0 ms. The test's own target, p95 under 50 ms, was **not met** on this host in either run. Nothing was tuned to make it pass.
 
 ## Limitations
 
 - The benchmark is synthetic, written for this project, and measures v1's engines through the v2 graph; it is not a measurement of a v2 Claude classifier (see above).
 - The break-it channels are simulated. No real Stripe or GitHub traffic has reached v2.
 - No login throttle: `POST /api/v1/auth/token` has no attempt limit.
-- Posts with an invalid signature are stored (for diagnosis) without a rate limit, so a flood of junk posts grows the table.
+- Posts with an invalid signature are stored (for diagnosis) and triaged without a rate limit. They never trigger a probe of a URL from their payload and never reach Claude (the rules classify them, and the verdict says so), but a flood of junk posts still grows the table and costs CPU for the retrieval embedding.
+- GitHub signs no timestamp and does not sign `X-GitHub-Delivery`, so a captured signed GitHub body can be replayed with a fresh delivery header and is accepted as new. The 300 s replay window covers Stripe only. This is inherent to GitHub's scheme.
+- Every delivery is triaged, including healthy ones. A correctly signed delivery with no failure signal currently ends `needs_human`/low and is escalated, so under real traffic the inbox would fill with false escalations. Whether to short-circuit healthy deliveries is John's product call.
+- `GET /incidents` shows `root_cause` only once an incident is finalized; while it awaits approval, the detail route's `proposal` carries the draft.
+- Each diagnostic tool call starts a Python child process (MCP over stdio). Its latency in the worker has not been measured; each call has a 20 s read timeout, inside the 240 s triage timeout.
+- Known rare failure windows, disclosed and not fixed:
+  - If the API process dies mid-decision, the reconciler can mark that incident `failed` within the hour after its triage job finished, because arq keeps a job result for 3,600 s and refuses the re-enqueue. A `failed` incident cannot be decided again.
+  - A database error at the very start of a triage job (before its retry handling) leaves the row `queued` for about an hour, until arq's kept result expires and the reconciler can re-enqueue it.
+  - A leftover or reconciler job that lands while a decision is being applied can briefly put the row back to `awaiting_approval`. In that window only the 60 s `decision:{id}` Redis lock stops a second decision; a resume finishes well inside 60 s.
+- `webhook_deliveries.langfuse_trace_id` is never written; it stays empty even when Langfuse tracing is on.
 - The SSE trace needs an `Authorization: Bearer` header. A browser `EventSource` cannot send one, so a browser client has to use fetch streaming. Tokens are kept out of URLs on purpose.
-- Compose needs `JWT_SECRET` (32+ characters) and `FERNET_KEY` in `.env`, which John sets himself; without them login or seeding refuses to run.
+- Compose needs `JWT_SECRET` (32+ characters) and `FERNET_KEY` in `.env`, which John sets himself; without them the API and the worker refuse to start.
 - The v2 CI job (`.github/workflows/ci.yml`) has not run on GitHub yet, because nothing has been pushed.
 - Langfuse is optional and off by default; its Compose profile has never been started.
 - One provider enum (`stripe`, `github`). Benchmark cases from v1's demo API or with no delivery are mirrored under a documented fallback provider (`github`).

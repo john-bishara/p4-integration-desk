@@ -91,7 +91,7 @@ Facts checked with Context7 on 7 Dec 2026: fastembed model list, Langfuse self-h
   - `net_probe_server`: DNS + TLS + HEAD probe. Every resolved IP is checked against the SSRF blocklist (10/8, 172.16/12, 192.168/16, 127/8, 169.254/16, ::1, fc00::/7, plus 0.0.0.0/8, 100.64/10, ::ffff-mapped forms) **after** DNS resolution. The connection is pinned to the checked IP, and redirects are not followed.
   - `provider_inspector_server`: reads stored delivery headers to report rate-limit headers, `Retry-After`, OAuth scope headers and signature-header presence.
   - Neither server can write. Neither returns the injected fault's name, a demo-fault header or a token name: the no-leak test is extended to both.
-  - The agent calls them through an MCP client session.
+  - The agent calls them through an MCP client session (production: `DiagnosticsClient`, one stdio child process per call; tests and the benchmark: `InProcessDiagnostics`, the same core functions in-process).
 - **Why:** this is the leak class that withdrew v1's 96%, and SSRF is the classic risk of a probe tool.
 - **Cost if wrong:** a leak would inflate scores. The test is the guard.
 
@@ -99,7 +99,7 @@ Facts checked with Context7 on 7 Dec 2026: fastembed model list, Langfuse self-h
 - **In (the 6 steps plus what they need):**
   - Compose with api, arq-worker, postgres+pgvector and redis;
   - Alembic schema from the blueprint;
-  - `POST /api/v1/webhooks/{provider}/{workspace_id}`: HMAC + ≤300 s timestamp check, SETNX dedup, 202;
+  - `POST /api/v1/webhooks/{provider}/{workspace_id}`: HMAC + ≤300 s timestamp check (Stripe; GitHub signatures carry no timestamp), SETNX dedup, 202;
   - ARQ worker running the LangGraph graph with `AsyncPostgresSaver` and an `interrupt()` before approval;
   - `POST /api/v1/incidents/{id}/decision`: PyJWT with roles admin/engineer/viewer; viewer cannot decide;
   - `GET /api/v1/incidents/{id}/stream`: SSE of node transitions;
@@ -141,7 +141,25 @@ Format as above, shortened. R1 is in §3.
 - **§8 deviations (Task 11):**
   - 65 of 130 cases have no v1 delivery, and the provider enum has only stripe and github. So each case gets one mirrored row under a documented rule, fixed before any result: demo-API, unknown and no-delivery cases use `github` as a fallback provider, and pasted text becomes `payload.message`.
   - v1 evidence is relabelled `delivery`, so R16 never fires for v1 engines in the benchmark. Only unit tests cover it.
-  - Cost: retrieval for the 28 cases with neither a delivery nor text is near-blind (8 of 28 hits), and the README says so.
+  - Cost: retrieval for the 28 scored cases with neither a delivery nor text (38 cases have `mirror_kind` none; the other 10 are `needs_human` and not scored) is near-blind (8 of 28 hits), and the README says so.
 - **§11 SSRF list (as built):** wider than written above. It also blocks 198.18.0.0/15, 255.255.255.255, multicast, reserved and unspecified addresses, fe80::/10, ::/128, and IPv4 addresses embedded in IPv6 (mapped, compatible, NAT64 64:ff9b::/96 and 64:ff9b:1::/48).
 - **§12 scope (as built):** the React inbox was not built, so v2 is API-only. The SSE route needs a Bearer header, so a browser client must use fetch streaming rather than `EventSource`.
-- **Runbook edit after measurement (Task 12):** in `runbooks/rate_limited.md`, the claim that an immediate retry "makes the limit window longer" became a hedged sentence. This changed the corpus after the 7 Dec benchmark run, which was not re-run. The edit swaps one sentence in one chunk, so its effect on hit@3 is expected to be small but is unmeasured.
+- **Runbook edit after measurement (Task 12):** in `runbooks/rate_limited.md`, the claim that an immediate retry "makes the limit window longer" became a hedged sentence. This changed the corpus after the 7 Dec benchmark run. The full benchmark was re-run on 8 Dec 2026 with the same settings (fastembed, 3 runs × 4 engines): all 1,560 of 1,560 rows were identical to the committed 7 Dec results on predicted cause, confidence, route, rag_hit_at_3 and correct. The committed JSON stands; the re-run's JSON was not committed.
+
+## 15. Final review fix wave (8 Dec 2026)
+Format as above, shortened.
+- **I-2, MCP in production:** `default_deps` (worker and API) wires `DiagnosticsClient`, so the net probe runs in a child process with the MCP SDK's allow-listed environment (no DB URL, no `FERNET_KEY`, no API key), and the inspector child gets only `DATABASE_URL`. Checked inside the built image with the current `src` mounted: both children start under `/app/.venv/bin/python`, the probe blocks `127.0.0.1`, the inspector reads the database. Cost: one Python start per tool call (unmeasured in the worker).
+- **I-3, approver view:** while an incident awaits approval, `GET /incidents/{id}` returns `proposal`, read from the checkpointed thread through the runner and built by the same `resolution_fields()` that `finalize` writes. No provisional row is written, so the graph and the benchmark are unchanged. Cost: the list route shows `root_cause` only after finalize.
+- **I-4, unsigned deliveries:** `extract` drops a payload `endpoint_url` when the signature failed (`endpoint_url_skipped: unsigned`), and production wraps every classifier in `UnsignedUsesRules`, so an unsigned delivery gets the deterministic rules verdict with a note, never a Claude call. The wrapper sits in `default_deps`, not in the graph, so the benchmark's v1 engines are untouched.
+- **I-5, logs:** `configure_logging()` runs at API and worker startup (structlog JSON). The gateway passes its correlation id as the job's second argument; the worker binds it and the runner seeds a new thread with it (a thread's stored id still wins). Reconciler re-enqueues carry no id, so those threads get a fresh one.
+- **M-1, secrets:** outside `APP_ENV=test`, the API lifespan and the worker's `on_startup` refuse to start when `JWT_SECRET` is the public default or under 32 characters, or `FERNET_KEY` is missing. `/healthz` reports `config`. John sets both in `.env` himself.
+- **M-5:** a decision whose failed resume converges back to `awaiting_approval` answers 500 `resume_failed` (decision not applied), never 200.
+- **M-8:** `FastEmbedder` loads its model under a lock.
+- **Benchmark guard:** `--embedder fake` needs an explicit `--database-url`, or a default database whose name contains "test" or "bench", because ingest replaces every runbook chunk.
+- **Disclosed, not changed (README Limitations):**
+  - I-6: every healthy delivery ends `needs_human`/low and is escalated. Short-circuiting healthy deliveries is John's product call.
+  - M-2: if the API dies mid-decision, the reconciler can mark the incident `failed` while arq still holds the finished job's result (3,600 s), and a `failed` incident cannot be decided.
+  - M-3: a DB error at job start, before the retry handling, leaves the row `queued` for about an hour.
+  - M-4: a late leftover or reconciler job during a decision can flip the row back to `awaiting_approval`; only the 60 s decision lock covers that window.
+  - M-6: GitHub signatures carry no timestamp, so the 300 s replay window is Stripe-only.
+  - M-7: `webhook_deliveries.langfuse_trace_id` is never written.
