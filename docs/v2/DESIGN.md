@@ -53,6 +53,7 @@ Facts checked with Context7 on 7 Dec 2026: fastembed model list, Langfuse self-h
 - **Ruling:** v1 engines return `low | medium | high`. v2 maps these to floats `0.4 / 0.7 / 0.9`. Any diagnosis below **0.80**, and every `needs_human`, goes to `escalated` (a human must look). Only `high` can reach `awaiting_approval` with a drafted reply. Nothing is ever sent without an approval, either way.
 - **Why:** the blueprint gate is a float threshold, and v1's levels are what the engines actually produce. Inventing finer scores would be false precision.
 - **Cost if wrong:** the escalation rate changes. The benchmark reports engine accuracy and gate behaviour separately, so a bad mapping is visible, not hidden.
+- **Amended 8 Dec 2026 (§19):** the production Claude classifier's verdicts approve at `medium` (0.70); every other classifier keeps 0.80, and a `wrong_endpoint` resting only on a GitHub API 404 never auto-approves.
 
 ## 8. How v1 benchmark cases map to v2
 - **Ruling:**
@@ -278,3 +279,44 @@ Format as above, shortened.
   escalations were correct. Raising the approval rate means either a lower gate or a prompt that grants `high`
   more often; both trade the zero-wrong-approval record for volume, need new held-out cases (the current held-out
   rows have been read) and a paid run, and are John's decision. Nothing was changed.
+
+## 19. Calibrated confidence gate (8 Dec 2026; DECISIONS #56-#57)
+- **Problem:** at one 0.80 bar for every classifier, claude_v2 auto-approved about a third of dev case-runs while
+  being right about 97% of the time; most escalations were correct `medium` answers (§18).
+- **Ruling 1, threshold per classifier:** a verdict stamped `classified_by = "claude"` approves at
+  `LLM_CONFIDENCE_THRESHOLD` (default 0.70, so `medium` approves); everything else stays at `CONFIDENCE_THRESHOLD`
+  (0.80): the rules, unsigned deliveries (answered by the rules inside `UnsignedUsesRules`), Claude's own failure
+  verdicts (refusal, API error, no tool call; all `needs_human` anyway), and the benchmark-only v1 engines. The
+  stamp is added in code by `ClaudeClassifier` on its success path after normalisation, so model output cannot set
+  it; `nodes.classify` moves it into the state (`classified_by`), and the verdict keeps its five keys.
+  `needs_human` still always escalates.
+- **Ruling 2, GitHub API 404 rule (every classifier):** GitHub's REST API answers 404, not 403, for resources the
+  token cannot see, so a 404 from a GitHub API call cannot separate a wrong URL from missing access or a private
+  resource. `wrong_endpoint` is never auto-approved when the delivery is provider `github`, its upstream status is
+  404, it carries no `x-github-event` header (GitHub sends one on every webhook delivery; a webhook that got a 404
+  is the receiver's 404, where the rule does not apply), and no grounded evidence comes from `net_probe` (the only
+  tool that looks at the endpoint itself). The gate escalates and prepends an escalation note saying why.
+- **How it was chosen (dev rows only):** `backend/benchmarks/gate_replay.py` re-applies a gate variant to the rows
+  of a results file offline. It refuses `--split heldout` or `all` without `--post-hoc` and labels such output
+  "POST HOC". Dev, case-runs pooled over runs (auto-approve rate / precision of auto-approved):
+
+  | results file (dev rows) | old gate | threshold only | threshold + 404 rule |
+  |---|---|---|---|
+  | semisynth claude_v2 3-runs (n=396) | 139 (35.1%) / 100% | 329 (83.1%) / 98.5% (5 wrong) | 324 (81.8%) / 100% |
+  | semisynth claude_v2 run-3 rerun (n=140) | 50 (35.7%) / 100% | 118 (84.3%) / 98.3% (2 wrong) | 116 (82.9%) / 100% |
+  | 130-case fair-evidence claude_v2 (n=183) | 39 (21.3%) / 100% | 145 (79.2%) / 100% | 145 (79.2%) / 100% |
+  | free engines, both datasets | unchanged | unchanged | unchanged |
+
+  All 7 wrong approvals under "threshold only" were `needs_human` cases (recipe `nh_gh_api_404`) answered
+  `wrong_endpoint` at `medium`; the 404 rule removes exactly those. Free engines do not get the lower bar: on
+  semi-synthetic dev, baseline's `medium` cause answers are 75% correct (216/288) and offline's 85% (33/39).
+  The replay's 404 condition is a proxy (`mirror_kind == "api_call"` plus the case file's status), checked against
+  the real delivery facts of the dev cases: GitHub webhooks carry `x-github-event` and a signature header; the
+  `nh_gh_api_404` API calls carry neither.
+- **Not measured:** no held-out number exists for this gate. The current held-out rows were read before it was
+  designed, so a post-hoc replay on them is not a held-out measurement; a fair one needs fresh held-out cases and
+  a paid claude_v2 run (John's call). The calibration holds for this model (`claude-sonnet-5-5`), effort and
+  `diagnose_v2.md` prompt; a change to any of them means re-checking dev rows before trusting `medium`.
+- **Benchmark:** `run_benchmark` builds `GraphDeps` without thresholds, so it uses the dataclass defaults (0.80 /
+  0.70) and its `route` column follows the new gate. Its results header still records `confidence_threshold: 0.80`
+  only.
