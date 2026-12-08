@@ -390,8 +390,10 @@ Format as above, shortened.
   from reused children. Tests run a fixture stdio server (`tests/fixtures/fake_mcp_server.py`) that reports its
   pid and can die or hang once, covering reuse, concurrency, a killed child, a child dying mid-call, a call
   timeout, `aclose()` and the worker hooks. Two runs of 20 calls per server per mode on the same Windows host
-  (busier than before: a benchmark run was going): first call of a fresh client p50 2.15 / 2.34 s
+  (busier than before: a benchmark run was going): first call of a fresh client (roughly the old per-call cost, which also timed the exit) p50 2.15 / 2.34 s
   (`provider_inspector`) and 2.72 / 1.95 s (`net_probe`); later calls p50 15.7 / 17.6 ms, p95 39.1 / 77.6 ms and
   1.8 / 2.2 ms, p95 2.4 / 2.4 ms. The benchmark uses `InProcessDiagnostics` (`run_benchmark.py`), so its results
   cannot change. Costs: the probe child now serves many deliveries in turn instead of one (it still holds no
-  secrets); with the retry, a stuck server can hold a delivery for about 40 s per server instead of 20 s.
+  secrets); with the retry, a stuck server can hold a delivery for up to 60 s (80 s if start-up also hangs; about 42 s
+  with a normal start-up) instead of 20 s, so two stuck servers plus a classifier using all its retries can pass
+  the 240 s `TRIAGE_TIMEOUT_S` (that job try fails and arq retries it).
