@@ -107,6 +107,18 @@ def test_no_v1_wording_is_reused(cases: list[dict[str, Any]], v1_cases: list[dic
     v2_texts = v2_templates + sorted(v2_messages) + [c["incident"].get("pasted_text") or "" for c in cases]
     hits = sorted({f for f in fragments for text in v2_texts if f in text})
     assert not hits, hits
+    # v1's pasted-text templates live in closures: compare the rendered texts line by line instead. Allowed: the
+    # desk receiver's literal error bodies and GitHub's documented rate-limit header lines.
+    receiver = {'{"error": "signature_mismatch"}', '{"error": "signature_timestamp_too_old"}'}
+    v1_lines = {
+        line.strip()
+        for c in v1_cases
+        for line in (c["incident"].get("pasted_text") or "").splitlines()
+        if len(line.strip()) >= 12 and line.strip() not in receiver and not line.strip().startswith("x-ratelimit-")
+    }
+    v2_pasted = "\n".join(c["incident"].get("pasted_text") or "" for c in cases)
+    reused = sorted(line for line in v1_lines if line in v2_pasted)
+    assert not reused, reused
 
 
 def test_customer_message_never_names_the_label(cases: list[dict[str, Any]]) -> None:
