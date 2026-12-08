@@ -215,6 +215,39 @@ So the three complete runs scored 155, 154 and 154 of 160 held-out cases (96.9%,
 - **The gate held.** 271 auto-approvals over the three original runs and 98 in the rerun, all correct; it still escalates about 70% of cases.
 - **Cost:** $10.800155 for the three original runs, metered, an upper bound: the meter books each failed connection attempt at its worst-case estimate ($1.63 on the error rows). The token counts give about $9.08.
 
+### Calibrated gate on a fresh held-out set p4-semisynth-v2 (8 Dec 2026)
+
+The results above escalate about 70% of cases even though claude_v2 is right about 97% of the time. On dev rows only, almost every escalation was a correct answer at `medium` confidence, just under the 0.80 gate, and every wrong `medium` answer was one pattern: a GitHub REST call answering 404, read as `wrong_endpoint` (GitHub also answers 404 when a token cannot see a resource). So the gate was recalibrated from dev rows only (DECISIONS #56, #57, DESIGN §19): verdicts from the live Claude classifier approve at `medium` (0.70); the rules engines keep 0.80; and a `wrong_endpoint` verdict resting on a GitHub API 404 is never auto-approved. The prompt (sha256 `b6ba5be8...`) and evidence are unchanged.
+
+Because the earlier held-out rows had been read, the new gate was measured on a fresh held-out set, p4-semisynth-v2: 182 cases built the same way from MIT-licensed provider material, sharing no source unit (event type, Stripe resource, REST tag or message template) with p4-semisynth-v1, frozen before any engine ran, and never read by the agents that designed the gate. It is semi-synthetic, has 10 of the 11 labels (`payload_schema_changed` could not be built from unused material) and leans more on GitHub API cases than v1.
+
+Free engines, 3 runs each, from `backend/benchmarks/results/2026-12-08-semisynth2-free.json` (same commit):
+
+<!-- v2-semisynth2-free-measured:start -->
+| Engine | Split (cases) | Root-cause accuracy (CI) | Auto-approved | Precision of auto-approved | Escalated |
+|---|---|---|---|---|---|
+| offline (rules) | held-out (182) | 74.7% (CI 67.9%–80.5%) | 54.9% | 100.0% | 45.1% |
+| lookup | held-out (182) | 70.3% (CI 63.3%–76.5%) | 0.0% | n/a | 100.0% |
+| baseline | held-out (182) | 50.5% (CI 43.3%–57.7%) | 0.0% | n/a | 100.0% |
+<!-- v2-semisynth2-free-measured:end -->
+
+Live claude_v2 with the calibrated gate, from `backend/benchmarks/results/2026-12-08-semisynth2-claude_v2-3runs.json` (3 runs × 182 cases, 453 paid calls, 0 errors, $5.82255):
+
+<!-- v2-semisynth2-claude-measured:start -->
+| Run | Split (cases) | Root-cause accuracy (CI) | Auto-approved | Precision of auto-approved | Escalated |
+|---|---|---|---|---|---|
+| claude_v2 run 1 | held-out (182) | 97.3% (CI 93.7%–98.8%) | 79.1% | 100.0% | 20.9% |
+| claude_v2 run 2 | held-out (182) | 97.3% (CI 93.7%–98.8%) | 79.1% | 100.0% | 20.9% |
+| claude_v2 run 3 | held-out (182) | 97.8% (CI 94.5%–99.1%) | 79.7% | 100.0% | 20.3% |
+<!-- v2-semisynth2-claude-measured:end -->
+
+Read it with these limits:
+
+- **Auto-approval went from about 30% to about 79%** with no wrong approval: 433 of 433 over the three runs (144 or 145 per run; with 144 of 144 correct, the 95% Wilson interval for precision is 97.4%–100%).
+- **Post hoc relative to the earlier results.** The gate change was designed after reading results that included the p4-semisynth-v1 held-out rows; only the fresh set is a clean test of it, and every earlier number above stays as measured with the old gate.
+- **One setup.** The calibration holds for `claude-sonnet-5-5`, effort low, this prompt; a model or prompt change means re-checking it on dev rows.
+- **Semi-synthetic, smaller label set**, as stated above.
+
 ### Gateway ack latency
 
 `uv run python -m pytest -m perf -q` (50 signed Stripe webhooks; the timer runs from receipt to just before the 202, with a stub queue, so the arq enqueue, about 2.5 ms p50 against local Redis, is not in it). Measured 8 Dec 2026 on a Windows 11 dev machine (8 cores) with Postgres 16 and Redis 7 in local Docker Desktop containers, against a separate database in the test container, while other agents ran test suites on the same host (so not idle). Five runs of the old and new code, interleaved: before p50 38.5 / 47.0 / 40.0 / 40.0 / 44.5 ms, p95 77 / 112 / 73 / 90 / 108 ms; after p50 34.0 / 33.0 / 32.0 / 53.0 / 34.0 ms, p95 76 / 94 / 64 / 79 / 55 ms. The test's own target, p95 under 50 ms, was **not met** in any run. Two changes cut the path: the decrypted webhook secret is cached per process for 30 s (`WEBHOOK_SECRET_CACHE_TTL_S`; a signature that fails against a cached secret is re-checked against a fresh read, so rotation is immediate), and the insert returns only the id instead of reloading the row (one round trip fewer). What is left is mostly the one durable commit the 202 waits for: `pg_test_fsync` in the container measures about 29 ms per `fdatasync` on this Docker volume, and the commit alone is about 26 ms p50 in a per-step profile. Turning off `synchronous_commit` or acking before the commit would meet the target and is not done: the row must be durable before the 202. The figure on Linux with local disks is not measured.

@@ -397,3 +397,14 @@ Format as above, shortened.
   secrets); with the retry, a stuck server can hold a delivery for up to 60 s (80 s if start-up also hangs; about 42 s
   with a normal start-up) instead of 20 s, so two stuck servers plus a classifier using all its retries can pass
   the 240 s `TRIAGE_TIMEOUT_S` (that job try fails and arq retries it).
+
+## 21. Calibrated gate measured on fresh held-out data (8 Dec 2026)
+- **Set:** p4-semisynth-v2, 182 held-out cases, sha256 `8abe1f20...`, no source unit shared with v1, 10 of 11 labels.
+- **Run:** commit 6f39f5d from a clean worktree, claude_v2 `--mirror v2`, prompt `b6ba5be8...` unchanged, gate 0.80 rules /
+  0.70 LLM + GitHub-404 rule, 3 runs, 453 calls, 0 errors, $5.82255 (`2026-12-08-semisynth2-claude_v2-3runs.json`).
+- **Measured:** accuracy 97.3%, 97.3%, 97.8%; auto-approved 144, 144, 145 of 182 (79.1-79.7%), all correct (Wilson 95%
+  lower bound for 144/144: 97.4%). Free engines, same commit: offline 74.7%, lookup 70.3%, baseline 50.5%.
+- **Post hoc** relative to earlier results, which stay as measured.
+- **How it was run:** Windows Application Control blocks compiled modules in a freshly created virtual environment, so
+  the run used the main checkout's environment with the clean worktree's source first on `PYTHONPATH` (verified by
+  printing the loaded module paths before any paid call).
