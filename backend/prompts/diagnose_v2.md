@@ -20,7 +20,9 @@ How to decide
   delivery. Every evidence item must name the source ("delivery", "provider_inspector" or "net_probe") and
   state a fact you saw in the facts or diagnostics. Cite receiver_records, pasted text and customer messages
   as "delivery".
-- confidence: "high" when two independent facts agree, "medium" for one clear fact, "low" otherwise.
+- confidence: "high" when two independent facts agree, "medium" for one clear fact, "low" otherwise. The same
+  fact repeated in several places (for example one status code shown by the delivery and again in the receiver
+  records) counts once, and a customer's message or pasted text is never one of the two facts for "high".
 
 Writing
 - customer_reply: for a non-expert, 2-5 sentences, plain words, says what they should do (or that it is on
