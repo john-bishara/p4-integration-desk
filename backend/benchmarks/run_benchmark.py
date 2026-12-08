@@ -492,6 +492,13 @@ class LiveClaude:
         }
 
 
+def _gate_defaults() -> tuple[float, float]:
+    """The gate thresholds the benchmark graph runs with (GraphDeps defaults: rules engines, LLM classifier)."""
+    from p4desk.agent.graph import GraphDeps
+
+    return GraphDeps.threshold, GraphDeps.llm_threshold
+
+
 def run_cap(total_cap: float, per_run: float | None, spent: float) -> float:
     """The meter's cap while one run is going: the invocation cap, tightened to spent-at-run-start + per-run cap."""
     return total_cap if per_run is None else min(total_cap, spent + per_run)
@@ -658,7 +665,8 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
             "split_filter": args.split,
             "dataset": {s: sum(1 for c in cases if s == "all" or c["split"] == s) for s in SPLITS},
             "runbook_chunks": chunks,
-            "confidence_threshold": 0.80,
+            "confidence_threshold": _gate_defaults()[0],
+            "llm_confidence_threshold": _gate_defaults()[1],  # claude_v2 verdicts (DECISIONS #56); 404 rule #57
             "mirror": args.mirror,
             "mirror_rule": mirror_rule(args.mirror),
             "prompt_sha256": prompt_sha256(),
