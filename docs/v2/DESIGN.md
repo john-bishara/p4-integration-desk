@@ -365,3 +365,10 @@ Format as above, shortened.
   moving the row. `set_delivery_trace_id` now keeps `updated_at` explicitly (the column's `onupdate` used to bump it,
   against its docstring), so a trace-id write does not void the token. The lock name and TTL moved to
   `core/locks.py`, shared by the API and the worker; the 60 s TTL is unchanged.
+- **Diagnostic tool latency (measured, not changed):** `backend/scripts/measure_mcp_latency.py` times the
+  production path (`DiagnosticsClient.call`: one child process per call) against `InProcessDiagnostics`, refuses
+  to time a `tool_error`, inserts and removes its own delivery row, and probes a URL the SSRF guard refuses (no
+  network). Two runs of 20 calls per server on the Windows dev host: stdio p50 1.76-1.89 s (`provider_inspector`)
+  and 1.36-1.46 s (`net_probe`) against about 7 ms and under 0.1 ms in-process; the child's import of `mcp` is
+  most of it. The fix, one long-lived stdio session per server per worker, belongs in `agent/mcp_client.py`, which
+  this change did not touch.
