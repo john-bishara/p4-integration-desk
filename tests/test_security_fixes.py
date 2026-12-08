@@ -226,6 +226,17 @@ def test_test_names_are_refused_from_a_socket_but_work_in_process(clean_env, tmp
     assert _asgi_status(custom, "evil.example", ("evil.example", None)) == 400  # only the two in-process names
 
 
+def test_a_refused_host_is_logged_once_so_a_proxy_name_can_be_found(clean_env, tmp_path, caplog):
+    """Branch review L-4: a hosting proxy that sends an unexpected Host turns every page into a 400. The first refusal
+    of each name is logged (a bounded number of names), so the operator can put it in ALLOWED_HOSTS (docs/DEPLOY.md)."""
+    app = create_app(env_settings(clean_env, tmp_path))
+    with caplog.at_level("WARNING", logger="desk.security"):
+        for _ in range(3):
+            assert _asgi_status(app, "proxy.internal.example:7860", ("10.0.0.5", 7860)) == 400
+    lines = [r.getMessage() for r in caplog.records if r.name == "desk.security"]
+    assert len(lines) == 1 and "proxy.internal.example" in lines[0] and "ALLOWED_HOSTS" in lines[0]
+
+
 def test_replay_tool_works_on_a_server_with_its_own_allowed_hosts(clean_env, tmp_path):
     """desk/tools.py replays in process with Host desk.internal; a production server with ALLOWED_HOSTS set must
     still accept it."""

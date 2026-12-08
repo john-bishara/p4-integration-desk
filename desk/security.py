@@ -2,6 +2,8 @@
 
 Both are plain ASGI middleware so they also cover the static files, the webhook receiver and error pages.
 """
+import logging
+
 from starlette.datastructures import Headers
 from starlette.responses import PlainTextResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -14,6 +16,8 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' https://fonts.go
 PERMISSIONS_POLICY = ("accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), "
                       "payment=(), usb=(), interest-cohort=()")
 HSTS = "max-age=31536000"
+MAX_LOGGED_REFUSED_HOSTS = 20  # distinct refused names logged per process (a flood of names cannot fill the log)
+log = logging.getLogger("desk.security")
 # Host names of the in-process clients: Starlette's TestClient and the httpx.ASGITransport clients that replay
 # deliveries (desk/tools.py), inject faults (desk/faults.py) and build eval and benchmark cases. They are admitted
 # only when scope["server"] names the same host. An in-process client puts its URL's host there; a server on a
@@ -56,11 +60,21 @@ class HostAllowlist:
 
     def __init__(self, app: ASGIApp, allowed: tuple | list):
         self.app, self.allowed = app, tuple(h.lower() for h in allowed)
+        self.logged: set[str] = set()
+
+    def _log_refused(self, host: str) -> None:
+        """The first refusal of each name, so a hosting proxy's unexpected Host can be found (docs/DEPLOY.md)."""
+        name = host_name(host)[:100]
+        if name in self.logged or len(self.logged) >= MAX_LOGGED_REFUSED_HOSTS:
+            return
+        self.logged.add(name)
+        log.warning("refused Host header %r (not in ALLOWED_HOSTS); later refusals of it are not logged", name)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] in ("http", "websocket"):
             host = Headers(scope=scope).get("host", "")
             if not (host_allowed(host, self.allowed) or in_process(scope, host)):
+                self._log_refused(host)
                 await PlainTextResponse("Invalid host header", status_code=400)(scope, receive, send)
                 return
         await self.app(scope, receive, send)

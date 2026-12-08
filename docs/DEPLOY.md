@@ -25,7 +25,13 @@ Hugging Face refused the Space on 2026-12-04: Docker Spaces on free "CPU basic" 
 3. In **Files → + Contribute → Upload files**, upload `deploy/huggingface/Dockerfile` and `deploy/huggingface/README.md`, then commit.
 4. Wait for "Running". The site is at `https://<username>-integration-incident-desk.hf.space/try`.
 
-The Dockerfile builds one fixed commit (`ARG REF=<commit SHA>`), not the `main` branch, so a push to the repo cannot change what the Space runs. To deploy a newer version: set `REF` in the Space's Dockerfile to the new commit SHA from `main`, commit, and let the Space rebuild. After the first rebuild, open `/try` and `/deliveries` on the `*.hf.space` address: the app answers only allow-listed Host headers (`*.hf.space` is on the default list), and a 400 "Invalid host header" means the Space's proxy sends another name, which then goes in an `ALLOWED_HOSTS` variable.
+The Dockerfile builds one fixed commit (`ARG REF=<commit SHA>`), not the `main` branch, so a push to the repo cannot change what the Space runs. To deploy a newer version: set `REF` in the Space's Dockerfile to the new commit SHA from `main`, commit, and let the Space rebuild. The `REF` pinned in `deploy/huggingface/Dockerfile` still names a commit from before the security fixes; bumping it (and rebuilding the Space) needs the owner's account.
+
+**Host allowlist (read before bumping `REF`).** From the hardening fixes on, the app answers 400 "Invalid host header" to any request whose `Host` header is not on its allowlist (a DNS-rebinding guard, `desk/security.py`). The default list is `localhost`, `127.0.0.1`, `[::1]`, `*.hf.space` and `p4-integration-desk-demo.fly.dev`. That covers a Space served at `https://<username>-integration-incident-desk.hf.space` only if Hugging Face's proxy passes that name through as `Host`, which could not be checked from here. If it sends another name (a custom domain, an internal proxy name), every page, the health check included, gets 400 and the demo goes dark. To check and fix it:
+
+1. After the rebuild, open `/health`, `/try` and `/deliveries` on the `*.hf.space` address. 200s mean the default list fits; nothing more to do.
+2. On a 400, find the name the proxy sends in the Space's **Logs**: the app logs the first refusal of each name as `refused Host header '<name>' (not in ALLOWED_HOSTS)`.
+3. In the Space's **Settings → Variables and secrets**, set a variable `ALLOWED_HOSTS` to that name plus the defaults you still want, comma-separated, for example `<that-host>,*.hf.space,localhost,127.0.0.1`, and restart. `ALLOWED_HOSTS` replaces the default list; it does not add to it. A custom domain on the Space goes in the same variable.
 
 Do not add an `ANTHROPIC_API_KEY` secret unless you have decided to turn on live Claude.
 

@@ -264,7 +264,7 @@ Residual risks after these changes (v1):
 - **One address behind a proxy or Compose.** Behind Docker's port publishing every client arrives from the bridge address unless `CLIENT_IP_HEADER` names a header a trusted proxy sets, so the per-address limiter and login throttle are one shared bucket (webhook bursts included).
 - **The spend limits are an upper estimate.** The worst case counts every byte sent as a token plus a fixed allowance for framing; a call that failed counts at that worst case; the SDK's own retries of a failed request are not counted. The Anthropic console spend limit (the owner's account) stays the hard backstop.
 - **The diagnose prompt still mentions `replay_delivery`.** `prompts/diagnose_system.md` is part of every cassette key, so it was not edited; live runs are not offered the tool (strict tool use cannot call it), and recorded runs that ask for it are refused.
-- **Hosted copies run an older commit until the owner redeploys.** The HF Dockerfile pins the last commit on `main` at the time of the fix; bump `REF` after merging (docs/DEPLOY.md). Whether the Space's proxy forwards a `*.hf.space` Host header could not be checked here.
+- **Hosted copies run an older commit until the owner redeploys.** The HF Dockerfile pins the last commit on `main` at the time of the fix; bump `REF` after merging (docs/DEPLOY.md). Whether the Space's proxy forwards a `*.hf.space` Host header could not be checked here: if it does not, every page gets 400 until `ALLOWED_HOSTS` names what it sends. The first refusal of each name is logged (`desk.security`, branch review L-4), and docs/DEPLOY.md gives the steps.
 
 ## 10. v2 hardening status (branch `hardening`)
 
