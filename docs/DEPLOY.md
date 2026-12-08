@@ -25,6 +25,8 @@ Hugging Face refused the Space on 2026-12-04: Docker Spaces on free "CPU basic" 
 3. In **Files → + Contribute → Upload files**, upload `deploy/huggingface/Dockerfile` and `deploy/huggingface/README.md`, then commit.
 4. Wait for "Running". The site is at `https://<username>-integration-incident-desk.hf.space/try`.
 
+The Dockerfile builds one fixed commit (`ARG REF=<commit SHA>`), not the `main` branch, so a push to the repo cannot change what the Space runs. To deploy a newer version: set `REF` in the Space's Dockerfile to the new commit SHA from `main`, commit, and let the Space rebuild. After the first rebuild, open `/try` and `/deliveries` on the `*.hf.space` address: the app answers only allow-listed Host headers (`*.hf.space` is on the default list), and a 400 "Invalid host header" means the Space's proxy sends another name, which then goes in an `ALLOWED_HOSTS` variable.
+
 Do not add an `ANTHROPIC_API_KEY` secret unless you have decided to turn on live Claude.
 
 ### Turning on live Claude later (optional; not enabled)
@@ -38,7 +40,7 @@ Only if you decide to:
 
 ## Fly.io (paid: no free tier for new accounts)
 
-`fly.toml` is still here for a paid account: `fly launch --copy-config --now`. It sets `DEMO_READ_ONLY=1`, `DEMO_FAULTS=0`, `DESK_ENGINE=offline`, `SESSION_HTTPS_ONLY=1` and `CLIENT_IP_HEADER=Fly-Client-IP`. It has not been run.
+`fly.toml` is still here for a paid account: `fly launch --copy-config --now`. It sets `DEMO_READ_ONLY=1`, `DEMO_FAULTS=0`, `DESK_ENGINE=offline`, `SESSION_HTTPS_ONLY=1` and `CLIENT_IP_HEADER=Fly-Client-IP`. It has not been run. The default Host allowlist holds `p4-integration-desk-demo.fly.dev`; with another app name or a custom domain, add `ALLOWED_HOSTS=<your host>,localhost,127.0.0.1` to `[env]`.
 
 If a database was seeded before 2026-12-03 (round 2), delete it and re-seed. Older rows still hold the demo-fault header and demo token names, which the tools would show.
 
@@ -46,8 +48,10 @@ If a database was seeded before 2026-12-03 (round 2), delete it and re-seed. Old
 
 ```
 docker build -t integration-desk .
-docker run -p 8000:8000 -e DEMO_READ_ONLY=1 -e DEMO_FAULTS=0 integration-desk sh -c "python -m desk.seed && python start.py"
+docker run -p 8000:8000 -e DEMO_READ_ONLY=1 -e DEMO_FAULTS=0 -e ALLOWED_HOSTS=<your host>,localhost integration-desk sh -c "python -m desk.seed && python start.py"
 ```
+
+A writable copy (without `DEMO_READ_ONLY=1`) refuses to start until it has real `STRIPE_WEBHOOK_SECRET` and `GITHUB_WEBHOOK_SECRET` values and a `REVIEWER_PASSWORD` of 12+ characters, and its pages need the reviewer login (README, Security).
 
 ## Connect real test webhooks (local, through a tunnel)
 

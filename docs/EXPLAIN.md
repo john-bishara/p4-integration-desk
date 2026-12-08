@@ -26,7 +26,7 @@
 
 **`desk/faults.py`**: the break-it panel. Each fault sends a real request through the app's own endpoints, in-process via an ASGI transport, so nothing leaves the machine.
 
-**`desk/tools.py`**: the six investigation tools, shared by the offline agent, the Claude loop and the MCP server. Each call is audited and its result masked. Replay only goes to `/webhooks/stripe` or `/webhooks/github` inside the app, at most 3 times per delivery.
+**`desk/tools.py`**: the six investigation tools, shared by the offline agent and the MCP server; the Claude loop gets the five that only read (a model never chooses to replay). Each call is audited and its result masked. Replay only goes to `/webhooks/stripe` or `/webhooks/github` inside the app, at most 3 times per delivery.
 
 **`desk/diagnose/`**: three engines with the same output (`Diagnosis`).
 - `baseline.py` maps the status code to a cause.
