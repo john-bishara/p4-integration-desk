@@ -33,6 +33,34 @@ jobs:
       - name: README install commands on a clean copy
         run: python scripts/check_install.py
 
+  e2e:
+    # Playwright end-to-end flows of the desk in Chromium: seeded temp DB, offline engine, no secrets, $0
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DESK_NO_VENV: "1"
+      E2E_REQUIRED: "1"  # playwright missing = error, never a silent skip
+      E2E_ARTIFACTS: ${{ github.workspace }}/e2e-artifacts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install requirements and Playwright
+        run: python -m pip install -q -r requirements-dev.txt -r tests/e2e/requirements.txt
+      - name: install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: end-to-end tests
+        run: python start.py pytest -q -m e2e
+      - name: keep traces, screenshots and the server log of failing tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: e2e-artifacts
+          if-no-files-found: ignore
+          retention-days: 14
+
   docker:
     runs-on: ubuntu-latest
     steps:
