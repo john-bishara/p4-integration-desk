@@ -336,3 +336,27 @@ def test_csrf_required_on_posts(page):
     # control: the same POST with the session's token is accepted
     ok = page.request.post("/incidents", form={**form, "csrf": token}, max_redirects=0)
     assert ok.status == 303 and re.fullmatch(r"/incidents/\d+", ok.headers["location"])
+
+
+# 11 ----------------------------------------------------------------------------------------------------
+def test_strict_csp_breaks_nothing(page):
+    """Every page is served with a CSP that allows no inline script or style; the browser must report no
+    violation while the pages load, the meters get their width and a form is submitted."""
+    violations = []
+    page.on("console", lambda m: violations.append(m.text) if "Content Security Policy" in m.text else None)
+    for url in ("/deliveries", "/deliveries?failed=1", "/incidents", "/break-it", "/metrics", "/audit", "/login",
+                "/try"):
+        response = page.goto(url)
+        csp = response.headers["content-security-policy"]
+        assert "script-src 'self'" in csp and "unsafe-inline" not in csp
+        assert response.headers["x-content-type-options"] == "nosniff"
+    page.goto("/metrics")
+    expect(page.locator(".meter").first).to_be_visible()
+    assert page.request.get("/static/desk.js").ok
+    assert page.evaluate("getComputedStyle(document.querySelector('.meter')).getPropertyValue('--w').trim()")
+    page.goto("/incidents")
+    form = page.locator("form[action='/incidents']")
+    form.locator("textarea[name=pasted_text]").fill("HTTP 401 token_expired")
+    form.get_by_role("button", name="Diagnose").click()
+    page.wait_for_url(re.compile(r"/incidents/\d+$"))
+    assert violations == []

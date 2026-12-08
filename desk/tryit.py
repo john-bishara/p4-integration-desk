@@ -11,20 +11,22 @@ Safety rules for a public page:
 """
 import asyncio
 import json
-from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
 
+from desk import spend
 from desk.db import Db
 from desk.diagnose import offline
 from desk.diagnose.models import Diagnosis, Incident, needs_human
 from desk.masking import mask
+from desk.spend import today
 
 MAX_PASTE_CHARS = 20_000           # longer pastes are refused, not cut, so the visitor knows
-LIVE_RESERVE_USD = 0.30            # held per live call until its real cost is known (typical ~$0.02; a
-                                   # long run with several Sonnet turns can approach this)
+LIVE_RESERVE_USD = 0.30            # held per live call until its real cost is known (typical ~$0.02); also
+                                   # the run's hard limit: the engine stops before a call could pass it
 LIVE_TIMEOUT_S = 90.0
+LIVE_MAX_TOKENS = 4096              # per model call on this path, so several calls fit in the reservation
 SHOWCASE = Path(__file__).resolve().parent / "showcase" / "heldout.json"
 
 SAMPLES = {
@@ -75,48 +77,38 @@ def showcase_case(case_id: str) -> dict | None:
 
 
 # --- optional live Claude ---------------------------------------------------------------------------
-def today() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
-
-
-class LiveBudget:
-    """Daily spend cap kept in the database. A call first reserves LIVE_RESERVE_USD; afterwards the
-    reservation is swapped for the real cost (or kept, if the cost is unknown because the call failed)."""
+class LiveBudget(spend.LiveBudget):
+    """The try page's daily cap: each live call reserves LIVE_RESERVE_USD, which the engine also enforces as the
+    run's hard limit, so concurrent calls cannot overshoot the cap (L-14)."""
 
     def __init__(self, db: Db, cap_usd: float):
-        self.db, self.cap = db, cap_usd
-        db.execute("CREATE TABLE IF NOT EXISTS live_spend (day TEXT PRIMARY KEY, usd REAL NOT NULL, "
-                   "calls INTEGER NOT NULL)")
-
-    def spent(self, day: str | None = None) -> float:
-        row = self.db.one("SELECT usd FROM live_spend WHERE day=?", (day or today(),))
-        return row["usd"] if row else 0.0
-
-    def reserve(self, day: str | None = None) -> bool:
-        """Atomically add a reservation if it still fits under the cap."""
-        day = day or today()
-        self.db.execute("INSERT OR IGNORE INTO live_spend (day, usd, calls) VALUES (?, 0, 0)", (day,))
-        cur = self.db.execute("UPDATE live_spend SET usd = usd + ?, calls = calls + 1 WHERE day=? AND usd + ? <= ?",
-                              (LIVE_RESERVE_USD, day, LIVE_RESERVE_USD, self.cap))
-        return cur.rowcount == 1
-
-    def settle(self, actual_usd: float, day: str | None = None) -> None:
-        """Swap one reservation for the real cost (callers pass at least the reservation when unsure)."""
-        self.db.execute("UPDATE live_spend SET usd = MAX(0, usd - ? + ?) WHERE day=?",
-                        (LIVE_RESERVE_USD, actual_usd, day or today()))
+        super().__init__(db, cap_usd, reserve_usd=LIVE_RESERVE_USD, table="live_spend")
 
 
-async def diagnose_paste_live(text: str, settings, budget: LiveBudget, client_factory) -> Diagnosis:
+async def diagnose_paste_live(text: str, settings, budget: LiveBudget, client_factory,
+                              slots: spend.Slots | None = None) -> Diagnosis:
     """Claude on pasted text, inside the daily budget. client_factory(settings) returns an Anthropic client."""
     from desk.diagnose.claude_loop import ClaudeEngine  # imported here: the offline path never needs it
 
     text = mask(check_paste(text))
+    if slots is not None and not slots.take():
+        return needs_human("claude", ["a free moment: other live runs are in progress; try again shortly"],
+                           error="busy")
+    try:
+        return await _paste_live(text, settings, budget, client_factory, ClaudeEngine)
+    finally:
+        if slots is not None:
+            slots.give_back()
+
+
+async def _paste_live(text: str, settings, budget: LiveBudget, client_factory, engine_class) -> Diagnosis:
     day = today()
     if not budget.reserve(day):
         return needs_human("claude", ["today's live budget is used up; try the offline engine or a recorded "
                                       "incident"], error="daily_cap_reached")
     app = scratch_app(settings)
-    engine = ClaudeEngine(app, client_factory(settings), use_triage=True)
+    engine = engine_class(app, client_factory(settings), use_triage=True, spend_limit_usd=LIVE_RESERVE_USD,
+                          max_tokens=LIVE_MAX_TOKENS)
     try:
         d = await asyncio.wait_for(engine.diagnose(Incident(id=None, pasted_text=text)), LIVE_TIMEOUT_S)
         budget.settle(d.usage.get("cost_usd", 0.0), day)

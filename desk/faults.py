@@ -108,7 +108,9 @@ async def send_healthy(app: FastAPI) -> list[int]:
     async with _client(app) as c:
         ids.append(_delivery_id(await send_stripe(c, s.stripe_secret, stripe_payment_event())))
         ids.append(_delivery_id(await send_github(c, s.github_secret, "issues", {
-            "action": "opened", "issue": {"number": 12, "title": "Webhook test"},
+            "action": "opened",
+            # a fresh node id per send, as real events differ: the receiver dedupes identical signed bodies
+            "issue": {"number": 12, "title": "Webhook test", "node_id": f"I_{uuid.uuid4().hex[:16]}"},
             "repository": {"full_name": "northwind/webhook-playground"}})))
         ids.append(_delivery_id(await c.get("/demo-api/v1/orders", headers={"Authorization": f"Bearer {TOKEN_VALID}"})))
     return ids

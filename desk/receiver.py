@@ -61,6 +61,18 @@ async def read_limited(request: Request, limit: int = MAX_BODY_BYTES) -> tuple[b
     return bytes(data), False
 
 
+# A signature that matched but was too old (or too new) still proves who sent the body; it is kept whole so the
+# verify_signature tool can re-check it later. Any other unverified body is anyone's input and is cut (L-11).
+KEEP_WHOLE = {"timestamp_too_old", "timestamp_in_future"}
+
+
+def unsigned_body(body: bytes, limit: int, keep_whole: bool = False) -> tuple[bytes, str | None]:
+    """The bytes to store for a post nobody vouched for: at most `limit`, with a note when cut."""
+    if keep_whole or len(body) <= limit:
+        return body, None
+    return body[:limit], f"unsigned body cut to {limit // 1024} KB for storage ({len(body):,} bytes received)"
+
+
 async def receive(request: Request, provider: str) -> JSONResponse:
     started = time.perf_counter()
     settings = request.app.state.settings
@@ -79,8 +91,9 @@ async def receive(request: Request, provider: str) -> JSONResponse:
         sig = verify_github(body, request.headers.get("x-hub-signature-256"), settings.github_secret)
     fields = {"sig_ok": int(sig.ok), "sig_reason": sig.reason}
     if not sig.ok:
-        return respond(request, provider=provider, body=body, status=400,
-                       result={"error": f"signature_{sig.reason}"}, started=started, **fields)
+        stored, note = unsigned_body(body, settings.max_unsigned_body_bytes, keep_whole=sig.reason in KEEP_WHOLE)
+        return respond(request, provider=provider, body=stored, status=400,
+                       result={"error": f"signature_{sig.reason}"}, started=started, note=note, **fields)
 
     try:
         payload = json.loads(body.decode("utf-8"))
@@ -146,5 +159,6 @@ async def not_found(request: Request) -> JSONResponse:
     """Catch-all for POSTs to unknown paths: store them, because 'wrong endpoint URL' is a real incident."""
     started = time.perf_counter()
     body, _ = await read_limited(request)
-    return respond(request, provider=guess_provider(request), body=body, status=404,
-                   result={"error": "not_found", "path": request.url.path}, started=started)
+    stored, note = unsigned_body(body, request.app.state.settings.max_unsigned_body_bytes)
+    return respond(request, provider=guess_provider(request), body=stored, status=404,
+                   result={"error": "not_found", "path": request.url.path}, started=started, note=note)

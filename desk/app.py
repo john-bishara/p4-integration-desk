@@ -5,9 +5,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 
-from desk import demo_api, receiver, try_routes, web, worker
-from desk.config import OFFLINE_DEMO_GITHUB_SECRET, OFFLINE_DEMO_STRIPE_SECRET, Settings, load_settings
+from desk import demo_api, receiver, spend, try_routes, web, worker
+from desk.config import (OFFLINE_DEMO_GITHUB_SECRET, OFFLINE_DEMO_STRIPE_SECRET, Settings, enforce_config,
+                         load_settings)
 from desk.db import Db
+from desk.security import HostAllowlist, SecurityHeaders
 
 
 log = logging.getLogger("desk")
@@ -24,6 +26,8 @@ def warn_if_demo_secrets(settings: Settings) -> None:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
+    enforce_config(settings)  # a reachable writable server with public defaults does not start (M-4, L-10)
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         """Start the queue worker with the server; it also picks up jobs a crashed process left behind."""
@@ -36,14 +40,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Integration incident desk", docs_url=None, redoc_url=None, lifespan=lifespan)
     app.state.settings = settings
-    app.state.db = Db(settings.db_path)
+    app.state.db = Db(settings.db_path, max_deliveries=settings.max_deliveries)
     app.state.api_limiter = demo_api.RateLimiter()
+    # live Claude spend controls, shared by every live engine run and the try page's live mode (M-5, L-14)
+    app.state.claude_slots = spend.Slots(settings.claude_max_concurrent)
+    app.state.claude_budget = spend.LiveBudget(app.state.db, settings.claude_daily_cap_usd,
+                                               reserve_usd=settings.claude_run_max_usd, table="engine_spend")
 
     app.include_router(receiver.router)
     app.include_router(demo_api.router)
     web.install(app)
     try_routes.install(app)
     warn_if_demo_secrets(settings)
+    # Outermost last: the Host check runs before anything else, the headers go on every response.
+    if settings.security_headers:
+        app.add_middleware(SecurityHeaders, hsts=settings.session_https_only)
+    app.add_middleware(HostAllowlist, allowed=settings.allowed_hosts)
 
     @app.get("/health")
     async def health():

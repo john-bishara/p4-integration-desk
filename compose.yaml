@@ -2,10 +2,39 @@ services:
   desk:
     build: .
     ports:
-      - "8000:8000"
-    env_file:
-      - path: .env
-        required: false
+      # loopback only: reach it at http://localhost:8000 on this machine. Publishing it wider is a choice to make
+      # with real webhook secrets and a REVIEWER_PASSWORD of 12+ characters (README "Security").
+      - "127.0.0.1:8000:8000"
+    # Only the v1 settings, read from .env by Compose (L-16): the v2 keys in the same file (JWT_SECRET, FERNET_KEY,
+    # ...) never reach this container. Empty means "the app's default". See .env.example.
+    environment:
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DESK_ENGINE: ${DESK_ENGINE:-}
+      DESK_TRIAGE_MODEL: ${DESK_TRIAGE_MODEL:-}
+      DESK_DIAGNOSE_MODEL: ${DESK_DIAGNOSE_MODEL:-}
+      DESK_CASSETTES: ${DESK_CASSETTES:-}
+      REVIEWER_PASSWORD: ${REVIEWER_PASSWORD:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      DEMO_FAULTS: ${DEMO_FAULTS:-}
+      DEMO_READ_ONLY: ${DEMO_READ_ONLY:-}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-}
+      HANDLER_TIMEOUT_S: ${HANDLER_TIMEOUT_S:-}
+      OPEN_ACTIONS: ${OPEN_ACTIONS:-}
+      PUBLIC_READS: ${PUBLIC_READS:-}
+      ALLOW_DEMO_SECRETS: ${ALLOW_DEMO_SECRETS:-}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      SESSION_HTTPS_ONLY: ${SESSION_HTTPS_ONLY:-}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
+      TRY_LIVE_CLAUDE: ${TRY_LIVE_CLAUDE:-}
+      TRY_LIVE_DAILY_CAP_USD: ${TRY_LIVE_DAILY_CAP_USD:-}
+      TRY_LIVE_PER_IP_PER_DAY: ${TRY_LIVE_PER_IP_PER_DAY:-}
+      CLAUDE_DAILY_CAP_USD: ${CLAUDE_DAILY_CAP_USD:-}
+      CLAUDE_RUN_MAX_USD: ${CLAUDE_RUN_MAX_USD:-}
+      CLAUDE_MAX_CONCURRENT: ${CLAUDE_MAX_CONCURRENT:-}
+      INCIDENTS_PER_IP_PER_MINUTE: ${INCIDENTS_PER_IP_PER_MINUTE:-}
+      DESK_MAX_DELIVERIES: ${DESK_MAX_DELIVERIES:-}
     volumes:
       - desk-data:/app/data
 volumes:
