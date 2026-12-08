@@ -85,6 +85,25 @@ async def test_per_ip_limit_across_different_emails(env: ApiEnv, db_session: Asy
     _assert_throttled(await _login(env, u.email, PASSWORD))  # an untouched account from the same IP too
 
 
+async def test_successful_logins_never_fill_the_ip_bucket(env: ApiEnv, db_session: AsyncSession) -> None:
+    ws = await make_ws(db_session)
+    u = await make_user(db_session, ws, Role.engineer)
+    for _ in range(10):  # more than the IP limit (8)
+        assert (await _login(env, u.email, PASSWORD)).status_code == 200
+    for i in range(8):  # the IP still has its full allowance of failures
+        assert (await _login(env, f"spray{i}@test.invalid", "x")).status_code == 401
+
+
+async def test_refused_attempts_do_not_add_to_the_ip_bucket(env: ApiEnv) -> None:
+    for _ in range(5):
+        await _login(env, "locked@test.invalid", "x")
+    for _ in range(10):  # a locked-out user hammering retry
+        assert (await _login(env, "locked@test.invalid", "x")).status_code == 429
+    for i in range(3):  # the shared IP keeps its remaining 3 failures (8 - 5)
+        assert (await _login(env, f"other{i}@test.invalid", "x")).status_code == 401
+    _assert_throttled(await _login(env, "other-last@test.invalid", "x"))
+
+
 async def test_concurrent_guesses_cannot_overshoot_the_limit(env: ApiEnv) -> None:
     rs = await asyncio.gather(*(_login(env, "race@test.invalid", "x") for _ in range(7)))
     assert sorted(r.status_code for r in rs) == [401] * 5 + [429] * 2  # counted before the password is checked

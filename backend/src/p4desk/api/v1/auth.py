@@ -3,8 +3,9 @@
 Throttled: attempts are counted per normalised e-mail and per client IP (socket address) in Redis fixed windows
 before the password is checked, so concurrent guesses cannot overshoot the limit. Over either limit the route
 answers 429 without checking the password, until the window ends. Unknown e-mails count the same as real ones (no
-enumeration). A success clears the e-mail counter and gives its own IP hit back, so only failures add up. If Redis
-cannot be reached the route fails closed with 503 `throttle_unavailable`.
+enumeration). Every attempt that does not end in a failed check gives its hits back (a 429, an error before the
+verdict, a success), so only failures add up; a success also clears the e-mail counter. If Redis cannot be reached
+the route fails closed with 503 `throttle_unavailable`.
 """
 
 import asyncio
@@ -30,6 +31,15 @@ log = structlog.get_logger(__name__)
 MAX_FIELD = 256
 
 
+async def _give_back(redis: Redis, *keys: str) -> None:
+    """Undo this request's hits so only failed attempts add up. Best effort: the window still expires."""
+    try:
+        for key in keys:
+            await ratelimit.give_back(redis, key)
+    except (RedisError, OSError) as exc:
+        log.warning("login_throttle_give_back_failed", error_type=type(exc).__name__)
+
+
 @router.post("/token")
 async def token(
     request: Request,
@@ -53,19 +63,24 @@ async def token(
         waits.append(ip_wait)
     if waits:
         log.warning("login_throttled", by_email=email_n > settings.login_max_failures_per_email)
+        await _give_back(redis, email_key, ip_key)  # a refused attempt is not a failure: retries never add up
         return JSONResponse({"detail": "too_many_attempts"}, status_code=429, headers={"Retry-After": str(max(waits))})
 
-    async with request.app.state.sessionmaker() as s:
-        user = (await s.execute(select(User).where(User.email == normalised))).scalar_one_or_none()
-    stored = user.password_hash if user is not None else await asyncio.to_thread(dummy_password_hash)
-    ok = await asyncio.to_thread(verify_password, password, stored)  # scrypt is CPU-bound: off the event loop
+    try:
+        async with request.app.state.sessionmaker() as s:
+            user = (await s.execute(select(User).where(User.email == normalised))).scalar_one_or_none()
+        stored = user.password_hash if user is not None else await asyncio.to_thread(dummy_password_hash)
+        ok = await asyncio.to_thread(verify_password, password, stored)  # scrypt is CPU-bound: off the event loop
+    except BaseException:  # no verdict (DB down, cancelled): not a failure either
+        await _give_back(redis, email_key, ip_key)
+        raise
     if user is None or not ok:
         return JSONResponse({"detail": "invalid_credentials"}, status_code=401, headers={"WWW-Authenticate": "Bearer"})
     try:
         await redis.delete(email_key)
-        await ratelimit.give_back(redis, ip_key)  # the IP's earlier failures stay counted
     except (RedisError, OSError) as exc:  # the credentials were right; a stale counter only expires later
         log.warning("login_throttle_reset_failed", error_type=type(exc).__name__)
+    await _give_back(redis, ip_key)  # the IP's earlier failures stay counted
     role = Role(user.role)
     try:
         access = issue_token(user.id, role, settings.jwt_secret, settings.jwt_ttl_s)
