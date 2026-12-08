@@ -1,54 +1,112 @@
 # v2 stack. v1 keeps compose.yaml; always run this one with: docker compose -f docker-compose.yml ...
 name: p4desk-v2
 
+# Each service gets only the settings it needs (L-16): no `env_file`, so the v1 keys in the shared .env
+# (REVIEWER_PASSWORD, STRIPE_/GITHUB_WEBHOOK_SECRET, ...) never reach a v2 container and ANTHROPIC_API_KEY reaches
+# only the worker. Compose reads the values below from .env for interpolation. Unset optional ones are passed as
+# null (`NAME:`), which leaves them unset in the container, so the app's own default applies.
+# Required in .env (Compose refuses to start without them): POSTGRES_PASSWORD, REDIS_PASSWORD,
+# INSPECTOR_DB_PASSWORD (hex is safest: they go into URLs), plus JWT_SECRET and FERNET_KEY for the app itself.
+x-urls: &urls
+  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-p4}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-p4}
+  CHECKPOINT_DATABASE_URL: postgresql://${POSTGRES_USER:-p4}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-p4}
+  REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}@redis:6379/0
+  # The provider-inspector MCP child connects as this read-only role (L-6); `migrate` creates it.
+  INSPECTOR_DATABASE_URL: postgresql+asyncpg://p4_inspector:${INSPECTOR_DB_PASSWORD:?set INSPECTOR_DB_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-p4}
+  FASTEMBED_CACHE_PATH: /models
+
+# Settings both the API and the worker read (the worker also refuses to start without JWT_SECRET/FERNET_KEY).
+x-app-env: &app-env
+  APP_ENV:
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+  FERNET_KEY: ${FERNET_KEY:?set FERNET_KEY in .env}
+  EMBEDDER:
+  CONFIDENCE_THRESHOLD:
+  LLM_CONFIDENCE_THRESHOLD:
+  LANGFUSE_PUBLIC_KEY:
+  LANGFUSE_SECRET_KEY:
+  LANGFUSE_HOST:
+
 x-backend: &backend
   build: ./backend
-  env_file:
-    - path: .env
-      required: false
-  environment: &backend-env
-    DATABASE_URL: postgresql+asyncpg://p4:p4@postgres:5432/p4
-    CHECKPOINT_DATABASE_URL: postgresql://p4:p4@postgres:5432/p4
-    REDIS_URL: redis://redis:6379/0
-    FASTEMBED_CACHE_PATH: /models
   volumes:
     - fastembed-cache:/models
 
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    # pgvector/pgvector:pg16, pinned by digest (L-17)
+    image: pgvector/pgvector@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
     environment:
-      POSTGRES_USER: p4
-      POSTGRES_PASSWORD: p4
-      POSTGRES_DB: p4
+      POSTGRES_USER: ${POSTGRES_USER:-p4}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-p4}
     volumes:
       - pgdata:/var/lib/postgresql/data
-    # Not published to the host. For local debugging add: ports: ["55432:5432"]
+    # Not published to the host. For local debugging add: ports: ["127.0.0.1:55432:5432"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U p4 -d p4"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 3s
       timeout: 3s
       retries: 20
 
   redis:
-    image: redis:7-alpine
-    # Not published to the host. For local debugging add: ports: ["56379:6379"]
+    # redis:7-alpine, pinned by digest (L-17)
+    image: redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    # A password, so a container on this network that is not ours cannot read or enqueue jobs (L-16).
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\""]
+    # Not published to the host. For local debugging add: ports: ["127.0.0.1:56379:6379"]
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
       interval: 3s
       timeout: 3s
       retries: 20
 
   migrate:
     <<: *backend
-    command: ["alembic", "upgrade", "head"]
+    environment:
+      <<: *urls
+    # Refuses the old public default password, migrates, then creates/updates the inspector's read-only role.
+    command:
+      - sh
+      - -c
+      - >-
+        case "$$DATABASE_URL" in *:p4@*) echo "refusing: POSTGRES_PASSWORD is the old public default 'p4'"; exit 1;; esac;
+        alembic upgrade head && python -m p4desk.cli ensure-inspector-role
     restart: "no"
+    healthcheck:
+      disable: true
     depends_on:
       postgres:
         condition: service_healthy
 
   api:
     <<: *backend
+    environment:
+      <<: [*urls, *app-env]
+      JWT_TTL_S:
+      JWT_ISSUER:
+      JWT_AUDIENCE:
+      HMAC_TOLERANCE_S:
+      LOGIN_MAX_FAILURES_PER_EMAIL:
+      LOGIN_MAX_FAILURES_PER_EMAIL_ANY_IP:
+      LOGIN_MAX_FAILURES_PER_IP:
+      LOGIN_WINDOW_S:
+      WEBHOOK_INVALID_SIG_LIMIT:
+      WEBHOOK_INVALID_SIG_WINDOW_S:
+      WEBHOOK_SECRET_CACHE_TTL_S:
+      # Opt-in outbox (DECISIONS #69, #81): any non-empty WEBHOOK_OUTBOX_DIR in .env turns it on, and under Compose
+      # the directory is always the `outbox` named volume below, never the container's own filesystem.
+      WEBHOOK_OUTBOX_DIR: ${WEBHOOK_OUTBOX_DIR:+/var/lib/p4desk/outbox}
+      WEBHOOK_OUTBOX_MAX_ATTEMPTS:
+      UNSIGNED_BODY_MAX_BYTES:
+      GITHUB_BODY_DEDUPE:
+      SSE_MAX_STREAMS_PER_USER:
+      FORWARDED_ALLOW_IPS:
+    volumes:
+      - fastembed-cache:/models
+      - outbox:/var/lib/p4desk/outbox  # unused while the outbox is off; one API process per volume (a lock enforces it)
     command: ["uvicorn", "p4desk.api.main:app", "--host", "0.0.0.0", "--port", "8080"]
     ports:
       - "127.0.0.1:8080:8080"
@@ -65,7 +123,24 @@ services:
 
   arq-worker:
     <<: *backend
+    environment:
+      <<: [*urls, *app-env]
+      ANTHROPIC_API_KEY:
+      ANTHROPIC_MODEL:
+      LLM_MODE:
+      LLM_DAILY_CAP_USD:
+      LLM_WORKSPACE_DAILY_CAP_USD:
+      LLM_RATE_LIMIT:
+      LLM_RATE_WINDOW_S:
+      REPLY_URL_ALLOWED_DOMAINS:
+      NET_PROBE_ALLOWED_PORTS:
+      MCP_CALL_DEADLINE_S:
+      HEALTHY_SHORT_CIRCUIT:
+      UNSIGNED_RETENTION_DAYS:
+      UNSIGNED_RETENTION_MAX_ROWS:
     command: ["arq", "p4desk.worker.arq_worker.WorkerSettings"]
+    healthcheck:
+      disable: true  # the image's check probes the API's /healthz, which this service does not serve
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -76,7 +151,8 @@ services:
   # Dev-only secrets below; change before exposing. Run: docker compose -f docker-compose.yml --profile langfuse up -d
   langfuse-postgres:
     profiles: ["langfuse"]
-    image: postgres:17
+    # postgres:17, pinned by digest (L-17)
+    image: postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
     environment:
       POSTGRES_USER: langfuse
       POSTGRES_PASSWORD: langfuse
@@ -91,7 +167,8 @@ services:
 
   langfuse-clickhouse:
     profiles: ["langfuse"]
-    image: clickhouse/clickhouse-server:24.12
+    # clickhouse/clickhouse-server:24.12, pinned by digest (L-17)
+    image: clickhouse/clickhouse-server@sha256:a65ca89ddbe8e04a05036dd7d7110a203256293b407b9359130ed5e4333f45ff
     user: "101:101"
     environment:
       CLICKHOUSE_DB: default
@@ -108,6 +185,7 @@ services:
 
   langfuse-minio:
     profiles: ["langfuse"]
+    # A dated release tag; quay.io refused an anonymous digest lookup (401), so it is not pinned by digest.
     image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
     entrypoint: sh
     command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
@@ -124,7 +202,7 @@ services:
 
   langfuse-redis:
     profiles: ["langfuse"]
-    image: redis:7-alpine
+    image: redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe  # redis:7-alpine
     command: ["redis-server", "--requirepass", "langfuse-redis", "--maxmemory-policy", "noeviction"]
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a langfuse-redis ping | grep PONG"]
@@ -134,7 +212,8 @@ services:
 
   langfuse-worker:
     profiles: ["langfuse"]
-    image: langfuse/langfuse-worker:3
+    # langfuse/langfuse-worker:3, pinned by digest (L-17)
+    image: langfuse/langfuse-worker@sha256:02c87eda9a9c6be5b3bf9a78041db86f06bad568d9dd434be3b3c1159f8d0579
     depends_on: &lf-deps
       langfuse-postgres: {condition: service_healthy}
       langfuse-clickhouse: {condition: service_healthy}
@@ -164,7 +243,8 @@ services:
 
   langfuse-web:
     profiles: ["langfuse"]
-    image: langfuse/langfuse:3
+    # langfuse/langfuse:3, pinned by digest (L-17)
+    image: langfuse/langfuse@sha256:314f4d79d6761299e4299dc646943f01bfabbc1daff286ab818245549aa5e9d6
     depends_on: *lf-deps
     ports:
       - "127.0.0.1:3000:3000"
@@ -173,6 +253,7 @@ services:
 volumes:
   pgdata:
   fastembed-cache:
+  outbox:
   langfuse-pg:
   langfuse-ch-data:
   langfuse-ch-logs:

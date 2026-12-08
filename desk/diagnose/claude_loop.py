@@ -11,7 +11,8 @@ import anthropic
 from desk.diagnose.models import CAUSE_NAMES, CONFIDENCE_LEVELS, ROOT_CAUSES, Diagnosis, Incident, needs_human
 from desk.llm import CassetteMissing, cost_usd, load_prompt
 from desk.masking import mask, mask_cut
-from desk.tools import TOOL_NAMES, TOOL_SPECS, Toolbox
+from desk.spend import SpendLimitReached, worst_case_call_usd
+from desk.tools import AUTONOMOUS_TOOL_NAMES, TOOL_NAMES, TOOL_SPECS, Toolbox
 
 MAX_TOOL_CALLS = 5
 MAX_TURNS = 9  # model calls in the loop, including the final submit and one reminder
@@ -35,7 +36,13 @@ SUBMIT_SPEC = {
         },
     },
 }
+# The six-tool list the recorded runs (evals/cassettes) were made with. It is part of every cassette key, so the
+# eval harness keeps offering it in record and replay mode; replay_delivery is refused at dispatch either way.
 ALL_TOOLS = [{**t, "strict": True} for t in TOOL_SPECS] + [SUBMIT_SPEC]
+# What a live run on the desk or the try page is offered: only the tools that read, plus submit (L-12).
+LIVE_TOOLS = [{**t, "strict": True} for t in TOOL_SPECS if t["name"] in AUTONOMOUS_TOOL_NAMES] + [SUBMIT_SPEC]
+REFUSED_TOOL = ("replay_delivery is not available to the model: a person replays a delivery (MCP server or the "
+                "offline engine). Continue with the read-only tools.")
 TRIAGE_SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["provider", "kind", "status_code", "summary"],
     "properties": {"provider": {"type": "string", "enum": ["stripe", "github", "demo_api", "unknown"]},
@@ -62,17 +69,31 @@ def incident_text(incident: Incident) -> str:
 
 
 class ClaudeEngine:
-    def __init__(self, app, client, use_triage: bool = True):
+    def __init__(self, app, client, use_triage: bool = True, spend_limit_usd: float | None = None,
+                 max_tokens: int = 16000, tools: list[dict] | None = None):
         self.app, self.client, self.use_triage = app, client, use_triage
         self.settings = app.state.settings
         self.db = app.state.db
         self.usage = {"input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+        self.spend_limit_usd = spend_limit_usd  # None for recorded replays (they cost nothing)
+        self.max_tokens = max_tokens
+        self.tools = LIVE_TOOLS if tools is None else tools
 
     async def _call(self, incident_id, purpose: str, **kwargs):
+        if self.spend_limit_usd is not None:
+            worst = worst_case_call_usd(kwargs["model"], kwargs)
+            if self.usage["cost_usd"] + worst > self.spend_limit_usd:
+                self.db.audit("model", f"model_call:{purpose}", incident_id, {"model": kwargs["model"]},
+                              {"refused": "run_spend_limit", "spent_usd": self.usage["cost_usd"],
+                               "next_call_worst_usd": round(worst, 4), "limit_usd": self.spend_limit_usd})
+                raise SpendLimitReached(f"next call could pass the ${self.spend_limit_usd:.2f} run limit")
         started = time.perf_counter()
         try:
             response = await self.client.messages.create(**kwargs)
         except Exception as exc:  # audit failed calls too, then let diagnose() fall back to a human
+            if not isinstance(exc, CassetteMissing):  # it may still have been billed (a timeout after generation):
+                worst = worst_case_call_usd(kwargs["model"], kwargs)  # count its worst case, as v2 does (L-3)
+                self.usage["cost_usd"] = round(self.usage["cost_usd"] + worst, 6)
             self.db.audit("model", f"model_call:{purpose}", incident_id, {"model": kwargs["model"]},
                           {"error": f"{type(exc).__name__}: {mask_cut(str(exc), 200)}",
                            "ms": round((time.perf_counter() - started) * 1000)})
@@ -105,6 +126,9 @@ class ClaudeEngine:
             d = await self._diagnose(incident)
         except CassetteMissing:
             raise
+        except SpendLimitReached as exc:
+            d = needs_human("claude", ["a human review (the run reached its spend limit before a diagnosis)"],
+                            error=f"run_spend_limit: {exc}")
         except anthropic.APIError as exc:  # timeouts/429/5xx were already retried by the SDK
             d = needs_human("claude", ["a successful model run (the Claude API call failed)"],
                             error=f"{type(exc).__name__}: {mask_cut(str(exc), 200)}")
@@ -125,8 +149,8 @@ class ClaudeEngine:
         reminded = False
         for _turn in range(MAX_TURNS):
             response = await self._call(
-                incident.id, "diagnose", model=self.settings.diagnose_model, max_tokens=16000,
-                system=load_prompt("diagnose_system"), tools=ALL_TOOLS, messages=messages,
+                incident.id, "diagnose", model=self.settings.diagnose_model, max_tokens=self.max_tokens,
+                system=load_prompt("diagnose_system"), tools=self.tools, messages=messages,
                 output_config={"effort": "medium"}, cache_control={"type": "ephemeral"})
             if response.stop_reason == "refusal":
                 return needs_human("claude", ["a human review (the model declined)"], tool_calls=calls,
@@ -148,7 +172,12 @@ class ClaudeEngine:
                     content, is_error = "Tool budget used (5 of 5). Call submit_diagnosis now.", True
                 else:
                     calls.append({"name": block.name, "args": dict(block.input)})
-                    result = await toolbox.run_tool(block.name, dict(block.input), incident.id)
+                    if block.name in AUTONOMOUS_TOOL_NAMES:
+                        result = await toolbox.run_tool(block.name, dict(block.input), incident.id)
+                    else:  # never run a write tool the model picked; audit the refusal
+                        result = {"error": REFUSED_TOOL}
+                        self.db.audit("tool", f"tool:{block.name}", incident.id, dict(block.input),
+                                      {"refused": "human_only_tool"})
                     content = f"<untrusted_data>\n{untrusted(json.dumps(result, default=str))}\n</untrusted_data>"
                     is_error = "error" in result
                 results.append({"type": "tool_result", "tool_use_id": block.id, "content": content,

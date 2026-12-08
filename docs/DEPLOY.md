@@ -25,6 +25,14 @@ Hugging Face refused the Space on 2026-12-04: Docker Spaces on free "CPU basic" 
 3. In **Files → + Contribute → Upload files**, upload `deploy/huggingface/Dockerfile` and `deploy/huggingface/README.md`, then commit.
 4. Wait for "Running". The site is at `https://<username>-integration-incident-desk.hf.space/try`.
 
+The Dockerfile builds one fixed commit (`ARG REF=<commit SHA>`), not the `main` branch, so a push to the repo cannot change what the Space runs. To deploy a newer version: set `REF` in the Space's Dockerfile to the new commit SHA from `main`, commit, and let the Space rebuild. The `REF` pinned in `deploy/huggingface/Dockerfile` still names a commit from before the security fixes; bumping it (and rebuilding the Space) needs the owner's account.
+
+**Host allowlist (read before bumping `REF`).** From the hardening fixes on, the app answers 400 "Invalid host header" to any request whose `Host` header is not on its allowlist (a DNS-rebinding guard, `desk/security.py`). The default list is `localhost`, `127.0.0.1`, `[::1]`, `*.hf.space` and `p4-integration-desk-demo.fly.dev`. That covers a Space served at `https://<username>-integration-incident-desk.hf.space` only if Hugging Face's proxy passes that name through as `Host`, which could not be checked from here. If it sends another name (a custom domain, an internal proxy name), every page, the health check included, gets 400 and the demo goes dark. To check and fix it:
+
+1. After the rebuild, open `/health`, `/try` and `/deliveries` on the `*.hf.space` address. 200s mean the default list fits; nothing more to do.
+2. On a 400, find the name the proxy sends in the Space's **Logs**: the app logs the first refusal of each name as `refused Host header '<name>' (not in ALLOWED_HOSTS)`.
+3. In the Space's **Settings → Variables and secrets**, set a variable `ALLOWED_HOSTS` to that name plus the defaults you still want, comma-separated, for example `<that-host>,*.hf.space,localhost,127.0.0.1`, and restart. `ALLOWED_HOSTS` replaces the default list; it does not add to it. A custom domain on the Space goes in the same variable.
+
 Do not add an `ANTHROPIC_API_KEY` secret unless you have decided to turn on live Claude.
 
 ### Turning on live Claude later (optional; not enabled)
@@ -38,7 +46,7 @@ Only if you decide to:
 
 ## Fly.io (paid: no free tier for new accounts)
 
-`fly.toml` is still here for a paid account: `fly launch --copy-config --now`. It sets `DEMO_READ_ONLY=1`, `DEMO_FAULTS=0`, `DESK_ENGINE=offline`, `SESSION_HTTPS_ONLY=1` and `CLIENT_IP_HEADER=Fly-Client-IP`. It has not been run.
+`fly.toml` is still here for a paid account: `fly launch --copy-config --now`. It sets `DEMO_READ_ONLY=1`, `DEMO_FAULTS=0`, `DESK_ENGINE=offline`, `SESSION_HTTPS_ONLY=1` and `CLIENT_IP_HEADER=Fly-Client-IP`. It has not been run. The default Host allowlist holds `p4-integration-desk-demo.fly.dev`; with another app name or a custom domain, add `ALLOWED_HOSTS=<your host>,localhost,127.0.0.1` to `[env]`.
 
 If a database was seeded before 2026-12-03 (round 2), delete it and re-seed. Older rows still hold the demo-fault header and demo token names, which the tools would show.
 
@@ -46,8 +54,10 @@ If a database was seeded before 2026-12-03 (round 2), delete it and re-seed. Old
 
 ```
 docker build -t integration-desk .
-docker run -p 8000:8000 -e DEMO_READ_ONLY=1 -e DEMO_FAULTS=0 integration-desk sh -c "python -m desk.seed && python start.py"
+docker run -p 8000:8000 -e DEMO_READ_ONLY=1 -e DEMO_FAULTS=0 -e ALLOWED_HOSTS=<your host>,localhost integration-desk sh -c "python -m desk.seed && python start.py"
 ```
+
+A writable copy (without `DEMO_READ_ONLY=1`) refuses to start until it has real `STRIPE_WEBHOOK_SECRET` and `GITHUB_WEBHOOK_SECRET` values and a `REVIEWER_PASSWORD` of 12+ characters, and its pages need the reviewer login (README, Security).
 
 ## Connect real test webhooks (local, through a tunnel)
 

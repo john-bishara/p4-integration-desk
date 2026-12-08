@@ -21,6 +21,10 @@ MAX_REPLAYS_PER_DELIVERY = 3
 FORWARD_HEADERS = {"content-type", "user-agent", "x-github-event", "x-github-delivery"}
 MAX_BODY_CHARS = 2500
 _REPLAYS_IN_FLIGHT: dict[tuple[int, int], int] = {}  # (db, delivery) -> replays started but not stored yet
+RECENT_DELIVERIES_SQL = (
+    "SELECT d.id, d.received_at, d.path, d.provider, d.event_id, d.event_type, d.status_code, d.sig_reason, "
+    "d.latency_ms, d.note, d.replay_of, e.state AS job_state, e.last_error AS job_error FROM deliveries d "
+    "LEFT JOIN events e ON e.provider = d.provider AND e.event_id = d.event_id ")
 
 TOOL_SPECS = [
     {"name": "get_delivery", "description": "Full record of one stored delivery or API call: path, headers, "
@@ -55,6 +59,11 @@ TOOL_SPECS = [
                       "required": ["delivery_id"], "additionalProperties": False}},
 ]
 TOOL_NAMES = [t["name"] for t in TOOL_SPECS]
+# The Claude loop decides on its own which tools to call, from text that may carry injected instructions, so it
+# only gets the tools that read. replay_delivery (a write) stays for people: the MCP server and the offline
+# rules engine, whose steps are fixed in code (L-12).
+HUMAN_ONLY_TOOLS = {"replay_delivery"}
+AUTONOMOUS_TOOL_NAMES = [n for n in TOOL_NAMES if n not in HUMAN_ONLY_TOOLS]
 
 
 def mask_obj(value):
@@ -118,11 +127,9 @@ class Toolbox:
         column = "path" if endpoint.startswith("/") else "provider"
         problem = (" AND (d.status_code >= 400 OR e.state = 'failed' OR d.note = 'duplicate')"
                    if problems_only else "")
-        rows = self.db.all(
-            f"SELECT d.id, d.received_at, d.path, d.provider, d.event_id, d.event_type, d.status_code, d.sig_reason, "
-            f"d.latency_ms, d.note, d.replay_of, e.state AS job_state, e.last_error AS job_error FROM deliveries d "
-            f"LEFT JOIN events e ON e.provider = d.provider AND e.event_id = d.event_id "
-            f"WHERE d.{column} = ?{problem} ORDER BY d.id DESC LIMIT ?", (endpoint, limit))
+        # `column` is one of two literals and `problem` is a literal; the values are bound (bandit B608: false positive)
+        where = f"WHERE d.{column} = ?{problem} ORDER BY d.id DESC LIMIT ?"  # nosec B608
+        rows = self.db.all(RECENT_DELIVERIES_SQL + where, (endpoint, limit))
         return {"endpoint": endpoint, "problems_only": bool(problems_only), "count": len(rows), "deliveries": rows}
 
     async def verify_signature(self, delivery_id: int) -> dict:

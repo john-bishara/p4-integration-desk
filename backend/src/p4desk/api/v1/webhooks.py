@@ -1,11 +1,24 @@
 """Webhook gateway: verify -> Redis SETNX dedup -> store -> enqueue -> 202.
 
+Store = one durable write before the 202. With `WEBHOOK_OUTBOX_DIR` set (DECISIONS #69) that write is a local fsync'd
+outbox entry (`api/outbox.py`) and the Postgres insert commits with `synchronous_commit` off for that one transaction;
+a synchronous commit after the response confirms the row and discards the entry, and pending entries are replayed.
+Unset, the insert's own synchronous commit is the durable write, as before.
+
+Headers are stored with signature headers as `<present>` and any credential-named header (`authorization`, `cookie`,
+`x-api-key`, `proxy-authorization`, ...) as `<redacted>` (L-7). Unsigned bodies are stored cut to
+`unsigned_body_max_bytes` (8 KB; M-2) and the worker deletes them after `unsigned_retention_days`.
+
+GitHub signs only the body: a signed GitHub body already accepted in the last 24 h under another `X-GitHub-Delivery`
+is answered `duplicate` (L-2 / M-1; `GITHUB_BODY_DEDUPE=0` turns it off).
+
 Posts whose signature fails are still stored and triaged (for diagnosis), but only up to
 `webhook_invalid_sig_limit` per `webhook_invalid_sig_window_s` per (workspace, provider): past that they get 429
 `rate_limited` with Retry-After and are neither stored nor enqueued. Valid posts never touch that counter. If Redis
 cannot be reached for the count, an invalid post gets 503 `rate_limit_unavailable` (fail closed).
 """
 
+import hashlib
 import json
 import math
 import re
@@ -20,14 +33,16 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette.background import BackgroundTask
 
 from p4desk.api.deps import get_arq, get_redis, get_session, get_settings_dep
+from p4desk.api.outbox import Outbox, OutboxEntry
 from p4desk.core import ops_settings, ratelimit
 from p4desk.core.config import Settings
 from p4desk.core.logging import bind_correlation_id
+from p4desk.core.masking import is_sensitive_header_name, mask_secrets
 from p4desk.core.security import VerifyResult, verify_github, verify_stripe
 from p4desk.db.models import Provider, WebhookDelivery
 from p4desk.db.repositories import get_workspace_secret, insert_delivery_id
@@ -106,28 +121,57 @@ def _sanitise_headers(request: Request) -> dict[str, str]:
             continue
         if k in _SIGNATURE_HEADERS or k in _SECRET_HEADERS:
             out[k] = "<present>"
+        elif is_sensitive_header_name(k):  # L-7: x-api-key, proxy-authorization, x-auth-token, ...
+            out[k] = "<redacted>"
         else:
             out[k] = v
     return out
 
 
+TRUNCATION_NOTE = "unsigned body cut for storage (M-2); the rest was not kept"
+
+
+def stored_unsigned_payload(body: bytes, payload: dict[str, Any], max_bytes: int) -> dict[str, Any]:
+    """What is stored for a post whose signature failed: the parsed payload when the body is at most `max_bytes`,
+    else a stand-in with the first `max_bytes` bytes as masked text, the original size and a note (M-2)."""
+    if max_bytes <= 0 or len(body) <= max_bytes:
+        return payload
+    head = body[:max_bytes].decode("utf-8", errors="replace").replace("\x00", "")
+    return {
+        "p4_truncated": True,
+        "p4_original_bytes": len(body),
+        "p4_note": TRUNCATION_NOTE,
+        "head": mask_secrets(head),
+    }
+
+
 async def _record_processing_ms(
-    sessionmaker: async_sessionmaker[AsyncSession], delivery_id: uuid.UUID, processing_ms: int
+    sessionmaker: async_sessionmaker[AsyncSession],
+    delivery_id: uuid.UUID,
+    processing_ms: int,
+    outbox: Outbox | None = None,
 ) -> None:
+    """After the response. With the outbox on, this is also the confirmation: a synchronous commit that updated
+    the row (rowcount 1) returns only once Postgres' WAL is flushed past it, so the earlier asynchronous insert is
+    on disk and the outbox entry can go. Rowcount 0 (the row was lost) or an error leaves the entry for replay."""
     try:
         async with sessionmaker() as s:
             # updated_at kept explicitly (the column's onupdate would bump it): it is the worker's claim token
             # (DECISIONS #60), and this write lands after the 202, often after a job has claimed the row.
             stmt = update(WebhookDelivery).where(WebhookDelivery.id == delivery_id)
-            await s.execute(stmt.values(processing_ms=processing_ms, updated_at=WebhookDelivery.updated_at))
+            res = await s.execute(stmt.values(processing_ms=processing_ms, updated_at=WebhookDelivery.updated_at))
             await s.commit()
+        if outbox is not None and getattr(res, "rowcount", 0) == 1:
+            await outbox.discard(delivery_id)
     except Exception as exc:
         log.warning("processing_ms_update_failed", error_type=type(exc).__name__)
 
 
-async def _row_exists(session: AsyncSession, ws_id: uuid.UUID, ext: str) -> bool:
+async def _row_exists(session: AsyncSession, ws_id: uuid.UUID, prov: Provider, ext: str) -> bool:
     q = select(WebhookDelivery.id).where(
-        WebhookDelivery.workspace_id == ws_id, WebhookDelivery.external_delivery_id == ext
+        WebhookDelivery.workspace_id == ws_id,
+        WebhookDelivery.provider == prov,
+        WebhookDelivery.external_delivery_id == ext,
     )
     return (await session.execute(q)).first() is not None
 
@@ -255,26 +299,85 @@ async def receive_webhook(
         return reply(400, {"error": "missing_event_id"})
 
     headers = _sanitise_headers(request)
+    if not result.ok:
+        payload = stored_unsigned_payload(body, payload, settings.unsigned_body_max_bytes)
     store_ext = ext
     key = f"dedup:{ws_id}:{prov.value}:{ext}"
     owns_key = False
+    body_key: str | None = None
+    if result.ok and prov is Provider.github and ops_settings.github_body_dedupe():
+        body_key = f"dedupbody:{ws_id}:{prov.value}:{hashlib.sha256(body).hexdigest()}"
+    owns_body_key = False
     done = False
+    outbox: Outbox | None = getattr(request.app.state, "outbox", None)
+    new_id = uuid.uuid4()  # chosen here so the outbox entry and the row share it
+    delivery_id: uuid.UUID | None = new_id
+    staged: uuid.UUID | None = None  # id of our outbox entry while it must go if we end without a 2xx
+
+    async def unstage() -> None:
+        nonlocal staged
+        if outbox is not None and staged is not None:
+            staged_id, staged = staged, None
+            await _guarded(outbox.discard(staged_id), "outbox_discard")
+
     try:
         if result.ok:
             if await redis.set(key, "1", nx=True, ex=DEDUP_TTL_S):
                 owns_key = True
-            elif await _row_exists(session, ws_id, ext):
+            elif await _row_exists(session, ws_id, prov, ext):
                 done = True
                 return reply(202, {"status": "duplicate"})
             # else: stale key (failed compensation); fall through, ON CONFLICT still guards the race
+            if body_key is not None:
+                # The same signed body under another delivery id is a replay (only the body is signed). The key
+                # holds the first delivery id; a post that repeats THAT id is left to the id dedup above.
+                if await redis.set(body_key, ext, nx=True, ex=DEDUP_TTL_S):
+                    owns_body_key = True
+                else:
+                    first = await redis.get(body_key)
+                    first_ext = first.decode() if isinstance(first, bytes) else first
+                    if first_ext != ext:
+                        log.warning("github_body_replay", workspace_id=str(ws_id))
+                        if owns_key:
+                            owns_key = False
+                            await _guarded(redis.delete(key), "dedup_release")
+                        done = True
+                        return reply(202, {"status": "duplicate"})
         else:
             # Unverified requests must never claim the real id (pre-claim attack): unique synthetic id, no SETNX.
             store_ext = f"unverified:{ext}:{uuid.uuid4().hex}"
             headers["x-p4-claimed-delivery-id"] = ext
 
+        if outbox is not None:
+            entry = OutboxEntry(
+                id=new_id,
+                workspace_id=ws_id,
+                provider=prov.value,
+                external_delivery_id=store_ext,
+                signature_valid=result.ok,
+                signature_reason=result.reason,
+                headers=headers,
+                payload=payload,
+                http_status=202 if result.ok else 401,
+                correlation_id=cid,
+            )
+            try:
+                stored = await outbox.put(entry)  # returns once fsync'd: from here the delivery survives a crash
+            except Exception as exc:
+                log.error("outbox_write_failed", error_type=type(exc).__name__)
+                return reply(503, {"error": "outbox_unavailable"})
+            if stored:
+                staged = entry.id
+                # The outbox entry is the durable copy, so this one transaction need not wait for Postgres' WAL
+                # fsync. SET LOCAL ends with the transaction; the pooled connection is back to synchronous commits.
+                await session.execute(text("SET LOCAL synchronous_commit = off"))
+            # else: the same (workspace, id) is pending in the outbox, possibly for a request still in flight that
+            # may yet fail and discard it, so it is no ground for a 202. Fall back to the old path: a synchronous
+            # insert, which waits on that request's row and answers `duplicate` only if a row really exists.
         try:
             delivery_id = await insert_delivery_id(
                 session,
+                id=new_id,
                 workspace_id=ws_id,
                 provider=prov,
                 external_delivery_id=store_ext,
@@ -291,6 +394,7 @@ async def receive_webhook(
             raise
         if delivery_id is None:
             done = True
+            await unstage()  # the database already has this delivery
             return reply(202, {"status": "duplicate"})
 
         did = str(delivery_id)
@@ -301,16 +405,24 @@ async def receive_webhook(
             if owns_key:  # release the key first, then undo the row; each step guarded on its own
                 owns_key = False
                 await _guarded(redis.delete(key), "dedup_release")
+            if owns_body_key and body_key is not None:
+                owns_body_key = False
+                await _guarded(redis.delete(body_key), "dedup_body_release")
             await _guarded(_delete_row(session, delivery_id), "row_cleanup")
+            await unstage()  # a 503 must not be replayed into a row later
             return reply(503, {"error": "queue_unavailable"})
         done = True
     finally:
         if owns_key and not done:  # exception or cancellation before a durable outcome
             await _guarded(redis.delete(key), "dedup_release")
+        if owns_body_key and body_key is not None and not done:
+            await _guarded(redis.delete(body_key), "dedup_body_release")
+        if not done:
+            await unstage()
 
     # receipt -> just before the response; persisted by a background task after the ack is sent
     processing_ms = int(round((time.perf_counter() - started) * 1000))
-    bg = BackgroundTask(_record_processing_ms, request.app.state.sessionmaker, delivery_id, processing_ms)
+    bg = BackgroundTask(_record_processing_ms, request.app.state.sessionmaker, delivery_id, processing_ms, outbox)
     log.info("webhook_accepted", delivery_id=did, provider=prov.value, signature_valid=result.ok)
     if result.ok:
         return reply(202, {"status": "queued", "delivery_id": did}, bg)

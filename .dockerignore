@@ -1,7 +1,19 @@
-.venv
-.env
-data
+# The Dockerfile copies only what the desk needs; this keeps the rest out of the build context too (L-15).
 .git
-__pycache__
-docs/media
+**/.env
+**/.env.*
+.venv
+**/.venv
+**/.cache
+**/__pycache__
+**/.pytest_cache
+**/.seed-credentials*
+.claude
+.superpowers
+backend
+data
+docs
+site
+learning
+evals/archive
 evals/results/smoke.json

@@ -60,7 +60,8 @@ def install(app: FastAPI) -> None:
             return page(request, pasted=tryit.mask(text[:tryit.MAX_PASTE_CHARS]), error=msg)
         try:
             if live:
-                result = await tryit.diagnose_paste_live(text, settings, budget, app.state.try_client_factory)
+                result = await tryit.diagnose_paste_live(text, settings, budget, app.state.try_client_factory,
+                                                         slots=app.state.claude_slots)
             else:
                 result = await tryit.diagnose_paste(text, settings)
         except tryit.PasteTooLong as exc:

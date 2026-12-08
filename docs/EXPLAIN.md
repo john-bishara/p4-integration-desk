@@ -2,7 +2,7 @@
 
 ## Modules
 
-**`desk/app.py`**: builds the FastAPI app: settings, database, the receiver, demo API and UI routes, `/health`, and a catch-all that stores POSTs to wrong URLs. It warns at start if a writable server still uses the public demo webhook secrets.
+**`desk/app.py`**: builds the FastAPI app: settings, database, the receiver, demo API and UI routes, `/health`, and a catch-all that stores POSTs to wrong URLs. It refuses to start a writable server that others can reach (not bound to loopback) while it still uses the public demo webhook secrets or a short reviewer password; a local run only gets a warning.
 
 **`desk/config.py`**: reads settings from environment variables and `.env` (real environment variables win). With no secrets set, it uses clearly labelled offline demo values so the app runs without any account.
 
@@ -10,7 +10,7 @@
 
 **`desk/seed.py`**: fills an empty database with one example of each fault and its diagnosis, for the hosted demo and `python start.py --seed`.
 
-**`desk/signatures.py`**: verifies webhook signatures. GitHub sends `sha256=<HMAC of the raw body>`. Stripe sends `t=<time>,v1=<HMAC of "time.body">` and the time must be under 5 minutes old. Both use HMAC-SHA256 with a shared secret. Comparison uses `hmac.compare_digest`, so the time taken does not reveal how many characters matched.
+**`desk/signatures.py`**: verifies webhook signatures. GitHub sends `sha256=<HMAC of the raw body>`. Stripe sends `t=<time>,v1=<HMAC of "time.body">` and the time must be within 5 minutes of now, in either direction. Both use HMAC-SHA256 with a shared secret. Comparison uses `hmac.compare_digest`, so the time taken does not reveal how many characters matched.
 
 **`desk/receiver.py`**: the two webhook endpoints. Order: size limit, then signature, then JSON, then required fields, then the event goes into the job queue and the provider gets 200 at once (or `duplicate_ignored`). Every request is stored, even failures, because the failures are what support needs to see. A catch-all stores POSTs to wrong URLs as 404s.
 
@@ -26,7 +26,7 @@
 
 **`desk/faults.py`**: the break-it panel. Each fault sends a real request through the app's own endpoints, in-process via an ASGI transport, so nothing leaves the machine.
 
-**`desk/tools.py`**: the six investigation tools, shared by the offline agent, the Claude loop and the MCP server. Each call is audited and its result masked. Replay only goes to `/webhooks/stripe` or `/webhooks/github` inside the app, at most 3 times per delivery.
+**`desk/tools.py`**: the six investigation tools, shared by the offline agent and the MCP server; the Claude loop gets the five that only read (a model never chooses to replay). Each call is audited and its result masked. Replay only goes to `/webhooks/stripe` or `/webhooks/github` inside the app, at most 3 times per delivery.
 
 **`desk/diagnose/`**: three engines with the same output (`Diagnosis`).
 - `baseline.py` maps the status code to a cause.
@@ -39,6 +39,12 @@
 **`desk/web.py` + `templates/`**: server-rendered pages: deliveries, incidents, break-it, metrics, audit and login. Every form has a CSRF token. Approving needs the reviewer login and works only once. A read-only demo mode blocks all writes and rate-limits per IP.
 
 **`desk/tryit.py`** + `desk/try_routes.py`: the public "Try it" page. A paste goes to the offline rules engine on a throwaway in-memory database. Benchmark incidents come from `desk/showcase/heldout.json`, which `scripts/build_showcase.py` builds by replaying recorded run 1. An optional live Claude mode is off by default and sits behind a daily spend cap kept in the database. Size limits and per-visitor limits apply; nothing pasted is stored.
+
+**`desk/passwords.py`**: the reviewer password as a hash. `python -m desk.passwords` prompts for a password and prints an scrypt hash (`scrypt:<n>:<r>:<p>:<salt hex>:<hash hex>`) to put in `REVIEWER_PASSWORD_HASH`; the login checks it, or the plaintext `REVIEWER_PASSWORD` when no hash is set, in constant time.
+
+**`desk/security.py`**: two small ASGI middlewares. The Host allowlist (`ALLOWED_HOSTS`) answers 400 to any other Host header, which stops DNS rebinding against a desk on 127.0.0.1. The security headers (a strict Content-Security-Policy with no inline script, nosniff, Referrer-Policy, Permissions-Policy, and HSTS on HTTPS hosts) go on every response.
+
+**`desk/spend.py`**: spend control for live Claude runs: a daily cap kept in the database, a per-run limit the engine checks before every model call (worst case of the next call), and a limit on live runs at once.
 
 **`desk/mcp_server.py`**: the same tools over MCP (stdio), so Claude Desktop or Claude Code can investigate the desk directly.
 

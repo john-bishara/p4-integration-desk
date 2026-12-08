@@ -6,6 +6,9 @@ requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# the Playwright end-to-end suite (tests/e2e) needs a browser: run it with `python start.py pytest -q -m e2e`
+addopts = "-m 'not e2e'"
 markers = [
+    "e2e: Playwright end-to-end tests of the desk in a real browser (deselected by default; run with -m e2e)",
     "handwritten: webhook receiver + signature tests (John's learn-by-building piece, see docs/LEARN-BY-BUILDING.md)",
 ]

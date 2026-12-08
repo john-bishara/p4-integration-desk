@@ -19,6 +19,7 @@ from p4desk.agent.classifiers import ClaudeClassifier, ReplayClient, RulesClassi
 from p4desk.agent.confidence_gate import gate, to_score
 from p4desk.agent.graph import GraphDeps, build_graph
 from p4desk.agent.mcp_client import InProcessDiagnostics
+from p4desk.agent.spend import CostGuard
 from p4desk.core import tracing
 from p4desk.core.masking import mask_secrets
 from p4desk.db.models import DeliveryStatus, IncidentResolution
@@ -331,7 +332,7 @@ async def test_healthy_probe_is_not_an_error() -> None:
 @pytest.mark.parametrize(
     ("mode", "key", "expected"),
     [("off", "k", RulesClassifier), ("replay", "k", RulesClassifier), ("live", None, RulesClassifier),
-     ("live", "test-key-not-real", ClaudeClassifier)],
+     ("live", "test-key-not-real", CostGuard)],
 )  # fmt: skip
 def test_default_deps_classifier_choice(mode: str, key: str | None, expected: type) -> None:
     from p4desk.agent.runner import default_deps
@@ -341,6 +342,8 @@ def test_default_deps_classifier_choice(mode: str, key: str | None, expected: ty
     deps = default_deps(s, sessionmaker=object(), redis=object())  # constructing a client makes no network call
     assert isinstance(deps.classifier, UnsignedUsesRules)  # final review I-4: unsigned deliveries use rules
     assert isinstance(deps.classifier._inner, expected)
+    if expected is CostGuard:  # M-1: live Claude only behind the spend cap and rate limit
+        assert isinstance(deps.classifier._inner._claude, ClaudeClassifier)
 
 
 async def test_claude_non_retryable_error_goes_straight_to_needs_human() -> None:

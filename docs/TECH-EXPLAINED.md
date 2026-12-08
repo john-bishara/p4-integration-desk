@@ -25,7 +25,7 @@ The one headline number I quote: 91.8% right root cause on 69 held-out cases (me
 **Likely interview question:** "How do you know it works?" I score it on labelled held-out cases: 91.8% right root cause on 69 held-out cases (mean of 3 live runs) vs 76.8% offline rules, about $0.02 per incident.
 
 ## MCP
-**What it does here:** `desk/mcp_server.py` exposes the same six investigation tools the agent uses (get a delivery, list recent deliveries, verify a signature, replay a delivery, look up a provider error doc, compare a payload schema) over stdio, using `mcp==2.3.0`. It opens the same SQLite database, and every call is audited with actor "mcp". Run it with `python -m desk.mcp_server`.
+**What it does here:** `desk/mcp_server.py` exposes the six investigation tools (get a delivery, list recent deliveries, verify a signature, replay a delivery, look up a provider error doc, compare a payload schema) over stdio; the desk's own Claude loop gets the five that only read, using `mcp==2.3.0`. It opens the same SQLite database, and every call is audited with actor "mcp". Run it with `python -m desk.mcp_server`.
 **Why I chose it:** MCP lets any compatible assistant use the desk's tools without custom glue. The alternative was a private function-calling format that only works with one client.
 **Likely interview question:** "Is MCP safe to expose?" It runs over local stdio only, with no network listener. Replay is the one tool that is not read-only: it runs in-process, only for deliveries whose stored signature was valid, and is capped at 3 per delivery (DECISIONS #18 and #23). Every call is audited with actor "mcp".
 

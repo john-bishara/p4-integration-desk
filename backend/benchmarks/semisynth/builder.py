@@ -212,7 +212,12 @@ async def build_case(case: dict[str, Any]) -> tuple[Any, Incident, str]:
     case_text carries only the incident (v1's free engines ignore it; it is never shown to claude_v2)."""
     tmp = tempfile.TemporaryDirectory()
     base = load_settings(env_file=None)  # never read the repo .env
-    app = create_app(eval_settings(base, str(Path(tmp.name) / "eval.db"), "replay"))
+    settings = eval_settings(base, str(Path(tmp.name) / "eval.db"), "replay")
+    # The frozen sets reuse a small corpus of GitHub example bodies under fresh delivery ids (noise plus target).
+    # v1's later body-hash dedupe (security fix L-2) would turn such a target into a duplicate with no job, so the
+    # builder keeps the store exactly as the frozen labels and the recorded results describe it.
+    settings.github_body_dedupe = False
+    app = create_app(settings)
     app.state.bench_tmp = tmp
     token = _ACTIVE_PAYLOADS.set(PAYLOAD_FILES[case.get("dataset", "p4-semisynth-v1")])
     try:

@@ -1,13 +1,16 @@
 """MCP server "provider-inspector": reports allow-listed facts about one stored webhook delivery (DESIGN §11).
 
-Reads inside a `SET TRANSACTION READ ONLY` transaction. Returns header values only from HEADER_ALLOWLIST,
-never payload text, never secrets, never a client `x-p4-*` header, never a value naming a demo/fault/token.
+Reads inside a `SET TRANSACTION READ ONLY` transaction, on the URL in its own DATABASE_URL (the parent passes
+INSPECTOR_DATABASE_URL, a role that can only SELECT webhook_deliveries; L-6). It never loads the app settings.
+Returns header values only from HEADER_ALLOWLIST, never payload text, never secrets, never a client `x-p4-*`
+header, never a value naming a demo/fault/token.
 Status is reported only as `upstream_status` (ruling R2: payload `simulated_response_status` if an int,
 else the stored column) and `ack_status` (the stored column); no ambiguous `http_status` key (ruling R14).
 """
 
 from __future__ import annotations
 
+import os
 import uuid
 from typing import Any
 
@@ -127,9 +130,11 @@ def build_server(database_url: str | None = None) -> MCPServer:
 
     def sessionmaker() -> async_sessionmaker[AsyncSession]:
         if "sm" not in state:  # lazy: the server starts and lists tools without a database
-            from p4desk.core.config import get_settings
-
-            url = database_url or get_settings().database_url  # env DATABASE_URL
+            # Only the DATABASE_URL the parent passed (L-6): never the app settings, which would also read the
+            # repo-root .env (API key, JWT secret, Fernet key) into this process.
+            url = database_url or os.environ.get("DATABASE_URL")
+            if not url:
+                raise RuntimeError("DATABASE_URL is not set for the provider inspector")
             state["sm"] = async_sessionmaker(make_readonly_engine(url), expire_on_commit=False)
         return state["sm"]
 

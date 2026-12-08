@@ -34,7 +34,7 @@ from p4desk.core.config import enforce_config, get_settings
 from p4desk.core.locks import DECISION_LOCK_TTL_S, decision_lock_key
 from p4desk.core.logging import bind_correlation_id, configure_logging
 from p4desk.db.models import DeliveryStatus, WebhookDelivery
-from p4desk.db.repositories import get_delivery, set_delivery_status_if
+from p4desk.db.repositories import UNSIGNED_PURGE_BATCH, get_delivery, purge_unsigned, set_delivery_status_if
 from p4desk.db.session import make_engine, make_sessionmaker
 from p4desk.worker.healthy import delivery_failure_signals
 
@@ -272,6 +272,31 @@ async def reconcile_queued(ctx: dict[str, Any]) -> int:
     return enqueued
 
 
+UNSIGNED_PURGE_MAX_ROUNDS = 20  # per cron run: at most 20 x UNSIGNED_PURGE_BATCH rows, the rest next hour
+
+
+async def purge_unsigned_deliveries(ctx: dict[str, Any]) -> int:
+    """Retention for posts whose signature failed (M-2): delete those older than UNSIGNED_RETENTION_DAYS and those
+    past the newest UNSIGNED_RETENTION_MAX_ROWS (0 turns a rule off). Rows still in triage or awaiting approval
+    are kept. Runs hourly."""
+    settings = get_settings()
+    days = settings.unsigned_retention_days
+    older_than = datetime.now(UTC) - timedelta(days=days) if days > 0 else None
+    keep = settings.unsigned_retention_max_rows if settings.unsigned_retention_max_rows > 0 else None
+    if older_than is None and keep is None:
+        return 0
+    total = 0
+    for _ in range(UNSIGNED_PURGE_MAX_ROUNDS):
+        async with ctx["sessionmaker"]() as s:
+            n = await purge_unsigned(s, older_than=older_than, keep_newest=keep)
+        total += n
+        if n < UNSIGNED_PURGE_BATCH:
+            break
+    if total:
+        log.info("unsigned_deliveries_purged", count=total)
+    return total
+
+
 async def on_startup(ctx: dict[str, Any]) -> None:
     from p4desk.agent.runner import TriageRunner, default_deps
 
@@ -297,7 +322,10 @@ async def on_shutdown(ctx: dict[str, Any]) -> None:
 
 class WorkerSettings:
     functions: list[Any] = [triage_delivery]
-    cron_jobs: list[Any] = [cron(reconcile_queued, second=0, run_at_startup=False)]
+    cron_jobs: list[Any] = [
+        cron(reconcile_queued, second=0, run_at_startup=False),
+        cron(purge_unsigned_deliveries, minute=17, second=30, run_at_startup=False),
+    ]
     on_startup = on_startup
     on_shutdown = on_shutdown
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)

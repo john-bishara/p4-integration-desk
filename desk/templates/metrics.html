@@ -14,7 +14,7 @@
   <h3>Deliveries by status</h3>
   {% if by_status %}
   <ul class="bars">{% set mx = (by_status | map(attribute='n') | max) if by_status else 1 %}
-  {% for s in by_status %}<li><span class="code {{ status_class(s.status_code) }}">{{ s.status_code }}</span><span class="meter {{ status_class(s.status_code) }}" style="--w: {{ (100 * s.n / mx) | round }}%" aria-hidden="true"></span><span class="num">{{ s.n }}</span></li>{% endfor %}</ul>
+  {% for s in by_status %}<li><span class="code {{ status_class(s.status_code) }}">{{ s.status_code }}</span><span class="meter {{ status_class(s.status_code) }} w-{{ ((100 * s.n / mx) | round) | int }}" aria-hidden="true"></span><span class="num">{{ s.n }}</span></li>{% endfor %}</ul>
   {% else %}<p class="muted">No deliveries yet. <a href="/break-it">Send some on Break it</a>.</p>{% endif %}
   </div>
   <div class="card">

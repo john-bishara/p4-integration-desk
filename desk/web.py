@@ -3,10 +3,12 @@
 Server-rendered HTML (Jinja2), no JavaScript build. Every POST from a page carries a CSRF token.
 """
 import asyncio
+import hashlib
 import hmac
 import json
 import re
 import secrets
+import time
 from http import HTTPStatus
 from pathlib import Path
 
@@ -19,11 +21,13 @@ from starlette.background import BackgroundTask
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
+from desk.config import exposed
 from desk.demo_api import RateLimiter
 from desk.diagnose.engines import ENGINES, run_engine
 from desk.diagnose.models import ROOT_CAUSES, Diagnosis, Incident, needs_human
 from desk.faults import FAULTS, inject, send_healthy
 from desk.masking import mask, mask_cut
+from desk.passwords import check_reviewer_password
 from desk.redact import redact_body
 
 HERE = Path(__file__).parent
@@ -34,6 +38,12 @@ MAX_SHOWN_CHARS = 50_000
 
 
 TRY_POST_PATHS = {"/try", "/try/live"}   # the only POSTs a read-only demo accepts (desk/try_routes.py)
+SESSION_MAX_AGE_S = 8 * 3600
+LOGIN_LIMIT, LOGIN_WINDOW_S = 5, 300     # attempts per client address, kept in the database across restarts
+# Paths anyone may GET when reads need the login (PUBLIC_READS=0): the login page itself, the health check,
+# the static files, the public try page and the pretend customer API (it has its own bearer tokens).
+OPEN_READ_PREFIXES = ("/static/", "/try/", "/demo-api/")
+OPEN_READ_PATHS = {"/", "/login", "/health", "/try"}
 MAX_TRY_BODY_BYTES = 200 * 1024  # 20,000 characters, URL-encoded (non-ASCII can take 9 bytes each)
 
 def status_class(code: int) -> str:
@@ -47,7 +57,8 @@ templates.env.filters["mask"] = mask
 def render(request: Request, name: str, **ctx) -> HTMLResponse:
     session = request.session
     session.setdefault("csrf", secrets.token_urlsafe(24))
-    ctx.update(reviewer=session.get("reviewer"), csrf=session["csrf"], settings=request.app.state.settings,
+    ctx.update(reviewer="reviewer" if is_reviewer(request) else None, csrf=session["csrf"],
+               settings=request.app.state.settings,
                flash=session.pop("flash", None), flash_error=session.pop("flash_error", False),
                flash_field=session.pop("flash_field", None))
     return templates.TemplateResponse(request, name, ctx)
@@ -92,9 +103,55 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def is_reviewer(request: Request) -> bool:
+    """Logged in as the reviewer: the signed cookie says so AND its nonce is still listed in the database.
+    Logging out deletes the nonce, so a copy of the cookie stops working at once (L-9)."""
+    nonce = request.session.get("reviewer_nonce")
+    if not request.session.get("reviewer") or not isinstance(nonce, str):
+        return False
+    row = request.app.state.db.one("SELECT 1 AS ok FROM reviewer_sessions WHERE nonce=? AND expires_at > ?",
+                                   (nonce, time.time()))
+    return row is not None
+
+
+def start_reviewer_session(request: Request) -> None:
+    db = request.app.state.db
+    now = time.time()
+    db.execute("DELETE FROM reviewer_sessions WHERE expires_at <= ?", (now,))
+    nonce = secrets.token_urlsafe(24)
+    db.execute("INSERT INTO reviewer_sessions (nonce, expires_at) VALUES (?, ?)", (nonce, now + SESSION_MAX_AGE_S))
+    request.session["reviewer"] = "reviewer"
+    request.session["reviewer_nonce"] = nonce
+    request.session["csrf"] = secrets.token_urlsafe(24)
+
+
+def end_reviewer_session(request: Request) -> None:
+    nonce = request.session.get("reviewer_nonce")
+    if isinstance(nonce, str):
+        request.app.state.db.execute("DELETE FROM reviewer_sessions WHERE nonce=?", (nonce,))
+    request.session.clear()
+
+
+def login_allowed(request: Request) -> bool:
+    """At most LOGIN_LIMIT attempts per client address in LOGIN_WINDOW_S, counted in SQLite so a restart does
+    not reset it (L-10). The address is stored as a hash."""
+    db = request.app.state.db
+    now = time.time()
+    client = hashlib.sha256(client_ip(request).encode()).hexdigest()[:16]
+    db.execute("DELETE FROM login_attempts WHERE ts < ?", (now - LOGIN_WINDOW_S,))
+    if db.one("SELECT COUNT(*) AS n FROM login_attempts WHERE client=?", (client,))["n"] >= LOGIN_LIMIT:
+        return False
+    db.execute("INSERT INTO login_attempts (client, ts) VALUES (?, ?)", (client, now))
+    return True
+
+
+def open_read(path: str) -> bool:
+    return path in OPEN_READ_PATHS or path.startswith(OPEN_READ_PREFIXES)
+
+
 def may_act(request: Request) -> bool:
     """Break-it and diagnosing are open locally; on a shared server (OPEN_ACTIONS=0) they need the login."""
-    return request.app.state.settings.open_actions or bool(request.session.get("reviewer"))
+    return request.app.state.settings.open_actions or is_reviewer(request)
 
 
 def go(url: str, flash: str | None = None, request: Request | None = None, error: bool = False,
@@ -114,7 +171,7 @@ async def diagnose_job(app: FastAPI, engine: str, incident: Incident, budget_s: 
     db = app.state.db
     diagnosis = None
     try:
-        diagnosis = await asyncio.wait_for(run_engine(engine, incident, app), budget_s)
+        diagnosis = await asyncio.wait_for(run_engine(engine, incident, app, web=True), budget_s)
     except Exception as exc:  # includes the time budget: fall back to a human
         error = f"{type(exc).__name__}: {mask_cut(str(exc), 200)}"
         db.audit("system", "diagnosis_failed", incident.id, {"engine": engine}, error)
@@ -146,19 +203,28 @@ def install(app: FastAPI) -> None:
     settings = app.state.settings
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
     visitor_limiter = RateLimiter(limit=settings.rate_limit_per_minute, window=60)
-    login_limiter = RateLimiter(limit=5, window=300)
+    incident_limiter = RateLimiter(limit=settings.incidents_per_ip_per_minute, window=60)
+    exposed_server = exposed(settings)  # writable and not bound to loopback
 
     @app.middleware("http")
     async def read_only_and_rate_limit(request: Request, call_next):
-        if settings.read_only:
+        # per-visitor limit on the hosted demo and on any writable server others can reach (L-11)
+        if settings.read_only or exposed_server:
             allowed, retry = visitor_limiter.allow(client_ip(request))
             if not allowed:
                 return JSONResponse({"error": "rate_limited"}, status_code=429, headers={"Retry-After": str(retry)})
+        if settings.read_only:
             try_post = request.method == "POST" and request.url.path in TRY_POST_PATHS
             if (request.method not in SAFE_METHODS and not try_post) or request.url.path.startswith("/demo-api/"):
                 return JSONResponse({"error": "read_only_demo",
                                      "message": "This hosted demo is read-only. Run it locally to break things."},
                                     status_code=403)
+        elif (not settings.public_reads and request.method in SAFE_METHODS and not open_read(request.url.path)
+              and not is_reviewer(request)):  # a writable server's pages show its data: reviewer only (M-3)
+            if wants_html(request) or request.method != "GET":
+                return go("/login", "Log in as the reviewer to see this server's deliveries and incidents.",
+                          request, error=True)
+            return JSONResponse({"error": "login_required"}, status_code=401)
         if request.method == "POST" and request.url.path in TRY_POST_PATHS:
             length = request.headers.get("content-length", "")
             if not length.isdigit():
@@ -170,7 +236,7 @@ def install(app: FastAPI) -> None:
 
     # Added after the middleware above, so it wraps it and request.session works everywhere.
     app.add_middleware(SessionMiddleware, secret_key=settings.session_secret, same_site="strict",
-                       https_only=settings.session_https_only, max_age=8 * 3600)
+                       https_only=settings.session_https_only, max_age=SESSION_MAX_AGE_S)
 
     @app.exception_handler(StarletteHTTPException)
     async def html_http_errors(request: Request, exc: StarletteHTTPException):
@@ -236,6 +302,10 @@ def install(app: FastAPI) -> None:
             return go("/login", "Log in as the reviewer to diagnose on this server.", request, error=True)
         if engine not in ENGINES:
             raise HTTPException(400, "Unknown engine.")
+        # a live engine costs money and any reachable server can be flooded: limit per visitor address (M-5)
+        if (engine == "claude" or exposed_server) and not incident_limiter.allow(client_ip(request))[0]:
+            return go("/incidents", "Too many diagnoses from this address in a minute. Wait a moment, then try again.",
+                      request, error=True, field="incident")
         did = int(delivery_id) if re.fullmatch(r"[0-9]{1,9}", delivery_id.strip()) else None
         pasted, message = mask_cut(pasted_text.strip(), 5000) or None, mask_cut(customer_message.strip(), 5000) or None
         if did is None and not pasted and not message:
@@ -244,7 +314,7 @@ def install(app: FastAPI) -> None:
         cur = db.execute("INSERT INTO incidents (created_at, delivery_id, pasted_text, customer_message, engine, status) "
                          "VALUES (datetime('now'), ?, ?, ?, ?, 'diagnosing')", (did, pasted, message, engine))
         incident_id = int(cur.lastrowid)
-        db.audit("reviewer" if request.session.get("reviewer") else "visitor", "incident_created", incident_id,
+        db.audit("reviewer" if is_reviewer(request) else "visitor", "incident_created", incident_id,
                  {"delivery_id": did, "engine": engine})
         # Answer at once; the diagnosis runs after the response is sent and the page polls until it is saved.
         response = go(f"/incidents/{incident_id}")
@@ -264,7 +334,7 @@ def install(app: FastAPI) -> None:
     @app.post("/incidents/{incident_id}/approve")
     async def approve(request: Request, incident_id: int, csrf: str = Form(""), reply: str = Form("")):
         check_csrf(request, csrf)
-        reviewer = request.session.get("reviewer")
+        reviewer = "reviewer" if is_reviewer(request) else None
         if not reviewer:
             return go("/login", "Log in as the reviewer to approve replies.", request, error=True)
         row = db.one("SELECT * FROM incidents WHERE id=?", (incident_id,))
@@ -336,13 +406,14 @@ def install(app: FastAPI) -> None:
     @app.post("/login")
     async def login(request: Request, csrf: str = Form(""), password: str = Form("")):
         check_csrf(request, csrf)
-        if not login_limiter.allow(client_ip(request))[0]:
+        if not login_allowed(request):
             return go("/login", "Too many attempts. Wait five minutes, then try again.", request, error=True,
                       field="password")
-        configured = settings.reviewer_password
-        if configured and hmac.compare_digest(configured.encode(), password.encode()):
-            request.session["reviewer"] = "reviewer"
-            request.session["csrf"] = secrets.token_urlsafe(24)
+        configured = settings.reviewer_password or settings.reviewer_password_hash
+        # L-10: the hash (scrypt, off the event loop) wins when set; plaintext is compared on bytes in constant time
+        if configured and await asyncio.to_thread(check_reviewer_password, password, settings.reviewer_password,
+                                                  settings.reviewer_password_hash):
+            start_reviewer_session(request)
             db.audit("reviewer", "login", None, None, "ok")
             return go("/incidents", "Logged in as reviewer.", request)
         db.audit("visitor", "login", None, None, "failed")
@@ -353,5 +424,6 @@ def install(app: FastAPI) -> None:
     @app.post("/logout")
     async def logout(request: Request, csrf: str = Form("")):
         check_csrf(request, csrf)
-        request.session.clear()
-        return go("/deliveries")
+        end_reviewer_session(request)
+        db.audit("reviewer", "logout", None, None, "session revoked")
+        return go("/try" if not settings.public_reads else "/deliveries")

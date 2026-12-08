@@ -48,6 +48,8 @@ _UNAUTHORIZED = {"WWW-Authenticate": "Bearer"}
 async def get_current_user(request: Request) -> CurrentUser:
     """Bearer JWT -> the users row named by `sub`. Role and workspace come from the row, not the token.
 
+    Issuer and audience must match the settings, and the token's `ver` must equal the row's `token_version`, which
+    logout and a password change bump, so every earlier token stops working at once (L-5).
     Uses its own short session so a long-lived response (SSE) never pins a DB connection.
     """
     scheme, _, token = (request.headers.get("authorization") or "").partition(" ")
@@ -55,12 +57,14 @@ async def get_current_user(request: Request) -> CurrentUser:
         raise HTTPException(401, "not_authenticated", headers=_UNAUTHORIZED)
     settings = get_settings_dep(request)
     try:
-        claims = decode_token(token.strip(), settings.jwt_secret)
+        claims = decode_token(
+            token.strip(), settings.jwt_secret, issuer=settings.jwt_issuer, audience=settings.jwt_audience
+        )
     except AuthError:
         raise HTTPException(401, "invalid_token", headers=_UNAUTHORIZED) from None
     async with request.app.state.sessionmaker() as s:
         user = await s.get(User, claims.user_id)
-    if user is None:
+    if user is None or user.token_version != claims.version:
         raise HTTPException(401, "invalid_token", headers=_UNAUTHORIZED)
     return CurrentUser(id=user.id, workspace_id=user.workspace_id, role=Role(user.role))
 

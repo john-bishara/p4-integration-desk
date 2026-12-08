@@ -102,7 +102,7 @@ def test_duplicate_storm_makes_one_order(app):
     body, headers = _signed(stripe_event("evt_storm"))
 
     async def storm():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as c:
             return await asyncio.gather(*[c.post("/webhooks/stripe", content=body, headers=headers)
                                           for _ in range(50)])
 
@@ -114,7 +114,7 @@ def test_duplicate_storm_makes_one_order(app):
 def test_burst_is_acknowledged_fast_and_fully_processed(app):
     """300 different events at once. The ack time (stored per delivery) stays low; every job ends 'done'."""
     async def burst():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as c:
             sends = []
             for i in range(300):
                 body, headers = _signed(stripe_event(f"evt_burst_{i}"))

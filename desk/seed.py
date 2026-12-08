@@ -29,10 +29,13 @@ async def seed(app) -> list[int]:
     return incident_ids
 
 
-def main():
-    """Seed with faults on and writes allowed, even when the server itself will run read-only."""
-    settings = load_settings()
+def main(settings=None):
+    """Seed with faults on and writes allowed, even when the server itself will run read-only. Seeding never
+    listens on a port (its requests go in-process), so it is a loopback run whatever DESK_HOST says: the
+    start-up checks and limits for a reachable server do not apply to it."""
+    settings = settings or load_settings()
     settings.read_only, settings.demo_faults = False, True
+    settings.bind_host = "127.0.0.1"
     app = create_app(settings)
     ids = asyncio.run(seed(app))
     print(f"Seeded {len(ids)} incidents into {settings.db_path}")

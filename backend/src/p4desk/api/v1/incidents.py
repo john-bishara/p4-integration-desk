@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 import uuid
 from collections.abc import AsyncIterable
 from typing import Annotated, Any, Literal
@@ -17,6 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
+from redis.exceptions import RedisError
 from sqlalchemy import func, select, update
 
 from p4desk.agent import events
@@ -24,7 +26,7 @@ from p4desk.agent.runner import NotAwaitingApproval
 from p4desk.api.deps import CurrentUser, get_current_user, get_runner, require_roles
 from p4desk.core import locks
 from p4desk.core.enums import Role
-from p4desk.core.masking import mask_secrets
+from p4desk.core.masking import is_sensitive_header_name, mask_secrets
 from p4desk.db.models import DeliveryStatus, IncidentResolution, WebhookDelivery
 
 router = APIRouter(prefix="/api/v1/incidents")
@@ -34,6 +36,7 @@ DECISION_LOCK_TTL_S = locks.DECISION_LOCK_TTL_S
 SSE_RETRY_MS = 3000
 SSE_HEARTBEAT_S = 15.0
 SSE_MAX_S = 300.0
+SSE_SLOT_GRACE_S = 30.0
 PUBSUB_CLOSE_TIMEOUT_S = 5.0
 TERMINAL = (DeliveryStatus.resolved, DeliveryStatus.escalated, DeliveryStatus.failed, DeliveryStatus.healthy)
 
@@ -69,12 +72,17 @@ async def owned_incident(incident_id: str, request: Request, user: Viewer) -> We
     return await _owned(request, incident_id, user)
 
 
+def _masked_value(name: str, value: Any) -> str:
+    text = str(value)
+    if is_sensitive_header_name(name) and text not in ("<present>", "<redacted>"):
+        return "<redacted>"  # rows stored before L-7 still hold credential headers raw
+    return mask_secrets(text)[:512]
+
+
 def _masked_headers(raw: Any) -> dict[str, str]:
     if not isinstance(raw, dict):
         return {}
-    return {
-        str(k).lower(): mask_secrets(str(v))[:512] for k, v in raw.items() if not str(k).lower().startswith("x-p4-")
-    }
+    return {str(k).lower(): _masked_value(str(k), v) for k, v in raw.items() if not str(k).lower().startswith("x-p4-")}
 
 
 _RESOLUTION_COLUMNS = (
@@ -188,14 +196,48 @@ async def get_incident(request: Request, d: Annotated[WebhookDelivery, Depends(o
     return JSONResponse({"delivery": delivery, "resolution": _resolution(res), "proposal": proposal, "events": history})
 
 
+def sse_slots_key(user_id: uuid.UUID) -> str:
+    return f"sse:streams:{user_id}"
+
+
+async def sse_slot(request: Request, user: Viewer) -> str:
+    """One of the user's `SSE_MAX_STREAMS_PER_USER` stream slots (I-6), else 429. A slot is a member of a Redis
+    sorted set scored by its expiry, freed when the stream ends; a slot whose stream never started expires on its
+    own after the stream's maximum duration. Redis down: 503, like the stream itself would fail."""
+    settings = request.app.state.settings
+    limit = int(getattr(settings, "sse_max_streams_per_user", 5))
+    max_s = float(getattr(request.app.state, "sse_max_s", SSE_MAX_S))
+    key = sse_slots_key(user.id)
+    slot = uuid.uuid4().hex
+    now = time.time()
+    redis = request.app.state.redis
+    try:
+        async with redis.pipeline(transaction=True) as pipe:
+            pipe.zremrangebyscore(key, "-inf", now)
+            pipe.zadd(key, {slot: now + max_s + SSE_SLOT_GRACE_S})
+            pipe.zcard(key)
+            pipe.expire(key, int(max_s + SSE_SLOT_GRACE_S) + 1)
+            _, _, count, _ = await pipe.execute()
+        if int(count) > limit:
+            await redis.zrem(key, slot)
+            raise HTTPException(429, "too_many_streams", headers={"Retry-After": "30"})
+    except (RedisError, OSError) as exc:
+        log.error("sse_slot_unavailable", error_type=type(exc).__name__)
+        raise HTTPException(503, "stream_unavailable") from None
+    return slot
+
+
 @router.get("/{incident_id}/stream", response_class=EventSourceResponse)
 async def stream_incident(
-    request: Request, d: Annotated[WebhookDelivery, Depends(owned_incident)]
+    request: Request,
+    d: Annotated[WebhookDelivery, Depends(owned_incident)],
+    user: Viewer,
+    slot: Annotated[str, Depends(sse_slot)],
 ) -> AsyncIterable[ServerSentEvent]:
     """Replay the event history, then follow live events until `finalize` or the max duration.
 
     Subscribes before reading the history so nothing published in between is lost; a live message that was
-    already replayed is skipped.
+    already replayed is skipped. Holds one of the caller's stream slots (`sse_slot`) until it ends.
     """
     redis = request.app.state.redis
     did = str(d.id)
@@ -237,6 +279,10 @@ async def stream_incident(
                 await pubsub.aclose()
             except Exception as exc:
                 log.warning("sse_pubsub_close_failed", error_type=type(exc).__name__)
+            try:
+                await redis.zrem(sse_slots_key(user.id), slot)
+            except Exception as exc:  # the slot expires on its own
+                log.warning("sse_slot_release_failed", error_type=type(exc).__name__)
 
 
 class DecisionIn(BaseModel):

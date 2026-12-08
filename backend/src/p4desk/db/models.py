@@ -1,5 +1,6 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from enum import StrEnum
 from typing import Any
 
@@ -7,11 +8,13 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     Boolean,
     Computed,
+    Date,
     DateTime,
     Float,
     ForeignKey,
     Index,
     Integer,
+    Numeric,
     String,
     Text,
     UniqueConstraint,
@@ -62,11 +65,16 @@ class User(Base):
     email: Mapped[str] = mapped_column(String, unique=True)
     password_hash: Mapped[str] = mapped_column(String)
     role: Mapped[Role] = mapped_column(_enum(Role, "role"))
+    # Bumped on logout and password change; a token carrying another value is refused (L-5, migration 0006).
+    token_version: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
 
 
 class WebhookDelivery(Base):
     __tablename__ = "webhook_deliveries"
-    __table_args__ = (UniqueConstraint("workspace_id", "external_delivery_id", name="uq_delivery_ws_external"),)
+    # Provider in the key (I-7, migration 0005): one provider's id can never make another provider's event a duplicate.
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "provider", "external_delivery_id", name="uq_delivery_ws_provider_external"),
+    )
     id: Mapped[uuid.UUID] = mapped_column(pg.UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id"))
     provider: Mapped[Provider] = mapped_column(_enum(Provider, "provider"))
@@ -123,3 +131,13 @@ class IncidentResolution(Base):
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)  # approve or reject
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class LlmSpend(Base):
+    """Daily live-triage spend (M-1, migration 0007): scope "global" or "ws:<workspace id>"."""
+
+    __tablename__ = "llm_spend"
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    scope: Mapped[str] = mapped_column(String, primary_key=True)
+    spent_usd: Mapped[Decimal] = mapped_column(Numeric(14, 6), default=Decimal(0), server_default=text("0"))
+    calls: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))

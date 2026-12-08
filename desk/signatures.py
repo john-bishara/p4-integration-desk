@@ -3,7 +3,7 @@
 Both providers sign the raw request body with HMAC-SHA256 and a shared secret.
 - GitHub:  header `X-Hub-Signature-256: sha256=<hex>`, signed bytes = body.
 - Stripe:  header `Stripe-Signature: t=<unix>,v1=<hex>[,v1=...]`, signed bytes = "<t>." + body,
-           and the timestamp must be recent (default 300 s) to stop replays.
+           and the timestamp must be within 300 s of now (either way) to stop replays.
 Comparisons use hmac.compare_digest so the time taken does not leak how many characters matched.
 """
 import hashlib
@@ -17,7 +17,7 @@ STRIPE_TOLERANCE_SECONDS = 300
 @dataclass(frozen=True)
 class SigResult:
     ok: bool
-    reason: str  # ok | missing_header | malformed_header | mismatch | timestamp_too_old
+    reason: str  # ok | missing_header | malformed_header | mismatch | timestamp_too_old | timestamp_in_future
 
 
 def _hmac_hex(secret: str, message: bytes) -> str:
@@ -80,4 +80,6 @@ def verify_stripe(body: bytes, header: str | None, secret: str, now: int | None 
     now = int(time.time()) if now is None else now
     if now - timestamp > tolerance:
         return SigResult(False, "timestamp_too_old")
+    if timestamp - now > tolerance:  # signed "in the future" would otherwise stay valid for ever
+        return SigResult(False, "timestamp_in_future")
     return SigResult(True, "ok")
