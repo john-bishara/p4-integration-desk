@@ -72,6 +72,11 @@ async def set_delivery_status_if(
     return bool(getattr(result, "rowcount", 0))
 
 
+async def set_delivery_trace_id(s: AsyncSession, delivery_id: uuid.UUID, trace_id: str) -> None:
+    """Record the Langfuse trace of the delivery's latest triage run (status and updated_at are left alone)."""
+    await s.execute(update(WebhookDelivery).where(WebhookDelivery.id == delivery_id).values(langfuse_trace_id=trace_id))
+
+
 async def get_delivery(s: AsyncSession, delivery_id: uuid.UUID) -> WebhookDelivery | None:
     return await s.get(WebhookDelivery, delivery_id, populate_existing=True)
 

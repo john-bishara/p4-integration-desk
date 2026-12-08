@@ -24,7 +24,7 @@ from p4desk.core import tracing
 from p4desk.core.config import Settings, get_settings
 from p4desk.core.logging import bind_correlation_id
 from p4desk.db.models import DeliveryStatus
-from p4desk.db.repositories import set_delivery_status, set_delivery_status_if
+from p4desk.db.repositories import set_delivery_status, set_delivery_status_if, set_delivery_trace_id
 
 log = structlog.get_logger(__name__)
 
@@ -85,6 +85,22 @@ class TriageRunner:
             await s.commit()
         return status
 
+    async def _record_trace_id(self, delivery_id: uuid.UUID, obs: Any) -> None:
+        """Write the top-level triage span's Langfuse trace id onto the delivery row (tracing on only).
+
+        A re-entered run (arq retry) opens a new trace and overwrites the id, so the row names the latest run.
+        Best effort: a failed write is logged and never fails the triage (which would trigger an arq retry).
+        """
+        trace_id = getattr(obs, "trace_id", None)
+        if not isinstance(trace_id, str) or not trace_id:
+            return
+        try:
+            async with self.deps.sessionmaker() as s:
+                await set_delivery_trace_id(s, delivery_id, trace_id)
+                await s.commit()
+        except Exception as exc:
+            log.warning("trace_id_write_failed", delivery_id=str(delivery_id), error_type=type(exc).__name__)
+
     async def pending_approval(self, delivery_id: uuid.UUID) -> bool:
         """True while the thread still waits at the approval interrupt (no decision consumed yet)."""
         async with open_saver(self.checkpoint_url) as saver:
@@ -119,7 +135,8 @@ class TriageRunner:
                 if snap.values and not snap.next and snap.values.get("final_status"):
                     return await self._sync_final(delivery_id, DeliveryStatus(snap.values["final_status"]))
                 start = None if snap.next else {"delivery_id": str(delivery_id), "correlation_id": cid}
-                with tracing.span("triage", delivery_id=str(delivery_id), correlation_id=cid):
+                with tracing.span("triage", delivery_id=str(delivery_id), correlation_id=cid) as obs:
+                    await self._record_trace_id(delivery_id, obs)
                     await graph.ainvoke(start, config)
                 snap = await graph.aget_state(config)
                 if snap.interrupts:

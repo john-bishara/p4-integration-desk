@@ -2,6 +2,7 @@
 
 import uuid
 from collections.abc import AsyncIterator
+from typing import Any
 
 import pytest
 import structlog
@@ -156,3 +157,80 @@ async def test_run_triage_continues_after_failure_and_is_idempotent_when_done(
     assert [e["node"] for e in await events.history(redis, str(did))] == order
     assert classifier.calls == 2
     assert (await _resolution(db_session, did)).root_cause_code == "auth_missing_or_expired"
+
+
+# ---------- Langfuse trace id on the delivery row ----------
+
+
+class _TraceIdLangfuse:
+    """Fake Langfuse client: every observation carries the same trace id (as langfuse 5.x `obs.trace_id`)."""
+
+    TRACE_ID = "0123456789abcdef0123456789abcdef"
+
+    def __init__(self) -> None:
+        self.names: list[str] = []
+
+    def start_as_current_observation(self, *, name: str, as_type: str = "span", **kw: Any) -> Any:
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+
+        self.names.append(name)
+        return nullcontext(SimpleNamespace(trace_id=self.TRACE_ID, id="span", update=lambda **k: None))
+
+    def flush(self) -> None:
+        pass
+
+
+async def _trace_id(s: AsyncSession, did: uuid.UUID) -> str | None:
+    s.expire_all()
+    d = await get_delivery(s, did)
+    assert d is not None
+    return d.langfuse_trace_id
+
+
+async def test_run_triage_writes_langfuse_trace_id_when_tracing_on(
+    sm: async_sessionmaker[AsyncSession],
+    redis: Redis,
+    db_session: AsyncSession,
+    pg_url_psycopg: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from p4desk.core import tracing
+
+    fake = _TraceIdLangfuse()
+    monkeypatch.setattr(tracing, "_client", fake)
+    did = await make_delivery(db_session, payload={"simulated_response_status": 401})
+    runner = TriageRunner(_deps(sm, redis, FixedClassifier("auth_missing_or_expired", "medium")), pg_url_psycopg)
+    assert await runner.run_triage(did) is DeliveryStatus.escalated
+    assert fake.names[0] == "triage"
+    assert await _trace_id(db_session, did) == _TraceIdLangfuse.TRACE_ID
+
+
+async def test_run_triage_writes_no_trace_id_when_tracing_off(
+    sm: async_sessionmaker[AsyncSession], redis: Redis, db_session: AsyncSession, pg_url_psycopg: str
+) -> None:
+    did = await make_delivery(db_session, payload={"simulated_response_status": 401})
+    runner = TriageRunner(_deps(sm, redis, FixedClassifier("auth_missing_or_expired", "medium")), pg_url_psycopg)
+    assert await runner.run_triage(did) is DeliveryStatus.escalated
+    assert await _trace_id(db_session, did) is None
+
+
+async def test_trace_id_write_failure_does_not_fail_triage(
+    sm: async_sessionmaker[AsyncSession],
+    redis: Redis,
+    db_session: AsyncSession,
+    pg_url_psycopg: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from p4desk.agent import runner as runner_mod
+    from p4desk.core import tracing
+
+    async def boom(*a: Any, **k: Any) -> None:
+        raise RuntimeError("db hiccup")
+
+    monkeypatch.setattr(tracing, "_client", _TraceIdLangfuse())
+    monkeypatch.setattr(runner_mod, "set_delivery_trace_id", boom)
+    did = await make_delivery(db_session, payload={"simulated_response_status": 401})
+    runner = TriageRunner(_deps(sm, redis, FixedClassifier("auth_missing_or_expired", "medium")), pg_url_psycopg)
+    assert await runner.run_triage(did) is DeliveryStatus.escalated  # bookkeeping never fails (and retries) a triage
+    assert await _trace_id(db_session, did) is None
