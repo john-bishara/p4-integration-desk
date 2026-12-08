@@ -590,6 +590,11 @@ def test_reply_checks_flag_foreign_links_and_cut_long_replies() -> None:
         ("Log in at https://evil.co\\@stripe.com/keys", "evil.co"),
         ("Mail your key to billing@stripe-support.help.", "stripe-support.help"),
         ("Visit http://198.51.100.4:8080/x", "198.51.100.4"),
+        ("Open //evil.com/login now", "evil.com"),
+        ("Run ssh://evil.com/x now", "evil.com"),
+        ("Fetch ftps://evil.zip/x now", "evil.zip"),
+        ("Open http:/evil.com/x now", "evil.com"),
+        ("update it here:evil.com today", "evil.com"),
         ("Get it from update.java today", "update.java"),  # java, data, id are top-level domains: still links
         ("Read payload.data now", "payload.data"),
     ],
@@ -612,6 +617,7 @@ def test_reply_check_finds_bare_hosts_ips_and_defanged_links(reply: str, host: s
         "Your key was rotated; please retry e.g. in 5 minutes.",
         "See https://stripe.com/docs/webhooks.signatures for the header format.",
         "Read data.object.amount and issue.title in StripeController.php and invoice.js.",
+        "Check the raw body (php://input), not a re-serialised one.",
     ],
 )
 def test_reply_check_leaves_allowlisted_hosts_event_types_and_times_alone(reply: str) -> None:

@@ -175,8 +175,9 @@ def verify_evidence(verdict: dict[str, Any], sources: Any) -> dict[str, Any]:
 MAX_REPLY_CHARS = 2000
 DEFAULT_REPLY_URL_DOMAINS = ("stripe.com", "github.com", "githubstatus.com")
 # What counts as a link (branch review L-1):
-# - a URL with a scheme: its host (a name, an IPv4 or a bracketed IPv6 address), after any `user@`; a backslash ends
-#   the host, since browsers read it as `/`;
+# - a URL with any scheme, or none (`//host`), or `http:/host`: its host (a name, an IPv4 or a bracketed IPv6
+#   address), after any `user@`; a backslash ends the host, since browsers read it as `/`; a single-label host
+#   (`php://input`, `localhost`) is not a public link;
 # - a bare host name under ANY top-level label (`evil.zip`, `stripe-billing.help/login`, the domain of an e-mail);
 # - a bare IPv4 or IPv6 address, checked with `ipaddress` (so a time such as `12:30:45` is not one);
 # - the defanged forms (`evil[.]com`, `evil(dot)com`, `hxxp://`), undone before matching.
@@ -190,9 +191,12 @@ _DEFANGED = (
     (re.compile(r"(?i)\bhxxp"), "http"),
     (re.compile(r"\[:\]"), ":"),
 )
-_SCHEME_URL = re.compile(r"(?i)\b(?:https?|ftp|wss?)://(?P<host>\[[0-9a-f:.]+\]|[^\s/?#<>\"'()\[\]\\]+)")
+_SCHEME_URL = re.compile(
+    r"(?i)(?:\b[a-z][a-z0-9+.\-]*:)?//(?P<host>\[[0-9a-f:.]+\]|[^\s/?#<>\"'()\[\]\\]+)"  # any scheme, or none (`//x`)
+    r"|\bhttps?:[/\\](?P<host2>[^\s/?#<>\"'()\[\]\\]+)"  # `http:/evil.com`, which browsers repair
+)
 _BARE_HOST = re.compile(
-    r"(?i)(?<![\w.\-/:])"
+    r"(?i)(?<![\w.\-/])"
     r"(?P<host>(?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9\-]{0,61}[a-z0-9])"
     r"(?![\w\-]|\.[a-z0-9])"
 )
@@ -238,9 +242,10 @@ def reply_urls(reply: str) -> list[str]:
     text = _undefang(reply)
     hosts: list[str] = []
     for m in _SCHEME_URL.finditer(text):
-        host = _url_host(m.group("host"))
-        if host:
-            hosts.append(_ip(host) or host)
+        host = _url_host(m.group("host") or m.group("host2") or "")
+        ip = _ip(host)
+        if ip or "." in host:  # a single label (`php://input`, `localhost`) leads nowhere public
+            hosts.append(ip or host)
     rest = _SCHEME_URL.sub(" ", text)  # a scheme URL's host is counted once, above
     for m in _BARE_IPV4.finditer(rest):
         if ip := _ip(m.group("host")):
