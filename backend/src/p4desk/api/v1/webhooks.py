@@ -47,6 +47,7 @@ class _TooLarge(Exception):
 
 
 SECRET_CACHE_MAX = 4096
+SECRET_CACHE_SWEEP_S = 1.0  # expired entries are swept on access at most this often (a sweep is O(entries))
 _Cache = dict[tuple[uuid.UUID, Provider], tuple[str, float]]
 
 
@@ -55,8 +56,10 @@ async def _workspace_secret(
 ) -> tuple[str | None, bool]:
     """(secret, from_cache). Decrypted secrets are kept per app for `WEBHOOK_SECRET_CACHE_TTL_S` (default 30 s,
     0 = off) to save a DB round trip and a Fernet decrypt per post. Misses (unknown workspace or provider) are
-    never cached. `fresh=True` bypasses the cache and refreshes it (used when a cached secret fails to verify, so
-    a rotated secret takes effect at once). Raises InvalidToken/ValueError like `get_workspace_secret`."""
+    never cached, and expired entries are swept on access. `fresh=True` bypasses the cache and refreshes it (used
+    when a cached secret fails to verify, so a NEW secret works on its first post). A cached secret that still
+    verifies is not re-read: after a rotation the OLD secret keeps verifying in each process for up to the TTL.
+    Raises InvalidToken/ValueError like `get_workspace_secret`."""
     ttl = ops_settings.webhook_secret_cache_ttl_s()
     cache: _Cache | None = getattr(request.app.state, "webhook_secret_cache", None)
     if cache is None:
@@ -64,6 +67,10 @@ async def _workspace_secret(
         request.app.state.webhook_secret_cache = cache
     key = (ws_id, prov)
     now = time.monotonic()
+    if now >= getattr(request.app.state, "webhook_secret_cache_sweep_at", 0.0):  # expired secrets leave memory
+        for k in [k for k, (_, exp) in cache.items() if exp <= now]:
+            cache.pop(k, None)
+        request.app.state.webhook_secret_cache_sweep_at = now + SECRET_CACHE_SWEEP_S
     if ttl > 0 and not fresh:
         hit = cache.get(key)
         if hit is not None and hit[1] > now:

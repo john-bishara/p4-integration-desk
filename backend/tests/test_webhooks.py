@@ -498,3 +498,36 @@ async def test_recording_processing_ms_keeps_updated_at(env: Env) -> None:
     after = (await env.session.execute(select(WebhookDelivery))).scalar_one()
     assert after.processing_ms == 4242
     assert after.updated_at == before
+
+
+async def test_expired_secret_cache_entries_are_purged_on_access(env: Env) -> None:
+    """Decrypted secrets do not outlive their TTL in memory: a post sweeps every expired entry, not only at 4096."""
+    from p4desk.db.models import Provider
+
+    cache = env.app.state.webhook_secret_cache = {}
+    stale = {(uuid.uuid4(), Provider.github): ("whsec_stale", time.monotonic() - 1) for _ in range(3)}
+    cache.update(stale)
+    raw, h = _stripe({"id": "evt_purge"})
+    assert (await env.client.post(f"/api/v1/webhooks/stripe/{env.ws_id}", content=raw, headers=h)).status_code == 202
+    assert not set(stale) & set(cache)
+    assert (env.ws_id, Provider.stripe) in cache
+
+
+async def test_old_secret_keeps_verifying_while_cached_after_rotation(env: Env) -> None:
+    """The disclosed window (README-v2 Limitations, DESIGN §20): a cached secret that still verifies is not re-read,
+    so after a rotation the OLD secret is accepted for up to WEBHOOK_SECRET_CACHE_TTL_S in a process that cached it."""
+    from p4desk.db.models import Workspace
+
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    raw, h = _stripe({"id": "evt_o1"})
+    assert (await env.client.post(url, content=raw, headers=h)).status_code == 202  # caches the old secret
+    ws = await env.session.get(Workspace, env.ws_id)
+    assert ws is not None
+    ws.webhook_secrets_enc = {"stripe": Fernet(env.app.state.settings.fernet_key).encrypt(b"whsec_new").decode()}
+    await env.session.commit()
+    raw, h = _stripe({"id": "evt_o2"})  # old secret, still cached
+    r = await env.client.post(url, content=raw, headers=h)
+    assert r.status_code == 202 and r.json()["status"] == "queued"
+    env.app.state.webhook_secret_cache.clear()  # what the TTL does after at most 30 s
+    raw, h = _stripe({"id": "evt_o3"})
+    assert (await env.client.post(url, content=raw, headers=h)).status_code == 401
