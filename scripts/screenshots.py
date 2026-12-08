@@ -86,7 +86,8 @@ def main() -> int:
     tmp = tempfile.mkdtemp()
     env = {**os.environ, "PORT": PORT, "DESK_DB": str(Path(tmp) / "screens.db"), "DESK_ENGINE": "offline",
            "DESK_CASSETTES": "replay", "HANDLER_TIMEOUT_S": "1.0", "DEMO_FAULTS": "1", "DEMO_READ_ONLY": "0"}
-    env.pop("ANTHROPIC_API_KEY", None)
+    # blank, not just unset: the app loads .env for unset names, and these pictures must never call a model
+    env.update(ANTHROPIC_API_KEY="", ANTHROPIC_AUTH_TOKEN="", TRY_LIVE_CLAUDE="0")
     env.pop("REVIEWER_PASSWORD", None)
     subprocess.run([sys.executable, "-m", "desk.seed"], cwd=ROOT, env=env, check=True)
     server = subprocess.Popen([sys.executable, "-m", "uvicorn", "desk.app:create_app", "--factory", "--port", PORT],
