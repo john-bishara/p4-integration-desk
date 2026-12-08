@@ -20,9 +20,7 @@ async def create_workspace(s: AsyncSession, name: str, secrets: dict[str, str], 
     return ws
 
 
-async def create_user(
-    s: AsyncSession, workspace_id: uuid.UUID, email: str, password_hash: str, role: Role
-) -> User:
+async def create_user(s: AsyncSession, workspace_id: uuid.UUID, email: str, password_hash: str, role: Role) -> User:
     """E-mails are stored lower-cased (login looks them up lower-cased)."""
     user = User(workspace_id=workspace_id, email=email.strip().lower(), password_hash=password_hash, role=role)
     s.add(user)

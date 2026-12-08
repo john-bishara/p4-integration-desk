@@ -311,6 +311,8 @@ _BODIES = [
     rb'{"id":"evt_n","x":"\ud800"}',
     rb'{"id":"evt_n","\udfff":1}',
 ]
+
+
 @pytest.mark.parametrize("body", _BODIES)
 async def test_jsonb_unsafe_json_is_400(env: Env, body: bytes) -> None:
     raw, h = _stripe(body)

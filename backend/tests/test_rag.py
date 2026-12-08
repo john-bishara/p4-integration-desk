@@ -47,9 +47,19 @@ def test_every_runbook_has_front_matter() -> None:
     docs = [parse_runbook(p) for p in files]
     assert all(d.provider and d.cause and d.title and d.body for d in docs)
     causes = {d.cause for d in docs}
-    assert {"signature_mismatch", "timestamp_too_old", "auth_missing_or_expired", "insufficient_scope",
-            "rate_limited", "handler_timeout", "payload_schema_changed", "wrong_endpoint",
-            "duplicate_delivery", "handler_error", "tls_certificate"} <= causes
+    assert {
+        "signature_mismatch",
+        "timestamp_too_old",
+        "auth_missing_or_expired",
+        "insufficient_scope",
+        "rate_limited",
+        "handler_timeout",
+        "payload_schema_changed",
+        "wrong_endpoint",
+        "duplicate_delivery",
+        "handler_error",
+        "tls_certificate",
+    } <= causes
     synthetic = [d for d in docs if d.title.startswith("Synthetic post-mortem:")]
     assert len(synthetic) == 2
     assert all("fictional" in d.body.splitlines()[0] for d in synthetic)

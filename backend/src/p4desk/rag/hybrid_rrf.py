@@ -71,6 +71,5 @@ async def hybrid_search(
     rows = (await session.execute(select(RunbookChunk).where(RunbookChunk.id.in_([i for i, _ in fused])))).scalars()
     by_id = {c.id: c for c in rows}
     return [
-        Hit(i, by_id[i].doc_title, by_id[i].cause, by_id[i].provider, by_id[i].content, score)
-        for i, score in fused
+        Hit(i, by_id[i].doc_title, by_id[i].cause, by_id[i].provider, by_id[i].content, score) for i, score in fused
     ]

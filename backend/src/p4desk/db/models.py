@@ -38,7 +38,6 @@ class DeliveryStatus(StrEnum):
     failed = "failed"
 
 
-
 def _enum(e: type[StrEnum], name: str) -> pg.ENUM:
     return pg.ENUM(e, name=name, create_type=False, values_callable=lambda x: [m.value for m in x])
 

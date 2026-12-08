@@ -117,9 +117,7 @@ async def test_retry_then_success(pool: ArqRedis, sm: Any, db_session: AsyncSess
     assert await _status(db_session, did) is DeliveryStatus.awaiting_approval
 
 
-async def test_always_failing_marks_failed_after_four_tries(
-    pool: ArqRedis, sm: Any, db_session: AsyncSession
-) -> None:
+async def test_always_failing_marks_failed_after_four_tries(pool: ArqRedis, sm: Any, db_session: AsyncSession) -> None:
     did = await _delivery(db_session)
     runner = Runner(fail_times=99)
     await pool.enqueue_job("triage_delivery", str(did), _job_id=str(did))
@@ -257,9 +255,7 @@ async def test_on_startup_injects_real_runner(monkeypatch: pytest.MonkeyPatch) -
         await arq_worker.on_shutdown(ctx)
 
 
-async def test_result_not_written_if_row_moved_on_meanwhile(
-    pool: ArqRedis, sm: Any, db_session: AsyncSession
-) -> None:
+async def test_result_not_written_if_row_moved_on_meanwhile(pool: ArqRedis, sm: Any, db_session: AsyncSession) -> None:
     did = await _delivery(db_session)
 
     async def decided_meanwhile(delivery_id: uuid.UUID, correlation_id: str | None = None) -> DeliveryStatus:

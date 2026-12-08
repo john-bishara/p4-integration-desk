@@ -61,9 +61,7 @@ async def _user(s: AsyncSession) -> uuid.UUID:
 
 async def _resolution(s: AsyncSession, did: uuid.UUID) -> IncidentResolution:
     s.expire_all()
-    res = (
-        await s.execute(select(IncidentResolution).where(IncidentResolution.delivery_id == did))
-    ).scalar_one()
+    res = (await s.execute(select(IncidentResolution).where(IncidentResolution.delivery_id == did))).scalar_one()
     return res
 
 

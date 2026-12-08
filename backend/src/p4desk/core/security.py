@@ -230,9 +230,7 @@ def default_resolver(host: str, port: int) -> list[str]:
     return list(dict.fromkeys(str(info[4][0]) for info in infos))
 
 
-def resolve_public(
-    host: str, port: int, resolver: Callable[[str, int], list[str]] = default_resolver
-) -> list[str]:
+def resolve_public(host: str, port: int, resolver: Callable[[str, int], list[str]] = default_resolver) -> list[str]:
     try:
         ips = resolver(host, port)
     except OSError as exc:
