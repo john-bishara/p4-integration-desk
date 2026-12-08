@@ -9,6 +9,7 @@ dependencies = [
   "httpx==0.29.0",
   "anthropic==2.16.0",
   "mcp==2.3.0",
+  "anyio>=4.16.0,<5",  # used directly (agent/mcp_client.py); resolved 4.16.0
   "Jinja2==3.1.6",
   "python-multipart==0.0.34",
   "itsdangerous==2.2.0",
