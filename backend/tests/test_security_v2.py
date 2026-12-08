@@ -404,7 +404,7 @@ async def test_live_triage_reserves_and_settles_to_the_metered_cost(ledger_env: 
 async def test_over_the_daily_cap_goes_to_a_human_without_a_call(ledger_env: Any) -> None:
     sm, redis = ledger_env
     client = FakeClaudeClient()
-    request = ClaudeClassifier(client, "m").request(_state(uuid.uuid4()))
+    request = ClaudeClassifier(client, "claude-sonnet-5-5").request(_state(uuid.uuid4()))
     one_run = 3 * worst_case_call_usd(request)
     guard = _guard(sm, redis, client, cap=one_run * 1.5)  # room for one worst-case reservation, not two
     assert (await guard.classify(_state(uuid.uuid4())))[CLASSIFIED_BY] == CLAUDE
@@ -421,7 +421,7 @@ async def test_over_the_daily_cap_goes_to_a_human_without_a_call(ledger_env: Any
 async def test_per_workspace_cap_leaves_other_workspaces_alone(ledger_env: Any) -> None:
     sm, redis = ledger_env
     client = FakeClaudeClient()
-    one_run = 3 * worst_case_call_usd(ClaudeClassifier(client, "m").request(_state(uuid.uuid4())))
+    one_run = 3 * worst_case_call_usd(ClaudeClassifier(client, "claude-sonnet-5-5").request(_state(uuid.uuid4())))
     guard = _guard(sm, redis, client, ws_cap=one_run * 1.1)
     noisy, quiet = uuid.uuid4(), uuid.uuid4()
     async with sm() as s:  # the noisy workspace already used its whole allowance today
@@ -460,10 +460,46 @@ async def test_cost_guard_fails_closed_without_its_stores(ledger_env: Any) -> No
         async def reserve(self, *a: Any, **k: Any) -> Any:
             raise ConnectionError("db down")
 
-    guard = CostGuard(ClaudeClassifier(client, "m"), DeadLedger(sm, 5, 5), redis, rate_limit=10, rate_window_s=60)
+    guard = CostGuard(
+        ClaudeClassifier(client, "claude-sonnet-5-5"), DeadLedger(sm, 5, 5), redis, rate_limit=10, rate_window_s=60
+    )
     assert (await guard.classify(_state(uuid.uuid4())))["root_cause"] == "needs_human"
     assert (await guard.classify(_state(None)))["root_cause"] == "needs_human"  # no workspace: nothing to charge
     assert client.calls == 0
+
+
+async def test_unpriced_model_is_never_called_and_goes_to_a_human(ledger_env: Any) -> None:
+    """Branch review M-A: prices are keyed by model id. A model with no price row (a dearer one, say) would make
+    the caps bite late or never, so CostGuard refuses it before any store is touched: no call, needs_human."""
+    sm, redis = ledger_env
+    client = FakeClaudeClient()
+    guard = CostGuard(
+        ClaudeClassifier(MeteredClient(client), "claude-opus-unpriced"),
+        SpendLedger(sm, 5, 5),
+        redis,
+        rate_limit=10,
+        rate_window_s=60,
+    )
+    verdict = await guard.classify(_state(uuid.uuid4()))
+    assert client.calls == 0 and verdict["root_cause"] == "needs_human" and CLASSIFIED_BY not in verdict
+    assert guard.last_refusal is not None and "no price" in guard.last_refusal
+    assert await SpendLedger(sm, 5, 5).spent("global") == 0
+    assert gate_decision(verdict, 0.0, facts={}).route == "escalate"
+
+
+def test_prices_are_keyed_by_model() -> None:
+    from p4desk.agent.spend import PRICES, UnpricedModel, priced, usage_cost_usd
+
+    assert priced("claude-sonnet-5-5") and not priced("claude-opus-unpriced") and not priced("")
+    assert Settings().anthropic_model in PRICES  # the shipped default is priced
+    request = {"model": "claude-sonnet-5-5", "max_tokens": 10, "messages": [{"role": "user", "content": "hi"}]}
+    assert worst_case_call_usd(request) > 0
+    with pytest.raises(UnpricedModel):
+        worst_case_call_usd({**request, "model": "claude-opus-unpriced"})
+    usage = type("U", (), {"input_tokens": 1000, "output_tokens": 200})()
+    assert usage_cost_usd(usage, "claude-sonnet-5-5") == pytest.approx(0.004)
+    with pytest.raises(UnpricedModel):
+        usage_cost_usd(usage, "claude-opus-unpriced")
 
 
 def test_live_mode_wires_claude_behind_the_cost_guard_and_the_unsigned_rule() -> None:

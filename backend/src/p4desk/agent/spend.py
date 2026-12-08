@@ -12,7 +12,9 @@ builds its own `ClaudeClassifier` and never goes through this module.
   Claude: the verdict is `needs_human` / low and unstamped, so the gate always escalates it, and its note carries
   what the rules would have said.
 
-Prices are Claude Sonnet 5.5's list prices (the default `ANTHROPIC_MODEL`). A dearer model needs these raised.
+Prices are per model id (`PRICES`: Claude Sonnet 5.5's list prices, the default `ANTHROPIC_MODEL`). A model with no
+row is refused (fails closed, like v1's `desk/spend.py` `priced`): its cost could not be bounded, so the caps would
+not bite. Using another model means adding its row first.
 """
 
 from __future__ import annotations
@@ -36,25 +38,54 @@ from p4desk.core import ratelimit
 
 log = structlog.get_logger(__name__)
 
-# USD per token, Claude Sonnet 5.5. Thinking tokens are billed as output.
-PRICE_INPUT = 2.00 / 1_000_000
-PRICE_OUTPUT = 10.00 / 1_000_000
-PRICE_CACHE_WRITE = 2.50 / 1_000_000
-PRICE_CACHE_READ = 0.10 / 1_000_000
 GLOBAL_SCOPE = "global"
+
+
+@dataclass(frozen=True)
+class Price:
+    """USD per token. Thinking tokens are billed as output."""
+
+    input: float
+    output: float
+    cache_write: float
+    cache_read: float
+
+
+PRICES: dict[str, Price] = {
+    "claude-sonnet-5-5": Price(2.00 / 1_000_000, 10.00 / 1_000_000, 2.50 / 1_000_000, 0.10 / 1_000_000),
+}
+
+
+class UnpricedModel(ValueError):
+    """The model has no row in PRICES, so its cost cannot be bounded."""
+
+
+def priced(model: str) -> bool:
+    return model in PRICES
+
+
+def price(model: str) -> Price:
+    try:
+        return PRICES[model]
+    except KeyError:
+        raise UnpricedModel(f"no price for model {model!r} in agent/spend.py PRICES") from None
 
 
 def worst_case_call_usd(kwargs: dict[str, Any]) -> float:
     """Upper bound for one request: every UTF-8 byte of system + tools + messages counted as an input token at the
-    dearest input rate, plus `max_tokens` of output. Tokenizers give well under one token per byte."""
+    dearest input rate of its model, plus `max_tokens` of output. Tokenizers give well under one token per byte.
+    Raises UnpricedModel for a model with no price row."""
+    p = price(str(kwargs.get("model") or ""))
     body = json.dumps(
         {k: kwargs.get(k) for k in ("system", "tools", "messages")}, ensure_ascii=False, default=str
     ).encode("utf-8")
-    return len(body) * PRICE_CACHE_WRITE + int(kwargs.get("max_tokens") or 0) * PRICE_OUTPUT
+    return len(body) * max(p.input, p.cache_write) + int(kwargs.get("max_tokens") or 0) * p.output
 
 
-def usage_cost_usd(usage: Any) -> float | None:
-    """Cost of a response's `usage`; None when it carries no token counts."""
+def usage_cost_usd(usage: Any, model: str) -> float | None:
+    """Cost of a response's `usage` at `model`'s prices; None when it carries no token counts. Raises
+    UnpricedModel for a model with no price row."""
+    p = price(model)
 
     def n(key: str) -> int:
         value = getattr(usage, key, None)
@@ -66,10 +97,10 @@ def usage_cost_usd(usage: Any) -> float | None:
     ):
         return None
     return (
-        n("input_tokens") * PRICE_INPUT
-        + n("output_tokens") * PRICE_OUTPUT
-        + n("cache_creation_input_tokens") * PRICE_CACHE_WRITE
-        + n("cache_read_input_tokens") * PRICE_CACHE_READ
+        n("input_tokens") * p.input
+        + n("output_tokens") * p.output
+        + n("cache_creation_input_tokens") * p.cache_write
+        + n("cache_read_input_tokens") * p.cache_read
     )
 
 
@@ -90,7 +121,7 @@ class _MeteredMessages:
                 charges.append(worst_case_call_usd(kwargs))  # may have been billed: charge the worst case
             raise
         if charges is not None:
-            cost = usage_cost_usd(getattr(response, "usage", None))
+            cost = usage_cost_usd(getattr(response, "usage", None), str(kwargs.get("model") or ""))
             charges.append(cost if cost is not None else worst_case_call_usd(kwargs))
         return response
 
@@ -216,6 +247,10 @@ class CostGuard:
 
     async def classify(self, state: TriageState) -> dict[str, Any]:
         self.last_refusal = None
+        model = str(self._claude.request(state).get("model") or "")
+        if not priced(model):  # fail closed before any store is touched (branch review M-A)
+            log.error("llm_model_unpriced", model=model[:100])
+            return await self._refuse(state, f"no price for model {model[:100]!r}, so its spend cannot be capped")
         try:
             workspace_id = uuid.UUID(str(state.get("workspace_id")))
         except ValueError:  # a state checkpointed before extract recorded it: no ledger row to charge
