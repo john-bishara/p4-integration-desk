@@ -19,7 +19,8 @@ class Settings(BaseSettings):
     jwt_ttl_s: int = 3600
     fernet_key: str | None = None
     embedder: Literal["fastembed", "fake"] = "fastembed"
-    confidence_threshold: float = 0.80
+    confidence_threshold: float = 0.80  # rules and every non-LLM classifier
+    llm_confidence_threshold: float = 0.70  # ClaudeClassifier verdicts only (DECISIONS #56, dev rows only)
     hmac_tolerance_s: int = 300
     # Login throttle (Redis fixed windows): failed attempts per normalised e-mail and per client IP.
     login_max_failures_per_email: int = 5

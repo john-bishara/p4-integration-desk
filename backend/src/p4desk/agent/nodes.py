@@ -16,8 +16,8 @@ from langgraph.types import interrupt
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from p4desk.agent.causes import ground_evidence, normalise_verdict
-from p4desk.agent.classifiers import Classifier
-from p4desk.agent.confidence_gate import gate, to_score
+from p4desk.agent.classifiers import CLASSIFIED_BY, Classifier
+from p4desk.agent.confidence_gate import gate_decision, threshold_for, to_score
 from p4desk.agent.mcp_client import Diagnostics
 from p4desk.agent.state import TriageState
 from p4desk.core.masking import mask_secrets
@@ -144,13 +144,25 @@ async def diagnose_tools(state: TriageState, *, diagnostics: Diagnostics) -> dic
 
 
 async def classify(state: TriageState, *, classifier: Classifier) -> dict[str, Any]:
-    verdict = normalise_verdict(await classifier.classify(state))
-    return {"verdict": ground_evidence(verdict, state.get("diagnostics") or {})}
+    raw = await classifier.classify(state)
+    stamp = raw.get(CLASSIFIED_BY)  # read, not popped: a wrapper may keep the raw dict for its own report
+    verdict = normalise_verdict(raw)  # the verdict keeps its five keys; the stamp lives in the state
+    return {
+        "verdict": ground_evidence(verdict, state.get("diagnostics") or {}),
+        "classified_by": stamp if isinstance(stamp, str) else None,
+    }
 
 
-async def gate_node(state: TriageState, *, threshold: float) -> dict[str, Any]:
+async def gate_node(state: TriageState, *, threshold: float, llm_threshold: float) -> dict[str, Any]:
+    """Approval bar per classifier, plus the GitHub API 404 rule (confidence_gate; DECISIONS #56-#57)."""
     verdict = state["verdict"]
-    return {"confidence": to_score(str(verdict.get("confidence"))), "route": gate(verdict, threshold)}
+    bar = threshold_for(state.get("classified_by"), threshold, llm_threshold)
+    decision = gate_decision(verdict, bar, facts=state.get("facts") or {})
+    update: dict[str, Any] = {"confidence": to_score(str(verdict.get("confidence"))), "route": decision.route}
+    if decision.note:
+        note = f"{decision.note} {verdict.get('escalation_note') or ''}".strip()
+        update["verdict"] = {**verdict, "escalation_note": note}
+    return update
 
 
 async def await_approval(state: TriageState) -> dict[str, Any]:

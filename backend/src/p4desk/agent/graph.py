@@ -39,7 +39,8 @@ class GraphDeps:
     diagnostics: Diagnostics
     classifier: Classifier
     redis: Any
-    threshold: float = 0.80
+    threshold: float = 0.80  # every classifier except the production LLM one (DESIGN §19)
+    llm_threshold: float = 0.70  # verdicts stamped by ClaudeClassifier; calibrated on dev rows (DECISIONS #56)
 
 
 def _instrument(name: str, fn: NodeFn, redis: Any) -> NodeFn:
@@ -80,7 +81,7 @@ def build_graph(deps: GraphDeps, checkpointer: Any) -> Any:
         "retrieve": _with_session(deps, nodes.retrieve, embedder=deps.embedder),
         "diagnose_tools": functools.partial(nodes.diagnose_tools, diagnostics=deps.diagnostics),
         "classify": functools.partial(nodes.classify, classifier=deps.classifier),
-        "gate_node": functools.partial(nodes.gate_node, threshold=deps.threshold),
+        "gate_node": functools.partial(nodes.gate_node, threshold=deps.threshold, llm_threshold=deps.llm_threshold),
         "await_approval": nodes.await_approval,
         "escalate": nodes.escalate,
         "finalize": _with_session(deps, nodes.finalize),

@@ -211,6 +211,7 @@ def default_deps(settings: Settings, sessionmaker: Any = None, redis: Any = None
         classifier=UnsignedUsesRules(classifier),  # every mode, so every unsigned incident carries the same note
         redis=redis if redis is not None else Redis.from_url(settings.redis_url),
         threshold=settings.confidence_threshold,
+        llm_threshold=settings.llm_confidence_threshold,
     )
 
 

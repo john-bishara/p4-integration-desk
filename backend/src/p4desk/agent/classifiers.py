@@ -18,6 +18,7 @@ from tenacity import AsyncRetrying, retry_if_exception_type, stop_after_attempt,
 from tenacity.wait import wait_base
 
 from p4desk.agent.causes import CAUSE_NAMES, CONFIDENCE_LEVELS, DEFAULT_REPLIES, EVIDENCE_SOURCES, normalise_verdict
+from p4desk.agent.confidence_gate import CLAUDE
 from p4desk.agent.state import TriageState
 from p4desk.core.masking import untrusted
 
@@ -31,7 +32,13 @@ RETRYABLE = (
 
 
 class Classifier(Protocol):
+    """Returns a verdict dict. It may carry `CLASSIFIED_BY` (set in code, never from model output): the classify
+    node moves it into the state, where the gate picks the approval threshold from it (DECISIONS #56)."""
+
     async def classify(self, state: TriageState) -> dict[str, Any]: ...
+
+
+CLASSIFIED_BY = "classified_by"
 
 
 def _verdict(cause: str, level: str, evidence: list[tuple[str, str]], note: str = "") -> dict[str, Any]:
@@ -251,7 +258,8 @@ class ClaudeClassifier:
         for block in getattr(response, "content", None) or []:
             if getattr(block, "type", None) == "tool_use" and getattr(block, "name", None) == "submit_diagnosis":
                 self.last_outcome = "ok"
-                return normalise_verdict(dict(block.input))
+                # Stamped after normalisation, so the model cannot set it; failure verdicts above stay unstamped.
+                return {**normalise_verdict(dict(block.input)), CLASSIFIED_BY: CLAUDE}
         self.last_outcome = "max_tokens" if stop == "max_tokens" else "no_submit_diagnosis"
         return _verdict("needs_human", "low", [], note=f"Model returned no submit_diagnosis call (stop: {stop}).")
 
