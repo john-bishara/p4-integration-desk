@@ -214,7 +214,9 @@ def test_diagnosing_incident_shows_progress_and_keeps_polling(client, app):
 def test_diagnosed_incident_uses_a_test_card_not_a_meta_string(client):
     _, incident_id, r = break_and_diagnose(client)
     assert '<dl class="tc">' in r.text and "<dt>Confidence</dt>" in r.text and "<dt>Engine</dt>" in r.text
-    assert 'data-pending="Approving..."' in r.text and 'aria-busy' in r.text  # pending state script
+    assert 'data-pending="Approving..."' in r.text  # the pending state script is a static file (strict CSP)
+    assert '<script src="/static/desk.js" defer></script>' in r.text
+    assert 'aria-busy' in client.get("/static/desk.js").text
 
 
 def test_browsers_get_html_error_pages_and_api_clients_keep_json(client, app, monkeypatch):

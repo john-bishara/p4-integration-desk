@@ -7,12 +7,12 @@
 </div>
 <form class="filters" method="get" aria-label="Filter deliveries">
   <label>Provider
-    <select name="provider" onchange="this.form.submit()">
+    <select name="provider" data-autosubmit>
       <option value="">All</option>
       {% for p in ['stripe','github','demo_api','unknown'] %}<option value="{{p}}" {% if provider==p %}selected{% endif %}>{{p}}</option>{% endfor %}
     </select>
   </label>
-  <label class="check"><input type="checkbox" name="failed" value="1" {% if failed %}checked{% endif %} onchange="this.form.submit()"> Only problems</label>
+  <label class="check"><input type="checkbox" name="failed" value="1" {% if failed %}checked{% endif %} data-autosubmit> Only problems</label>
   <noscript><button class="secondary">Apply filters</button></noscript>
   {% if provider or failed %}<a href="/deliveries">Clear filters</a>{% endif %}
   {% if rows %}<span class="count" aria-live="polite">{{ rows|length }} shown{% if rows|length >= 150 %} (newest 150){% endif %}</span>{% endif %}

@@ -34,27 +34,6 @@
   {% if flash %}<p class="flash {{ 'error' if flash_error else 'ok' }}" id="flash" {% if flash_error %}role="alert"{% else %}role="status"{% endif %}>{{ flash }}</p>{% endif %}
   {% block content %}{% endblock %}
 </main>
-<script>
-/* Progressive enhancement only: a submit button with data-pending says what is happening and cannot be
-   pressed twice. Without JavaScript the forms work the same. */
-document.addEventListener("submit", function (e) {
-  var b = e.submitter || e.target.querySelector("button[data-pending]");
-  if (!b || !b.dataset.pending || e.defaultPrevented) return;
-  var t = b.querySelector(".fname") || b;  /* break-it cards keep their description */
-  b.dataset.label = t.textContent;
-  t.textContent = b.dataset.pending;
-  b.setAttribute("aria-busy", "true");
-  e.target.setAttribute("aria-busy", "true");
-  setTimeout(function () { b.disabled = true; }, 0);
-});
-window.addEventListener("pageshow", function (e) {
-  if (!e.persisted) return;
-  document.querySelectorAll("button[aria-busy]").forEach(function (b) {
-    var t = b.querySelector(".fname") || b;
-    t.textContent = b.dataset.label || t.textContent; b.disabled = false; b.removeAttribute("aria-busy");
-    if (b.form) b.form.removeAttribute("aria-busy");
-  });
-});
-</script>
+<script src="/static/desk.js" defer></script>
 </body>
 </html>
