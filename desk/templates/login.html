@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Reviewer login · Integration desk{% endblock %}
 {% block content %}
-<form method="post" action="/login" class="card form narrow">
+<form method="post" action="/login" class="card form narrow" aria-labelledby="login-h">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <h1>Reviewer login</h1>
+  <h1 id="login-h">Reviewer login</h1>
   <p class="muted">Only the reviewer can approve replies. The password is set in <span class="mono">.env</span> (REVIEWER_PASSWORD).</p>
-  <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
-  <button class="primary">Log in</button>
+  <label>Password <input id="password" type="password" name="password" autocomplete="current-password" required {% if flash_field == 'password' %}aria-invalid="true" aria-describedby="flash"{% endif %}></label>
+  <div class="row actions"><button class="primary" data-pending="Logging in...">Log in</button></div>
 </form>
 {% endblock %}

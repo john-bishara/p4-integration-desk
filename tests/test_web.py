@@ -151,3 +151,84 @@ def test_rate_limit_uses_configured_proxy_header(settings):
     a = [client.get("/health", headers={"Fly-Client-IP": "1.1.1.1"}).status_code for _ in range(3)]
     b = client.get("/health", headers={"Fly-Client-IP": "2.2.2.2"}).status_code
     assert a == [200, 200, 429] and b == 200
+
+
+# --- UI states and accessibility -----------------------------------------------------------------------
+HTML = {"Accept": "text/html,application/xhtml+xml"}
+
+
+def test_every_page_has_a_skip_link_and_marks_the_current_nav_item(client):
+    for url, label in [("/deliveries", "Deliveries"), ("/incidents", "Incidents"), ("/break-it", "Break it"),
+                       ("/metrics", "Metrics"), ("/audit", "Audit log"), ("/try", "Try it")]:
+        page = client.get(url).text
+        assert '<a class="skip" href="#main">Skip to content</a>' in page and '<main id="main"' in page
+        assert re.search(rf'aria-current="page">{label}</a>', page), url
+
+
+def test_empty_and_filtered_empty_states_offer_the_next_action(client):
+    empty = client.get("/deliveries").text
+    assert "No deliveries yet" in empty and 'href="/break-it">Send a test webhook</a>' in empty
+    filtered = client.get("/deliveries?failed=1&provider=stripe").text
+    assert "No deliveries match" in filtered and 'href="/deliveries">Clear filters</a>' in filtered
+    assert "No deliveries yet" not in filtered
+    assert "No incidents yet" in client.get("/incidents").text
+    assert "Nothing logged yet" in client.get("/audit").text
+
+
+def test_tables_carry_labels_for_the_stacked_mobile_layout(client):
+    client.post("/break-it/healthy", data={"csrf": csrf(client, "/break-it")})
+    page = client.get("/deliveries").text
+    assert '<caption class="sr-only">' in page and 'class="s-ok"' in page
+    for label in ("Status", "Delivery", "Received", "Provider", "Request", "Time"):
+        assert f'data-label="{label}"' in page
+
+
+def test_error_flash_is_an_alert_and_marks_the_fields(client):
+    r = client.post("/incidents", data={"csrf": csrf(client), "engine": "offline"})
+    assert re.search(r'<p class="flash error" id="flash" role="alert">Add a delivery id', r.text)
+    assert r.text.count('aria-invalid="true" aria-describedby="flash"') == 3
+    assert 'aria-invalid' not in client.get("/incidents").text  # shown once, then gone
+
+
+def test_success_flash_is_a_status_message(client):
+    r = client.post("/break-it/healthy", data={"csrf": csrf(client, "/break-it")})
+    assert '<p class="flash ok" id="flash" role="status">Sent three healthy deliveries.</p>' in r.text
+
+
+def test_wrong_password_marks_the_password_field(client):
+    page = login(client, "nope").text
+    assert 'role="alert"' in page and 'name="password"' in page and 'aria-invalid="true"' in page
+
+
+def test_diagnosing_incident_shows_progress_and_keeps_polling(client, app):
+    db = app.state.db
+    cur = db.execute("INSERT INTO incidents (created_at, pasted_text, engine, status) "
+                     "VALUES (datetime('now'), '401', 'offline', 'diagnosing')")
+    incident_id = int(cur.lastrowid)
+    db.audit("model", "tool:get_delivery", incident_id, {}, "ok")
+    page = client.get(f"/incidents/{incident_id}").text
+    assert '<meta http-equiv="refresh" content="2">' in page and 'aria-live="polite"' in page
+    assert 'role="progressbar"' in page and 'aria-valuenow="1"' in page and "1 of at most 5 tool calls" in page
+
+
+def test_diagnosed_incident_uses_a_test_card_not_a_meta_string(client):
+    _, incident_id, r = break_and_diagnose(client)
+    assert '<dl class="tc">' in r.text and "<dt>Confidence</dt>" in r.text and "<dt>Engine</dt>" in r.text
+    assert 'data-pending="Approving..."' in r.text and 'aria-busy' in r.text  # pending state script
+
+
+def test_browsers_get_html_error_pages_and_api_clients_keep_json(client, app, monkeypatch):
+    page = client.get("/deliveries/99999", headers=HTML)
+    assert page.status_code == 404 and "text/html" in page.headers["content-type"]
+    assert "Not found" in page.text and "No delivery with that id." in page.text and "Integration desk" in page.text
+    assert client.get("/deliveries/99999").json() == {"detail": "No delivery with that id."}
+    unknown = client.get("/no-such-page", headers=HTML)  # 405: the catch-all webhook route takes POST only
+    assert unknown.status_code == 405 and "No page here" in unknown.text
+
+    def boom(*a, **k):
+        raise RuntimeError("database gone")
+    monkeypatch.setattr(app.state.db, "all", boom)
+    quiet = TestClient(app, raise_server_exceptions=False)
+    r = quiet.get("/deliveries", headers=HTML)
+    assert r.status_code == 500 and "Something broke on our side" in r.text and "database gone" not in r.text
+    assert quiet.get("/deliveries").status_code == 500

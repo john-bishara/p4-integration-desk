@@ -4,30 +4,41 @@
 <div class="head"><h1>Incidents</h1>
 <p class="lede">Open one from a failed delivery, or paste the error a customer sent you.</p></div>
 {% if not settings.read_only %}
-<form method="post" action="/incidents" class="card form">
+{% set bad = flash_field == 'incident' %}
+<form method="post" action="/incidents" class="card form" aria-labelledby="new-h">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <h2>New incident from a pasted error</h2>
-  <label>Customer message <textarea name="customer_message" rows="2" placeholder="Since this morning all our calls to /v1/orders fail."></textarea></label>
-  <label>Pasted error <textarea name="pasted_text" rows="3" class="mono" placeholder='HTTP 401 {"error": "token_expired"}'></textarea></label>
+  <h2 id="new-h">New incident from a pasted error</h2>
+  <div class="two">
+    <label>Customer message <textarea name="customer_message" rows="3" placeholder="Since this morning all our calls to /v1/orders fail." {% if bad %}aria-invalid="true" aria-describedby="flash"{% endif %}></textarea></label>
+    <label>Pasted error <textarea name="pasted_text" rows="3" class="mono-input" placeholder='HTTP 401 {"error": "token_expired"}' {% if bad %}aria-invalid="true" aria-describedby="flash"{% endif %}></textarea></label>
+  </div>
   <div class="row">
-    <label>Delivery id (optional) <input name="delivery_id" inputmode="numeric" size="6"></label>
+    <label>Delivery id <span class="hint">optional</span><input name="delivery_id" inputmode="numeric" size="6" {% if bad %}aria-invalid="true" aria-describedby="flash"{% endif %}></label>
     <label>Engine <select name="engine">{% for e in engines %}<option {% if e=='offline' %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></label>
-    <button class="primary">Diagnose</button>
+    <button class="primary" data-pending="Diagnosing...">Diagnose</button>
   </div>
 </form>
 {% endif %}
 {% if rows %}
-<table class="log">
-  <thead><tr><th>#</th><th>Root cause</th><th>Confidence</th><th>Engine</th><th>Source</th><th>Status</th></tr></thead>
+<table class="log incidents">
+  <caption class="sr-only">Incidents, newest first</caption>
+  <thead><tr><th scope="col">#</th><th scope="col">Root cause</th><th scope="col">Confidence</th><th scope="col">Engine</th><th scope="col">Source</th><th scope="col">Status</th></tr></thead>
   <tbody>{% for r in rows %}
-  <tr>
-    <td><a href="/incidents/{{ r.id }}">{{ r.id }}</a></td>
-    <td>{% if r.diagnosis %}<a href="/incidents/{{ r.id }}">{{ causes[r.diagnosis.root_cause].label }}</a>{% else %}—{% endif %}</td>
-    <td>{{ r.diagnosis.confidence if r.diagnosis else '' }}</td>
-    <td>{{ r.engine | mask }}</td>
-    <td>{% if r.delivery_id %}<a href="/deliveries/{{ r.delivery_id }}">delivery {{ r.delivery_id }}</a>{% else %}pasted error{% endif %}</td>
-    <td><span class="tag {% if r.status=='sent' %}good{% endif %}">{{ 'approved, marked sent' if r.status=='sent' else r.status }}</span></td>
+  {% set human = r.diagnosis and r.diagnosis.root_cause == 'needs_human' %}
+  <tr class="s-{{ 'ok' if r.status == 'sent' else 'warn' if human else 'signal' if r.diagnosis else 'neutral' }}">
+    <td data-label="Incident"><a href="/incidents/{{ r.id }}">{{ r.id }}</a></td>
+    <td class="lead" data-label="Root cause">{% if r.diagnosis %}<a href="/incidents/{{ r.id }}">{{ causes[r.diagnosis.root_cause].label }}</a>{% else %}<span class="muted">Diagnosing…</span>{% endif %}</td>
+    <td data-label="Confidence" class="{{ '' if r.diagnosis else 'blank' }}">{% if r.diagnosis %}<span class="conf-{{ r.diagnosis.confidence }}">{{ r.diagnosis.confidence }}</span>{% endif %}</td>
+    <td data-label="Engine">{{ r.engine | mask }}</td>
+    <td data-label="Source">{% if r.delivery_id %}<a href="/deliveries/{{ r.delivery_id }}">delivery {{ r.delivery_id }}</a>{% else %}pasted error{% endif %}</td>
+    <td data-label="Status"><span class="tag {% if r.status=='sent' %}good{% elif human %}warn{% endif %}">{{ 'approved, marked sent' if r.status=='sent' else r.status }}</span></td>
   </tr>{% endfor %}</tbody>
 </table>
-{% else %}<div class="empty"><p>No incidents yet.</p></div>{% endif %}
+{% else %}
+<div class="empty" id="empty">
+  <h2>No incidents yet</h2>
+  <p>An incident is one question to answer: why did this fail? {% if settings.read_only %}Paste an error on <a href="/try">Try it</a> to see a diagnosis.{% else %}Paste an error above, or open a failed delivery and press Diagnose.{% endif %}</p>
+  <div class="row"><a class="button secondary" href="/deliveries?failed=1">Show failed deliveries</a></div>
+</div>
+{% endif %}
 {% endblock %}

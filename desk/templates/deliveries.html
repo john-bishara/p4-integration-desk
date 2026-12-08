@@ -5,7 +5,7 @@
   <h1>Deliveries</h1>
   <p class="lede">Every webhook and API call that reached the desk, newest first. Failures stay in the log so you can trace them.</p>
 </div>
-<form class="filters" method="get">
+<form class="filters" method="get" aria-label="Filter deliveries">
   <label>Provider
     <select name="provider" onchange="this.form.submit()">
       <option value="">All</option>
@@ -13,23 +13,37 @@
     </select>
   </label>
   <label class="check"><input type="checkbox" name="failed" value="1" {% if failed %}checked{% endif %} onchange="this.form.submit()"> Only problems</label>
+  <noscript><button class="secondary">Apply filters</button></noscript>
+  {% if provider or failed %}<a href="/deliveries">Clear filters</a>{% endif %}
+  {% if rows %}<span class="count" aria-live="polite">{{ rows|length }} shown{% if rows|length >= 150 %} (newest 150){% endif %}</span>{% endif %}
 </form>
-{% if not rows %}
-  <div class="empty"><p>No deliveries yet. Send a healthy one or break something on the <a href="/break-it">Break it</a> page.</p></div>
+{% if not rows and (provider or failed) %}
+  <div class="empty" id="empty-filtered">
+    <h2>No deliveries match</h2>
+    <p>Nothing in the log fits {% if provider %}provider <b>{{ provider }}</b>{% endif %}{% if provider and failed %} with {% endif %}{% if failed %}only problems{% endif %}.</p>
+    <div class="row"><a class="button secondary" href="/deliveries">Clear filters</a></div>
+  </div>
+{% elif not rows %}
+  <div class="empty" id="empty">
+    <h2>No deliveries yet</h2>
+    <p>This log fills up as webhooks and API calls reach the desk. Send a healthy one or break something on the <a href="/break-it">Break it</a> page, then come back to trace it.</p>
+    <div class="row"><a class="button" href="/break-it">Send a test webhook</a></div>
+  </div>
 {% else %}
-<table class="log">
-  <thead><tr><th>Status</th><th>#</th><th>Received (UTC)</th><th>Provider</th><th>Request</th><th>Event</th><th>Result</th><th class="num">ms</th></tr></thead>
+<table class="log deliveries">
+  <caption class="sr-only">Deliveries, newest first. The first column is the HTTP status code we answered with.</caption>
+  <thead><tr><th scope="col">Status</th><th scope="col">#</th><th scope="col">Received (UTC)</th><th scope="col">Provider</th><th scope="col">Request</th><th scope="col">Event</th><th scope="col">Result</th><th scope="col" class="num">Time</th></tr></thead>
   <tbody>
   {% for r in rows %}
-    <tr>
-      <td><a class="code {{ status_class(r.status_code) }}" href="/deliveries/{{ r.id }}">{{ r.status_code }}</a></td>
-      <td><a href="/deliveries/{{ r.id }}">{{ r.id }}</a></td>
-      <td class="muted">{{ r.received_at[:19].replace('T',' ') }}</td>
-      <td>{{ r.provider }}</td>
-      <td class="mono">{{ r.method }} {{ r.path }}</td>
-      <td class="mono small">{{ (r.event_type or '') | mask }}</td>
-      <td>{% if r.note == 'duplicate' %}<span class="tag">duplicate</span>{% elif r.sig_ok == 0 %}<span class="tag bad">signature {{ r.sig_reason.replace('_',' ') }}</span>{% endif %}{% if r.job_state in ('failed', 'dead') %}<span class="tag bad">job {{ r.job_state }}</span>{% elif r.job_state in ('queued', 'processing') %}<span class="tag">job {{ r.job_state }}</span>{% endif %}{% if r.replay_of %}<span class="tag">replay of #{{ r.replay_of }}</span>{% endif %}</td>
-      <td class="num">{{ '%.0f' % r.latency_ms }}</td>
+    <tr class="s-{{ status_class(r.status_code) }}">
+      <td class="lead" data-label="Status"><a class="code {{ status_class(r.status_code) }}" href="/deliveries/{{ r.id }}" aria-label="Status {{ r.status_code }}, delivery {{ r.id }}">{{ r.status_code }}</a></td>
+      <td data-label="Delivery"><a href="/deliveries/{{ r.id }}">{{ r.id }}</a></td>
+      <td class="muted nowrap" data-label="Received">{{ r.received_at[:19].replace('T',' ') }}</td>
+      <td data-label="Provider">{{ r.provider }}</td>
+      <td class="mono" data-label="Request">{{ r.method }} {{ r.path }}</td>
+      <td class="mono small {{ '' if r.event_type else 'blank' }}" data-label="Event">{{ (r.event_type or '') | mask }}</td>
+      <td class="{{ '' if (r.note == 'duplicate' or r.sig_ok == 0 or r.job_state in ('failed', 'dead', 'queued', 'processing') or r.replay_of) else 'blank' }}" data-label="Result">{% if r.note == 'duplicate' %}<span class="tag warn">duplicate</span>{% elif r.sig_ok == 0 %}<span class="tag bad">signature {{ r.sig_reason.replace('_',' ') }}</span>{% endif %}{% if r.job_state in ('failed', 'dead') %}<span class="tag bad">job {{ r.job_state }}</span>{% elif r.job_state in ('queued', 'processing') %}<span class="tag">job {{ r.job_state }}</span>{% endif %}{% if r.replay_of %}<span class="tag signal">replay of #{{ r.replay_of }}</span>{% endif %}</td>
+      <td class="num" data-label="Time">{{ '%.0f' % r.latency_ms }} ms</td>
     </tr>
   {% endfor %}
   </tbody>

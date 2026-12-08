@@ -1,8 +1,13 @@
-{# One diagnosis, read-only. Needs: dx (dict or Diagnosis), causes, by (line above the verdict). #}
-<div class="verdict {{ 'human' if dx.root_cause == 'needs_human' else '' }}">
-  <p class="by">{{ by }}</p>
+{# One diagnosis, read-only. Needs: dx (dict or Diagnosis), causes, by (who answered); optional meta: [(label, value)]. #}
+{% set human = dx.root_cause == 'needs_human' %}
+<div class="verdict {{ 'human' if human else '' }}">
+  <p class="kicker by">{{ by }}</p>
   <h2 class="verdict-title">{{ causes[dx.root_cause].label }}</h2>
-  <p class="conf">Confidence: <b>{{ dx.confidence }}</b> · {{ dx.tool_calls|length }} of 5 tool calls</p>
+  <dl class="tc">
+    <div><dt>Confidence</dt><dd class="conf-{{ dx.confidence }}">{{ dx.confidence }}</dd></div>
+    <div><dt>Tool calls</dt><dd>{{ dx.tool_calls|length }} of 5</dd></div>
+    {% for label, value in (meta or []) %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+  </dl>
 </div>
 <div class="two wide-left">
   <div>
@@ -15,10 +20,13 @@
       <p class="muted small">On the desk a reviewer edits and approves this before it counts as sent.</p></section>
     <section><h3>Escalation note for engineering</h3><pre class="note">{{ dx.escalation_note | mask }}</pre></section>
   </div>
-  <aside>
+  <aside aria-label="Tool trail">
+    <div class="panel">
     <h3>Tool trail</h3>
     {% if dx.tool_calls %}<ol class="trail">{% for c in dx.tool_calls %}<li><span class="mono">{{ c.name }}</span><span class="muted small">{{ c.args | tojson | mask }}</span></li>{% endfor %}</ol>
     {% else %}<p class="muted">No tools were needed.</p>{% endif %}
-    <div class="budget" aria-label="{{ dx.tool_calls|length }} of 5 tool calls used">{% for i in range(5) %}<span class="{{ 'used' if i < dx.tool_calls|length else '' }}"></span>{% endfor %}</div>
+    <div class="budget" aria-hidden="true">{% for i in range(5) %}<span class="{{ 'used' if i < dx.tool_calls|length else '' }}"></span>{% endfor %}</div>
+    <p class="budget-label">{{ dx.tool_calls|length }} of 5 tool calls used</p>
+    </div>
   </aside>
 </div>

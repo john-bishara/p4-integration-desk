@@ -7,13 +7,16 @@ import hmac
 import json
 import re
 import secrets
+from http import HTTPStatus
 from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from desk.demo_api import RateLimiter
@@ -45,8 +48,33 @@ def render(request: Request, name: str, **ctx) -> HTMLResponse:
     session = request.session
     session.setdefault("csrf", secrets.token_urlsafe(24))
     ctx.update(reviewer=session.get("reviewer"), csrf=session["csrf"], settings=request.app.state.settings,
-               flash=session.pop("flash", None))
+               flash=session.pop("flash", None), flash_error=session.pop("flash_error", False),
+               flash_field=session.pop("flash_field", None))
     return templates.TemplateResponse(request, name, ctx)
+
+
+ERROR_TITLES = {400: "That request did not make sense", 403: "Not allowed", 404: "Not found",
+                405: "No page here", 500: "Something broke on our side"}
+JSON_ONLY_PREFIXES = ("/webhooks", "/webhook", "/demo-api", "/health")
+
+
+def wants_html(request: Request) -> bool:
+    """A browser asking for a page gets an HTML error page; API clients and webhooks keep the JSON answer."""
+    return ("text/html" in request.headers.get("accept", "")
+            and not request.url.path.startswith(JSON_ONLY_PREFIXES))
+
+
+def error_page(request: Request, status: int, detail: str | None = None) -> HTMLResponse:
+    """Rendered without the session (a 500 can happen outside it), so the bar shows the logged-out view."""
+    message = detail if detail and detail != HTTPStatus(status).phrase else {
+        404: "There is nothing at this address. It may have been a delivery or incident id that does not exist.",
+        405: "There is no page at this address (it only accepts webhook POSTs). Check the link.",
+        500: "The desk hit an unexpected error. Nothing was sent anywhere. Reload the page, or check the server log.",
+    }.get(status, "The desk could not handle this request.")
+    title = ERROR_TITLES.get(status, HTTPStatus(status).phrase)
+    ctx = {"status": status, "title": title, "message": message, "reviewer": None, "csrf": "", "flash": None,
+           "flash_error": False, "flash_field": None, "settings": request.app.state.settings}
+    return templates.TemplateResponse(request, "error.html", ctx, status_code=status)
 
 
 def check_csrf(request: Request, token: str) -> None:
@@ -69,9 +97,15 @@ def may_act(request: Request) -> bool:
     return request.app.state.settings.open_actions or bool(request.session.get("reviewer"))
 
 
-def go(url: str, flash: str | None = None, request: Request | None = None) -> RedirectResponse:
+def go(url: str, flash: str | None = None, request: Request | None = None, error: bool = False,
+       field: str | None = None) -> RedirectResponse:
+    """Redirect with a one-time message. error=True shows it as an alert; field names the form field it is about."""
     if flash and request is not None:
         request.session["flash"] = flash
+        if error:
+            request.session["flash_error"] = True
+        if field:
+            request.session["flash_field"] = field
     return RedirectResponse(url, status_code=303)
 
 
@@ -138,6 +172,18 @@ def install(app: FastAPI) -> None:
     app.add_middleware(SessionMiddleware, secret_key=settings.session_secret, same_site="strict",
                        https_only=settings.session_https_only, max_age=8 * 3600)
 
+    @app.exception_handler(StarletteHTTPException)
+    async def html_http_errors(request: Request, exc: StarletteHTTPException):
+        if wants_html(request) and exc.status_code >= 400:
+            return error_page(request, exc.status_code, exc.detail if isinstance(exc.detail, str) else None)
+        return await http_exception_handler(request, exc)
+
+    @app.exception_handler(500)
+    async def html_server_error(request: Request, exc: Exception):
+        if wants_html(request):
+            return error_page(request, 500)
+        return JSONResponse({"detail": "Internal Server Error"}, status_code=500)
+
     db = app.state.db
 
     @app.get("/", include_in_schema=False)
@@ -187,13 +233,14 @@ def install(app: FastAPI) -> None:
                               engine: str = Form("offline")):
         check_csrf(request, csrf)
         if not may_act(request):
-            return go("/login", "Log in as the reviewer to diagnose on this server.", request)
+            return go("/login", "Log in as the reviewer to diagnose on this server.", request, error=True)
         if engine not in ENGINES:
             raise HTTPException(400, "Unknown engine.")
         did = int(delivery_id) if re.fullmatch(r"[0-9]{1,9}", delivery_id.strip()) else None
         pasted, message = mask_cut(pasted_text.strip(), 5000) or None, mask_cut(customer_message.strip(), 5000) or None
         if did is None and not pasted and not message:
-            return go("/incidents", "Add a delivery id, a pasted error or the customer's message.", request)
+            return go("/incidents", "Add a delivery id, a pasted error or the customer's message, then press Diagnose.",
+                      request, error=True, field="incident")
         cur = db.execute("INSERT INTO incidents (created_at, delivery_id, pasted_text, customer_message, engine, status) "
                          "VALUES (datetime('now'), ?, ?, ?, ?, 'diagnosing')", (did, pasted, message, engine))
         incident_id = int(cur.lastrowid)
@@ -211,25 +258,29 @@ def install(app: FastAPI) -> None:
             raise HTTPException(404, "No incident with that id.")
         diagnosis = Diagnosis.from_dict(json.loads(row["diagnosis_json"])) if row["diagnosis_json"] else None
         trail = db.all("SELECT * FROM audit WHERE input_id=? ORDER BY id", (str(incident_id),))
-        return render(request, "incident.html", inc=row, dx=diagnosis, trail=trail)
+        tools_used = min(5, sum(1 for a in trail if str(a["action"]).startswith("tool:")))
+        return render(request, "incident.html", inc=row, dx=diagnosis, trail=trail, tools_used=tools_used)
 
     @app.post("/incidents/{incident_id}/approve")
     async def approve(request: Request, incident_id: int, csrf: str = Form(""), reply: str = Form("")):
         check_csrf(request, csrf)
         reviewer = request.session.get("reviewer")
         if not reviewer:
-            return go("/login", "Log in as the reviewer to approve replies.", request)
+            return go("/login", "Log in as the reviewer to approve replies.", request, error=True, field="password")
         row = db.one("SELECT * FROM incidents WHERE id=?", (incident_id,))
         if not row or not row["diagnosis_json"]:
             raise HTTPException(404, "No diagnosed incident with that id.")
         reply = reply.strip()[:5000]
         if not reply:
-            return go(f"/incidents/{incident_id}", "The reply is empty.", request)
+            return go(f"/incidents/{incident_id}",
+                      "The reply is empty. Write the message the customer should get, then approve.",
+                      request, error=True, field="reply")
         draft = json.loads(row["diagnosis_json"])["customer_reply"]
         cur = db.execute("UPDATE incidents SET status='sent', reply_final=?, approved_by=?, approved_at=datetime('now') "
                          "WHERE id=? AND status != 'sent'", (reply, reviewer, incident_id))
         if cur.rowcount == 0:
-            return go(f"/incidents/{incident_id}", "Already approved and marked sent.", request)
+            return go(f"/incidents/{incident_id}", "Already approved and marked sent. Nothing changed.", request,
+                      error=True)
         db.audit("reviewer", "reply_approved", incident_id, {"edited": reply != draft},
                  "marked sent (nothing is actually sent)")
         return go(f"/incidents/{incident_id}", "Approved. Marked as sent; no message left this app.", request)
@@ -243,14 +294,15 @@ def install(app: FastAPI) -> None:
     async def break_it_post(request: Request, fault: str, csrf: str = Form("")):
         check_csrf(request, csrf)
         if not may_act(request):
-            return go("/login", "Log in as the reviewer to break things on this server.", request)
+            return go("/login", "Log in as the reviewer to break things on this server.", request, error=True)
         if fault == "healthy":
             await send_healthy(app)
             return go("/deliveries", "Sent three healthy deliveries.", request)
         if fault not in FAULTS:
             raise HTTPException(404, "Unknown fault.")
         if fault in {"slow_handler", "handler_crash"} and not settings.demo_faults:
-            return go("/break-it", "Handler faults are off on this server (DEMO_FAULTS=0).", request)
+            return go("/break-it", "Handler faults are off on this server (DEMO_FAULTS=0). Set DEMO_FAULTS=1 in .env "
+                      "and restart to use them.", request, error=True)
         delivery_id = await inject(app, fault)
         return go(f"/deliveries/{delivery_id}", f"Injected: {FAULTS[fault]}.", request)
 
@@ -285,7 +337,8 @@ def install(app: FastAPI) -> None:
     async def login(request: Request, csrf: str = Form(""), password: str = Form("")):
         check_csrf(request, csrf)
         if not login_limiter.allow(client_ip(request))[0]:
-            return go("/login", "Too many attempts. Wait five minutes.", request)
+            return go("/login", "Too many attempts. Wait five minutes, then try again.", request, error=True,
+                      field="password")
         configured = settings.reviewer_password
         if configured and hmac.compare_digest(configured.encode(), password.encode()):
             request.session["reviewer"] = "reviewer"
@@ -293,8 +346,9 @@ def install(app: FastAPI) -> None:
             db.audit("reviewer", "login", None, None, "ok")
             return go("/incidents", "Logged in as reviewer.", request)
         db.audit("visitor", "login", None, None, "failed")
-        message = "Wrong password." if configured else "Login is off: set REVIEWER_PASSWORD in .env."
-        return go("/login", message, request)
+        message = ("Wrong password. Check REVIEWER_PASSWORD in .env and try again." if configured
+                   else "Login is off: set REVIEWER_PASSWORD in .env and restart the server.")
+        return go("/login", message, request, error=True, field="password")
 
     @app.post("/logout")
     async def logout(request: Request, csrf: str = Form("")):
