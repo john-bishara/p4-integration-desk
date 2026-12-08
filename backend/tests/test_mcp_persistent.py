@@ -196,7 +196,9 @@ async def test_environment_allow_list_holds_for_the_long_lived_children(monkeypa
             )
             from mcp.client.stdio import DEFAULT_INHERITED_ENV_VARS
 
-            allowed = {k.upper() for k in DEFAULT_INHERITED_ENV_VARS} | {"__PYVENV_LAUNCHER__"}  # Windows venv shim
+            # Set by the child interpreter itself, not inherited and never a secret: the Windows venv launcher shim, and
+            # LC_CTYPE from Python's C-locale coercion (PEP 538) on POSIX hosts whose locale is C/POSIX.
+            allowed = {k.upper() for k in DEFAULT_INHERITED_ENV_VARS} | {"__PYVENV_LAUNCHER__", "LC_CTYPE"}
             assert {k.upper() for k in probe_env} <= allowed, probe_env
             assert {k.upper() for k in inspector_env} <= allowed | {"DATABASE_URL"}, inspector_env
             assert "DATABASE_URL" in inspector_env and "DATABASE_URL" not in probe_env

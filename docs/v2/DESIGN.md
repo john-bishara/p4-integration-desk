@@ -278,7 +278,7 @@ Format as above, shortened.
   (0.7, under the 0.80 gate) and 216 of those were correct. On the 130-case fair-evidence dev rows, 115 of 115 such
   escalations were correct. Raising the approval rate means either a lower gate or a prompt that grants `high`
   more often; both trade the zero-wrong-approval record for volume, need new held-out cases (the current held-out
-  rows have been read) and a paid run, and are John's decision. Nothing was changed.
+  rows have been read) and a paid run, and need the owner's approval. Nothing was changed.
 
 ## 19. Calibrated confidence gate (8 Dec 2026; DECISIONS #56-#57)
 - **Problem:** at one 0.80 bar for every classifier, claude_v2 auto-approved about a third of dev case-runs while
@@ -318,7 +318,7 @@ Format as above, shortened.
   `nh_gh_api_404` API calls carry neither.
 - **Not measured:** no held-out number exists for this gate. The current held-out rows were read before it was
   designed, so a post-hoc replay on them is not a held-out measurement; a fair one needs fresh held-out cases and
-  a paid claude_v2 run (John's call). The calibration holds for this model (`claude-sonnet-5-5`), effort and
+  a paid claude_v2 run (the owner's approval). The calibration holds for this model (`claude-sonnet-5-5`), effort and
   `diagnose_v2.md` prompt; a change to any of them means re-checking dev rows before trusting `medium`.
 - **Benchmark:** `run_benchmark` builds `GraphDeps` without thresholds, so it uses the dataclass defaults (0.80 /
   0.70) and its `route` column follows the new gate. Since commit 6f39f5d its results header records
