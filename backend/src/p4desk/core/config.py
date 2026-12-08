@@ -21,6 +21,13 @@ class Settings(BaseSettings):
     embedder: Literal["fastembed", "fake"] = "fastembed"
     confidence_threshold: float = 0.80
     hmac_tolerance_s: int = 300
+    # Login throttle (Redis fixed windows): failed attempts per normalised e-mail and per client IP.
+    login_max_failures_per_email: int = 5
+    login_max_failures_per_ip: int = 20
+    login_window_s: int = 900
+    # Invalid-signature webhook posts per (workspace, provider); valid posts are never limited.
+    webhook_invalid_sig_limit: int = 60
+    webhook_invalid_sig_window_s: int = 60
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
     langfuse_host: str | None = None
