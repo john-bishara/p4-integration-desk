@@ -565,10 +565,59 @@ def test_reply_checks_flag_foreign_links_and_cut_long_replies() -> None:
     out, flags = check_reply({**base, "customer_reply": phish})
     assert flags == ["reply_url_not_allowlisted:evil.example", "reply_url_not_allowlisted:www.evil-site.com"]
     assert out["customer_reply"] == phish  # flagged, not silently stripped
-    _, flags = check_reply({**base, "customer_reply": "Check the invoice.paid event and api.version setting."})
-    assert flags == []  # event types and dotted names are not links
+    _, flags = check_reply({**base, "customer_reply": "Check the invoice.paid and charge.failed events."})
+    assert flags == []  # provider event types are not links
     long_out, flags = check_reply({**base, "customer_reply": "a" * (MAX_REPLY_CHARS + 50)})
     assert flags == ["reply_too_long"] and len(long_out["customer_reply"]) == MAX_REPLY_CHARS
+
+
+@pytest.mark.parametrize(
+    "reply,host",
+    [
+        ("Update your key at stripe-billing.help/login today.", "stripe-billing.help"),
+        ("Download the fix from evil.zip", "evil.zip"),
+        ("Send it to 203.0.113.9/update please", "203.0.113.9"),
+        ("The new endpoint is 2001:db8::1 now.", "2001:db8::1"),
+        ("Use http://[2001:db8::7]:8443/hook for it.", "2001:db8::7"),
+        ("Go to evil[.]com and sign in.", "evil.com"),
+        ("Go to evil(.)com and sign in.", "evil.com"),
+        ("Go to evil[dot]com and sign in.", "evil.com"),
+        ("Open hxxp://phish.example.net/x now.", "phish.example.net"),
+        ("Open hxxps://stripe.com.evil.co/x now.", "stripe.com.evil.co"),
+        ("See notstripe.com for details.", "notstripe.com"),
+        ("See stripe.com.evil.co for details.", "stripe.com.evil.co"),
+        ("Log in at https://stripe.com@evil.co/keys", "evil.co"),
+        ("Log in at https://evil.co\\@stripe.com/keys", "evil.co"),
+        ("Mail your key to billing@stripe-support.help.", "stripe-support.help"),
+        ("Visit http://198.51.100.4:8080/x", "198.51.100.4"),
+        ("Get it from update.java today", "update.java"),  # java, data, id are top-level domains: still links
+        ("Read payload.data now", "payload.data"),
+    ],
+)
+def test_reply_check_finds_bare_hosts_ips_and_defanged_links(reply: str, host: str) -> None:
+    """Branch review L-1: a bare host under any TLD, a bare IPv4 or IPv6 address and the defanged forms are links
+    too; the allowlist matches the exact domain or a subdomain of it, nothing else."""
+    base = {"root_cause": "auth_missing_or_expired", "confidence": "high", "evidence": [], "escalation_note": ""}
+    _, flags = check_reply({**base, "customer_reply": reply})
+    assert f"reply_url_not_allowlisted:{host}" in flags, flags
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "See https://docs.stripe.com/keys, github.com/settings and stripe.com.",
+        "Set it in the Stripe dashboard (dashboard.stripe.com.) and retry.",
+        "The checkout.session.completed and customer.subscription.updated events arrived; invoice.paid did too.",
+        "The pull_request.opened event was redelivered at 12:30:45, version 2.4.1.",
+        "Your key was rotated; please retry e.g. in 5 minutes.",
+        "See https://stripe.com/docs/webhooks.signatures for the header format.",
+        "Read data.object.amount and issue.title in StripeController.php and invoice.js.",
+    ],
+)
+def test_reply_check_leaves_allowlisted_hosts_event_types_and_times_alone(reply: str) -> None:
+    base = {"root_cause": "auth_missing_or_expired", "confidence": "high", "evidence": [], "escalation_note": ""}
+    _, flags = check_reply({**base, "customer_reply": reply})
+    assert flags == [], flags
 
 
 def test_a_flagged_reply_never_routes_to_approval() -> None:

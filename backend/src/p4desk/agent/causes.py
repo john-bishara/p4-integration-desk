@@ -1,5 +1,6 @@
 """The frozen root-cause list (copied from v1 `CAUSE_NAMES`; v2 adds none) and verdict normalisation."""
 
+import ipaddress
 import re
 from typing import Any
 
@@ -173,28 +174,92 @@ def verify_evidence(verdict: dict[str, Any], sources: Any) -> dict[str, Any]:
 
 MAX_REPLY_CHARS = 2000
 DEFAULT_REPLY_URL_DOMAINS = ("stripe.com", "github.com", "githubstatus.com")
-# A URL with a scheme, a www. host, or a bare host under a common TLD. Bare dotted names such as an event type
-# ("invoice.paid") are not URLs.
-_URL = re.compile(
-    r"(?i)\b(?:(?:https?|ftp)://(?P<h1>[^\s/?#<>\"'()\[\]]+)"
-    r"|(?P<h2>www\.[a-z0-9.\-]+)"
-    r"|(?P<h3>(?:[a-z0-9\-]+\.)+(?:com|net|org|io|dev|app|co|ai|me|info|biz|xyz|site|online|link|ly|example|test"
-    r"|ru|cn|tk|top|click|shop|live|page|cloud|us|uk|de|eu))\b)"
+# What counts as a link (branch review L-1):
+# - a URL with a scheme: its host (a name, an IPv4 or a bracketed IPv6 address), after any `user@`; a backslash ends
+#   the host, since browsers read it as `/`;
+# - a bare host name under ANY top-level label (`evil.zip`, `stripe-billing.help/login`, the domain of an e-mail);
+# - a bare IPv4 or IPv6 address, checked with `ipaddress` (so a time such as `12:30:45` is not one);
+# - the defanged forms (`evil[.]com`, `evil(dot)com`, `hxxp://`), undone before matching.
+# The only dotted names let through end in a word that is NOT a top-level domain, so nobody can register a name
+# under it: a provider event action (`invoice.paid`, `checkout.session.completed`), a code file extension
+# (`StripeController.php`) or a payload field (`data.object.amount`, `issue.title`). Each word was checked against
+# the IANA root zone list (version 2026120800); `java`, `total`, `data`, `id`, `name` and `email` ARE top-level
+# domains and so stay links.
+_DEFANGED = (
+    (re.compile(r"(?i)[\[({]\s*(?:\.|dot)\s*[\])}]"), "."),
+    (re.compile(r"(?i)\bhxxp"), "http"),
+    (re.compile(r"\[:\]"), ":"),
+)
+_SCHEME_URL = re.compile(r"(?i)\b(?:https?|ftp|wss?)://(?P<host>\[[0-9a-f:.]+\]|[^\s/?#<>\"'()\[\]\\]+)")
+_BARE_HOST = re.compile(
+    r"(?i)(?<![\w.\-/:])"
+    r"(?P<host>(?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9\-]{0,61}[a-z0-9])"
+    r"(?![\w\-]|\.[a-z0-9])"
+)
+_BARE_IPV4 = re.compile(r"(?<![\w.])(?P<host>\d{1,3}(?:\.\d{1,3}){3})(?!\w|\.\d)")
+_BARE_IPV6 = re.compile(r"(?i)(?<![\w:.])\[?(?P<host>[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7})\]?(?![\w:])")
+EVENT_ACTIONS = frozenset(
+    "paid failed created updated deleted succeeded completed opened closed canceled cancelled expired finalized "
+    "voided refunded captured attached detached reopened merged edited labeled unlabeled assigned unassigned "
+    "submitted dismissed requested published released pending processing approved rejected reversed synchronize "
+    "resolved transferred renewed activated deactivated uncollectible overdue upcoming".split()
+)
+NOT_TOP_LEVEL_DOMAINS = EVENT_ACTIONS | frozenset(
+    # code file extensions
+    "php js json yaml yml html htm xml txt log csv jsx tsx ts css scss toml ini cfg conf env sql lock rb "
+    # payload field names
+    "amount currency title number object status type message body customer metadata state action login ref sha "
+    "version headers signature secret key".split()
 )
 
 
+def _undefang(text: str) -> str:
+    for pattern, repl in _DEFANGED:
+        text = pattern.sub(repl, text)
+    return text
+
+
+def _ip(candidate: str) -> str | None:
+    try:
+        return str(ipaddress.ip_address(candidate))
+    except ValueError:
+        return None
+
+
+def _url_host(raw: str) -> str:
+    host = raw.lower().rsplit("@", 1)[-1]
+    if host.startswith("["):
+        return host[1 : host.find("]")] if "]" in host else host[1:]
+    return host.split(":", 1)[0].rstrip(".")
+
+
 def reply_urls(reply: str) -> list[str]:
-    hosts = []
-    for m in _URL.finditer(reply):
-        host = (m.group("h1") or m.group("h2") or m.group("h3") or "").lower()
-        host = host.rsplit("@", 1)[-1].split(":", 1)[0].rstrip(".")
+    """Every link host in the reply, in order found (see the note above); IP addresses in canonical form."""
+    text = _undefang(reply)
+    hosts: list[str] = []
+    for m in _SCHEME_URL.finditer(text):
+        host = _url_host(m.group("host"))
         if host:
+            hosts.append(_ip(host) or host)
+    rest = _SCHEME_URL.sub(" ", text)  # a scheme URL's host is counted once, above
+    for m in _BARE_IPV4.finditer(rest):
+        if ip := _ip(m.group("host")):
+            hosts.append(ip)
+    for m in _BARE_IPV6.finditer(rest):
+        candidate = m.group("host")
+        if ("::" in candidate or candidate.count(":") == 7) and (ip := _ip(candidate)):
+            hosts.append(ip)
+    for m in _BARE_HOST.finditer(rest):
+        host = m.group("host").lower()
+        if host.rsplit(".", 1)[-1] not in NOT_TOP_LEVEL_DOMAINS:
             hosts.append(host)
     return hosts
 
 
 def _allowed_host(host: str, domains: tuple[str, ...]) -> bool:
-    return any(host == d or host.endswith("." + d) for d in domains)
+    """The exact domain or a subdomain of it, on a label boundary (`notstripe.com` is not `stripe.com`)."""
+    host = host.lower().rstrip(".")
+    return any(host == d or host.endswith("." + d) for d in (x.lower().rstrip(".") for x in domains if x))
 
 
 def check_reply(
