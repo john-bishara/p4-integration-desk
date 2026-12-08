@@ -1,8 +1,8 @@
 """How the agent reaches the read-only MCP diagnostic servers.
 
 `DiagnosticsClient` speaks real MCP over stdio (one long-lived child process + session per server, opened on first
-use). `InProcessDiagnostics` calls the same core functions directly, for tests and the benchmark. Both satisfy
-`Diagnostics`.
+use, start-up shared by concurrent callers, one overall deadline per call). `InProcessDiagnostics` calls the
+same core functions directly, for tests and the benchmark. Both satisfy `Diagnostics`.
 """
 
 from __future__ import annotations
@@ -69,17 +69,30 @@ class _StdioSession:
     its process shutdown (close stdin, wait, kill the tree) against anyio cancellation, which a native cancel can
     defeat. Callers use the session from their own tasks: the SDK correlates requests by id, so one session
     carries concurrent calls.
+
+    Start-up is bounded on the session itself (`startup_timeout_s`), not by any one caller, so every caller waiting
+    for the same start-up shares it and one caller's deadline never kills it for the others.
     """
 
-    def __init__(self, params: StdioServerParameters) -> None:
+    def __init__(self, params: StdioServerParameters, startup_timeout_s: float) -> None:
         self._params = params
+        self._startup_timeout_s = startup_timeout_s
         self._scope = anyio.CancelScope()  # cancelled before it is entered still cancels on entry
         self._ready = asyncio.Event()
         self.session: ClientSession | None = None
         self.task: asyncio.Task[None] | None = None
+        self.stopped = False
+        self.startup_timed_out = False
 
     def start(self) -> None:
         self.task = asyncio.create_task(self._run(), name="mcp-stdio-session")
+        asyncio.get_running_loop().call_later(self._startup_timeout_s, self._startup_watchdog)
+
+    def _startup_watchdog(self) -> None:
+        if not self._ready.is_set():  # spawn + import + initialize took too long: a hung child is a tool_error
+            self.startup_timed_out = True
+            self.stop()
+            self._ready.set()  # waiters fail (and may retry) now; the child is killed in the background
 
     async def _run(self) -> None:
         try:
@@ -91,11 +104,13 @@ class _StdioSession:
                     await anyio.sleep_forever()
         finally:
             self.session = None
-            self._ready.set()  # wakes an opener whose child died before initialize finished
+            self._ready.set()  # wakes every opener whose child died (or was stopped) before initialize finished
 
     async def wait_ready(self) -> ClientSession:
         await self._ready.wait()
         if self.session is None:
+            if self.startup_timed_out:
+                raise TimeoutError("MCP server start-up timed out")
             assert self.task is not None
             await asyncio.wait({self.task})  # finished (the finally above ran); surface why
             exc = None if self.task.cancelled() else self.task.exception()
@@ -103,6 +118,7 @@ class _StdioSession:
         return self.session
 
     def stop(self) -> None:
+        self.stopped = True
         self._scope.cancel()
 
 
@@ -118,17 +134,32 @@ def _retryable(exc: BaseException) -> bool:
 class DiagnosticsClient:
     """Real MCP over stdio: one long-lived child process + session per server, opened on first use.
 
-    A call that finds its child dead or stuck (spawn failure, start-up or read timeout, closed connection) discards
-    that session and is retried once on a fresh one. Concurrent calls share the session; only opening is
-    serialised (one lock per server). `aclose()` stops every child; call it at process shutdown.
+    - Concurrent calls share the session, and also its start-up: the session being opened is published at once,
+      so callers that arrive meanwhile wait for that one start-up instead of each spawning their own.
+    - A call that finds its child dead or stuck (spawn failure, start-up or read timeout, closed connection)
+      discards that session and is retried once on a fresh one (shared the same way).
+    - Every call has ONE overall deadline (`deadline_s`, default `MCP_CALL_DEADLINE_S` = 30 s) covering the wait
+      for a start-up, the start-up, the call and the retry; past it the call is a `TimeoutError` tool_error, and a
+      child stuck in that call is discarded. `timeout_s` (20 s) still bounds one start-up and one request.
+    - `aclose()` stops every child; call it at process shutdown.
     """
 
-    def __init__(self, python: str = sys.executable, database_url: str | None = None, timeout_s: float = 20.0) -> None:
+    def __init__(
+        self,
+        python: str = sys.executable,
+        database_url: str | None = None,
+        timeout_s: float = 20.0,
+        deadline_s: float | None = None,
+    ) -> None:
+        if deadline_s is None:
+            from p4desk.core import ops_settings
+
+            deadline_s = ops_settings.mcp_call_deadline_s()
         self._python = python
         self._database_url = database_url
         self._timeout_s = timeout_s
+        self._deadline_s: float | None = deadline_s if deadline_s > 0 else None  # 0: no overall deadline
         self._current: dict[str, _StdioSession] = {}
-        self._locks: dict[str, asyncio.Lock] = {name: asyncio.Lock() for name in MODULES}
         self._owned: set[_StdioSession] = set()  # every session whose owner task has not finished yet
         self._closed = False
 
@@ -140,30 +171,26 @@ class DiagnosticsClient:
             env = {"DATABASE_URL": self._database_url or get_settings().database_url}
         return StdioServerParameters(command=self._python, args=["-m", MODULES[server]], env=env)
 
-    async def _session(self, server: ServerName) -> tuple[_StdioSession, ClientSession]:
-        async with self._locks[server]:
-            if self._closed:
-                raise RuntimeError("DiagnosticsClient is closed")
-            current = self._current.get(server)
-            if current is not None and current.session is not None:
-                return current, current.session
-            holder = _StdioSession(self._params(server))
-            self._owned.add(holder)
-            holder.start()
-            assert holder.task is not None
-            holder.task.add_done_callback(functools.partial(self._forget, holder))
-            try:
-                # Start-up (spawn + import + initialize) is bounded: a child that hangs here is a tool_error.
-                async with asyncio.timeout(self._timeout_s):
-                    session = await holder.wait_ready()
-            except BaseException:
-                holder.stop()
-                raise
-            self._current[server] = holder
-            return holder, session
+    def _holder(self, server: ServerName) -> _StdioSession:
+        """The current session (ready or still starting), else a new one, published before any await so that
+        concurrent callers share it."""
+        if self._closed:
+            raise RuntimeError("DiagnosticsClient is closed")
+        current = self._current.get(server)
+        if current is not None and not current.stopped:
+            return current
+        holder = _StdioSession(self._params(server), self._timeout_s)
+        self._owned.add(holder)
+        holder.start()
+        assert holder.task is not None
+        holder.task.add_done_callback(functools.partial(self._forget, server, holder))
+        self._current[server] = holder
+        return holder
 
-    def _forget(self, holder: _StdioSession, _task: asyncio.Task[None]) -> None:
+    def _forget(self, server: ServerName, holder: _StdioSession, _task: asyncio.Task[None]) -> None:
         self._owned.discard(holder)
+        if self._current.get(server) is holder:  # died on its own: the next call opens a fresh one
+            del self._current[server]
 
     def _discard(self, server: ServerName, holder: _StdioSession) -> None:
         """Stop a session in the background; only the current one is unpublished (a concurrent caller's failure
@@ -172,29 +199,41 @@ class DiagnosticsClient:
             del self._current[server]
         holder.stop()
 
-    async def _attempt(self, server: ServerName, call: Callable[[ClientSession], Awaitable[T]]) -> T:
-        holder: _StdioSession | None = None
-        for attempt in (1, 2):
-            try:
-                holder, session = await self._session(server)
-                try:
-                    return await call(session)
-                except MCPError as exc:
-                    if exc.code == REQUEST_TIMEOUT:  # same error_type as a start-up timeout
-                        raise TimeoutError(f"{server} call timed out") from exc
-                    raise
-            except Exception as exc:
-                if not _retryable(exc) or attempt == 2 or self._closed:
-                    if holder is not None and _retryable(exc):
-                        self._discard(server, holder)
-                    raise
-                if holder is not None:
-                    self._discard(server, holder)
-                holder = None
+    async def _attempt(self, server: ServerName, call: Callable[[ClientSession, float], Awaitable[T]]) -> T:
+        loop = asyncio.get_running_loop()
+        deadline = None if self._deadline_s is None else loop.time() + self._deadline_s
+        calling: _StdioSession | None = None  # the session a request is in flight on, if any
+        try:
+            async with asyncio.timeout_at(deadline):
+                for attempt in (1, 2):
+                    holder: _StdioSession | None = None
+                    try:
+                        holder = self._holder(server)
+                        session = await holder.wait_ready()
+                        budget = self._timeout_s if deadline is None else min(self._timeout_s, deadline - loop.time())
+                        calling = holder  # not reset on cancellation: the deadline handler below needs it
+                        try:
+                            result = await call(session, max(budget, 0.001))
+                        except MCPError as exc:
+                            if exc.code == REQUEST_TIMEOUT:  # same error_type as a start-up timeout
+                                raise TimeoutError(f"{server} call timed out") from exc
+                            raise
+                        calling = None
+                        return result
+                    except Exception as exc:
+                        calling = None
+                        if holder is not None and _retryable(exc):
+                            self._discard(server, holder)
+                        if not _retryable(exc) or attempt == 2 or self._closed:
+                            raise
+        except TimeoutError:
+            if calling is not None:  # the overall deadline hit mid-request: that child is stuck
+                self._discard(server, calling)
+            raise
         raise AssertionError("unreachable")
 
     async def list_tools(self, server: ServerName) -> list[str]:
-        async def run(session: ClientSession) -> list[str]:
+        async def run(session: ClientSession, _budget: float) -> list[str]:
             return [t.name for t in (await session.list_tools()).tools]
 
         return await self._attempt(server, run)
@@ -202,8 +241,8 @@ class DiagnosticsClient:
     async def call(self, server: ServerName, tool: str, args: dict[str, Any]) -> dict[str, Any]:
         _check(server, tool)  # an unknown tool is a programming error: raised by both clients
 
-        async def run(session: ClientSession) -> CallToolResult:
-            result = await session.call_tool(tool, args, read_timeout_seconds=self._timeout_s)
+        async def run(session: ClientSession, budget: float) -> CallToolResult:
+            result = await session.call_tool(tool, args, read_timeout_seconds=budget)
             assert isinstance(result, CallToolResult)  # default call_tool flags refuse the other result shapes
             return result
 

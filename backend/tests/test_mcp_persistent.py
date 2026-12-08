@@ -224,3 +224,77 @@ async def test_worker_shutdown_closes_the_diagnostics_children(monkeypatch: pyte
     finally:
         await arq_worker.on_shutdown(ctx)
     assert not _alive(pid)
+
+
+# ---------- one overall deadline per call; concurrent callers share one start-up (final review finding 2) ----------
+
+HANG_AT_START = StdioServerParameters(command=sys.executable, args=["-c", "import time; time.sleep(60)"])
+
+
+def _hanging(client: DiagnosticsClient, spawns: list[str]) -> DiagnosticsClient:
+    def params(server: Any) -> StdioServerParameters:
+        spawns.append(server)
+        return HANG_AT_START
+
+    client._params = params  # type: ignore[method-assign]
+    return client
+
+
+async def _timed_calls(client: DiagnosticsClient, n: int) -> tuple[list[dict[str, Any]], list[float]]:
+    started = time.perf_counter()
+
+    async def one(i: int) -> tuple[dict[str, Any], float]:
+        out = await client.call(*PROBE, {"url": str(i)})
+        return out, time.perf_counter() - started
+
+    done = await asyncio.gather(*(one(i) for i in range(n)))
+    return [o for o, _ in done], [t for _, t in done]
+
+
+async def test_concurrent_calls_with_a_hung_start_up_all_end_by_the_deadline() -> None:
+    """5 deliveries hit a server whose child hangs at start-up. The start-up bound alone (20 s) would hold them
+    far longer; the overall deadline ends every call by ~2 s, and they waited for ONE shared start-up."""
+    spawns: list[str] = []
+    client = _hanging(DiagnosticsClient(timeout_s=20.0, deadline_s=2.0), spawns)
+    try:
+        outs, ends = await _timed_calls(client, 5)
+        assert outs == [{"error": "tool_error", "error_type": "TimeoutError"}] * 5
+        assert max(ends) < 4.0, ends  # deadline 2 s plus scheduling slack; the convoy took (N+1+k) x timeout
+        assert spawns == ["net_probe"]
+    finally:
+        await client.aclose()
+
+
+async def test_concurrent_waiters_share_the_start_up_and_its_retry() -> None:
+    """Start-up times out at 1 s: all 5 callers retry together on ONE fresh child, so all finish at ~2 s (before:
+    6 / 7 / 8 / 9 / 10 s, each waiter running its own start-up behind the open lock)."""
+    spawns: list[str] = []
+    client = _hanging(DiagnosticsClient(timeout_s=1.0, deadline_s=30.0), spawns)
+    try:
+        outs, ends = await _timed_calls(client, 5)
+        assert outs == [{"error": "tool_error", "error_type": "TimeoutError"}] * 5
+        assert max(ends) < 4.5, ends
+        assert spawns == ["net_probe", "net_probe"]  # the first start-up and the shared retry
+    finally:
+        await client.aclose()
+
+
+async def test_deadline_mid_call_discards_the_stuck_child() -> None:
+    client = _fake(DiagnosticsClient(timeout_s=20.0, deadline_s=8.0))
+    try:
+        stuck = (await client.call(*PROBE, {}))["pid"]  # warm (start-up ~2 s, outside the next call's deadline)
+        started = time.perf_counter()
+        out = await client.call(*PROBE, {"hang": True})  # the 20 s read timeout would hold it far longer
+        assert out == {"error": "tool_error", "error_type": "TimeoutError"}
+        assert time.perf_counter() - started < 10
+        assert await _gone(stuck)
+        assert (await client.call(*PROBE, {}))["pid"] != stuck  # the next call gets a fresh child
+    finally:
+        await client.aclose()
+
+
+def test_default_deadline_comes_from_ops_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MCP_CALL_DEADLINE_S", "12")
+    assert DiagnosticsClient()._deadline_s == 12.0
+    monkeypatch.setenv("MCP_CALL_DEADLINE_S", "0")
+    assert DiagnosticsClient()._deadline_s is None  # 0 switches the overall deadline off
