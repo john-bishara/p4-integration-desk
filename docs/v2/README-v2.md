@@ -1,6 +1,6 @@
 # Integration incident desk, v2 (draft)
 
-> Draft for branch `v2`. The live [README](../../README.md) still describes v1, and it stays that way until v2 is re-measured with Claude and John approves the swap (V2-RULES "Protect v1").
+> v2 lives in `backend/` and was merged into `main` on 8 Dec 2026. The root [README](../../README.md) still describes v1, and it stays that way until John approves the swap (V2-RULES "Protect v1").
 
 A webhook triage service that acknowledges signed Stripe/GitHub deliveries at once, then runs a LangGraph agent in a queue worker to find the root cause with runbook evidence, and waits for an engineer's approval before anything is marked resolved.
 
@@ -13,7 +13,7 @@ Built with Claude Code under my direction.
 | Ack path | Receiver verifies, stores in SQLite, queues in an SQLite table | FastAPI gateway: HMAC (Stripe also a 300 s timestamp window; GitHub signs no timestamp), Redis `SET NX` dedup, Postgres insert, ARQ job, `202` |
 | Diagnosis | One engine call in a background task | LangGraph graph with a Postgres checkpointer: extract → hybrid RAG → read-only MCP diagnostics → classifier → confidence gate → `interrupt()` for approval |
 | Retrieval | none | pgvector cosine + `simple` tsvector, fused with Reciprocal Rank Fusion (k=60), over 21 runbook chunks |
-| Tools | 6 in-process tools | 2 isolated, read-only MCP servers (`net_probe`, `provider_inspector`), each called over stdio as a child process; SSRF check after DNS resolution |
+| Tools | 6 in-process tools | 2 isolated, read-only MCP servers (`net_probe`, `provider_inspector`), each a long-lived child process called over stdio; SSRF check after DNS resolution |
 | Auth | One reviewer password | PyJWT bearer tokens, roles admin / engineer / viewer; viewer cannot decide |
 | UI | Jinja pages + GitHub Pages demo | API only (no v2 UI yet; the React inbox was out of time scope) |
 
@@ -27,7 +27,8 @@ flowchart LR
   G -->|SET NX EX 86400| R[(Redis)]
   G -->|insert, UNIQUE key| PG[(Postgres 16<br/>+ pgvector)]
   G -->|202 + ARQ job id = delivery id| Q[ARQ worker]
-  Q --> X[extract] --> RAG[hybrid RAG<br/>vector + tsvector, RRF]
+  Q -->|signed, no failure signal| HL[healthy: not triaged]
+  Q -->|otherwise| X[extract] --> RAG[hybrid RAG<br/>vector + tsvector, RRF]
   RAG --> D[MCP diagnostics<br/>net_probe, provider_inspector]
   D --> C[classifier<br/>rules, or Claude if live]
   C --> GATE{confidence >= 0.80<br/>and not needs_human?}
@@ -47,7 +48,7 @@ Confidence levels map to `high 0.9 / medium 0.7 / low 0.4`; anything below 0.80,
 | Dedup (Redis `SET NX EX 86400` plus a Postgres unique key that still holds if Redis is flushed) | **Real**, tested |
 | ARQ worker, LangGraph graph, Postgres checkpointer, resume after a worker restart | **Real**, tested (`test_hitl_resume`) |
 | Hybrid RAG over the runbooks | **Real**. The runbooks are short notes written for this project; post-mortems in the corpus are synthetic and labelled so |
-| MCP servers | **Real**, read-only, stdio. The worker starts one child process per tool call: the probe child gets only the MCP SDK's allow-listed environment (no app secrets), the inspector child only `DATABASE_URL`. Tests and the benchmark call the same functions in-process. SSRF guard tested with mocked DNS |
+| MCP servers | **Real**, read-only, stdio. The worker keeps one long-lived child process per server, started on first use and stopped at shutdown: the probe child gets only the MCP SDK's allow-listed environment (no app secrets), the inspector child only `DATABASE_URL`. Tests and the benchmark call the same functions in-process. SSRF guard tested with mocked DNS |
 | Break-it endpoint (invalid Stripe secret, missing GitHub repo scope, 429 burst with `Retry-After`, expired TLS certificate) | **Simulated.** Correctly signed (or deliberately mis-signed) requests sent in-process through the real gateway. The 403 and 429 are simulated statuses stored in the payload (`p4_simulated: true`), not real provider responses. The TLS case makes one real outbound probe to the public test site `expired.badssl.com` |
 | Live Stripe test-mode / GitHub webhooks | **Not connected** |
 | Claude classifier | **Real, measured live in the benchmark** (see Results). Off unless `LLM_MODE=live` and a key is set |
@@ -56,7 +57,7 @@ Confidence levels map to `high 0.9 / medium 0.7 / low 0.4`; anything below 0.80,
 
 ## Run it
 
-Not yet run end-to-end under Compose in this form: Task 4 verified `up` and `/healthz` only. You need Docker and a `.env` at the repo root with two values. John sets these in `.env` himself; nothing in the repo writes them:
+Verified end-to-end under Compose on 8 Dec 2026 at commit 8a1a0c9 (throwaway project and generated test secrets): all four services healthy, seed, login, all four break-it scenarios accepted by the gateway (the mis-signed Stripe one with 401, the others with 202), a GitHub missing-scope delivery triaged to `insufficient_scope` (confidence 0.9), approved and `resolved`, and the login throttle answering 429 with `Retry-After`. You need Docker and a `.env` at the repo root with two values. John sets these in `.env` himself; nothing in the repo writes them:
 
 - `JWT_SECRET`: 32 or more characters.
 - `FERNET_KEY`: a Fernet key, for example from `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
@@ -195,36 +196,77 @@ Live claude_v2 (`--mirror v2`), from `backend/benchmarks/results/2026-12-08-semi
 | claude_v2 run 3, **partial** | all (259 of 300) | 92.7% (CI 88.8%–95.3%), 13 outage errors scored wrong | 32.4% | 100.0% | 67.6% |
 <!-- v2-semisynth-claude-measured:end -->
 
-The file's own 3-run aggregate, with run 3 as it stands, is 94.9% held-out (runs 91.6%–96.9%). Without the 8 outage errors, run 3 got 131 of 135 held-out cases right; that figure is not used as a result. Read it with these limits:
+The file's own 3-run aggregate, with run 3 as it stands, is 94.9% held-out (runs 91.6%–96.9%). Without the 8 outage errors, run 3 got 131 of 135 held-out cases right; that figure is not used as a result.
+
+Run 3 was then rerun once in full (John approved, $3.248612), with the same cases, prompt, mirror, model and effort, from `backend/benchmarks/results/2026-12-08-semisynth-claude_v2-run3-rerun.json`. The partial run 3 above stays on record.
+
+<!-- v2-semisynth-rerun-measured:start -->
+| Run | Split (cases) | Root-cause accuracy (CI) | Auto-approved | Precision of auto-approved | Escalated |
+|---|---|---|---|---|---|
+| claude_v2 run 3, clean rerun | held-out (160) | 96.3% (CI 92.1%–98.3%) | 30.0% | 100.0% | 70.0% |
+| claude_v2 run 3, clean rerun | all (300) | 97.0% (CI 94.4%–98.4%) | 32.7% | 100.0% | 67.3% |
+<!-- v2-semisynth-rerun-measured:end -->
+
+So the three complete runs scored 155, 154 and 154 of 160 held-out cases (96.9%, 96.3%, 96.3%). Read it with these limits:
 
 - **Clean held-out, unlike the 130-case fair-evidence result.** No prompt or harness change was made after seeing any semi-synthetic result.
-- **Against the free engines:** on the same 160 held-out cases, both complete Claude runs are above the offline rules (79.4%, CI 72.5%–84.9%); the intervals do not overlap.
+- **Against the free engines:** on the same 160 held-out cases, all three complete Claude runs are above the offline rules (79.4%, CI 72.5%–84.9%); the intervals do not overlap.
 - **Where it misses (runs 1–3, excluding outage errors, 23 case-runs):** 14 GitHub REST errors that should go to a human were named `wrong_endpoint`, and 9 pasted signature or timestamp errors were sent to a human instead of named. None of them was auto-approved.
-- **The gate held.** 271 auto-approvals over the three runs, all correct; it still escalates about 70% of cases.
-- **Cost:** $10.800155 metered, an upper bound: the meter books each failed connection attempt at its worst-case estimate ($1.63 on the error rows). The token counts give about $9.08.
+- **The gate held.** 271 auto-approvals over the three original runs and 98 in the rerun, all correct; it still escalates about 70% of cases.
+- **Cost:** $10.800155 for the three original runs, metered, an upper bound: the meter books each failed connection attempt at its worst-case estimate ($1.63 on the error rows). The token counts give about $9.08.
+
+### Calibrated gate on a fresh held-out set p4-semisynth-v2 (8 Dec 2026)
+
+The results above escalate about 70% of cases even though claude_v2 is right about 97% of the time. On dev rows only, almost every escalation was a correct answer at `medium` confidence, just under the 0.80 gate, and every wrong `medium` answer was one pattern: a GitHub REST call answering 404, read as `wrong_endpoint` (GitHub also answers 404 when a token cannot see a resource). So the gate was recalibrated from dev rows only (DECISIONS #56, #57, DESIGN §19): verdicts from the live Claude classifier approve at `medium` (0.70); the rules engines keep 0.80; and a `wrong_endpoint` verdict resting on a GitHub API 404 is never auto-approved. The prompt (sha256 `b6ba5be8...`) and evidence are unchanged.
+
+Because the earlier held-out rows had been read, the new gate was measured on a fresh held-out set, p4-semisynth-v2: 182 cases built the same way from MIT-licensed provider material, sharing no source unit (event type, Stripe resource, REST tag or message template) with p4-semisynth-v1, frozen before any engine ran, and never read by the agents that designed the gate. It is semi-synthetic, has 10 of the 11 labels (`payload_schema_changed` could not be built from unused material) and leans more on GitHub API cases than v1.
+
+Free engines, 3 runs each, from `backend/benchmarks/results/2026-12-08-semisynth2-free.json` (same commit):
+
+<!-- v2-semisynth2-free-measured:start -->
+| Engine | Split (cases) | Root-cause accuracy (CI) | Auto-approved | Precision of auto-approved | Escalated |
+|---|---|---|---|---|---|
+| offline (rules) | held-out (182) | 74.7% (CI 67.9%–80.5%) | 54.9% | 100.0% | 45.1% |
+| lookup | held-out (182) | 70.3% (CI 63.3%–76.5%) | 0.0% | n/a | 100.0% |
+| baseline | held-out (182) | 50.5% (CI 43.3%–57.7%) | 0.0% | n/a | 100.0% |
+<!-- v2-semisynth2-free-measured:end -->
+
+Live claude_v2 with the calibrated gate, from `backend/benchmarks/results/2026-12-08-semisynth2-claude_v2-3runs.json` (3 runs × 182 cases, 453 paid calls, 0 errors, $5.82255):
+
+<!-- v2-semisynth2-claude-measured:start -->
+| Run | Split (cases) | Root-cause accuracy (CI) | Auto-approved | Precision of auto-approved | Escalated |
+|---|---|---|---|---|---|
+| claude_v2 run 1 | held-out (182) | 97.3% (CI 93.7%–98.8%) | 79.1% | 100.0% | 20.9% |
+| claude_v2 run 2 | held-out (182) | 97.3% (CI 93.7%–98.8%) | 79.1% | 100.0% | 20.9% |
+| claude_v2 run 3 | held-out (182) | 97.8% (CI 94.5%–99.1%) | 79.7% | 100.0% | 20.3% |
+<!-- v2-semisynth2-claude-measured:end -->
+
+Read it with these limits:
+
+- **Auto-approval went from about 30% to about 79%** with no wrong approval: 433 of 433 over the three runs (144 or 145 per run; with 144 of 144 correct, the 95% Wilson interval for precision is 97.4%–100%).
+- **Post hoc relative to the earlier results.** The gate change was designed after reading results that included the p4-semisynth-v1 held-out rows; only the fresh set is a clean test of it, and every earlier number above stays as measured with the old gate.
+- **One setup.** The calibration holds for `claude-sonnet-5-5`, effort low, this prompt; a model or prompt change means re-checking it on dev rows.
+- **Semi-synthetic, smaller label set**, as stated above.
+- **Gate version.** The measured run used the gate at commit 6f39f5d. The GitHub-404 rule was hardened later (DECISIONS #66: a webhook needs the event header, a signature header and GitHub's Hookshot user agent; an unparseable status or GitHub's 404 error body also counts). That change only escalates more, so it cannot lower precision. A post-hoc check (labelled so: the rule was written after these results were seen) that rebuilds the mirrored delivery of each of the 433 recorded approvals finds 0 that it would now escalate.
 
 ### Gateway ack latency
 
-`uv run python -m pytest -m perf -q`, run twice right after the benchmark run (7–8 Dec 2026) on a Windows dev machine with Postgres and Redis in local Docker containers on an idle host, 50 signed webhooks each: p50 37.0 ms and 35.0 ms, p95 56.0 ms and 51.0 ms. The test's own target, p95 under 50 ms, was **not met** on this host in either run. Nothing was tuned to make it pass.
+`uv run python -m pytest -m perf -q` (50 signed Stripe webhooks; the timer runs from receipt to just before the 202, with a stub queue, so the arq enqueue, about 2.5 ms p50 against local Redis, is not in it). Measured 8 Dec 2026 on a Windows 11 dev machine (8 cores) with Postgres 16 and Redis 7 in local Docker Desktop containers, against a separate database in the test container, while other agents ran test suites on the same host (so not idle). Five runs of the old and new code, interleaved: before p50 38.5 / 47.0 / 40.0 / 40.0 / 44.5 ms, p95 77 / 112 / 73 / 90 / 108 ms; after p50 34.0 / 33.0 / 32.0 / 53.0 / 34.0 ms, p95 76 / 94 / 64 / 79 / 55 ms. The test's own target, p95 under 50 ms, was **not met** in any run. Two changes cut the path: the decrypted webhook secret is cached per process for 30 s (`WEBHOOK_SECRET_CACHE_TTL_S`; a signature that fails against a cached secret is re-checked against a fresh read, so a new secret works on its first post; the old secret keeps verifying for up to the 30 s TTL in a process that had cached it, see Limitations), and the insert returns only the id instead of reloading the row (one round trip fewer). What is left is mostly the one durable commit the 202 waits for: `pg_test_fsync` in the container measures about 29 ms per `fdatasync` on this Docker volume, and the commit alone is about 26 ms p50 in a per-step profile. Turning off `synchronous_commit` or acking before the commit would meet the target and is not done: the row must be durable before the 202. The figure on Linux with local disks is not measured.
 
 ## Limitations
 
 - The benchmark is synthetic, written for this project. The offline, lookup, baseline and replay rows measure v1's engines through the v2 graph. The first claude_v2 result is a live v2 measurement on thinner evidence than the v1 engines get; the fair-evidence result is post hoc (see above). The 300-case p4-semisynth-v1 benchmark uses real provider payloads and error formats, but its incidents and messages are composed, so it is semi-synthetic, not real traffic.
 - The break-it channels are simulated. No real Stripe or GitHub traffic has reached v2.
-- No login throttle: `POST /api/v1/auth/token` has no attempt limit.
-- Posts with an invalid signature are stored (for diagnosis) and triaged without a rate limit. They never trigger a probe of a URL from their payload and never reach Claude (the rules classify them, and the verdict says so), but a flood of junk posts still grows the table and costs CPU: one retrieval embedding and one `provider_inspector` child process start per post.
+- The login throttle on `POST /api/v1/auth/token` keys its per-IP counter on the client address uvicorn reports. Behind a reverse proxy, set `FORWARDED_ALLOW_IPS` in `.env` to the proxy's address or network (uvicorn's own setting, passed into the containers by Compose) so it takes the client from `X-Forwarded-For`; left unset, every user behind the proxy shares one bucket (default 20 failures per 900 s), and one client can lock that shared bucket. The per-e-mail counter (default 5 failures per 900 s) also lets anyone lock a known account out for one window. Over either limit the route answers 429 `too_many_attempts` with `Retry-After` and does not check the password. Only failed checks count (refused retries and successes give their hits back), and a success clears the e-mail counter. If Redis is down, the route fails closed with 503 `throttle_unavailable`, so nobody can log in.
+- Posts with an invalid signature are stored (for diagnosis) and triaged, but at most 60 per 60 s per (workspace, provider) by default (`WEBHOOK_INVALID_SIG_LIMIT`, `WEBHOOK_INVALID_SIG_WINDOW_S`). Past that they get 429 `rate_limited` with `Retry-After` and are neither stored nor enqueued; correctly signed posts are never limited. Under the limit each post still costs one retrieval embedding and one `provider_inspector` call. They never trigger a probe of a URL from their payload and never reach Claude (the rules classify them, and the verdict says so). The counter is per workspace, so a flood also hides a genuine misconfigured-secret post that arrives in the same window. If Redis is down, invalid posts get 503 `rate_limit_unavailable` (fail closed).
+- After a webhook secret is rotated, the old secret keeps verifying for up to `WEBHOOK_SECRET_CACHE_TTL_S` (30 s) in each API process that had cached it; the new secret works on its first post. Set it to 0 to rotate with no window. There is no rotation endpoint to hook an invalidation to.
 - GitHub signs no timestamp and does not sign `X-GitHub-Delivery`, so a captured signed GitHub body can be replayed with a fresh delivery header and is accepted as new. The 300 s replay window covers Stripe only. This is inherent to GitHub's scheme.
-- Every delivery is triaged, including healthy ones. A correctly signed delivery with no failure signal currently ends `needs_human`/low and is escalated, so under real traffic the inbox would fill with false escalations. Whether to short-circuit healthy deliveries is John's product call.
+- Healthy deliveries are not triaged. Before the triage graph, the worker runs a rules check (`backend/src/p4desk/worker/healthy.py`): a delivery with a valid signature (which for Stripe includes the 300 s timestamp window) and none of the known failure signals (no upstream or simulated status >= 400, no unparseable simulated status, no payload `error`/`message`/`errors`/`detail`/`error_description`, no payload int `status`/`status_code` >= 400, no Retry-After, no exhausted rate limit, no missing OAuth scope, no `endpoint_url` to probe) gets the terminal status `healthy` and a two-event trace, and never reaches retrieval, the diagnostic tools or Claude. `GET /incidents` leaves `healthy` rows out by default (`?status=healthy` lists only them, `?include_healthy=true` lists everything). The check is a list of known signals (DECISIONS #58, #67), not proof of health: a failure it does not know about (an error-body shape not on the list, or a correctly delivered event the customer's handler silently mishandles) is filed as healthy and skips triage, where Claude, which reads the whole payload, might have escalated it. Provider event types (`invoice.payment_failed`) are not a signal. `HEALTHY_SHORT_CIRCUIT=0` (environment or `.env`) turns it off. The benchmark drives the graph directly, not the worker, so its results are unaffected.
 - `GET /incidents` shows `root_cause` only once an incident is finalized; while it awaits approval, the detail route's `proposal` carries the draft.
-- Each diagnostic tool call starts a Python child process (MCP over stdio). Its latency in the worker has not been measured; each call has a 20 s read timeout, inside the 240 s triage timeout.
-- Known rare failure windows, disclosed and not fixed:
-  - If the API process dies mid-decision, the reconciler can mark that incident `failed` within the hour after its triage job finished, because arq keeps a job result for 3,600 s and refuses the re-enqueue. A `failed` incident cannot be decided again.
-  - A database error at the very start of a triage job (before its retry handling) leaves the row `queued` for about an hour, until arq's kept result expires and the reconciler can re-enqueue it.
-  - A leftover or reconciler job that lands while a decision is being applied can briefly put the row back to `awaiting_approval`. In that window only the 60 s `decision:{id}` Redis lock stops a second decision; a resume finishes well inside 60 s.
-- `webhook_deliveries.langfuse_trace_id` is never written; it stays empty even when Langfuse tracing is on.
+- The diagnostic tools run as MCP stdio child processes, one long-lived child per server per worker (DECISIONS #61): started on a server's first call, reused by every later call (concurrent jobs share it), stopped at worker shutdown. A child that dies or a call that times out is discarded and the call retried once on a fresh child; concurrent calls that arrive while a child starts wait for that one start-up, and share one fresh child on a retry. `backend/scripts/measure_mcp_latency.py` times `DiagnosticsClient.call` 20 times per server per mode. On the Windows 11 dev machine (Python 3.12, Postgres in local Docker, a benchmark run and other work on the host), two runs on 8 Dec 2026: a fresh client's first call (spawn, initialize, call; roughly what every call cost before this change, which also timed the child's exit), `provider_inspector` p50 2,150 / 2,336 ms, p95 2,551 / 2,727 ms and `net_probe` p50 2,721 / 1,948 ms, p95 3,372 / 2,109 ms; later calls on the open session `provider_inspector` p50 15.7 / 17.6 ms, p95 39.1 / 77.6 ms and `net_probe` p50 1.8 / 2.2 ms, p95 2.4 / 2.4 ms. (Before the change, two runs gave per-call p50 1,756-1,891 ms and 1,361-1,460 ms on a less loaded host.) So a worker pays the start-up (about 2 s per server on this host, mostly importing `mcp`) once per server after it starts or after a child dies, not per delivery. The `net_probe` figure uses a URL the SSRF guard refuses before connecting, so a real probe adds DNS, TCP and TLS time. Linux under Compose was not measured. Start-up and each request have their own 20 s timeout, a failed attempt is retried once, and each call has one overall deadline (`MCP_CALL_DEADLINE_S`, default 30 s; DECISIONS #63) covering the wait for a start-up, the start-up, the request and the retry, so a stuck server holds a delivery for at most 30 s per server however many deliveries hit it at once (before #63, waiters queued behind each other's start-ups and could be held for minutes). Stopping the stuck child (about 2 s) happens in the background. Two stuck servers (60 s) plus a classifier that uses all three of its attempts can still reach the worker's 240 s triage timeout, which fails that job try and leaves it to arq's retry (or `failed` on the last try). DNS in the probe child runs on 8 dedicated threads; if resolver threads stuck on unresponsive nameservers fill them, the probe answers `dns_busy` at once instead of a misleading `dns_timeout` (DECISIONS #65). The children are no longer one-per-call, so one probe child serves many deliveries in turn; it still holds no app secrets.
+- Three failure windows that earlier versions disclosed are closed, each with a test that failed before the fix (DECISIONS #60): the reconciler now clears a finished job's kept arq result before re-enqueueing, if that result records a success or a transient start error (at most 3 times per delivery per 24 h; any other failure, such as a job that killed its worker on every try, marks the row `failed`, DECISIONS #64), so a row left `triaging` by an API that died mid-decision is triaged again instead of marked `failed`, and a row whose job died at start no longer waits an hour; a database or Redis error while a job starts is an arq retry; and a job claims a row only if no `decision:{id}` lock is held and writes its result only if nothing touched the row since its claim, so a leftover or reconciler job can no longer put a row being decided back to `awaiting_approval`. What remains: that protection relies on the 60 s decision lock, so a resume that took longer than 60 s could still meet a job that started after the lock expired (a resume only runs the approval and `finalize` nodes, with no tool or model call); and a row whose arq job still exists when it is stuck in `triaging` for 6 minutes is still marked `failed` (the job, if it ever runs, can still move it on).
 - The SSE trace needs an `Authorization: Bearer` header. A browser `EventSource` cannot send one, so a browser client has to use fetch streaming. Tokens are kept out of URLs on purpose.
 - Compose needs `JWT_SECRET` (32+ characters) and `FERNET_KEY` in `.env`, which John sets himself; without them the API and the worker refuse to start.
-- The v2 CI job (`.github/workflows/ci.yml`) has not run on GitHub yet, because nothing has been pushed.
 - Langfuse is optional and off by default; its Compose profile has never been started.
 - One provider enum (`stripe`, `github`). Benchmark cases from v1's demo API or with no delivery are mirrored under a documented fallback provider (`github`).
 - No v2 UI; the API is the product surface for now.

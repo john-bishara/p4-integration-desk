@@ -1,4 +1,10 @@
-"""Webhook gateway: verify -> Redis SETNX dedup -> store -> enqueue -> 202."""
+"""Webhook gateway: verify -> Redis SETNX dedup -> store -> enqueue -> 202.
+
+Posts whose signature fails are still stored and triaged (for diagnosis), but only up to
+`webhook_invalid_sig_limit` per `webhook_invalid_sig_window_s` per (workspace, provider): past that they get 429
+`rate_limited` with Retry-After and are neither stored nor enqueued. Valid posts never touch that counter. If Redis
+cannot be reached for the count, an invalid post gets 503 `rate_limit_unavailable` (fail closed).
+"""
 
 import json
 import math
@@ -13,16 +19,18 @@ from cryptography.fernet import InvalidToken
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
+from redis.exceptions import RedisError
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette.background import BackgroundTask
 
 from p4desk.api.deps import get_arq, get_redis, get_session, get_settings_dep
+from p4desk.core import ops_settings, ratelimit
 from p4desk.core.config import Settings
 from p4desk.core.logging import bind_correlation_id
 from p4desk.core.security import VerifyResult, verify_github, verify_stripe
 from p4desk.db.models import Provider, WebhookDelivery
-from p4desk.db.repositories import get_workspace_secret, insert_delivery
+from p4desk.db.repositories import get_workspace_secret, insert_delivery_id
 
 router = APIRouter(prefix="/api/v1/webhooks")
 log = structlog.get_logger(__name__)
@@ -36,6 +44,46 @@ _SECRET_HEADERS = {"authorization", "cookie"}
 
 class _TooLarge(Exception):
     pass
+
+
+SECRET_CACHE_MAX = 4096
+SECRET_CACHE_SWEEP_S = 1.0  # expired entries are swept on access at most this often (a sweep is O(entries))
+_Cache = dict[tuple[uuid.UUID, Provider], tuple[str, float]]
+
+
+async def _workspace_secret(
+    request: Request, session: AsyncSession, ws_id: uuid.UUID, prov: Provider, fernet_key: str, *, fresh: bool = False
+) -> tuple[str | None, bool]:
+    """(secret, from_cache). Decrypted secrets are kept per app for `WEBHOOK_SECRET_CACHE_TTL_S` (default 30 s,
+    0 = off) to save a DB round trip and a Fernet decrypt per post. Misses (unknown workspace or provider) are
+    never cached, and expired entries are swept on access. `fresh=True` bypasses the cache and refreshes it (used
+    when a cached secret fails to verify, so a NEW secret works on its first post). A cached secret that still
+    verifies is not re-read: after a rotation the OLD secret keeps verifying in each process for up to the TTL.
+    Raises InvalidToken/ValueError like `get_workspace_secret`."""
+    ttl = ops_settings.webhook_secret_cache_ttl_s()
+    cache: _Cache | None = getattr(request.app.state, "webhook_secret_cache", None)
+    if cache is None:
+        cache = {}
+        request.app.state.webhook_secret_cache = cache
+    key = (ws_id, prov)
+    now = time.monotonic()
+    if now >= getattr(request.app.state, "webhook_secret_cache_sweep_at", 0.0):  # expired secrets leave memory
+        for k in [k for k, (_, exp) in cache.items() if exp <= now]:
+            cache.pop(k, None)
+        request.app.state.webhook_secret_cache_sweep_at = now + SECRET_CACHE_SWEEP_S
+    if ttl > 0 and not fresh:
+        hit = cache.get(key)
+        if hit is not None and hit[1] > now:
+            return hit[0], True
+    secret = await get_workspace_secret(session, ws_id, prov, fernet_key)
+    if secret is None or ttl <= 0:
+        cache.pop(key, None)
+        return secret, False
+    if len(cache) >= SECRET_CACHE_MAX:
+        for k in [k for k, (_, exp) in cache.items() if exp <= now] or list(cache)[: SECRET_CACHE_MAX // 2]:
+            cache.pop(k, None)
+    cache[key] = (secret, now + ttl)
+    return secret, False
 
 
 async def _read_body(request: Request) -> bytes:
@@ -68,9 +116,10 @@ async def _record_processing_ms(
 ) -> None:
     try:
         async with sessionmaker() as s:
-            await s.execute(
-                update(WebhookDelivery).where(WebhookDelivery.id == delivery_id).values(processing_ms=processing_ms)
-            )
+            # updated_at kept explicitly (the column's onupdate would bump it): it is the worker's claim token
+            # (DECISIONS #60), and this write lands after the 202, often after a job has claimed the row.
+            stmt = update(WebhookDelivery).where(WebhookDelivery.id == delivery_id)
+            await s.execute(stmt.values(processing_ms=processing_ms, updated_at=WebhookDelivery.updated_at))
             await s.commit()
     except Exception as exc:
         log.warning("processing_ms_update_failed", error_type=type(exc).__name__)
@@ -139,8 +188,10 @@ async def receive_webhook(
     if arq is None:
         return JSONResponse({"error": "queue_unavailable"}, status_code=503, headers={"X-Correlation-Id": cid})
 
-    def reply(status: int, body: dict[str, Any], bg: BackgroundTask | None = None) -> JSONResponse:
-        return JSONResponse(body, status_code=status, headers={"X-Correlation-Id": cid}, background=bg)
+    def reply(
+        status: int, body: dict[str, Any], bg: BackgroundTask | None = None, extra: dict[str, str] | None = None
+    ) -> JSONResponse:
+        return JSONResponse(body, status_code=status, headers={"X-Correlation-Id": cid, **(extra or {})}, background=bg)
 
     try:
         prov = Provider(provider)
@@ -155,21 +206,35 @@ async def receive_webhook(
     except _TooLarge:
         return reply(413, {"error": "payload_too_large"})
 
+    def verify(secret: str) -> VerifyResult:
+        if prov is Provider.stripe:
+            return verify_stripe(
+                body, request.headers.get("stripe-signature"), secret, int(time.time()), settings.hmac_tolerance_s
+            )
+        return verify_github(body, request.headers.get("x-hub-signature-256"), secret)
+
     try:
-        secret = await get_workspace_secret(session, ws_id, prov, settings.fernet_key)
+        secret, cached = await _workspace_secret(request, session, ws_id, prov, settings.fernet_key)
+        result = verify(secret) if secret is not None else None
+        if result is not None and not result.ok and cached:  # maybe rotated since it was cached: re-read once
+            secret, _ = await _workspace_secret(request, session, ws_id, prov, settings.fernet_key, fresh=True)
+            result = verify(secret) if secret is not None else None
     except (InvalidToken, ValueError):
         log.error("secret_decrypt_failed", workspace_id=str(ws_id))
         return reply(500, {"error": "server_misconfigured"})
-    if secret is None:
+    if result is None:
         return reply(404, {"error": "not_found"})
 
-    result: VerifyResult
-    if prov is Provider.stripe:
-        result = verify_stripe(
-            body, request.headers.get("stripe-signature"), secret, int(time.time()), settings.hmac_tolerance_s
-        )
-    else:
-        result = verify_github(body, request.headers.get("x-hub-signature-256"), secret)
+    if not result.ok:  # valid posts never reach this counter
+        window = settings.webhook_invalid_sig_window_s
+        try:
+            n, wait = await ratelimit.hit(redis, f"ratelimit:badsig:{ws_id}:{prov.value}", window)
+        except (RedisError, OSError) as exc:
+            log.error("badsig_rate_limit_unavailable", error_type=type(exc).__name__)
+            return reply(503, {"error": "rate_limit_unavailable"})
+        if n > settings.webhook_invalid_sig_limit:
+            log.warning("badsig_rate_limited", workspace_id=str(ws_id), provider=prov.value)
+            return reply(429, {"error": "rate_limited"}, extra={"Retry-After": str(wait)})
 
     try:
         payload = json.loads(body, parse_constant=_reject_constant, parse_float=_parse_float)
@@ -208,7 +273,7 @@ async def receive_webhook(
             headers["x-p4-claimed-delivery-id"] = ext
 
         try:
-            delivery = await insert_delivery(
+            delivery_id = await insert_delivery_id(
                 session,
                 workspace_id=ws_id,
                 provider=prov,
@@ -224,11 +289,11 @@ async def receive_webhook(
         except Exception:
             await _guarded(session.rollback(), "rollback")
             raise
-        if delivery is None:
+        if delivery_id is None:
             done = True
             return reply(202, {"status": "duplicate"})
 
-        did = str(delivery.id)
+        did = str(delivery_id)
         try:
             await arq.enqueue_job("triage_delivery", did, cid, _job_id=did)  # worker logs under the same cid
         except Exception as exc:
@@ -236,7 +301,7 @@ async def receive_webhook(
             if owns_key:  # release the key first, then undo the row; each step guarded on its own
                 owns_key = False
                 await _guarded(redis.delete(key), "dedup_release")
-            await _guarded(_delete_row(session, delivery.id), "row_cleanup")
+            await _guarded(_delete_row(session, delivery_id), "row_cleanup")
             return reply(503, {"error": "queue_unavailable"})
         done = True
     finally:
@@ -245,7 +310,7 @@ async def receive_webhook(
 
     # receipt -> just before the response; persisted by a background task after the ack is sent
     processing_ms = int(round((time.perf_counter() - started) * 1000))
-    bg = BackgroundTask(_record_processing_ms, request.app.state.sessionmaker, delivery.id, processing_ms)
+    bg = BackgroundTask(_record_processing_ms, request.app.state.sessionmaker, delivery_id, processing_ms)
     log.info("webhook_accepted", delivery_id=did, provider=prov.value, signature_valid=result.ok)
     if result.ok:
         return reply(202, {"status": "queued", "delivery_id": did}, bg)

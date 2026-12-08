@@ -51,6 +51,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            runner = getattr(app.state, "runner", None)  # resume never reaches the tools; close any child anyway
+            if runner is not None:
+                from p4desk.agent.mcp_client import aclose_diagnostics
+
+                await aclose_diagnostics(getattr(getattr(runner, "deps", None), "diagnostics", None))
             if arq_pool is not None:
                 await arq_pool.aclose()  # type: ignore[attr-defined]
             await app.state.redis.aclose()

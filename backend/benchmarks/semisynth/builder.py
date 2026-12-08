@@ -21,6 +21,7 @@ else of the last step.
 
 from __future__ import annotations
 
+import contextvars
 import copy
 import functools
 import hashlib
@@ -51,6 +52,11 @@ from evals.run import eval_settings
 FROZEN = Path(__file__).resolve().parent / "frozen"
 CASES_FILE = FROZEN / "cases.jsonl"
 PAYLOADS_FILE = FROZEN / "payloads.json"
+FROZEN_V2 = Path(__file__).resolve().parent / "frozen_v2"
+CASES_V2_FILE = FROZEN_V2 / "cases.jsonl"
+PAYLOADS_V2_FILE = FROZEN_V2 / "payloads.json"
+PAYLOAD_FILES = {"p4-semisynth-v1": PAYLOADS_FILE, "p4-semisynth-v2": PAYLOADS_V2_FILE}  # by a case's "dataset"
+_ACTIVE_PAYLOADS: contextvars.ContextVar[Path] = contextvars.ContextVar("semisynth_payloads", default=PAYLOADS_FILE)
 WRONG_GITHUB_SECRET = "gh-hook-secret-before-rotation"  # fake; only ever used to sign with the wrong key
 STEP_KINDS = ("gh_hook", "stripe_hook", "gh_api", "api", "healthy")
 GH_UA = "GitHub-Hookshot/7c1a2e9"
@@ -73,7 +79,7 @@ def payloads(path: Path = PAYLOADS_FILE) -> dict[str, Any]:
 
 
 def _payload(ref: str) -> Any:
-    return copy.deepcopy(payloads()[ref])
+    return copy.deepcopy(payloads(_ACTIVE_PAYLOADS.get())[ref])
 
 
 def apply_patch(doc: Any, patch: dict[str, Any] | None) -> Any:
@@ -208,11 +214,14 @@ async def build_case(case: dict[str, Any]) -> tuple[Any, Incident, str]:
     base = load_settings(env_file=None)  # never read the repo .env
     app = create_app(eval_settings(base, str(Path(tmp.name) / "eval.db"), "replay"))
     app.state.bench_tmp = tmp
+    token = _ACTIVE_PAYLOADS.set(PAYLOAD_FILES[case.get("dataset", "p4-semisynth-v1")])
     try:
         target = await build(app, case["setup"])
     except BaseException:
         close_case(app)
         raise
+    finally:
+        _ACTIVE_PAYLOADS.reset(token)
     inc = case["incident"]
     delivery = target if inc.get("delivery") == "target" else inc.get("delivery")
     incident = Incident(

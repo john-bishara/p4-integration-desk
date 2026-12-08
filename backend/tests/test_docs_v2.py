@@ -217,3 +217,49 @@ def test_semisynth_claude_partial_run_is_disclosed() -> None:
         for run in runs[:2]:
             assert f"{round(run['accuracy'] * 100, 1)}%" in block
         assert runs[2]["cases"] < runs[0]["cases"]
+
+
+SS_RERUN_START = "<!-- v2-semisynth-rerun-measured:start -->"
+SS_RERUN_END = "<!-- v2-semisynth-rerun-measured:end -->"
+SS_RERUN_RESULTS = "2026-12-08-semisynth-claude_v2-run3-rerun.json"
+
+
+def test_semisynth_rerun_block_matches_a_complete_identical_run() -> None:
+    """The clean run-3 rerun is cited only if it finished and used the same cases, prompt and mirror."""
+    text = _readme()
+    assert f"`backend/benchmarks/results/{SS_RERUN_RESULTS}`" in text
+    rerun = json.loads((RESULTS_DIR / SS_RERUN_RESULTS).read_text(encoding="utf-8"))
+    first = json.loads((RESULTS_DIR / SS_CLAUDE_RESULTS).read_text(encoding="utf-8"))
+    assert (
+        rerun["complete"] is True
+        and rerun["aborted_at_cap"] is False
+        and not _superseded(RESULTS_DIR / SS_RERUN_RESULTS)
+    )
+    for key in ("cases_sha256", "payloads_sha256", "prompt_sha256", "mirror", "dataset_name"):
+        assert rerun[key] == first[key], key
+    assert rerun["cost"]["model"] == first["cost"]["model"] and rerun["cost"]["effort"] == first["cost"]["effort"]
+    assert rerun["metrics"]["claude_v2"]["heldout"]["runs"][0]["errors"] == 0
+    _check_block(_block(text, SS_RERUN_START, SS_RERUN_END), rerun, SS_RERUN_RESULTS)
+    assert SS_CLAUDE_START in text  # the partial run stays on record
+
+
+SS2_FREE = ("<!-- v2-semisynth2-free-measured:start -->", "<!-- v2-semisynth2-free-measured:end -->",
+            "2026-12-08-semisynth2-free.json")  # fmt: skip
+SS2_CLAUDE = ("<!-- v2-semisynth2-claude-measured:start -->", "<!-- v2-semisynth2-claude-measured:end -->",
+              "2026-12-08-semisynth2-claude_v2-3runs.json")  # fmt: skip
+
+
+def test_semisynth2_blocks_match_complete_fresh_runs() -> None:
+    """The calibrated-gate result is cited only from complete runs on p4-semisynth-v2 with the gate it claims."""
+    text = _readme()
+    section = text.split("### Calibrated gate on a fresh held-out set", 1)[1].split("### Gateway ack latency", 1)[0]
+    assert "Post hoc" in section and "semi-synthetic" in section
+    for start, end, name in (SS2_FREE, SS2_CLAUDE):
+        assert f"`backend/benchmarks/results/{name}`" in section
+        data = json.loads((RESULTS_DIR / name).read_text(encoding="utf-8"))
+        assert data.get("dataset_name") == "p4-semisynth-v2" and data.get("complete", True) is True
+        assert data["dataset"]["dev"] == 0  # a pure held-out set
+        _check_block(_block(text, start, end), data, name)
+    claude = json.loads((RESULTS_DIR / SS2_CLAUDE[2]).read_text(encoding="utf-8"))
+    assert claude["llm_confidence_threshold"] == 0.7 and claude["confidence_threshold"] == 0.8
+    assert claude["mirror"] == "v2" and claude["cost"]["failed_attempts"] == 0

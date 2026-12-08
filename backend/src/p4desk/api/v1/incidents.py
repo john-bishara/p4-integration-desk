@@ -22,6 +22,7 @@ from sqlalchemy import func, select, update
 from p4desk.agent import events
 from p4desk.agent.runner import NotAwaitingApproval
 from p4desk.api.deps import CurrentUser, get_current_user, get_runner, require_roles
+from p4desk.core import locks
 from p4desk.core.enums import Role
 from p4desk.core.masking import mask_secrets
 from p4desk.db.models import DeliveryStatus, IncidentResolution, WebhookDelivery
@@ -29,12 +30,12 @@ from p4desk.db.models import DeliveryStatus, IncidentResolution, WebhookDelivery
 router = APIRouter(prefix="/api/v1/incidents")
 log = structlog.get_logger(__name__)
 
-DECISION_LOCK_TTL_S = 60
+DECISION_LOCK_TTL_S = locks.DECISION_LOCK_TTL_S
 SSE_RETRY_MS = 3000
 SSE_HEARTBEAT_S = 15.0
 SSE_MAX_S = 300.0
 PUBSUB_CLOSE_TIMEOUT_S = 5.0
-TERMINAL = (DeliveryStatus.resolved, DeliveryStatus.escalated, DeliveryStatus.failed)
+TERMINAL = (DeliveryStatus.resolved, DeliveryStatus.escalated, DeliveryStatus.failed, DeliveryStatus.healthy)
 
 Viewer = Annotated[CurrentUser, Depends(get_current_user)]
 Writer = Annotated[CurrentUser, Depends(require_roles(Role.admin, Role.engineer))]
@@ -128,7 +129,10 @@ async def list_incidents(
     user: Viewer,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     status: DeliveryStatus | None = None,
+    include_healthy: bool = False,
 ) -> JSONResponse:
+    """Newest first. Healthy deliveries (signed, no failure signal, never triaged) are not incidents, so the inbox
+    leaves them out unless asked: `status=healthy` lists only them, `include_healthy=true` lists everything."""
     q = (
         select(WebhookDelivery, IncidentResolution)
         .outerjoin(IncidentResolution, IncidentResolution.delivery_id == WebhookDelivery.id)
@@ -138,6 +142,8 @@ async def list_incidents(
     )
     if status is not None:
         q = q.where(WebhookDelivery.status == status)
+    elif not include_healthy:
+        q = q.where(WebhookDelivery.status != DeliveryStatus.healthy)
     async with request.app.state.sessionmaker() as s:
         rows = (await s.execute(q)).all()
     items = [
@@ -266,7 +272,7 @@ async def decide(
     if d.status is not DeliveryStatus.awaiting_approval:
         raise HTTPException(409, "not_awaiting_approval")
     redis = request.app.state.redis
-    lock_key, token = f"decision:{d.id}", uuid.uuid4().hex
+    lock_key, token = locks.decision_lock_key(d.id), uuid.uuid4().hex
     if not await redis.set(lock_key, token, nx=True, ex=DECISION_LOCK_TTL_S):
         raise HTTPException(409, "decision_in_progress")
     try:

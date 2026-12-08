@@ -54,6 +54,20 @@ async def insert_delivery(s: AsyncSession, **fields: Any) -> WebhookDelivery | N
     return await s.get(WebhookDelivery, new_id, populate_existing=True)
 
 
+async def insert_delivery_id(s: AsyncSession, **fields: Any) -> uuid.UUID | None:
+    """Like `insert_delivery` but returns only the new id (no reload: one round trip fewer on the ack path).
+    None on a (workspace_id, external_delivery_id) conflict."""
+    fields.setdefault("id", uuid.uuid4())
+    stmt = (
+        pg_insert(WebhookDelivery)
+        .values(**fields)
+        .on_conflict_do_nothing(index_elements=["workspace_id", "external_delivery_id"])
+        .returning(WebhookDelivery.id)
+    )
+    new_id: uuid.UUID | None = (await s.execute(stmt)).scalar_one_or_none()
+    return new_id
+
+
 async def set_delivery_status(s: AsyncSession, delivery_id: uuid.UUID, status: DeliveryStatus) -> None:
     stmt = update(WebhookDelivery).where(WebhookDelivery.id == delivery_id)
     await s.execute(stmt.values(status=status, updated_at=func.now()))
@@ -70,6 +84,13 @@ async def set_delivery_status_if(
     )
     result = await s.execute(stmt)
     return bool(getattr(result, "rowcount", 0))
+
+
+async def set_delivery_trace_id(s: AsyncSession, delivery_id: uuid.UUID, trace_id: str) -> None:
+    """Record the Langfuse trace of the delivery's latest triage run (status and updated_at are left alone)."""
+    stmt = update(WebhookDelivery).where(WebhookDelivery.id == delivery_id)
+    # updated_at kept explicitly (the column's onupdate would bump it): it is the worker's claim token (DECISIONS #60)
+    await s.execute(stmt.values(langfuse_trace_id=trace_id, updated_at=WebhookDelivery.updated_at))
 
 
 async def get_delivery(s: AsyncSession, delivery_id: uuid.UUID) -> WebhookDelivery | None:

@@ -39,6 +39,9 @@ p4-semisynth-v1 instead (backend/benchmarks/semisynth: real MIT-licensed provide
 one injected fault per case; built by `semisynth.builder` in the same throwaway v1 app). Same graph, engines,
 metrics, mirrors, cost meter and results format; claude_v1_replay has no recordings for it and is refused. Every
 results file records `dataset_name`, `cases_file` and `cases_sha256` (text-mode sha256 of the cases file).
+
+`--dataset semisynth2` runs p4-semisynth-v2 (backend/benchmarks/semisynth/frozen_v2): a pure held-out set built
+the same way from provider material v1 never used (no shared event type, Stripe resource, REST tag or template).
 """
 
 from __future__ import annotations
@@ -86,9 +89,12 @@ WHAT = {
     "v1": "v1's frozen benchmark cases run through the v2 triage graph (DESIGN §8); stops at the gate",
     "semisynth": "semi-synthetic benchmark p4-semisynth-v1 (real provider material + one injected fault per case) "
     "run through the v2 triage graph; stops at the gate",
+    "semisynth2": "held-out semi-synthetic benchmark p4-semisynth-v2 (provider material p4-semisynth-v1 never used + "
+    "one injected fault per case) run through the v2 triage graph; stops at the gate",
 }
 MIRRORS = ("v1", "v2")  # v1: one mirrored v2 row (the default, as measured on 8 Dec); v2: plus receiver_records
-DATASETS = ("v1", "semisynth")  # v1: evals/cases.jsonl (default); semisynth: benchmarks/semisynth/frozen
+DATASETS = ("v1", "semisynth", "semisynth2")  # v1: evals/cases.jsonl (default); semisynth: semisynth/frozen;
+# semisynth2: semisynth/frozen_v2
 RATE_KEYS = ("accuracy", "auto_approve_rate", "auto_approved_precision", "escalation_rate", "rag_hit_at_3")
 
 
@@ -97,6 +103,11 @@ def load_cases(dataset: str = "v1") -> list[dict[str, Any]]:
         from benchmarks.semisynth.builder import load_cases as load_semisynth
 
         return load_semisynth()
+    if dataset == "semisynth2":
+        from benchmarks.semisynth.builder import CASES_V2_FILE
+        from benchmarks.semisynth.builder import load_cases as load_semisynth
+
+        return load_semisynth(CASES_V2_FILE)
     lines = (REPO_ROOT / "evals" / "cases.jsonl").read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines if line.strip()]
 
@@ -113,6 +124,17 @@ def dataset_info(dataset: str) -> dict[str, Any]:
             "cases_file": CASES_FILE.relative_to(REPO_ROOT).as_posix(),
             "cases_sha256": text_sha256(CASES_FILE),
             "payloads_sha256": text_sha256(PAYLOADS_FILE),
+            "provenance": "semi-synthetic: real provider payloads / error formats plus one injected fault per case",
+        }
+    if dataset == "semisynth2":
+        from benchmarks.semisynth.builder import CASES_V2_FILE, PAYLOADS_V2_FILE
+        from benchmarks.semisynth.generate_v2 import DATASET as DATASET_V2
+
+        return {
+            "dataset_name": DATASET_V2,
+            "cases_file": CASES_V2_FILE.relative_to(REPO_ROOT).as_posix(),
+            "cases_sha256": text_sha256(CASES_V2_FILE),
+            "payloads_sha256": text_sha256(PAYLOADS_V2_FILE),
             "provenance": "semi-synthetic: real provider payloads / error formats plus one injected fault per case",
         }
     cases_file = REPO_ROOT / "evals" / "cases.jsonl"
@@ -298,7 +320,7 @@ async def _run_one(
     from p4desk.db.models import Provider
     from p4desk.db.repositories import create_workspace, insert_delivery
 
-    if dataset == "semisynth":
+    if dataset in ("semisynth", "semisynth2"):  # the builder reads each case's payloads by its "dataset"
         from benchmarks.semisynth.builder import build_case as build_semisynth
 
         app, incident, case_text = await build_semisynth(case)
@@ -470,6 +492,13 @@ class LiveClaude:
         }
 
 
+def _gate_defaults() -> tuple[float, float]:
+    """The gate thresholds the benchmark graph runs with (GraphDeps defaults: rules engines, LLM classifier)."""
+    from p4desk.agent.graph import GraphDeps
+
+    return GraphDeps.threshold, GraphDeps.llm_threshold
+
+
 def run_cap(total_cap: float, per_run: float | None, spent: float) -> float:
     """The meter's cap while one run is going: the invocation cap, tightened to spent-at-run-start + per-run cap."""
     return total_cap if per_run is None else min(total_cap, spent + per_run)
@@ -492,7 +521,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--embedder", choices=["fastembed", "fake"], default="fastembed")
     p.add_argument("--limit", type=int, default=None, help="first N cases (file order)")
     p.add_argument("--split", choices=["all", "dev", "heldout"], default="all")
-    p.add_argument("--dataset", choices=DATASETS, default="v1", help="v1 (default): evals/cases.jsonl; semisynth")
+    p.add_argument(
+        "--dataset", choices=DATASETS, default="v1", help="v1 (default): evals/cases.jsonl; semisynth; semisynth2"
+    )
     p.add_argument("--out", default=None, help="default: backend/benchmarks/results/<date>-<engines>.json")
     p.add_argument("--database-url", default=None, help="migrated Postgres (default: DATABASE_URL or settings)")
     p.add_argument("--live", action="store_true", help="allow paid calls (claude_v2 only); reads the key from .env")
@@ -520,7 +551,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     if args.runs < 1:
         p.error("--runs must be >= 1")
     if args.dataset != "v1" and "claude_v1_replay" in engines:
-        p.error("claude_v1_replay replays v1 recordings: there are none for --dataset semisynth")
+        p.error(f"claude_v1_replay replays v1 recordings: there are none for --dataset {args.dataset}")
     if args.mirror != "v1" and "claude_v2" not in engines:
         p.error("--mirror v2 only changes claude_v2 (v1 engines read v1's store with their own tools)")
     if args.embedder == "fake" and args.database_url is None and not is_scratch_database(default_database_url()):
@@ -634,7 +665,8 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
             "split_filter": args.split,
             "dataset": {s: sum(1 for c in cases if s == "all" or c["split"] == s) for s in SPLITS},
             "runbook_chunks": chunks,
-            "confidence_threshold": 0.80,
+            "confidence_threshold": _gate_defaults()[0],
+            "llm_confidence_threshold": _gate_defaults()[1],  # claude_v2 verdicts (DECISIONS #56); 404 rule #57
             "mirror": args.mirror,
             "mirror_rule": mirror_rule(args.mirror),
             "prompt_sha256": prompt_sha256(),

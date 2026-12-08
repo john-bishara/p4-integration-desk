@@ -2,6 +2,7 @@
 
 Order: validate the URL, resolve, check every resolved IP against the blocklist, then connect to the
 checked IP only (SNI and Host = hostname, no second DNS lookup). Redirects are reported, never followed.
+DNS runs on a bounded pool of DNS_THREADS threads; when all are busy the probe answers `dns_busy` at once.
 """
 
 from __future__ import annotations
@@ -10,7 +11,9 @@ import asyncio
 import contextlib
 import ipaddress
 import ssl
+import threading
 from collections.abc import Awaitable, Callable
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import UTC, datetime
 from typing import Any, Protocol
 from urllib.parse import urlsplit
@@ -27,7 +30,48 @@ DEFAULT_PORTS = {"https": 443, "http": 80}
 _X509_V_ERR_CERT_HAS_EXPIRED = 10
 _RESULT_KEYS = ("tls_ok", "cert_not_after", "cert_expired", "tls_error", "status", "location", "error")
 
+DNS_THREADS = 8
 Resolver = Callable[[str, int], list[str]]
+
+
+class DnsPool:
+    """A bounded thread pool for the blocking resolver that refuses instead of queueing.
+
+    `wait_for` abandons a resolver thread at PROBE_TIMEOUT_S, but the thread stays blocked in getaddrinfo until
+    libc gives up (often 10-30 s). One probe child serves every delivery on a worker (DECISIONS #61), so a burst of
+    blackholed hosts could otherwise starve the shared default executor and make every later probe time out.
+    A slot is held until its thread really returns, abandoned or not; with every slot taken, `submit` returns None
+    at once and the probe answers `dns_busy`."""
+
+    def __init__(self, size: int = DNS_THREADS) -> None:
+        self._executor = ThreadPoolExecutor(max_workers=size, thread_name_prefix="probe-dns")
+        self._size = size
+        self._busy = 0
+        self._lock = threading.Lock()
+
+    @property
+    def busy(self) -> int:
+        return self._busy
+
+    def submit(self, fn: Callable[..., list[str]], *args: object) -> Future[list[str]] | None:
+        with self._lock:
+            if self._busy >= self._size:
+                return None
+            self._busy += 1
+        try:
+            fut = self._executor.submit(fn, *args)
+        except BaseException:
+            self._release(None)
+            raise
+        fut.add_done_callback(self._release)
+        return fut
+
+    def _release(self, _fut: object) -> None:
+        with self._lock:
+            self._busy -= 1
+
+
+DNS_POOL = DnsPool()
 
 
 class Connector(Protocol):
@@ -214,7 +258,10 @@ async def probe(url: str, resolver: Resolver = default_resolver, connector: Conn
             if is_blocked_ip(raw_ips[0]):
                 raise SSRFBlocked("literal")
         else:
-            raw_ips = await asyncio.wait_for(asyncio.to_thread(resolve_public, host, port, resolver), PROBE_TIMEOUT_S)
+            job = DNS_POOL.submit(resolve_public, host, port, resolver)
+            if job is None:  # every resolver thread is stuck: say so, never pretend this host's DNS timed out
+                return _err(url, "dns_busy")
+            raw_ips = await asyncio.wait_for(asyncio.wrap_future(job), PROBE_TIMEOUT_S)
         ips = [_normalise_ip(ip) for ip in raw_ips]
     except TimeoutError:
         return _err(url, "dns_timeout")

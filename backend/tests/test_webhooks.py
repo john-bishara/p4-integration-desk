@@ -55,18 +55,35 @@ class Env:
     redis: Redis
 
 
-@pytest.fixture
-async def env(pg_url: str, redis_url: str, db_session: AsyncSession) -> AsyncIterator[Env]:
+async def _make_env(pg_url: str, redis_url: str, db_session: AsyncSession, **overrides: Any) -> AsyncIterator[Env]:
     key = Fernet.generate_key().decode()
     ws = await create_workspace(db_session, "acme", {"stripe": STRIPE_SECRET, "github": GH_SECRET}, key)
     await db_session.commit()
-    app = create_app(Settings(database_url=pg_url, redis_url=redis_url, fernet_key=key))
+    app = create_app(Settings(database_url=pg_url, redis_url=redis_url, fernet_key=key, **overrides))
     async with app.router.lifespan_context(app):
         fake = FakeArq()
         app.state.arq = fake
         await app.state.redis.flushdb()
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
             yield Env(app, c, ws.id, fake, db_session, app.state.redis)
+
+
+@pytest.fixture
+async def env(pg_url: str, redis_url: str, db_session: AsyncSession) -> AsyncIterator[Env]:
+    async for e in _make_env(pg_url, redis_url, db_session):
+        yield e
+
+
+BAD_SIG_LIMIT = 3
+
+
+@pytest.fixture
+async def limited(pg_url: str, redis_url: str, db_session: AsyncSession) -> AsyncIterator[Env]:
+    """Invalid-signature limit lowered to 3 per 60 s."""
+    async for e in _make_env(
+        pg_url, redis_url, db_session, webhook_invalid_sig_limit=BAD_SIG_LIMIT, webhook_invalid_sig_window_s=60
+    ):
+        yield e
 
 
 async def _count(s: AsyncSession) -> int:
@@ -257,7 +274,7 @@ async def test_enqueue_failure_rolls_back_and_retry_succeeds(env: Env) -> None:
 async def test_insert_failure_releases_key_and_retry_succeeds(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
     from p4desk.api.v1 import webhooks as w
 
-    real = w.insert_delivery
+    real = w.insert_delivery_id
     calls = {"n": 0}
 
     async def boom(*a: Any, **k: Any) -> Any:
@@ -266,7 +283,7 @@ async def test_insert_failure_releases_key_and_retry_succeeds(env: Env, monkeypa
             raise RuntimeError("db down")
         return await real(*a, **k)
 
-    monkeypatch.setattr(w, "insert_delivery", boom)
+    monkeypatch.setattr(w, "insert_delivery_id", boom)
     raw, h = _stripe({"id": "evt_I"})
     url = f"/api/v1/webhooks/stripe/{env.ws_id}"
     with pytest.raises(RuntimeError):
@@ -338,3 +355,179 @@ async def test_bad_correlation_id_replaced_and_client_p4_headers_dropped(env: En
     assert r.headers["x-correlation-id"] != "bad id!\t" and len(r.headers["x-correlation-id"]) == 32
     row = (await env.session.execute(select(WebhookDelivery))).scalar_one()
     assert "x-p4-claimed-delivery-id" not in row.headers
+
+
+# ---------- invalid-signature rate limit ----------
+
+
+async def _bad_post(env: Env, n: int, provider: str = "stripe") -> httpx.Response:
+    if provider == "stripe":
+        raw, h = _stripe({"id": f"evt_bad_{n}"}, secret="wrong")
+    else:
+        raw = json.dumps({"action": "opened"}).encode()
+        h = {"X-Hub-Signature-256": sign_github(raw, "wrong"), "X-GitHub-Delivery": f"gh-bad-{n}"}
+    return await env.client.post(f"/api/v1/webhooks/{provider}/{env.ws_id}", content=raw, headers=h)
+
+
+async def test_invalid_signatures_under_the_limit_are_stored_and_enqueued(limited: Env) -> None:
+    for i in range(BAD_SIG_LIMIT):
+        r = await _bad_post(limited, i)
+        assert r.status_code == 401 and r.json()["error"] == "signature_mismatch"
+    assert await _count(limited.session) == BAD_SIG_LIMIT
+    assert len(limited.arq.calls) == BAD_SIG_LIMIT
+
+
+async def test_invalid_signatures_over_the_limit_are_429_and_not_stored(limited: Env) -> None:
+    for i in range(BAD_SIG_LIMIT):
+        await _bad_post(limited, i)
+    r = await _bad_post(limited, 99)
+    assert r.status_code == 429 and r.json() == {"error": "rate_limited"}
+    assert 0 < int(r.headers["retry-after"]) <= 60
+    assert r.headers["x-correlation-id"]
+    assert await _count(limited.session) == BAD_SIG_LIMIT
+    assert len(limited.arq.calls) == BAD_SIG_LIMIT
+    # the counter is per (workspace, provider): GitHub posts to the same workspace are not limited yet
+    assert (await _bad_post(limited, 0, provider="github")).status_code == 401
+
+
+async def test_valid_signatures_are_never_limited(limited: Env) -> None:
+    for i in range(BAD_SIG_LIMIT + 2):
+        await _bad_post(limited, i)
+    url = f"/api/v1/webhooks/stripe/{limited.ws_id}"
+    for i in range(BAD_SIG_LIMIT + 2):
+        raw, h = _stripe({"id": f"evt_good_{i}"})
+        r = await limited.client.post(url, content=raw, headers=h)
+        assert r.status_code == 202 and r.json()["status"] == "queued"
+    assert len(limited.arq.calls) == 2 * BAD_SIG_LIMIT + 2
+
+
+async def test_invalid_signature_with_redis_down_fails_closed(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    dead = Redis.from_url("redis://127.0.0.1:1/0", socket_connect_timeout=1)
+    monkeypatch.setattr(env.app.state, "redis", dead)
+    r = await _bad_post(env, 0)
+    assert r.status_code == 503 and r.json() == {"error": "rate_limit_unavailable"}
+    assert await _count(env.session) == 0 and env.arq.calls == []
+    await dead.aclose()
+
+
+# ---------- decrypted-secret cache (ack latency, DECISIONS #59) ----------
+
+
+def _count_secret_reads(monkeypatch: pytest.MonkeyPatch) -> list[int]:
+    from p4desk.api.v1 import webhooks as w
+
+    real = w.get_workspace_secret
+    reads: list[int] = []
+
+    async def counted(*a: Any, **k: Any) -> Any:
+        reads.append(1)
+        return await real(*a, **k)
+
+    monkeypatch.setattr(w, "get_workspace_secret", counted)
+    return reads
+
+
+async def test_secret_is_cached_between_posts(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    reads = _count_secret_reads(monkeypatch)
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    for i in range(3):
+        raw, h = _stripe({"id": f"evt_c{i}"})
+        assert (await env.client.post(url, content=raw, headers=h)).status_code == 202
+    assert len(reads) == 1
+
+
+async def test_rotated_secret_takes_effect_at_once(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    from p4desk.db.models import Workspace
+
+    reads = _count_secret_reads(monkeypatch)
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    raw, h = _stripe({"id": "evt_r1"})
+    assert (await env.client.post(url, content=raw, headers=h)).status_code == 202  # caches the old secret
+    enc = Fernet(env.app.state.settings.fernet_key).encrypt(b"whsec_rotated").decode()
+    ws = await env.session.get(Workspace, env.ws_id)
+    assert ws is not None
+    ws.webhook_secrets_enc = {"stripe": enc}
+    await env.session.commit()
+    raw, h = _stripe({"id": "evt_r2"}, secret="whsec_rotated")
+    r = await env.client.post(url, content=raw, headers=h)
+    assert r.status_code == 202 and r.json()["status"] == "queued"  # re-read after the cached secret failed
+    raw, h = _stripe({"id": "evt_r3"}, secret=STRIPE_SECRET)  # the old secret no longer verifies
+    assert (await env.client.post(url, content=raw, headers=h)).status_code == 401
+    assert len(reads) == 3  # first post, the re-read for evt_r2, the re-read for evt_r3 (cache had the new one)
+
+
+async def test_wrong_secret_still_rejected_with_cache(env: Env) -> None:
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    raw, h = _stripe({"id": "evt_w1"})
+    assert (await env.client.post(url, content=raw, headers=h)).status_code == 202
+    raw, h = _stripe({"id": "evt_w2"}, secret="whsec_wrong")
+    r = await env.client.post(url, content=raw, headers=h)
+    assert r.status_code == 401 and r.json()["error"] == "signature_mismatch"
+
+
+async def test_secret_cache_can_be_switched_off_and_misses_are_not_cached(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    reads = _count_secret_reads(monkeypatch)
+    unknown = f"/api/v1/webhooks/stripe/{uuid.uuid4()}"
+    for _ in range(2):
+        raw, h = _stripe({"id": "evt_u"})
+        assert (await env.client.post(unknown, content=raw, headers=h)).status_code == 404
+    assert len(reads) == 2
+    monkeypatch.setenv("WEBHOOK_SECRET_CACHE_TTL_S", "0")
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    for i in range(2):
+        raw, h = _stripe({"id": f"evt_off{i}"})
+        assert (await env.client.post(url, content=raw, headers=h)).status_code == 202
+    assert len(reads) == 4
+
+
+async def test_recording_processing_ms_keeps_updated_at(env: Env) -> None:
+    """updated_at is the worker's claim token (DECISIONS #60): the gateway's late processing_ms write must not
+    bump it through the column's onupdate, or a job that already claimed the row loses its closing write."""
+    from p4desk.api.v1.webhooks import _record_processing_ms
+
+    raw, h = _stripe({"id": "evt_pms"})
+    assert (await env.client.post(f"/api/v1/webhooks/stripe/{env.ws_id}", content=raw, headers=h)).status_code == 202
+    env.session.expire_all()
+    row = (await env.session.execute(select(WebhookDelivery))).scalar_one()
+    before = row.updated_at
+    await asyncio.sleep(0.01)
+    await _record_processing_ms(env.app.state.sessionmaker, row.id, 4242)
+    env.session.expire_all()
+    after = (await env.session.execute(select(WebhookDelivery))).scalar_one()
+    assert after.processing_ms == 4242
+    assert after.updated_at == before
+
+
+async def test_expired_secret_cache_entries_are_purged_on_access(env: Env) -> None:
+    """Decrypted secrets do not outlive their TTL in memory: a post sweeps every expired entry, not only at 4096."""
+    from p4desk.db.models import Provider
+
+    cache = env.app.state.webhook_secret_cache = {}
+    stale = {(uuid.uuid4(), Provider.github): ("whsec_stale", time.monotonic() - 1) for _ in range(3)}
+    cache.update(stale)
+    raw, h = _stripe({"id": "evt_purge"})
+    assert (await env.client.post(f"/api/v1/webhooks/stripe/{env.ws_id}", content=raw, headers=h)).status_code == 202
+    assert not set(stale) & set(cache)
+    assert (env.ws_id, Provider.stripe) in cache
+
+
+async def test_old_secret_keeps_verifying_while_cached_after_rotation(env: Env) -> None:
+    """The disclosed window (README-v2 Limitations, DESIGN §20): a cached secret that still verifies is not re-read,
+    so after a rotation the OLD secret is accepted for up to WEBHOOK_SECRET_CACHE_TTL_S in a process that cached it."""
+    from p4desk.db.models import Workspace
+
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    raw, h = _stripe({"id": "evt_o1"})
+    assert (await env.client.post(url, content=raw, headers=h)).status_code == 202  # caches the old secret
+    ws = await env.session.get(Workspace, env.ws_id)
+    assert ws is not None
+    ws.webhook_secrets_enc = {"stripe": Fernet(env.app.state.settings.fernet_key).encrypt(b"whsec_new").decode()}
+    await env.session.commit()
+    raw, h = _stripe({"id": "evt_o2"})  # old secret, still cached
+    r = await env.client.post(url, content=raw, headers=h)
+    assert r.status_code == 202 and r.json()["status"] == "queued"
+    env.app.state.webhook_secret_cache.clear()  # what the TTL does after at most 30 s
+    raw, h = _stripe({"id": "evt_o3"})
+    assert (await env.client.post(url, content=raw, headers=h)).status_code == 401

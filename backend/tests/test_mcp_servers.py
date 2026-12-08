@@ -153,6 +153,38 @@ async def test_resolver_oserror_is_blocked() -> None:
     assert out["blocked"] is True
 
 
+async def test_stuck_dns_threads_make_the_probe_refuse_fast_as_dns_busy(monkeypatch: pytest.MonkeyPatch) -> None:
+    """One probe child serves every delivery (DECISIONS #61): a resolver thread abandoned by the 5 s timeout stays
+    blocked in getaddrinfo, so DNS runs on its own bounded pool and a full pool answers `dns_busy` at once, never
+    `dns_timeout` (which would misreport a healthy host as a DNS failure)."""
+    import threading
+
+    monkeypatch.setattr(nps, "DNS_POOL", nps.DnsPool(2))
+    monkeypatch.setattr(nps, "PROBE_TIMEOUT_S", 0.2)
+    release = threading.Event()
+    blackholed: list[str] = []
+
+    def resolver(host: str, port: int) -> list[str]:
+        if host == "blackholed.example":
+            blackholed.append(host)
+            release.wait(10)
+        return [PUBLIC_IP]
+
+    stuck = await asyncio.gather(*(nps.probe("https://blackholed.example/", resolver=resolver) for _ in range(2)))
+    assert [o["error"] for o in stuck] == ["dns_timeout", "dns_timeout"] and len(blackholed) == 2
+    started = time.perf_counter()
+    busy = await nps.probe("https://fine.example/", resolver=resolver, connector=FakeConnector())
+    assert busy["error"] == "dns_busy" and busy["blocked"] is False
+    assert time.perf_counter() - started < 0.1  # refused without waiting for the DNS timeout
+    release.set()
+    for _ in range(100):  # the abandoned threads return: their slots are free again
+        if nps.DNS_POOL.busy == 0:
+            break
+        await asyncio.sleep(0.02)
+    ok = await nps.probe("https://fine.example/", resolver=resolver, connector=FakeConnector())
+    assert ok["error"] is None and ok["resolved_ips"] == [PUBLIC_IP]
+
+
 # ---- pure helpers used by the real connector ----
 
 
@@ -326,8 +358,11 @@ async def test_in_process_diagnostics_dispatches() -> None:
 async def test_stdio_smoke_net_probe_blocked() -> None:
     started = time.monotonic()
     client = DiagnosticsClient(python=sys.executable)
-    assert "probe_endpoint" in await client.list_tools("net_probe")
-    out = await client.call("net_probe", "probe_endpoint", {"url": "http://127.0.0.1/"})
+    try:
+        assert "probe_endpoint" in await client.list_tools("net_probe")
+        out = await client.call("net_probe", "probe_endpoint", {"url": "http://127.0.0.1/"})
+    finally:
+        await client.aclose()
     assert out["blocked"] is True
     assert time.monotonic() - started < 30
 
@@ -344,8 +379,11 @@ async def test_stdio_provider_inspector_against_db(
     did = await _delivery(db_session, ws, headers={"retry-after": "30"}, http_status=202)
     await db_session.commit()
     client = DiagnosticsClient()
-    assert "inspect_delivery" in await client.list_tools("provider_inspector")
-    out = await client.call("provider_inspector", "inspect_delivery", {"delivery_id": str(did)})
+    try:
+        assert "inspect_delivery" in await client.list_tools("provider_inspector")
+        out = await client.call("provider_inspector", "inspect_delivery", {"delivery_id": str(did)})
+    finally:
+        await client.aclose()
     get_settings.cache_clear()
     assert out["rate_limit"]["retry_after"] == "30" and out["provider"] == "github"
 
