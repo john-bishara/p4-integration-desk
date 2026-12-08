@@ -56,7 +56,7 @@ Confidence levels map to `high 0.9 / medium 0.7 / low 0.4`; anything below 0.80,
 
 ## Run it
 
-Not yet run end-to-end under Compose in this form: Task 4 verified `up` and `/healthz` only. You need Docker and a `.env` at the repo root with two values. John sets these in `.env` himself; nothing in the repo writes them:
+Verified end-to-end under Compose on 8 Dec 2026 at commit 8a1a0c9 (throwaway project and generated test secrets): all four services healthy, seed, login, all four break-it scenarios accepted by the gateway (the mis-signed Stripe one with 401, the others with 202), a GitHub missing-scope delivery triaged to `insufficient_scope` (confidence 0.9), approved and `resolved`, and the login throttle answering 429 with `Retry-After`. You need Docker and a `.env` at the repo root with two values. John sets these in `.env` himself; nothing in the repo writes them:
 
 - `JWT_SECRET`: 32 or more characters.
 - `FERNET_KEY`: a Fernet key, for example from `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
