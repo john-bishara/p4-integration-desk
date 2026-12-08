@@ -172,6 +172,8 @@ class DiagnosticsClient:
         """The child env is mcp's allow-list plus exactly the values passed here (never the app's .env)."""
         env = None
         if server == "provider_inspector":
+            if not self._inspector_enabled:  # every path (call, list_tools, warm-up) ends here: never the RW role
+                raise RuntimeError("provider_inspector is disabled: no INSPECTOR_DATABASE_URL (L-6)")
             from p4desk.core.config import get_settings
 
             env = {"DATABASE_URL": self._database_url or get_settings().database_url}

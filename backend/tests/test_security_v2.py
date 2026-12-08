@@ -789,6 +789,10 @@ async def test_production_without_a_read_only_url_turns_the_inspector_off() -> N
     deps = default_deps(prod, sessionmaker=object(), redis=object())
     out = await deps.diagnostics.call("provider_inspector", "inspect_delivery", {"delivery_id": str(uuid.uuid4())})
     assert out == {"error": "tool_error", "error_type": "InspectorNotConfigured"}
+    with pytest.raises(RuntimeError, match="disabled"):  # no path may start the child on the read-write URL
+        deps.diagnostics._params("provider_inspector")
+    with pytest.raises(RuntimeError, match="disabled"):
+        await deps.diagnostics.list_tools("provider_inspector")
     ro = prod.model_copy(update={"inspector_database_url": "postgresql+asyncpg://ro:ro@db/p4"})
     assert inspector_database_url(ro) == "postgresql+asyncpg://ro:ro@db/p4"
     assert DiagnosticsClient(database_url=inspector_database_url(ro))._params("provider_inspector").env == {
@@ -873,3 +877,39 @@ async def test_inspector_role_can_read_deliveries_and_nothing_else(_migrated: st
         await engine.dispose()
     with pytest.raises(SystemExit):
         await ensure_inspector_role(cfg.model_copy(update={"inspector_database_url": _migrated}))  # the app's role
+
+
+# ---------------------------------------------------------------- L-16, L-17, HEALTHCHECK: deployment files
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+def test_compose_passes_per_service_env_and_requires_its_secrets() -> None:
+    import yaml
+
+    text = (REPO / "docker-compose.yml").read_text(encoding="utf-8")
+    services = yaml.safe_load(text)["services"]
+    assert all("env_file" not in svc for svc in services.values())  # L-16: never the whole shared .env
+    for name in ("POSTGRES_PASSWORD", "REDIS_PASSWORD", "INSPECTOR_DB_PASSWORD", "JWT_SECRET", "FERNET_KEY"):
+        assert f"${{{name}:?" in text, name  # Compose refuses to start without it
+    assert "--requirepass" in " ".join(services["redis"]["command"])
+    assert "*:p4@*" in " ".join(services["migrate"]["command"])  # the old public default password is refused
+    for app in ("api", "arq-worker"):
+        assert "STRIPE_WEBHOOK_SECRET" not in services[app].get("environment", {})  # v1 keys stay out
+
+
+def test_images_are_pinned_by_digest_and_the_api_image_has_a_healthcheck() -> None:
+    import yaml
+
+    services = yaml.safe_load((REPO / "docker-compose.yml").read_text(encoding="utf-8"))["services"]
+    for name, svc in services.items():
+        if "image" in svc and name != "langfuse-minio":  # quay.io gives no anonymous digest (documented)
+            assert "@sha256:" in svc["image"], name
+    for dockerfile in ("backend/Dockerfile", "Dockerfile", "deploy/huggingface/Dockerfile"):
+        text = (REPO / dockerfile).read_text(encoding="utf-8")
+        froms = [line for line in text.splitlines() if line.startswith("FROM ")]
+        assert froms and all("@sha256:" in line for line in froms), dockerfile
+    backend = (REPO / "backend/Dockerfile").read_text(encoding="utf-8")
+    assert "HEALTHCHECK" in backend and "/healthz" in backend and "uv@sha256:" in backend
+    for name in ("migrate", "arq-worker"):  # same image without the API: its check would always fail
+        assert services[name]["healthcheck"] == {"disable": True}, name
