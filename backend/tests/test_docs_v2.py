@@ -20,10 +20,21 @@ REPLAY_ROW = re.compile(r"claude_v1_replay(?!\.json)")  # the results file name 
 PCT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
 
 
+CITED = re.compile(r"`backend/benchmarks/results/([^`/]+\.json)`")
+
+
 def _latest_results() -> dict[str, Any]:
-    files = sorted(RESULTS_DIR.glob("*.json"))  # file names start with the run date, so name order = date order
-    assert files, "no benchmark results JSON"
-    data: dict[str, Any] = json.loads(files[-1].read_text(encoding="utf-8"))
+    """The results file the README's measured section names; else the newest by name (names start with the
+    run date). Several results files can exist (e.g. a separate paid claude_v2 run), so naming wins."""
+    cited = CITED.findall(_readme())
+    if cited:
+        path = RESULTS_DIR / cited[0]
+        assert path.is_file(), f"README cites a results file that does not exist: {cited[0]}"
+    else:
+        files = sorted(RESULTS_DIR.glob("*.json"))
+        assert files, "no benchmark results JSON"
+        path = files[-1]
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     return data
 
 
