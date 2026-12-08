@@ -92,7 +92,7 @@ Facts checked with Context7 on 7 Dec 2026: fastembed model list, Langfuse self-h
   - `net_probe_server`: DNS + TLS + HEAD probe. Every resolved IP is checked against the SSRF blocklist (10/8, 172.16/12, 192.168/16, 127/8, 169.254/16, ::1, fc00::/7, plus 0.0.0.0/8, 100.64/10, ::ffff-mapped forms) **after** DNS resolution. The connection is pinned to the checked IP, and redirects are not followed.
   - `provider_inspector_server`: reads stored delivery headers to report rate-limit headers, `Retry-After`, OAuth scope headers and signature-header presence.
   - Neither server can write. Neither returns the injected fault's name, a demo-fault header or a token name: the no-leak test is extended to both.
-  - The agent calls them through an MCP client session (production: `DiagnosticsClient`, one stdio child process per call; tests and the benchmark: `InProcessDiagnostics`, the same core functions in-process).
+  - The agent calls them through an MCP client session (production: `DiagnosticsClient`, one long-lived stdio child process per server since DECISIONS #61, one per call before; tests and the benchmark: `InProcessDiagnostics`, the same core functions in-process).
 - **Why:** this is the leak class that withdrew v1's 96%, and SSRF is the classic risk of a probe tool.
 - **Cost if wrong:** a leak would inflate scores. The test is the guard.
 
@@ -149,7 +149,7 @@ Format as above, shortened. R1 is in §3.
 
 ## 15. Final review fix wave (8 Dec 2026)
 Format as above, shortened.
-- **I-2, MCP in production:** `default_deps` (worker and API) wires `DiagnosticsClient`, so the net probe runs in a child process with the MCP SDK's allow-listed environment (no DB URL, no `FERNET_KEY`, no API key), and the inspector child gets only `DATABASE_URL`. Checked inside the built image with the current `src` mounted: both children start under `/app/.venv/bin/python`, the probe blocks `127.0.0.1`, the inspector reads the database. Cost: one Python start per tool call (unmeasured in the worker).
+- **I-2, MCP in production:** `default_deps` (worker and API) wires `DiagnosticsClient`, so the net probe runs in a child process with the MCP SDK's allow-listed environment (no DB URL, no `FERNET_KEY`, no API key), and the inspector child gets only `DATABASE_URL`. Checked inside the built image with the current `src` mounted: both children start under `/app/.venv/bin/python`, the probe blocks `127.0.0.1`, the inspector reads the database. Cost: one Python start per tool call (unmeasured in the worker; measured and reduced to one start per server per worker in §20, DECISIONS #61).
 - **I-3, approver view:** while an incident awaits approval, `GET /incidents/{id}` returns `proposal`, read from the checkpointed thread through the runner and built by the same `resolution_fields()` that `finalize` writes. No provisional row is written, so the graph and the benchmark are unchanged. Cost: the list route shows `root_cause` only after finalize.
 - **I-4, unsigned deliveries:** `extract` drops a payload `endpoint_url` when the signature failed (`endpoint_url_skipped: unsigned`), and production wraps every classifier in `UnsignedUsesRules`, so an unsigned delivery gets the deterministic rules verdict with a note, never a Claude call. The wrapper sits in `default_deps`, not in the graph, so the benchmark's v1 engines are untouched.
 - **I-5, logs:** `configure_logging()` runs at API and worker startup (structlog JSON). The gateway passes its correlation id as the job's second argument; the worker binds it and the runner seeds a new thread with it (a thread's stored id still wins). Reconciler re-enqueues carry no id, so those threads get a fresh one.
@@ -372,3 +372,26 @@ Format as above, shortened.
   and 1.36-1.46 s (`net_probe`) against about 7 ms and under 0.1 ms in-process; the child's import of `mcp` is
   most of it. The fix, one long-lived stdio session per server per worker, belongs in `agent/mcp_client.py`, which
   this change did not touch.
+- **Long-lived MCP sessions (DECISIONS #61):** `DiagnosticsClient` now keeps one stdio child + initialized
+  `ClientSession` per server, opened on the server's first call. Both `stdio_client` and `ClientSession` are anyio
+  task groups, which must be exited by the task that entered them, so each session has an owner task that opens
+  it and parks; `stop()` cancels the owner's anyio scope (not `Task.cancel()`, which can defeat the SDK's shielded
+  process shutdown: close stdin, 2 s grace, kill the tree). Calls run from the jobs' own tasks; the SDK's
+  dispatcher correlates requests by id on both sides, so one session carries concurrent calls (a test shows a
+  fast call returning before a slow one), and only opening is serialised, by an `asyncio.Lock` per server. A
+  spawn failure (`OSError`), a start-up or read timeout, or `MCPError` `CONNECTION_CLOSED`/`REQUEST_TIMEOUT`
+  discards the session (only if it is still the current one, so concurrent failures cannot kill a replacement;
+  stopped in the background) and retries the call once on a fresh child; a tool error or another protocol error
+  is returned as before, without a retry. A read timeout reports `error_type: TimeoutError`, like a start-up
+  timeout. `on_startup` stores the client in `ctx["diagnostics"]`, and `on_shutdown` awaits `aclose()`, which
+  stops every child, including one still starting, before the engine is disposed; the API lifespan closes its
+  runner's client too (its resume path never calls a tool). `_params` is unchanged: the probe child gets the SDK's
+  allow-listed environment, the inspector child that plus `DATABASE_URL`, and a test reads both environments back
+  from reused children. Tests run a fixture stdio server (`tests/fixtures/fake_mcp_server.py`) that reports its
+  pid and can die or hang once, covering reuse, concurrency, a killed child, a child dying mid-call, a call
+  timeout, `aclose()` and the worker hooks. Two runs of 20 calls per server per mode on the same Windows host
+  (busier than before: a benchmark run was going): first call of a fresh client p50 2.15 / 2.34 s
+  (`provider_inspector`) and 2.72 / 1.95 s (`net_probe`); later calls p50 15.7 / 17.6 ms, p95 39.1 / 77.6 ms and
+  1.8 / 2.2 ms, p95 2.4 / 2.4 ms. The benchmark uses `InProcessDiagnostics` (`run_benchmark.py`), so its results
+  cannot change. Costs: the probe child now serves many deliveries in turn instead of one (it still holds no
+  secrets); with the retry, a stuck server can hold a delivery for about 40 s per server instead of 20 s.
