@@ -480,3 +480,21 @@ async def test_secret_cache_can_be_switched_off_and_misses_are_not_cached(
         raw, h = _stripe({"id": f"evt_off{i}"})
         assert (await env.client.post(url, content=raw, headers=h)).status_code == 202
     assert len(reads) == 4
+
+
+async def test_recording_processing_ms_keeps_updated_at(env: Env) -> None:
+    """updated_at is the worker's claim token (DECISIONS #60): the gateway's late processing_ms write must not
+    bump it through the column's onupdate, or a job that already claimed the row loses its closing write."""
+    from p4desk.api.v1.webhooks import _record_processing_ms
+
+    raw, h = _stripe({"id": "evt_pms"})
+    assert (await env.client.post(f"/api/v1/webhooks/stripe/{env.ws_id}", content=raw, headers=h)).status_code == 202
+    env.session.expire_all()
+    row = (await env.session.execute(select(WebhookDelivery))).scalar_one()
+    before = row.updated_at
+    await asyncio.sleep(0.01)
+    await _record_processing_ms(env.app.state.sessionmaker, row.id, 4242)
+    env.session.expire_all()
+    after = (await env.session.execute(select(WebhookDelivery))).scalar_one()
+    assert after.processing_ms == 4242
+    assert after.updated_at == before

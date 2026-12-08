@@ -109,9 +109,10 @@ async def _record_processing_ms(
 ) -> None:
     try:
         async with sessionmaker() as s:
-            await s.execute(
-                update(WebhookDelivery).where(WebhookDelivery.id == delivery_id).values(processing_ms=processing_ms)
-            )
+            # updated_at kept explicitly (the column's onupdate would bump it): it is the worker's claim token
+            # (DECISIONS #60), and this write lands after the 202, often after a job has claimed the row.
+            stmt = update(WebhookDelivery).where(WebhookDelivery.id == delivery_id)
+            await s.execute(stmt.values(processing_ms=processing_ms, updated_at=WebhookDelivery.updated_at))
             await s.commit()
     except Exception as exc:
         log.warning("processing_ms_update_failed", error_type=type(exc).__name__)
