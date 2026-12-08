@@ -188,24 +188,39 @@ Format as above, shortened.
   (run 3: 44 of 45). v1's Claude (91.8% held-out, different prompt, no RAG, its own tools) is not comparable to this
   as a v2 regression test. The abstentions are the model's own answers (run 1: all 86 came back from Claude as
   `needs_human`; the R16 evidence rule converted none). Nothing was tuned after seeing the numbers.
-- **Cause (per-case evidence, run 1, no extra spend):** an input gap in the benchmark harness. The v1 engines
-  (offline, claude_v1_replay) read v1's own delivery store with v1 tools; claude_v2 sees only the one mirrored v2 row,
-  and the mirror rule (fixed before any result) copies no v1 response body, job error or delivery history. The four
-  labels whose evidence lives there are where claude_v2 fails:
+- **Cause (per-case evidence, run 1, no extra spend): two parts.** Run 1 had 69 wrong answers, 68 of them
+  `needs_human`. 116 of 116 calls returned a valid `submit_diagnosis`, so it is not a format or scoring mismatch.
+  By what the mirrored v2 row gave the model:
 
-  | label (cases) | claude_v2 correct / abstained | offline correct | v1 replay correct |
-  |---|---|---|---|
-  | handler_timeout (11) | 0 / 11 | 5 | 8 |
-  | duplicate_delivery (11) | 1 / 10 | 6 | 11 |
-  | handler_error (11) | 2 / 9 | 6 | 9 |
-  | payload_schema_changed (11) | 2 / 9 | 7 | 9 |
-  | the other 7 labels (86) | 56 / 47 (18 of them correctly `needs_human`) | 70 | 83 |
+  | wrong abstentions (68) | what the row held |
+  |---|---|
+  | 28 | nothing: no delivery and no pasted text (`mirror_kind` none) |
+  | 24 | a webhook row, for the four receiver-side labels (handler timeout 5, handler error 6, duplicate 6, payload schema 7) |
+  | 16 | pasted error text (11) or an API-call record (5) |
 
-  39 of its 68 wrong answers are abstentions on those 44 receiver-side cases. Webhook-backed cases show the same:
-  27 of 33 abstained (offline got all 47 webhook cases right, reading v1's store). Not a scoring or format
-  mismatch: 116 of 116 calls returned a valid `submit_diagnosis`, and when the model named a cause it was right 43
-  of 44. So the number measures claude_v2 on thinner evidence than the engines it is compared with; it is not a
-  like-for-like comparison, and a fair one needs the mirror (or v2's own store) to carry job and history facts,
-  which would be a new, separately labelled run. The remaining 29 abstentions on other labels were not analysed.
+  1. **Harness gap (52 of 68).** The v1 engines (offline, claude_v1_replay) read v1's own delivery store with v1
+     tools; claude_v2 sees only the one mirrored v2 row, and the mirror rule (fixed before any result) copies no v1
+     response body, job error or delivery history. For the first two rows of the table the evidence the label rests
+     on is not in what claude_v2 is given. Per label, the four receiver-side causes:
 
+     | label (cases) | claude_v2 correct / abstained | offline correct | v1 replay correct |
+     |---|---|---|---|
+     | handler_timeout (11) | 0 / 11 | 5 | 8 |
+     | duplicate_delivery (11) | 1 / 10 | 6 | 11 |
+     | handler_error (11) | 2 / 9 | 6 | 9 |
+     | payload_schema_changed (11) | 2 / 9 | 7 | 9 |
+     | the other 7 labels (86) | 56 / 47 (18 of them correctly `needs_human`) | 70 | 83 |
 
+  2. **The model or prompt (16 of 68).** These rows had usable text, and it reaches the model (`error_summary`, the
+     first 300 masked characters of the pasted text). Example: v2-055's pasted text is a Java stack trace starting
+     `HttpClientErrorException$TooManyRequests: 429 Too Many Requests`, labelled `rate_limited`; claude_v2 answered
+     `needs_human`. Not isolated: the prompt (`prompts/diagnose_v2.md`) is written for "one webhook delivery" and
+     names delivery facts and tools as the evidence sources, effort is `low`, and confidence needs two agreeing facts
+     for `high`. Any of these could drive it; testing them is a new paid run.
+
+  So the headline number mixes a harness limit with a real model/prompt weakness on pasted-text incidents. A
+  like-for-like comparison needs the mirror (or v2's own store) to carry job and history facts, which changes a
+  rule fixed before results and would be a new, separately labelled paid run (John's decision).
+- **Cap record:** the 3-run file predates the I-1 fix (`cfa41f2`), so its `cost.cap_usd` (6.005734) is the cap in
+  force at the end of run 3, not the request. The run was started with `--max-cost-usd 6.20 --max-cost-usd-per-run
+  3.50` (commit e889c32 message, SPEND.md).
