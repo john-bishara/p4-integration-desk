@@ -106,7 +106,7 @@ The hosted copies (Hugging Face Space, Fly) run **read-only** with the offline e
 | Threat | Analysis | In place (code) | Residual |
 |---|---|---|---|
 | **S**poofing a provider | HMAC-SHA256 over the raw body | `backend/src/p4desk/core/security.py:44-85` and `desk/signatures.py` (`verify_github`, `verify_stripe`) use constant-time compare. v2 secrets are per workspace and Fernet-encrypted. | v1 falls back to **public** demo secrets and only warns (`desk/app.py:16-22`) (M-4) |
-| **T**ampering or replay | Stripe: signed timestamp. GitHub: none. | v2 Stripe window ±300 s (`security.py:66-69`). Dedup by Redis `SET NX` plus `UNIQUE(workspace_id, external_delivery_id)` (`webhooks.py:264`, `db/models.py:69`). Unverified posts get a synthetic id and cannot pre-claim a real one (`webhooks.py:270-273`). | v1 has no future-timestamp bound (`desk/signatures.py:81`) (L-1). GitHub's `X-GitHub-Delivery` is unsigned, so a captured body replays under new ids; documented (README-v2 Limitations, DESIGN M-6) (L-2). The v2 unique key lacks the provider (L-3). |
+| **T**ampering or replay | Stripe: signed timestamp. GitHub: none. | v2 Stripe window ±300 s (`security.py:66-69`). Dedup by Redis `SET NX` plus `UNIQUE(workspace_id, external_delivery_id)` (`webhooks.py:264`, `db/models.py:69`). Unverified posts get a synthetic id and cannot pre-claim a real one (`webhooks.py:270-273`). | v1 has no future-timestamp bound (`desk/signatures.py:81`) (L-1). GitHub's `X-GitHub-Delivery` is unsigned, so a captured body replays under new ids; documented (README-v2 Limitations, DESIGN M-6) (L-2). The v2 unique key lacks the provider, a correctness nit (I-7). |
 | **R**epudiation | Who sent what | Every post is stored with signature result and reason; correlation id (`webhooks.py:186-187`); v1 audit rows | The v1 catch-all stores anything, so stored rows prove nothing about the sender |
 | **I**nformation disclosure | Secrets inside headers or payloads | v2 stores signature, `authorization` and `cookie` headers as `<present>` (`webhooks.py:41-42,101-111`). v1 redacts by header name (`desk/receiver.py:27-35`). | v2 stores other credential headers raw (L-7) |
 | **D**enial of service | Big bodies, floods | 1 MB cap (Content-Length and streamed). v2 limits invalid signatures to 60/60 s per (workspace, provider), failing closed (`webhooks.py:228-237`). | v2 still stores up to about 60 MB/min of unsigned payloads per (workspace, provider) and triages each one (M-2). v1 has no limit on writable servers (L-11). Valid v2 posts are never rate-limited (M-1). |
@@ -139,17 +139,17 @@ The hosted copies (Hugging Face Space, Fly) run **read-only** with the offline e
 
 | Risk | v2 | v1 |
 |---|---|---|
-| LLM01 prompt injection | Inputs: masked `error`/`message` (300 chars), allow-listed header values and tool facts, all inside `<untrusted_data>`, with `<` neutralised (`core/masking.py:untrusted`, `agent/classifiers.py:194-207`). The prompt tells the model to ignore embedded instructions (`backend/prompts/diagnose_v2.md`). | Customer message, pasted text and tool results inside `<untrusted_data>` (`desk/diagnose/claude_loop.py:47-61,152`) |
+| LLM01 prompt injection | Inputs: masked `error`/`message` (300 chars), allow-listed header values (including `user-agent`) and tool facts. The probe facts include the signed `endpoint_url` and the probed server's own `Location` header (each up to 2048 chars) and `tls_error`. All of it sits inside `<untrusted_data>`, with `<` neutralised (`core/masking.py:untrusted`, `agent/classifiers.py:194-207`). The prompt tells the model to ignore embedded instructions (`backend/prompts/diagnose_v2.md`). | Customer message, pasted text and tool results inside `<untrusted_data>` (`desk/diagnose/claude_loop.py:47-61,152`) |
 | What an injection can achieve | Pick the cause and confidence from the enum and write the draft reply and notes. This can push a delivery into the **human approval queue** with a misleading draft. There is no auto-resolution: the `approve` route is an `interrupt()` that waits for a human decision (`agent/graph.py:73-74`, `agent/nodes.py:203-206`). `ground_evidence` checks the source label but not the fact text (`agent/causes.py:53`) (L-13). | Call the six tools with chosen arguments, including `replay_delivery` (own receiver only, previously valid signatures only, at most 3 per delivery) (L-12) |
 | LLM05 output handling | Output is returned as JSON only; there is no v2 UI. The enum is enforced by a strict schema plus `normalise_verdict`. | Rendered autoescaped; evidence limited to tools that were really called (`claude_loop.py:165-168`) |
 | LLM06 excessive agency | One tool (`submit_diagnosis`). Diagnostic tool arguments are chosen by code, not by the model (`agent/nodes.py:159-177`). | Five read tools and one write tool (replay) |
 | LLM02 sensitive information | Masking before the prompt (`core/masking.py`); the inspector never returns payload text; leak markers are scrubbed (`mcp_servers/__init__.py`) | `mask` and `redact_body` before every tool result |
-| LLM10 cost / DoS | 3 attempts, `max_tokens` 2048, 60 s client timeout, 240 s triage timeout. Unsigned deliveries go to the rules classifier only. **No budget and no rate limit on signed traffic** (M-1). | Try-it live: daily DB cap plus per-IP daily limit (`desk/tryit.py:82-130`), which can be overshot (L-14). The desk `claude` engine has **no cap** (M-5). |
+| LLM10 cost / DoS | 3 attempts, `max_tokens` 2048, 60 s client timeout, 240 s triage timeout. Unsigned deliveries go to the rules classifier only. **No budget and no rate limit on signed traffic** (M-1). This applies only with `LLM_MODE=live` (the default is `off`, `core/config.py:40`) and only to deliveries that carry a failure signal; healthy ones are short-circuited before the graph. | Try-it live: daily DB cap plus per-IP daily limit (`desk/tryit.py:82-130`), which can be overshot (L-14). The desk `claude` engine has **no cap** (M-5). |
 
 ### B5: worker to the MCP child processes
 
 - **In place:**
-  - The children are separate processes. `net_probe` gets the MCP SDK's default allow-listed environment; `provider_inspector` gets only `DATABASE_URL` (`agent/mcp_client.py:166-172`).
+  - The children are separate processes. `net_probe` gets the MCP SDK's default allow-listed environment (verified: `mcp/client/stdio.py` merges `server.env` over `get_default_environment()`); `provider_inspector` gets only `DATABASE_URL` (`agent/mcp_client.py:166-172`).
   - Inspector queries run in `SET TRANSACTION READ ONLY` plus `default_transaction_read_only=on` (`provider_inspector_server.py:103-107,117-121`).
   - Tool error text is never echoed (`mcp_client.py:tool_error`).
 - **Residual:**
@@ -216,7 +216,7 @@ The hosted copies (Hugging Face Space, Fly) run **read-only** with the offline e
 
 No critical or high findings. Medium:
 
-1. **v2 LLM cost and abuse on the signed path.** No budget or rate limit; a GitHub signed body can be replayed with new delivery ids (M-1).
+1. **v2 LLM cost and abuse on the signed path.** No budget or rate limit; a GitHub signed body can be replayed with new delivery ids. This matters when `LLM_MODE=live` and the delivery carries a failure signal (M-1).
 2. **v2 storage and triage of unauthenticated posts.** Up to about 60 MB/min per (workspace, provider), kept with no retention (M-2).
 3. **v1 on a writable, reachable server.** Read pages are public (M-3), the public default webhook secrets are accepted (M-4), and a visitor can start a `claude` engine run with no spend cap (M-5).
 4. **DNS rebinding against a localhost v1 desk.** There is no Host allowlist (M-6).
