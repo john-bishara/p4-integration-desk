@@ -13,7 +13,7 @@
     <label>Pasted error <textarea name="pasted_text" rows="3" class="mono-input" placeholder='HTTP 401 {"error": "token_expired"}' {% if bad %}aria-invalid="true" aria-describedby="flash"{% endif %}></textarea></label>
   </div>
   <div class="row">
-    <label>Delivery id <span class="hint">optional</span><input name="delivery_id" inputmode="numeric" size="6" {% if bad %}aria-invalid="true" aria-describedby="flash"{% endif %}></label>
+    <label><span class="label-text">Delivery id <span class="hint">(optional)</span></span><input name="delivery_id" inputmode="numeric" size="6" {% if bad %}aria-invalid="true" aria-describedby="flash"{% endif %}></label>
     <label>Engine <select name="engine">{% for e in engines %}<option {% if e=='offline' %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></label>
     <button class="primary" data-pending="Diagnosing...">Diagnose</button>
   </div>

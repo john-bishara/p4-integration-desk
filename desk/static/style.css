@@ -7,6 +7,7 @@
   --ink: #172033;      /* text, top bar */
   --rule: #c9d3cf;     /* lines */
   --rule-soft: #dfe6e2;
+  --field: #75847e;    /* input borders: 3:1 against white and sheet */
   --muted: #4f5d6b;    /* secondary text */
   --signal: #1f4fd1;   /* links, focus, primary action */
   --signal-deep: #173c9f;
@@ -40,7 +41,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 var(--fs-m)/1.55 var(--sans);
-  font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 a { color: var(--signal); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 a:hover { color: var(--signal-deep); text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; border-radius: 2px; }
@@ -124,6 +125,18 @@ a.code:hover { text-decoration: none; box-shadow: 0 0 0 2px currentColor; }
 tr.s-ok { --rail: var(--ok); } tr.s-warn { --rail: var(--warn); } tr.s-fault { --rail: var(--fault); }
 tr.s-neutral { --rail: var(--rule); } tr.s-signal { --rail: var(--signal); }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
+.log td.num, .log td.req, .log td.nowrap, .log td.input { white-space: nowrap; }
+.log th.num { text-align: right; }
+.audit .clip { max-width: 230px; }
+h1 .mono { font-size: 0.72em; font-weight: 600; }
+.stat .small { font-weight: 400; }
+.form select + .row { margin-top: 14px; }
+.form textarea { min-height: 5.6rem; }
+.form label .label-text { display: block; }
+.form label .hint { display: inline; }
+.two > div > section:last-child { margin-bottom: 0; }
+.who a[aria-current="page"] { text-decoration-thickness: 2px; }
+.lead-meta { display: none; }
 .nowrap { white-space: nowrap; }
 .clip { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tag { display: inline-block; font-size: var(--fs-s); line-height: 1.35; padding: 2px 7px; border-radius: var(--r-tag);
@@ -144,7 +157,7 @@ tr.s-neutral { --rail: var(--rule); } tr.s-signal { --rail: var(--signal); }
 .empty .row { gap: 12px; }
 
 /* forms */
-select, input, textarea { font: inherit; color: var(--ink); background: #fff; border: 1px solid #8f9e98;
+select, input, textarea { font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--field);
   border-radius: var(--r-ctl); padding: 8px 10px; min-height: 40px; }
 select { padding-right: 28px; }
 input[type="checkbox"] { min-height: 0; width: 18px; height: 18px; accent-color: var(--signal); }
@@ -174,9 +187,9 @@ button[aria-busy="true"] { cursor: progress; opacity: .8; }
 .diagnose label { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-s); font-weight: 600; color: var(--muted); }
 
 /* definition-list facts (delivery detail, metrics, try) */
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0; background: var(--sheet);
+.facts { display: flex; flex-wrap: wrap; gap: 0; background: var(--sheet);
   border: 1px solid var(--rule); border-radius: var(--r-surface); overflow: hidden; margin: 0 0 28px; }
-.facts > div { padding: 12px 16px; border-right: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft);
+.facts > div { flex: 1 1 210px; min-width: 0; padding: 12px 16px; border-right: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft);
   margin: 0 -1px -1px 0; }
 .facts dt { color: var(--muted); font-size: var(--fs-s); font-weight: 600; }
 .facts dd { margin: 3px 0 0; overflow-wrap: anywhere; }
@@ -293,6 +306,16 @@ aside > .panel > h2, aside > .panel > h3 { margin-top: 0; }
 .verdict-title { font-size: var(--fs-xl); margin: 2px 0; }
 .result .facts { margin-bottom: 20px; }
 
+/* narrower desktops and tablets: tables stay tables but long tokens may wrap */
+@media (max-width: 1000px) {
+  .log th, .log td { padding: 8px 9px; }
+  .log td.mono, .log td.clip { overflow-wrap: anywhere; }
+  .log td.nowrap, .log td.req, .log td.input { white-space: normal; }
+  .audit .clip { max-width: 120px; }
+  .log td.nowrap { min-width: 6.5em; }
+  .clip { max-width: 150px; }
+}
+
 /* tablets and phones */
 @media (max-width: 860px) {
   .bar { padding: 10px 16px; gap: 6px 16px; }
@@ -312,12 +335,15 @@ aside > .panel > h2, aside > .panel > h3 { margin-top: 0; }
   .log tbody tr { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-surface);
     margin-bottom: 10px; padding: 10px 14px 8px 18px; box-shadow: inset 4px 0 0 var(--rail, var(--rule)); overflow: hidden; }
   .log tbody tr:hover td { background: transparent; }
-  .log td { border: 0; padding: 3px 0; display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 10px;
-    text-align: left; }
+  .log td { border: 0; padding: 3px 0; display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); gap: 10px;
+    text-align: left; align-items: baseline; }
   .log td::before { content: attr(data-label); color: var(--muted); font-size: var(--fs-s); font-weight: 600;
     font-family: var(--sans); font-stretch: normal; padding-top: 1px; }
   .log tbody tr > :first-child { box-shadow: none; padding-left: 0; }
-  .log td.lead { display: flex; gap: 10px; align-items: center; padding-bottom: 6px; font-weight: 700; }
+  .log td.lead { display: flex; gap: 12px; align-items: center; padding-bottom: 8px; font-weight: 700; }
+  .lead-meta { display: inline; font-weight: 600; }
+  .log td.dup { display: none; }
+  .log td.req { white-space: normal; overflow-wrap: anywhere; }
   .log td.lead::before { display: none; }
   .log td:empty, .log td.blank { display: none; }
   .log td.num { text-align: left; }
@@ -327,7 +353,7 @@ aside > .panel > h2, aside > .panel > h3 { margin-top: 0; }
   .filters .count { margin-left: 0; flex-basis: 100%; }
   .bar nav a, .who a, .who .link { min-height: 40px; display: inline-flex; align-items: center; }
   .bar nav a { padding: 8px 10px; }
-  .facts { grid-template-columns: minmax(0, 1fr); }
+  .facts > div { flex-basis: 100%; }
   .tc > div { border-right: 0; margin-right: 0; padding-right: 22px; }
   .head.split > form { width: 100%; }
   .samples a { display: inline-flex; min-height: 40px; align-items: center; }

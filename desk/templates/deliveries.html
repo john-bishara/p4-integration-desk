@@ -36,13 +36,13 @@
   <tbody>
   {% for r in rows %}
     <tr class="s-{{ status_class(r.status_code) }}">
-      <td class="lead" data-label="Status"><a class="code {{ status_class(r.status_code) }}" href="/deliveries/{{ r.id }}" aria-label="Status {{ r.status_code }}, delivery {{ r.id }}">{{ r.status_code }}</a></td>
-      <td data-label="Delivery"><a href="/deliveries/{{ r.id }}">{{ r.id }}</a></td>
+      <td class="lead" data-label="Status"><a class="code {{ status_class(r.status_code) }}" href="/deliveries/{{ r.id }}" aria-label="Status {{ r.status_code }}, delivery {{ r.id }}">{{ r.status_code }}</a><span class="lead-meta" aria-hidden="true">Delivery {{ r.id }}, {{ r.provider }}</span></td>
+      <td class="dup" data-label="Delivery"><a href="/deliveries/{{ r.id }}">{{ r.id }}</a></td>
       <td class="muted nowrap" data-label="Received">{{ r.received_at[:19].replace('T',' ') }}</td>
-      <td data-label="Provider">{{ r.provider }}</td>
-      <td class="mono" data-label="Request">{{ r.method }} {{ r.path }}</td>
+      <td class="dup" data-label="Provider">{{ r.provider }}</td>
+      <td class="mono req" data-label="Request">{{ r.method }} {{ r.path }}</td>
       <td class="mono small {{ '' if r.event_type else 'blank' }}" data-label="Event">{{ (r.event_type or '') | mask }}</td>
-      <td class="{{ '' if (r.note == 'duplicate' or r.sig_ok == 0 or r.job_state in ('failed', 'dead', 'queued', 'processing') or r.replay_of) else 'blank' }}" data-label="Result">{% if r.note == 'duplicate' %}<span class="tag warn">duplicate</span>{% elif r.sig_ok == 0 %}<span class="tag bad">signature {{ r.sig_reason.replace('_',' ') }}</span>{% endif %}{% if r.job_state in ('failed', 'dead') %}<span class="tag bad">job {{ r.job_state }}</span>{% elif r.job_state in ('queued', 'processing') %}<span class="tag">job {{ r.job_state }}</span>{% endif %}{% if r.replay_of %}<span class="tag signal">replay of #{{ r.replay_of }}</span>{% endif %}</td>
+      <td class="{{ '' if (r.note == 'duplicate' or r.sig_ok == 0 or r.job_state in ('failed', 'dead', 'queued', 'processing') or r.replay_of) else 'blank' }}" data-label="Result"><span>{% if r.note == 'duplicate' %}<span class="tag warn">duplicate</span>{% elif r.sig_ok == 0 %}<span class="tag bad">signature {{ r.sig_reason.replace('_',' ') }}</span>{% endif %}{% if r.job_state in ('failed', 'dead') %}<span class="tag bad">job {{ r.job_state }}</span>{% elif r.job_state in ('queued', 'processing') %}<span class="tag">job {{ r.job_state }}</span>{% endif %}{% if r.replay_of %}<span class="tag signal">replay of #{{ r.replay_of }}</span>{% endif %}</span></td>
       <td class="num" data-label="Time">{{ '%.0f' % r.latency_ms }} ms</td>
     </tr>
   {% endfor %}
