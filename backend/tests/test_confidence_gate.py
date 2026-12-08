@@ -86,8 +86,8 @@ def test_non_404_wrong_endpoint_from_claude_at_medium_approves() -> None:
 
 
 def test_404_rule_is_narrow() -> None:
-    # independent endpoint evidence (net_probe) lifts it; other causes on the same record are not touched
-    assert not github_api_404_ambiguous(_verdict("wrong_endpoint", "high", ("delivery", "net_probe")), GH_API_404)
+    # citations are the classifier's choice and never lift it; other causes on the same record are not touched
+    assert github_api_404_ambiguous(_verdict("wrong_endpoint", "high", ("delivery", "net_probe")), GH_API_404)
     assert not github_api_404_ambiguous(_verdict("insufficient_scope", "high"), GH_API_404)
     assert gate(_verdict("wrong_endpoint", "high"), T) == "approve"  # no facts: the rule cannot fire
 

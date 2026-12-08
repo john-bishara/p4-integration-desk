@@ -293,9 +293,10 @@ Format as above, shortened.
 - **Ruling 2, GitHub API 404 rule (every classifier):** GitHub's REST API answers 404, not 403, for resources the
   token cannot see, so a 404 from a GitHub API call cannot separate a wrong URL from missing access or a private
   resource. `wrong_endpoint` is never auto-approved when the delivery is provider `github`, its upstream status is
-  404, it carries no `x-github-event` header (GitHub sends one on every webhook delivery; a webhook that got a 404
-  is the receiver's 404, where the rule does not apply), and no grounded evidence comes from `net_probe` (the only
-  tool that looks at the endpoint itself). The gate escalates and prepends an escalation note saying why.
+  404, and it carries no `x-github-event` header (GitHub sends one on every webhook delivery; a webhook that got a 404
+  is the receiver's 404, where the rule does not apply). It reads delivery facts only: which tool a verdict cites
+  is the classifier's choice, so citations never lift it. The gate escalates and prepends an escalation note
+  saying why.
 - **How it was chosen (dev rows only):** `backend/benchmarks/gate_replay.py` re-applies a gate variant to the rows
   of a results file offline. It refuses `--split heldout` or `all` without `--post-hoc` and labels such output
   "POST HOC". Dev, case-runs pooled over runs (auto-approve rate / precision of auto-approved):

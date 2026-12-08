@@ -46,17 +46,15 @@ def github_api_404_ambiguous(verdict: dict[str, Any], facts: dict[str, Any]) -> 
     - GitHub API call: provider github and no `x-github-event` header. GitHub sends `X-GitHub-Event` on every
       webhook delivery; a webhook that got a 404 is the receiver's 404, where GitHub's no-access rule does not apply.
     - Answered 404: the upstream status (ruling R2) is 404.
-    - Only supporting evidence: no grounded evidence item from `net_probe`, the one tool that looks at the endpoint
-      itself. `delivery` and `provider_inspector` evidence both describe the same stored record.
+    - Only supporting evidence: the rule reads delivery facts only. Which tool a verdict cites is the classifier's
+      choice, so no citation (not even `net_probe`) lifts it.
     """
     if verdict.get("root_cause") != "wrong_endpoint":
         return False
     if facts.get("provider") != "github" or facts.get("upstream_status") != 404:
         return False
     headers = facts.get("headers") or {}
-    if not isinstance(headers, dict) or "x-github-event" in headers:
-        return False
-    return not any(isinstance(e, dict) and e.get("tool") == "net_probe" for e in verdict.get("evidence") or [])
+    return isinstance(headers, dict) and "x-github-event" not in headers
 
 
 def gate_decision(verdict: dict[str, Any], threshold: float, *, facts: dict[str, Any]) -> GateDecision:

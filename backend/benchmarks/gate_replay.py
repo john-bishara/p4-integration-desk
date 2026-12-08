@@ -12,12 +12,12 @@ Variants (production building blocks from `p4desk.agent.confidence_gate`):
 - `threshold`: the per-classifier threshold alone (LLM rows 0.70, everything else 0.80).
 - `threshold+404`: the per-classifier threshold plus the GitHub API 404 rule (the gate as shipped).
 
-Proxy, because rows carry no delivery facts: the graph's rule reads provider, upstream status, headers and
-evidence tools. Here a row counts as "GitHub API call answered 404" when its `mirror_kind` is `api_call` (in the
-mirror every API-call row is provider github, and no API-call row carries `x-github-event`) and its status is 404.
-The status comes from the semi-synthetic case file (`expect.status`) by case id; v1-dataset rows have no status
-on record, so an `api_call` row there is assumed 404 (the rule fires: pessimistic for approvals) and counted as
-`assumed_404`. Mirrored rows never carry an endpoint URL, so no `net_probe` evidence exists to lift the rule.
+Proxy, because rows carry no delivery facts: the graph's rule reads provider, upstream status and headers. Here a
+row counts as "GitHub API call answered 404" when its `mirror_kind` is `api_call` (in the mirror every API-call
+row is provider github, and no API-call row carries `x-github-event`) and its status is 404. The status comes
+from the semi-synthetic case file named by the results' `dataset_name` (`expect.status`, by case id); v1-dataset
+rows (and any case id not found) have no status on record, so an `api_call` row there is assumed 404 (the rule
+fires: pessimistic for approvals) and counted as `assumed_404`.
 A row counts as the LLM classifier's when `llm_outcome == "ok"` (unsigned deliveries answered by the rules have
 `llm_outcome` None and stay on 0.80). The `old` variant must reproduce every recorded route; mismatches are
 reported.
@@ -35,7 +35,11 @@ from typing import Any
 from p4desk.agent.confidence_gate import CLAUDE, gate_decision, threshold_for
 
 BACKEND = Path(__file__).resolve().parents[1]
-SEMISYNTH_CASES = BACKEND / "benchmarks" / "semisynth" / "frozen" / "cases.jsonl"
+SEMISYNTH = BACKEND / "benchmarks" / "semisynth"
+CASE_FILES = {
+    "p4-semisynth-v1": SEMISYNTH / "frozen" / "cases.jsonl",
+    "p4-semisynth-v2": SEMISYNTH / "frozen_v2" / "cases.jsonl",
+}
 LEVELS = {0.9: "high", 0.7: "medium", 0.4: "low"}
 THRESHOLD = 0.80
 LLM_THRESHOLD = 0.70
@@ -43,10 +47,10 @@ VARIANTS = ("old", "threshold", "threshold+404")
 SPLITS = ("dev", "heldout", "all")
 
 
-def semisynth_status() -> dict[str, int | None]:
+def semisynth_status(cases_file: Path) -> dict[str, int | None]:
     """case id → the status its target delivery records (read-only)."""
     out: dict[str, int | None] = {}
-    for line in SEMISYNTH_CASES.read_text(encoding="utf-8").splitlines():
+    for line in cases_file.read_text(encoding="utf-8").splitlines():
         if line.strip():
             case = json.loads(line)
             out[case["id"]] = (case.get("expect") or {}).get("status")
@@ -57,8 +61,8 @@ def proxy_facts(row: dict[str, Any], status: dict[str, int | None] | None) -> tu
     """Delivery facts as the gate would see them, from the row; second value: status was assumed."""
     kind = row.get("mirror_kind")
     if kind == "api_call":
-        assumed = status is None
-        code = 404 if status is None else status.get(row["case"])
+        assumed = status is None or row["case"] not in status  # no status on record: assume 404 (rule fires)
+        code = 404 if assumed or status is None else status[row["case"]]
         return {"provider": "github", "upstream_status": code, "headers": {}}, assumed
     if kind == "webhook":  # a GitHub webhook carries x-github-event; a Stripe one is not provider github
         return {"provider": "github", "upstream_status": None, "headers": {"x-github-event": "proxy"}}, False
@@ -99,7 +103,8 @@ def metrics(rows: list[dict[str, Any]], routes: list[str]) -> dict[str, Any]:
 
 def replay_file(path: Path, split: str, variants: tuple[str, ...] = VARIANTS) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
-    status = semisynth_status() if str(data.get("dataset_name", "")).startswith("p4-semisynth") else None
+    cases_file = CASE_FILES.get(str(data.get("dataset_name", "")))
+    status = semisynth_status(cases_file) if cases_file is not None and cases_file.is_file() else None
     rows = [r for r in data["rows"] if split == "all" or r["split"] == split]
     out: dict[str, Any] = {"file": path.name, "split": split, "engines": {}}
     for engine in sorted({r["engine"] for r in rows}):
