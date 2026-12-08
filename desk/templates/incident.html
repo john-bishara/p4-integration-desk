@@ -4,6 +4,7 @@
 {% block content %}
 <nav aria-label="Breadcrumb"><p class="crumb"><a href="/incidents">Incidents</a> / {{ inc.id }}</p></nav>
 {% if inc.status == 'diagnosing' %}
+{% set tools_used = tools_used | default(0) %}
 <section class="progress" aria-labelledby="progress-h">
   <h1 id="progress-h">Diagnosing incident {{ inc.id }}</h1>
   <p id="progress-text" aria-live="polite">Diagnosing in the background with the {{ inc.engine }} engine: {{ tools_used }} of at most 5 tool calls so far. This page refreshes every 2 seconds.</p>

@@ -36,7 +36,7 @@
   <tbody>
   {% for r in rows %}
     <tr class="s-{{ status_class(r.status_code) }}">
-      <td class="lead" data-label="Status"><a class="code {{ status_class(r.status_code) }}" href="/deliveries/{{ r.id }}" aria-label="Status {{ r.status_code }}, delivery {{ r.id }}">{{ r.status_code }}</a><span class="lead-meta" aria-hidden="true">Delivery {{ r.id }}, {{ r.provider }}</span></td>
+      <td class="lead" data-label="Status"><a class="code {{ status_class(r.status_code) }}" href="/deliveries/{{ r.id }}" aria-label="Status {{ r.status_code }}, delivery {{ r.id }}">{{ r.status_code }}</a><span class="lead-meta">Delivery {{ r.id }}, {{ r.provider }}</span></td>
       <td class="dup" data-label="Delivery"><a href="/deliveries/{{ r.id }}">{{ r.id }}</a></td>
       <td class="muted nowrap" data-label="Received">{{ r.received_at[:19].replace('T',' ') }}</td>
       <td class="dup" data-label="Provider">{{ r.provider }}</td>

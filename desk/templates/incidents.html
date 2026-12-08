@@ -27,7 +27,7 @@
   {% set human = r.diagnosis and r.diagnosis.root_cause == 'needs_human' %}
   <tr class="s-{{ 'ok' if r.status == 'sent' else 'warn' if human else 'signal' if r.diagnosis else 'neutral' }}">
     <td data-label="Incident"><a href="/incidents/{{ r.id }}">{{ r.id }}</a></td>
-    <td class="lead" data-label="Root cause">{% if r.diagnosis %}<a href="/incidents/{{ r.id }}">{{ causes[r.diagnosis.root_cause].label }}</a>{% else %}<span class="muted">Diagnosing…</span>{% endif %}</td>
+    <td class="lead" data-label="Root cause">{% if r.diagnosis %}<a href="/incidents/{{ r.id }}">{{ causes[r.diagnosis.root_cause].label }}</a>{% elif r.status == 'diagnosing' %}<span class="muted">Diagnosing…</span>{% else %}<span class="muted">No diagnosis saved</span>{% endif %}</td>
     <td data-label="Confidence" class="{{ '' if r.diagnosis else 'blank' }}">{% if r.diagnosis %}<span class="conf-{{ r.diagnosis.confidence }}">{{ r.diagnosis.confidence }}</span>{% endif %}</td>
     <td data-label="Engine">{{ r.engine | mask }}</td>
     <td data-label="Source">{% if r.delivery_id %}<a href="/deliveries/{{ r.delivery_id }}">delivery {{ r.delivery_id }}</a>{% else %}pasted error{% endif %}</td>

@@ -231,4 +231,5 @@ def test_browsers_get_html_error_pages_and_api_clients_keep_json(client, app, mo
     quiet = TestClient(app, raise_server_exceptions=False)
     r = quiet.get("/deliveries", headers=HTML)
     assert r.status_code == 500 and "Something broke on our side" in r.text and "database gone" not in r.text
-    assert quiet.get("/deliveries").status_code == 500
+    plain = quiet.get("/deliveries")
+    assert plain.status_code == 500 and plain.text == "Internal Server Error"  # unchanged for non-browsers

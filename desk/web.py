@@ -12,7 +12,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.exception_handlers import http_exception_handler
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
@@ -182,7 +182,7 @@ def install(app: FastAPI) -> None:
     async def html_server_error(request: Request, exc: Exception):
         if wants_html(request):
             return error_page(request, 500)
-        return JSONResponse({"detail": "Internal Server Error"}, status_code=500)
+        return PlainTextResponse("Internal Server Error", status_code=500)  # what Starlette answered before
 
     db = app.state.db
 
@@ -266,7 +266,7 @@ def install(app: FastAPI) -> None:
         check_csrf(request, csrf)
         reviewer = request.session.get("reviewer")
         if not reviewer:
-            return go("/login", "Log in as the reviewer to approve replies.", request, error=True, field="password")
+            return go("/login", "Log in as the reviewer to approve replies.", request, error=True)
         row = db.one("SELECT * FROM incidents WHERE id=?", (incident_id,))
         if not row or not row["diagnosis_json"]:
             raise HTTPException(404, "No diagnosed incident with that id.")
