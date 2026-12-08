@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Integration desk{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Martian+Mono:wdth,wght@87.5,400;87.5,600&display=swap">
 <link rel="stylesheet" href="/static/style.css">
 {% block head_extra %}{% endblock %}
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="/deliveries"><span class="wire"></span>Integration desk</a>
-  <nav>
+  <a class="brand" href="/deliveries"><span class="wire" aria-hidden="true"></span>Integration desk</a>
+  <nav aria-label="Main">
     {% set here = request.url.path %}
     <a href="/try" {% if here.startswith('/try') %}aria-current="page"{% endif %}>Try it</a>
     <a href="/deliveries" {% if here.startswith('/deliveries') %}aria-current="page"{% endif %}>Deliveries</a>
@@ -25,12 +27,34 @@
     {% if settings.read_only %}<span class="pill">Read-only demo</span>{% endif %}
     {% if reviewer %}
       <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Log out</button></form>
-    {% else %}<a href="/login">Reviewer login</a>{% endif %}
+    {% else %}<a href="/login" {% if here.startswith('/login') %}aria-current="page"{% endif %}>Reviewer login</a>{% endif %}
   </div>
 </header>
-<main>
-  {% if flash %}<p class="flash" role="status">{{ flash }}</p>{% endif %}
+<main id="main" tabindex="-1">
+  {% if flash %}<p class="flash {{ 'error' if flash_error else 'ok' }}" id="flash" {% if flash_error %}role="alert"{% else %}role="status"{% endif %}>{{ flash }}</p>{% endif %}
   {% block content %}{% endblock %}
 </main>
+<script>
+/* Progressive enhancement only: a submit button with data-pending says what is happening and cannot be
+   pressed twice. Without JavaScript the forms work the same. */
+document.addEventListener("submit", function (e) {
+  var b = e.submitter || e.target.querySelector("button[data-pending]");
+  if (!b || !b.dataset.pending || e.defaultPrevented) return;
+  var t = b.querySelector(".fname") || b;  /* break-it cards keep their description */
+  b.dataset.label = t.textContent;
+  t.textContent = b.dataset.pending;
+  b.setAttribute("aria-busy", "true");
+  e.target.setAttribute("aria-busy", "true");
+  setTimeout(function () { b.disabled = true; }, 0);
+});
+window.addEventListener("pageshow", function (e) {
+  if (!e.persisted) return;
+  document.querySelectorAll("button[aria-busy]").forEach(function (b) {
+    var t = b.querySelector(".fname") || b;
+    t.textContent = b.dataset.label || t.textContent; b.disabled = false; b.removeAttribute("aria-busy");
+    if (b.form) b.form.removeAttribute("aria-busy");
+  });
+});
+</script>
 </body>
 </html>

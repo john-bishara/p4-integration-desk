@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Delivery {{ d.id }} · Integration desk{% endblock %}
 {% block content %}
+<nav aria-label="Breadcrumb"><p class="crumb"><a href="/deliveries">Deliveries</a> / {{ d.id }}</p></nav>
 <div class="head split">
   <div>
-    <p class="crumb"><a href="/deliveries">Deliveries</a> / {{ d.id }}</p>
     <h1><span class="code big {{ status_class(d.status_code) }}">{{ d.status_code }}</span> {{ d.method }} <span class="mono">{{ d.path }}</span></h1>
     <p class="lede">{{ d.provider }} {{ d.kind.replace('_',' ') }}{% if d.event_type %}, event <span class="mono">{{ d.event_type | mask }}</span>{% endif %}, received {{ d.received_at[:19].replace('T',' ') }} UTC, answered in {{ '%.0f' % d.latency_ms }} ms.</p>
   </div>
@@ -11,25 +11,27 @@
   <form method="post" action="/incidents" class="diagnose">
     <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="delivery_id" value="{{ d.id }}">
     <label>Engine <select name="engine">{% for e in engines %}<option {% if e=='offline' %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></label>
-    <button class="primary">Diagnose this delivery</button>
+    <button class="primary" data-pending="Diagnosing...">Diagnose this delivery</button>
   </form>
   {% endif %}
 </div>
 <dl class="facts">
-  <div><dt>Signature</dt><dd>{% if d.sig_ok is none %}not a signed endpoint{% elif d.sig_ok %}valid{% else %}<b class="bad">{{ d.sig_reason.replace('_',' ') }}</b>{% endif %}</dd></div>
+  <div><dt>Signature</dt><dd>{% if d.sig_ok is none %}not a signed endpoint{% elif d.sig_ok %}<span class="tag good">valid</span>{% else %}<span class="tag bad">{{ d.sig_reason.replace('_',' ') }}</span>{% endif %}</dd></div>
   <div><dt>Event id</dt><dd class="mono">{{ d.event_id or '—' }}</dd></div>
   <div><dt>Our response</dt><dd class="mono">{{ d.response_body | mask }}</dd></div>
-  {% if job %}<div><dt>Processing</dt><dd>{% if job.state in ('failed', 'dead') %}<b class="bad">{{ job.state }}</b>{% else %}{{ job.state }}{% endif %} after {{ job.tries }} attempt{{ '' if job.tries == 1 else 's' }}{% if job.state == 'failed' %}, retried automatically{% elif job.state == 'dead' %}, gave up: replay it once fixed{% endif %}{% if job.last_error %}<br><span class="mono small">{{ job.last_error | mask }}</span>{% endif %}</dd></div>{% endif %}
+  {% if job %}<div><dt>Processing</dt><dd>{% if job.state in ('failed', 'dead') %}<span class="tag bad">{{ job.state }}</span>{% else %}<span class="tag">{{ job.state }}</span>{% endif %} after {{ job.tries }} attempt{{ '' if job.tries == 1 else 's' }}{% if job.state == 'failed' %}, retried automatically{% elif job.state == 'dead' %}, gave up: replay it once fixed{% endif %}{% if job.last_error %}<br><span class="mono small">{{ job.last_error | mask }}</span>{% endif %}</dd></div>{% endif %}
   {% if d.note %}<div><dt>Note</dt><dd>{{ d.note }}</dd></div>{% endif %}
   {% if d.replay_of %}<div><dt>Replay of</dt><dd><a href="/deliveries/{{ d.replay_of }}">#{{ d.replay_of }}</a></dd></div>{% endif %}
 </dl>
 {% if incidents %}
-<section><h2>Incidents for this delivery</h2>
-<ul class="plain">{% for i in incidents %}<li><a href="/incidents/{{ i.id }}">Incident {{ i.id }}</a> — {{ i.status }}</li>{% endfor %}</ul></section>
+<section aria-labelledby="inc-h"><h2 id="inc-h">Incidents for this delivery</h2>
+<ul class="plain links">{% for i in incidents %}<li><a href="/incidents/{{ i.id }}">Incident {{ i.id }}</a> <span class="tag {{ 'good' if i.status == 'sent' else '' }}">{{ 'approved, marked sent' if i.status == 'sent' else i.status }}</span></li>{% endfor %}</ul></section>
+{% elif d.status_code >= 400 and not settings.read_only %}
+<p class="muted">No incident yet. Diagnose this delivery to get a named cause, the evidence and a draft reply.</p>
 {% endif %}
 <div class="two">
-  <section><h2>Headers</h2><pre class="code-block">{% for k, v in headers.items() %}{{ k }}: {{ v | mask }}
+  <section aria-labelledby="hdr-h"><h2 id="hdr-h">Headers</h2><pre class="code-block" tabindex="0">{% for k, v in headers.items() %}{{ k }}: {{ v | mask }}
 {% endfor %}</pre></section>
-  <section><h2>Body <span class="muted small">(unknown fields hidden, secrets and personal data masked)</span></h2><pre class="code-block">{{ body | mask }}</pre></section>
+  <section aria-labelledby="body-h"><h2 id="body-h">Body <span class="muted small">(unknown fields hidden, secrets and personal data masked)</span></h2><pre class="code-block" tabindex="0">{{ body | mask }}</pre></section>
 </div>
 {% endblock %}

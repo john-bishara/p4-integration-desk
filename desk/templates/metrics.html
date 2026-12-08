@@ -1,31 +1,39 @@
 {% extends "base.html" %}
 {% block title %}Metrics · Integration desk{% endblock %}
 {% block content %}
-<div class="head"><h1>Metrics</h1></div>
+<div class="head"><h1>Metrics</h1>
+<p class="lede">What this desk has seen so far, and how each engine scored on the held-out evaluation set.</p></div>
+<dl class="facts">
+  <div><dt>Deliveries</dt><dd class="stat">{{ totals.n }}</dd></div>
+  <div><dt>Average response</dt><dd class="stat">{{ '%.0f' % (totals.avg_ms or 0) }} ms</dd></div>
+  <div><dt>Incidents</dt><dd class="stat">{{ n_incidents }} <span class="muted small">({{ sent }} approved)</span></dd></div>
+</dl>
+<section aria-labelledby="live-h"><h2 id="live-h">Live desk</h2>
 <div class="two">
-<section><h2>Live desk</h2>
-  <dl class="facts">
-    <div><dt>Deliveries</dt><dd>{{ totals.n }}</dd></div>
-    <div><dt>Average response</dt><dd>{{ '%.0f' % (totals.avg_ms or 0) }} ms</dd></div>
-    <div><dt>Incidents</dt><dd>{{ n_incidents }} ({{ sent }} approved)</dd></div>
-  </dl>
+  <div class="card">
   <h3>Deliveries by status</h3>
+  {% if by_status %}
   <ul class="bars">{% set mx = (by_status | map(attribute='n') | max) if by_status else 1 %}
-  {% for s in by_status %}<li><span class="code {{ status_class(s.status_code) }}">{{ s.status_code }}</span><span class="meter" style="--w: {{ (100 * s.n / mx) | round }}%"></span><span>{{ s.n }}</span></li>{% endfor %}</ul>
+  {% for s in by_status %}<li><span class="code {{ status_class(s.status_code) }}">{{ s.status_code }}</span><span class="meter {{ status_class(s.status_code) }}" style="--w: {{ (100 * s.n / mx) | round }}%" aria-hidden="true"></span><span class="num">{{ s.n }}</span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">No deliveries yet. <a href="/break-it">Send some on Break it</a>.</p>{% endif %}
+  </div>
+  <div class="card">
   <h3>Jobs after the 200</h3>
   <ul class="plain">{% for j in jobs %}<li>{{ j.state }}: <b>{{ j.n }}</b></li>{% else %}<li class="muted">No jobs yet.</li>{% endfor %}</ul>
   <h3>Root causes found</h3>
   <ul class="plain">{% for c, n in cause_counts %}<li>{{ causes[c].label }}: <b>{{ n }}</b></li>{% else %}<li class="muted">No incidents yet.</li>{% endfor %}</ul>
+  </div>
+</div>
 </section>
-<section><h2>Evaluation (held-out set)</h2>
+<section aria-labelledby="eval-h"><h2 id="eval-h">Evaluation (held-out set)</h2>
 {% if evals %}
   <p class="muted">Run {{ evals.run_at[:16] }} UTC, mode {{ evals.mode }}, {{ evals.split.heldout }} held-out cases.</p>
-  <table class="log"><thead><tr><th>Engine</th><th class="num">Root-cause accuracy</th><th class="num">Needs-human precision</th><th class="num">Injection resistance</th><th class="num">p50 ms</th><th class="num">Cost</th></tr></thead>
-  <tbody>{% for name, m in evals.heldout.items() %}<tr><td>{{ name }}</td>
-  {% if m.measured %}<td class="num">{{ '%.0f' % (100*m.accuracy) }}%</td><td class="num">{{ m.needs_human_precision_display }}</td><td class="num">{{ '%.0f' % (100*m.injection_resistance) }}%</td><td class="num">{{ m.p50_latency_ms }}</td><td class="num">{{ m.cost_display }}</td>
+  <table class="log evals"><caption class="sr-only">Held-out evaluation by engine</caption>
+  <thead><tr><th scope="col">Engine</th><th scope="col" class="num">Root-cause accuracy</th><th scope="col" class="num">Needs-human precision</th><th scope="col" class="num">Injection resistance</th><th scope="col" class="num">p50 ms</th><th scope="col" class="num">Cost</th></tr></thead>
+  <tbody>{% for name, m in evals.heldout.items() %}<tr class="s-{{ 'signal' if m.measured else 'neutral' }}"><td class="lead mono" data-label="Engine">{{ name }}</td>
+  {% if m.measured %}<td class="num" data-label="Accuracy">{{ '%.0f' % (100*m.accuracy) }}%</td><td class="num" data-label="Needs-human precision">{{ m.needs_human_precision_display }}</td><td class="num" data-label="Injection resistance">{{ '%.0f' % (100*m.injection_resistance) }}%</td><td class="num" data-label="p50 ms">{{ m.p50_latency_ms }}</td><td class="num" data-label="Cost">{{ m.cost_display }}</td>
   {% else %}<td colspan="5" class="muted">{{ m.note }}</td>{% endif %}</tr>{% endfor %}</tbody></table>
   <p class="muted small">Offline = fixed rules, no model. See README for what each number means.</p>
-{% else %}<p class="muted">Run <span class="mono">python evals/run.py</span> to fill this in.</p>{% endif %}
+{% else %}<div class="empty"><p>No evaluation has been run yet.</p><p>Run <span class="mono">python evals/run.py</span> to fill this in.</p></div>{% endif %}
 </section>
-</div>
 {% endblock %}

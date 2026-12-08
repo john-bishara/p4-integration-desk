@@ -2,23 +2,45 @@
 {% block title %}Incident {{ inc.id }} · Integration desk{% endblock %}
 {% block head_extra %}{% if inc.status == 'diagnosing' %}<meta http-equiv="refresh" content="2">{% endif %}{% endblock %}
 {% block content %}
-<p class="crumb"><a href="/incidents">Incidents</a> / {{ inc.id }}</p>
-{% if inc.status == 'diagnosing' %}<p>Diagnosing in the background with the {{ inc.engine }} engine. This page refreshes every 2 seconds.</p>
-{% elif not dx %}<p>No diagnosis yet.</p>{% else %}
-<div class="verdict {{ 'human' if dx.root_cause == 'needs_human' else '' }}">
-  <p class="by">{{ dx.engine }} engine · {{ dx.tool_calls|length }} of 5 tool calls · {{ '%.0f' % dx.latency_ms }} ms{% if dx.usage.cost_usd %} · ${{ '%.4f' % dx.usage.cost_usd }}{% endif %}</p>
-  <h1>{{ causes[dx.root_cause].label }}</h1>
-  <p class="conf">Confidence: <b>{{ dx.confidence }}</b>{% if inc.delivery_id %} · from <a href="/deliveries/{{ inc.delivery_id }}">delivery {{ inc.delivery_id }}</a>{% endif %}</p>
-  {% if dx.error %}<p class="bad">Engine note: {{ dx.error | mask }}</p>{% endif %}
+<nav aria-label="Breadcrumb"><p class="crumb"><a href="/incidents">Incidents</a> / {{ inc.id }}</p></nav>
+{% if inc.status == 'diagnosing' %}
+{% set tools_used = tools_used | default(0) %}
+<section class="progress" aria-labelledby="progress-h">
+  <h1 id="progress-h">Diagnosing incident {{ inc.id }}</h1>
+  <p id="progress-text" aria-live="polite">Diagnosing in the background with the {{ inc.engine }} engine: {{ tools_used }} of at most 5 tool calls so far. This page refreshes every 2 seconds.</p>
+  <div class="budget" role="progressbar" aria-label="Tool calls used" aria-valuemin="0" aria-valuemax="5" aria-valuenow="{{ tools_used }}">{% for i in range(5) %}<span class="{{ 'used' if i < tools_used else '' }}"></span>{% endfor %}</div>
+  <p class="budget-label">Tool budget: {{ tools_used }} of 5</p>
+</section>
+{% elif not dx %}
+<div class="empty" id="empty">
+  <h1>No diagnosis yet</h1>
+  <p>This incident has no saved diagnosis. Open it again from <a href="/incidents">Incidents</a> to start a new run.</p>
 </div>
+{% else %}
+{% set human = dx.root_cause == 'needs_human' %}
+<section class="verdict draw {{ 'human' if human else '' }}" aria-labelledby="verdict-h">
+  <p class="kicker">Incident {{ inc.id }}: {{ 'no cause named' if human else 'root cause' }}</p>
+  <h1 id="verdict-h">{{ causes[dx.root_cause].label }}</h1>
+  {% if human %}<p class="human-note">The evidence was not strong enough to name a cause. A person should look before anyone replies.</p>{% endif %}
+  <dl class="tc">
+    <div><dt>Confidence</dt><dd class="conf-{{ dx.confidence }}">{{ dx.confidence }}</dd></div>
+    <div><dt>Engine</dt><dd>{{ dx.engine }}</dd></div>
+    <div><dt>Tool calls</dt><dd>{{ dx.tool_calls|length }} of 5</dd></div>
+    <div><dt>Time</dt><dd>{{ '%.0f' % dx.latency_ms }} ms</dd></div>
+    {% if dx.usage.cost_usd %}<div><dt>Cost</dt><dd>${{ '%.4f' % dx.usage.cost_usd }}</dd></div>{% endif %}
+    <div><dt>Source</dt><dd>{% if inc.delivery_id %}<a href="/deliveries/{{ inc.delivery_id }}">delivery {{ inc.delivery_id }}</a>{% else %}pasted error{% endif %}</dd></div>
+    <div><dt>Status</dt><dd>{{ 'approved, marked sent' if inc.status == 'sent' else inc.status }}</dd></div>
+  </dl>
+  {% if dx.error %}<p class="engine-note">Engine note: {{ dx.error | mask }}</p>{% endif %}
+</section>
 <div class="two wide-left">
   <div>
-    <section><h2>Evidence</h2>
+    <section aria-labelledby="ev-h"><h2 id="ev-h">Evidence</h2>
       {% if dx.evidence %}<ul class="evidence">{% for e in dx.evidence %}<li><span class="src">{{ e.tool }}</span>{{ e.fact | mask }}</li>{% endfor %}</ul>
       {% else %}<p class="muted">No evidence was strong enough.</p>{% endif %}
       {% if dx.missing_info %}<h3>Missing information</h3><ul>{% for m in dx.missing_info %}<li>{{ m | mask }}</li>{% endfor %}</ul>{% endif %}
     </section>
-    <section><h2>Reply to the customer</h2>
+    <section aria-labelledby="reply-h"><h2 id="reply-h">Reply to the customer</h2>
       {% if inc.status == 'sent' %}
         <p class="sent">Approved by {{ inc.approved_by }} at {{ inc.approved_at }} UTC and marked sent. Nothing left this app.</p>
         <blockquote>{{ inc.reply_final | mask }}</blockquote>
@@ -27,25 +49,31 @@
       {% else %}
       <form method="post" action="/incidents/{{ inc.id }}/approve" class="form">
         <input type="hidden" name="csrf" value="{{ csrf }}">
-        <textarea name="reply" rows="6" aria-label="Customer reply">{{ dx.customer_reply | mask }}</textarea>
-        <div class="row"><button class="primary" {% if not reviewer %}disabled title="Log in as reviewer first"{% endif %}>Approve and mark sent</button>
-        {% if not reviewer %}<span class="muted"><a href="/login">Log in</a> to approve. Nothing is ever actually sent.</span>{% else %}<span class="muted">Edit if needed. Nothing is ever actually sent.</span>{% endif %}</div>
+        <label for="reply" class="sr-only">Customer reply</label>
+        <textarea id="reply" name="reply" rows="7" {% if flash_field == 'reply' %}aria-invalid="true" aria-describedby="flash reply-help"{% else %}aria-describedby="reply-help"{% endif %}>{{ dx.customer_reply | mask }}</textarea>
+        <div class="row actions"><button class="primary" data-pending="Approving..." {% if not reviewer %}disabled title="Log in as reviewer first"{% endif %}>Approve and mark sent</button>
+        {% if not reviewer %}<span class="muted" id="reply-help"><a href="/login">Log in</a> to approve. Nothing is ever actually sent.</span>{% else %}<span class="muted" id="reply-help">Edit if needed. Nothing is ever actually sent.</span>{% endif %}</div>
       </form>
       {% endif %}
     </section>
-    <section><h2>Escalation note for engineering</h2><pre class="note">{{ dx.escalation_note | mask }}</pre></section>
+    <section aria-labelledby="esc-h"><h2 id="esc-h">Escalation note for engineering</h2><pre class="note">{{ dx.escalation_note | mask }}</pre></section>
   </div>
-  <aside>
-    <h2>Tool trail</h2>
-    <ol class="trail">
-      {% for c in dx.tool_calls %}<li><span class="mono">{{ c.name }}</span><span class="muted small">{{ c.args | tojson | mask }}</span></li>{% endfor %}
-    </ol>
-    <div class="budget" aria-label="{{ dx.tool_calls|length }} of 5 tool calls used">{% for i in range(5) %}<span class="{{ 'used' if i < dx.tool_calls|length else '' }}"></span>{% endfor %}</div>
-    <h2>Audit for this incident</h2>
-    <ul class="audit-mini">{% for a in trail %}<li><span class="muted">{{ a.ts[11:19] }}</span> {{ a.actor }}: {{ a.action }}</li>{% endfor %}</ul>
-    {% if inc.customer_message or inc.pasted_text %}<h2>Input</h2>
+  <aside aria-label="How the engine got there">
+    {% if inc.customer_message or inc.pasted_text %}<div class="panel"><h2>Input</h2>
       {% if inc.customer_message %}<blockquote>{{ inc.customer_message | mask }}</blockquote>{% endif %}
-      {% if inc.pasted_text %}<pre class="code-block">{{ inc.pasted_text | mask }}</pre>{% endif %}{% endif %}
+      {% if inc.pasted_text %}<pre class="code-block">{{ inc.pasted_text | mask }}</pre>{% endif %}</div>{% endif %}
+    <div class="panel">
+      <h2>Tool trail</h2>
+      {% if dx.tool_calls %}<ol class="trail">
+        {% for c in dx.tool_calls %}<li><span class="mono">{{ c.name }}</span><span class="muted small">{{ c.args | tojson | mask }}</span></li>{% endfor %}
+      </ol>{% else %}<p class="muted">No tools were needed.</p>{% endif %}
+      <div class="budget" aria-hidden="true">{% for i in range(5) %}<span class="{{ 'used' if i < dx.tool_calls|length else '' }}"></span>{% endfor %}</div>
+      <p class="budget-label">{{ dx.tool_calls|length }} of 5 tool calls used</p>
+    </div>
+    <div class="panel">
+      <h2>Audit for this incident</h2>
+      <ul class="audit-mini">{% for a in trail %}<li><span class="muted mono">{{ a.ts[11:19] }}</span><span>{{ a.actor }}: {{ a.action }}</span></li>{% else %}<li class="muted">Nothing logged yet.</li>{% endfor %}</ul>
+    </div>
   </aside>
 </div>
 {% endif %}

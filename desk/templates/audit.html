@@ -2,10 +2,19 @@
 {% block title %}Audit log · Integration desk{% endblock %}
 {% block content %}
 <div class="head"><h1>Audit log</h1><p class="lede">Every model call, tool call, fault injection and approval, newest first.</p></div>
+{% if rows %}
 <table class="log audit">
-<thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Input</th><th>Detail</th><th>Result</th></tr></thead>
-<tbody>{% for a in rows %}<tr>
-  <td class="muted">{{ a.ts[:19].replace('T',' ') }}</td><td><span class="tag">{{ a.actor }}</span></td><td class="mono small">{{ a.action }}</td>
-  <td>{{ a.input_id or '' }}</td><td class="mono small clip">{{ (a.detail or '') | mask }}</td><td class="mono small clip">{{ (a.result or '') | mask }}</td>
-</tr>{% else %}<tr><td colspan="6" class="muted">Nothing logged yet.</td></tr>{% endfor %}</tbody></table>
+<caption class="sr-only">Audit log, newest first (up to 300 lines)</caption>
+<thead><tr><th scope="col">Time (UTC)</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Input</th><th scope="col">Detail</th><th scope="col">Result</th></tr></thead>
+<tbody>{% for a in rows %}<tr class="s-{{ 'signal' if a.actor == 'reviewer' else 'neutral' }}">
+  <td class="muted nowrap" data-label="Time">{{ a.ts[:19].replace('T',' ') }}</td><td data-label="Actor"><span class="tag {{ 'signal' if a.actor == 'reviewer' else '' }}">{{ a.actor }}</span></td><td class="mono small lead" data-label="Action">{{ a.action }}</td>
+  <td class="input {{ '' if a.input_id else 'blank' }}" data-label="Input">{% set iid = (a.input_id or '') | string %}{% if iid.startswith('delivery:') and iid[9:].isdigit() %}<a href="/deliveries/{{ iid[9:] }}">delivery {{ iid[9:] }}</a>{% elif iid.isdigit() %}<a href="/incidents/{{ iid }}">incident {{ iid }}</a>{% else %}{{ iid }}{% endif %}</td><td class="mono small clip {{ '' if a.detail else 'blank' }}" data-label="Detail" title="{{ (a.detail or '') | mask }}">{{ (a.detail or '') | mask }}</td><td class="mono small clip {{ '' if a.result else 'blank' }}" data-label="Result" title="{{ (a.result or '') | mask }}">{{ (a.result or '') | mask }}</td>
+</tr>{% endfor %}</tbody></table>
+{% else %}
+<div class="empty" id="empty">
+  <h2>Nothing logged yet</h2>
+  <p>Every fault you inject, every tool and model call and every approval lands here. Break something to see the first lines.</p>
+  <div class="row"><a class="button secondary" href="/break-it">Go to Break it</a></div>
+</div>
+{% endif %}
 {% endblock %}

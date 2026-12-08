@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Integration desk{% endblock %}
+{% block content %}
+<section class="errpage" aria-labelledby="err-h">
+  <p><span class="code big {{ status_class(status) }}">{{ status }}</span></p>
+  <h1 id="err-h">{{ title }}</h1>
+  <p class="lede">{{ message }}</p>
+  <div class="row actions">
+    <a class="button" href="{{ '/try' if settings.read_only else '/deliveries' }}">{{ 'Go to Try it' if settings.read_only else 'Go to Deliveries' }}</a>
+    <a class="button secondary" href="/incidents">Go to Incidents</a>
+  </div>
+</section>
+{% endblock %}
