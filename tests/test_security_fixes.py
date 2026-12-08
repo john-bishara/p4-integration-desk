@@ -160,7 +160,8 @@ def test_compose_publishes_on_loopback_only():
     text = (ROOT / "compose.yaml").read_text(encoding="utf-8")
     assert '"127.0.0.1:8000:8000"' in text and '"8000:8000"' not in text
     # L-16: only the v1 settings are passed in, never the whole shared .env (which also holds the v2 keys)
-    assert "env_file" not in text and "JWT_SECRET" not in text and "STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}" in text
+    assert "env_file" not in text and "STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}" in text
+    assert not re.search(r"^\s+(JWT_SECRET|FERNET_KEY|DATABASE_URL):", text, flags=re.M)
 
 
 # --- M-6: Host allowlist (DNS rebinding) ------------------------------------------------------------------
@@ -498,3 +499,30 @@ def test_root_docker_image_is_private_and_needs_real_secrets(monkeypatch, tmp_pa
     assert c.get("/health").status_code == 200 and c.get("/try").status_code == 200
     r = c.get("/deliveries", follow_redirects=False, headers={"Accept": "text/html"})
     assert r.status_code == 303 and r.headers["location"] == "/login"
+
+
+def test_hosted_start_command_seeds_then_serves(monkeypatch, tmp_path):
+    """HF and Fly run `python -m desk.seed && python start.py` with DESK_HOST=0.0.0.0 and the default secrets:
+    the seed step never listens, so it must not be refused as an exposed writable server."""
+    from desk import seed
+    env = dockerfile_env(Path("deploy/huggingface/Dockerfile"))
+    c = deploy_client(monkeypatch, tmp_path, env, "someone-integration-incident-desk.hf.space")  # same DB file
+    seeded = seed.main(load_settings(env_file=None))
+    assert seeded.state.db.one("SELECT COUNT(*) n FROM incidents")["n"] == 10
+    assert "wrong_secret" in c.get("/incidents").text or c.get("/incidents").status_code == 200
+    assert c.get("/deliveries").text.count("<tr") > 20
+
+
+# --- the spend cap fails closed on a model it cannot price -------------------------------------------------
+def test_unpriced_model_is_refused_and_priced_at_the_dearest_row(app, monkeypatch):
+    import desk.diagnose.engines as engines
+    from desk import tryit
+    monkeypatch.setattr(engines, "make_client", lambda s: pytest.fail("no client for an unpriced model"))
+    app.state.settings.diagnose_model = "claude-unknown-9"
+    d = run(live_run(app, Incident(id=1, pasted_text="x"), True))
+    assert d.error == "unpriced_model" and app.state.claude_budget.spent() == 0
+    budget = tryit.LiveBudget(app.state.db, 1.0)
+    d = run(tryit.diagnose_paste_live("401", app.state.settings, budget, lambda s: pytest.fail("no client")))
+    assert d.error == "unpriced_model"
+    req = {"messages": [], "max_tokens": 1000}
+    assert spend.worst_case_call_usd("claude-unknown-9", req) == spend.worst_case_call_usd("claude-sonnet-5-5", req)

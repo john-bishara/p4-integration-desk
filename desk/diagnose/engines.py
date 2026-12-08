@@ -7,7 +7,7 @@ from desk.diagnose import baseline, lookup, offline
 from desk.diagnose.claude_loop import ALL_TOOLS, ClaudeEngine, incident_text
 from desk.diagnose.models import Diagnosis, Incident, needs_human
 from desk.llm import CassetteMissing, RecordingClient, ReplayClient, cassette_key, make_client
-from desk.spend import today
+from desk.spend import priced, today
 
 ENGINES = ["baseline", "lookup", "offline", "claude"]
 CLAUDE_VARIANTS = {"claude": True, "claude_notriage": False}  # name -> use the Haiku triage call
@@ -64,6 +64,9 @@ async def live_run(app, incident: Incident, triage: bool) -> Diagnosis:
     slots, budget = getattr(app.state, "claude_slots", None), getattr(app.state, "claude_budget", None)
     if slots is None or budget is None:
         raise RuntimeError("live Claude runs need the app's spend controls (create_app sets them)")
+    if not priced(settings.triage_model, settings.diagnose_model):
+        return needs_human("claude", ["a model with a known price in desk/llm.py (the spend cap needs it)"],
+                           error="unpriced_model")
     if not slots.take():
         return needs_human("claude", ["a free moment: other live runs are in progress; try again shortly"],
                            error="busy")

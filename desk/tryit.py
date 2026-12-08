@@ -91,6 +91,9 @@ async def diagnose_paste_live(text: str, settings, budget: LiveBudget, client_fa
     from desk.diagnose.claude_loop import ClaudeEngine  # imported here: the offline path never needs it
 
     text = mask(check_paste(text))
+    if not spend.priced(settings.triage_model, settings.diagnose_model):
+        return needs_human("claude", ["a model with a known price in desk/llm.py (the spend cap needs it)"],
+                           error="unpriced_model")
     if slots is not None and not slots.take():
         return needs_human("claude", ["a free moment: other live runs are in progress; try again shortly"],
                            error="busy")
