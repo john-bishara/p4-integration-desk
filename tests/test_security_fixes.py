@@ -515,6 +515,19 @@ def test_unsigned_bodies_are_stored_cut_to_8_kb(client, app):
     assert bytes(app.state.db.get_delivery(int(small.headers["X-Desk-Delivery-Id"]))["body"]) == b'{"a": 1}'
 
 
+def test_a_signed_body_posted_to_a_wrong_path_is_kept_whole(client, app):
+    """The provider's own signed body at a wrong URL is evidence the diagnosis re-verifies: never cut."""
+    from desk.signatures import sign_github
+    big = json.dumps({"action": "opened", "pad": "x" * 50_000}).encode()
+    sig = sign_github(big, app.state.settings.github_secret)
+    r = client.post("/webhook/github", content=big, headers={"X-GitHub-Event": "issues", "X-Hub-Signature-256": sig})
+    d = app.state.db.get_delivery(int(r.headers["X-Desk-Delivery-Id"]))
+    assert r.status_code == 404 and bytes(d["body"]) == big and d["note"] is None
+    forged = client.post("/webhook/github", content=big, headers={"X-GitHub-Event": "issues",
+                                                                   "X-Hub-Signature-256": "sha256=00"})
+    assert len(bytes(app.state.db.get_delivery(int(forged.headers["X-Desk-Delivery-Id"]))["body"])) == 8192
+
+
 def test_a_late_but_genuine_stripe_body_is_kept_whole(client, app):
     event = stripe_event(description="y" * 20_000)
     r = post_stripe(client, event, ts=int(time.time()) - 3600)

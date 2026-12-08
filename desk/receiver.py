@@ -155,10 +155,25 @@ def guess_provider(request: Request) -> str:
     return "unknown"
 
 
+def provider_signed(request: Request, provider: str, body: bytes) -> bool:
+    """A post to a wrong path that still carries the provider's valid signature is the provider's own body, not
+    anyone's input: it is kept whole, so the diagnosis can re-verify it (L-11 cuts only bodies nobody vouched for)."""
+    settings = request.app.state.settings
+    if provider == "stripe":
+        sig = verify_stripe(body, request.headers.get("stripe-signature"), settings.stripe_secret)
+    elif provider == "github":
+        sig = verify_github(body, request.headers.get("x-hub-signature-256"), settings.github_secret)
+    else:
+        return False
+    return sig.ok or sig.reason in KEEP_WHOLE
+
+
 async def not_found(request: Request) -> JSONResponse:
     """Catch-all for POSTs to unknown paths: store them, because 'wrong endpoint URL' is a real incident."""
     started = time.perf_counter()
     body, _ = await read_limited(request)
-    stored, note = unsigned_body(body, request.app.state.settings.max_unsigned_body_bytes)
-    return respond(request, provider=guess_provider(request), body=stored, status=404,
+    provider = guess_provider(request)
+    stored, note = unsigned_body(body, request.app.state.settings.max_unsigned_body_bytes,
+                                 keep_whole=provider_signed(request, provider, body))
+    return respond(request, provider=provider, body=stored, status=404,
                    result={"error": "not_found", "path": request.url.path}, started=started, note=note)
