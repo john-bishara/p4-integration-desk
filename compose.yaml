@@ -36,6 +36,7 @@ services:
       CLAUDE_MAX_CONCURRENT: ${CLAUDE_MAX_CONCURRENT:-}
       INCIDENTS_PER_IP_PER_MINUTE: ${INCIDENTS_PER_IP_PER_MINUTE:-}
       DESK_MAX_DELIVERIES: ${DESK_MAX_DELIVERIES:-}
+      DESK_MAX_AUDIT_ROWS: ${DESK_MAX_AUDIT_ROWS:-}
     volumes:
       - desk-data:/app/data
 volumes:
