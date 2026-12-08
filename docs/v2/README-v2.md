@@ -50,7 +50,7 @@ Confidence levels map to `high 0.9 / medium 0.7 / low 0.4`; anything below 0.80,
 | MCP servers | **Real**, read-only, stdio. The worker starts one child process per tool call: the probe child gets only the MCP SDK's allow-listed environment (no app secrets), the inspector child only `DATABASE_URL`. Tests and the benchmark call the same functions in-process. SSRF guard tested with mocked DNS |
 | Break-it endpoint (invalid Stripe secret, missing GitHub repo scope, 429 burst with `Retry-After`, expired TLS certificate) | **Simulated.** Correctly signed (or deliberately mis-signed) requests sent in-process through the real gateway. The 403 and 429 are simulated statuses stored in the payload (`p4_simulated: true`), not real provider responses. The TLS case makes one real outbound probe to the public test site `expired.badssl.com` |
 | Live Stripe test-mode / GitHub webhooks | **Not connected** |
-| Claude classifier | **Code exists, not measured in v2.** Off unless `LLM_MODE=live` and a key is set |
+| Claude classifier | **Real, measured live in the benchmark** (see Results). Off unless `LLM_MODE=live` and a key is set |
 | Langfuse tracing | **Optional, off by default.** The self-host Compose profile has never been started |
 | Slack approvals, hosting, LiteLLM fallback | **Not built** (need John's accounts or money) |
 
@@ -168,13 +168,48 @@ On the same 69 held-out cases that is above the offline rules (76.8%) and v1's C
 - **Not v2 production.** v2's own gateway does not record job state, response bodies or pasted text, so this measures the classifier given v1-style receiver records.
 - **The gate held.** 79 auto-approvals over 3 runs, all correct; it still escalates about 80% of cases.
 
+### Semi-synthetic benchmark p4-semisynth-v1 (8 Dec 2026)
+
+A second, larger benchmark: 300 English cases (140 dev / 160 held-out), each built from real MIT-licensed provider material (GitHub webhook examples from octokit/webhooks, Stripe fixtures and event types from stripe/openapi, GitHub REST operations from github/rest-api-description) plus exactly one injected fault. The split is by source unit, so held-out shares no event type, Stripe resource, REST tag or message template with dev. It is **semi-synthetic**: the payloads and error formats are real, the incidents and customer messages are composed. Nothing was tuned on it: the claude_v2 prompt (sha256 `b6ba5be8...`) and `--mirror v2` were frozen before the dataset existed, and the cases were frozen before any engine ran (DECISIONS #50).
+
+Free engines, 3 runs each, from `backend/benchmarks/results/2026-12-08-semisynth-free.json`:
+
+<!-- v2-semisynth-free-measured:start -->
+| Engine | Split (cases) | Root-cause accuracy (CI) | Auto-approved | Precision of auto-approved | Escalated |
+|---|---|---|---|---|---|
+| offline (rules) | held-out (160) | 79.4% (CI 72.5%–84.9%) | 61.9% | 100.0% | 38.1% |
+| lookup | held-out (160) | 76.9% (CI 69.8%–82.8%) | 0.0% | n/a | 100.0% |
+| baseline | held-out (160) | 53.1% (CI 45.4%–60.7%) | 0.0% | n/a | 100.0% |
+<!-- v2-semisynth-free-measured:end -->
+
+Live claude_v2 (`--mirror v2`), from `backend/benchmarks/results/2026-12-08-semisynth-claude_v2-3runs.json`. That file is marked `complete: false`: runs 1 and 2 finished with 0 errors, but run 3 hit a network outage (13 cases ended in `APIConnectionError` and are scored as wrong) and then stopped at its per-run cost cap after 259 of 300 cases. All three runs are shown; run 3 is partial.
+
+<!-- v2-semisynth-claude-measured:start -->
+| Run | Split (cases) | Root-cause accuracy (CI) | Auto-approved | Precision of auto-approved | Escalated |
+|---|---|---|---|---|---|
+| claude_v2 run 1 | held-out (160) | 96.9% (CI 92.9%–98.7%) | 28.1% | 100.0% | 71.9% |
+| claude_v2 run 2 | held-out (160) | 96.3% (CI 92.1%–98.3%) | 27.5% | 100.0% | 72.5% |
+| claude_v2 run 3, **partial** | held-out (143 of 160) | 91.6% (CI 85.9%–95.1%), 8 outage errors scored wrong | 30.1% | 100.0% | 69.9% |
+| claude_v2 run 1 | all (300) | 97.3% (CI 94.8%–98.6%) | 30.7% | 100.0% | 69.3% |
+| claude_v2 run 2 | all (300) | 97.0% (CI 94.4%–98.4%) | 31.7% | 100.0% | 68.3% |
+| claude_v2 run 3, **partial** | all (259 of 300) | 92.7% (CI 88.8%–95.3%), 13 outage errors scored wrong | 32.4% | 100.0% | 67.6% |
+<!-- v2-semisynth-claude-measured:end -->
+
+The file's own 3-run aggregate, with run 3 as it stands, is 94.9% held-out (runs 91.6%–96.9%). Without the 8 outage errors, run 3 got 131 of 135 held-out cases right; that figure is not used as a result. Read it with these limits:
+
+- **Clean held-out, unlike the 130-case fair-evidence result.** No prompt or harness change was made after seeing any semi-synthetic result.
+- **Against the free engines:** on the same 160 held-out cases, both complete Claude runs are above the offline rules (79.4%, CI 72.5%–84.9%); the intervals do not overlap.
+- **Where it misses (runs 1–3, excluding outage errors, 23 case-runs):** 14 GitHub REST errors that should go to a human were named `wrong_endpoint`, and 9 pasted signature or timestamp errors were sent to a human instead of named. None of them was auto-approved.
+- **The gate held.** 271 auto-approvals over the three runs, all correct; it still escalates about 70% of cases.
+- **Cost:** $10.800155 metered, an upper bound: the meter books each failed connection attempt at its worst-case estimate ($1.63 on the error rows). The token counts give about $9.08.
+
 ### Gateway ack latency
 
 `uv run python -m pytest -m perf -q`, run twice right after the benchmark run (7–8 Dec 2026) on a Windows dev machine with Postgres and Redis in local Docker containers on an idle host, 50 signed webhooks each: p50 37.0 ms and 35.0 ms, p95 56.0 ms and 51.0 ms. The test's own target, p95 under 50 ms, was **not met** on this host in either run. Nothing was tuned to make it pass.
 
 ## Limitations
 
-- The benchmark is synthetic, written for this project. The offline, lookup, baseline and replay rows measure v1's engines through the v2 graph. The first claude_v2 result is a live v2 measurement on thinner evidence than the v1 engines get; the fair-evidence result is post hoc (see above).
+- The benchmark is synthetic, written for this project. The offline, lookup, baseline and replay rows measure v1's engines through the v2 graph. The first claude_v2 result is a live v2 measurement on thinner evidence than the v1 engines get; the fair-evidence result is post hoc (see above). The 300-case p4-semisynth-v1 benchmark uses real provider payloads and error formats, but its incidents and messages are composed, so it is semi-synthetic, not real traffic.
 - The break-it channels are simulated. No real Stripe or GitHub traffic has reached v2.
 - No login throttle: `POST /api/v1/auth/token` has no attempt limit.
 - Posts with an invalid signature are stored (for diagnosis) and triaged without a rate limit. They never trigger a probe of a URL from their payload and never reach Claude (the rules classify them, and the verdict says so), but a flood of junk posts still grows the table and costs CPU: one retrieval embedding and one `provider_inspector` child process start per post.

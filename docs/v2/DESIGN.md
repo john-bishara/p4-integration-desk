@@ -250,3 +250,21 @@ Format as above, shortened.
   measures the classifier given v1-style receiver records, not what v2 production sees today. Effort `low`, model
   `claude-sonnet-5-5`, prompt sha256 `b6ba5be8...` (recorded in the results file).
 
+
+## 18. claude_v2 on the semi-synthetic benchmark (8 Dec 2026, John approved in writing)
+- **Setup:** p4-semisynth-v1 (DECISIONS #50; 300 cases, 140 dev / 160 held-out, split by source unit), `--mirror v2`,
+  the §17 prompt (sha256 `b6ba5be8...`) unchanged, 3 runs, cap $13 total / $4.33 per run. Prompt, mirror and cases
+  were all frozen before this run, so this is a clean held-out measurement.
+- **Measured:** `backend/benchmarks/results/2026-12-08-semisynth-claude_v2-3runs.json` (`complete: false`,
+  `aborted_at_cap: true`). Runs 1 and 2 finished with 0 errors: held-out 155/160 (96.9%) and 154/160 (96.3%); all
+  300: 97.3% and 97.0%. Run 3 hit a network outage on ss-0247..ss-0259 (41 failed attempts; 13 cases scored as
+  errors, all escalated), and because the meter books each failed attempt at its worst-case estimate, the per-run cap
+  stopped it after 259 of 300 cases (131/143 held-out with errors scored wrong; 131/135 without them, not used as a
+  result). The file's own aggregate is 94.9% held-out.
+- **Gate:** 45, 44 and 43 held-out auto-approvals; 271 over all runs and cases, none wrong.
+- **Misses (23 non-error case-runs):** 14 GitHub REST errors labelled `needs_human` were named `wrong_endpoint`
+  (sources users, dependency-graph, secret-scanning, agent-merge, activity); 8 pasted signature mismatches and 1
+  pasted stale timestamp were escalated as `needs_human`. All 23 were escalated, none auto-approved.
+- **Free engines on the same held-out 160:** offline 79.4% (CI 72.5–84.9%), lookup 76.9%, baseline 53.1%.
+- **Cost:** $10.800155 metered (upper bound; $1.63 of it is worst-case bookings on the error rows); about $9.08 from
+  token counts. A clean run 3 would cost about $3.25 and needs John's typed OK.

@@ -167,3 +167,53 @@ def test_claude_v2_fair_block_matches_its_own_results_file() -> None:
     missing = sorted({v for v in found if round(v, 1) not in allowed})
     assert not missing, f"percentages not in {FAIR_RESULTS} metrics: {missing}"
     assert "Post hoc" in text and "reported as measured" in text  # both results, with the caveat
+
+
+SS_FREE_START, SS_FREE_END = "<!-- v2-semisynth-free-measured:start -->", "<!-- v2-semisynth-free-measured:end -->"
+SS_FREE_RESULTS = "2026-12-08-semisynth-free.json"
+SS_CLAUDE_START = "<!-- v2-semisynth-claude-measured:start -->"
+SS_CLAUDE_END = "<!-- v2-semisynth-claude-measured:end -->"
+SS_CLAUDE_RESULTS = "2026-12-08-semisynth-claude_v2-3runs.json"
+SS_HEADING = "### Semi-synthetic benchmark p4-semisynth-v1"
+
+
+def _block(text: str, start: str, end: str) -> str:
+    assert text.count(start) == 1 and text.count(end) == 1, start
+    return text.split(start, 1)[1].split(end, 1)[0]
+
+
+def _check_block(block: str, data: dict[str, Any], name: str) -> None:
+    allowed = _rates(data["metrics"], set())
+    found = [float(m) for m in PCT.findall(block)]
+    assert found, f"the {name} block quotes no percentages"
+    missing = sorted({v for v in found if round(v, 1) not in allowed})
+    assert not missing, f"percentages not in {name} metrics: {missing}"
+
+
+def test_semisynth_blocks_match_their_results_files() -> None:
+    text = _readme()
+    section = text.split(SS_HEADING, 1)[1].split("### Gateway ack latency", 1)[0]
+    assert "semi-synthetic" in section
+    for start, end, name in ((SS_FREE_START, SS_FREE_END, SS_FREE_RESULTS),
+                             (SS_CLAUDE_START, SS_CLAUDE_END, SS_CLAUDE_RESULTS)):  # fmt: skip
+        assert f"`backend/benchmarks/results/{name}`" in section
+        path = RESULTS_DIR / name
+        assert not _superseded(path)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        assert data.get("dataset_name") == "p4-semisynth-v1"
+        _check_block(_block(text, start, end), data, name)
+
+
+def test_semisynth_claude_partial_run_is_disclosed() -> None:
+    """The claude file stopped early (outage, then the per-run cap). It may be cited only with run 3 marked partial,
+    the outage errors stated, and runs 1-2 quoted from their own per-run metrics."""
+    data = json.loads((RESULTS_DIR / SS_CLAUDE_RESULTS).read_text(encoding="utf-8"))
+    assert data["complete"] is False and data["aborted_at_cap"] is True and data["mirror"] == "v2"
+    block = _block(_readme(), SS_CLAUDE_START, SS_CLAUDE_END)
+    assert "partial" in block and "outage errors scored wrong" in block
+    for split in ("heldout", "all"):
+        runs = data["metrics"]["claude_v2"][split]["runs"]
+        assert len(runs) == 3 and runs[0]["errors"] == runs[1]["errors"] == 0 and runs[2]["errors"] > 0
+        for run in runs[:2]:
+            assert f"{round(run['accuracy'] * 100, 1)}%" in block
+        assert runs[2]["cases"] < runs[0]["cases"]
