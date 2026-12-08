@@ -247,7 +247,8 @@ async def _sequential_ack_latency(env: Env, label: str) -> float:
 async def test_ack_latency_p95_under_50ms(env: Env) -> None:
     """The shipped fix (DECISIONS #69): with the webhook outbox ON, on a local disk faster than Postgres' WAL disk,
     p95 < 50 ms. The default (outbox off) path is measured by the next test, which does not meet 50 ms here."""
-    assert env.app.state.outbox is not None, "this test measures the outbox path (the suite turns it on)"
+    if env.app.state.outbox is None:  # P4_TEST_OUTBOX=0: the off path is the next test's job
+        pytest.skip("measures the outbox path; P4_TEST_OUTBOX=0: see test_ack_latency_default_path_regression_bound")
     assert await _sequential_ack_latency(env, "ACK_LATENCY") < 50
 
 

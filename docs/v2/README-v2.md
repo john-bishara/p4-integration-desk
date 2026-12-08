@@ -251,7 +251,7 @@ Read it with these limits:
 
 ### Gateway ack latency
 
-**The p95 < 50 ms target holds only with the webhook outbox on (`WEBHOOK_OUTBOX_DIR`) on a local disk faster than Postgres' WAL disk. The default configuration (outbox off, as in `docker-compose.yml`) did not meet it on this host in any recorded run.** `test_ack_latency_p95_under_50ms` asserts the target with the outbox on; `test_ack_latency_default_path_regression_bound` measures the default path the same way and asserts only p95 < 5,000 ms, a regression bound about 1.75x the worst recorded outbox-off p95 (2,843 ms).
+**The p95 < 50 ms target holds only with the webhook outbox on (`WEBHOOK_OUTBOX_DIR`) on a local disk faster than Postgres' WAL disk. The default configuration (outbox off, as in `docker-compose.yml`) did not meet it on this host in any recorded run.** `test_ack_latency_p95_under_50ms` asserts the target with the outbox on; `test_ack_latency_default_path_regression_bound` measures the default path the same way and asserts only p95 < 5,000 ms, a regression bound about 1.75x the worst recorded outbox-off p95 (2,843 ms). (The recorded *off* column below came from the 50 ms test run with `P4_TEST_OUTBOX=0`; that test now skips in that mode, and the default-path test takes the same measurement.)
 
 `uv run python -m pytest -m perf -q` (50 signed Stripe webhooks sent one after another; the timer runs from receipt to just before the 202, with a stub queue, so the arq enqueue, about 2.5 ms p50 against local Redis, is not in it). The test's target is p95 under 50 ms.
 
