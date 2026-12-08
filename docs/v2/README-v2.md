@@ -1,6 +1,6 @@
 # Integration incident desk, v2 (draft)
 
-> Draft for branch `v2`. The live [README](../../README.md) still describes v1, and it stays that way until v2 is re-measured with Claude and John approves the swap (V2-RULES "Protect v1").
+> v2 lives in `backend/` and was merged into `main` on 8 Dec 2026. The root [README](../../README.md) still describes v1, and it stays that way until John approves the swap (V2-RULES "Protect v1").
 
 A webhook triage service that acknowledges signed Stripe/GitHub deliveries at once, then runs a LangGraph agent in a queue worker to find the root cause with runbook evidence, and waits for an engineer's approval before anything is marked resolved.
 
@@ -195,13 +195,24 @@ Live claude_v2 (`--mirror v2`), from `backend/benchmarks/results/2026-12-08-semi
 | claude_v2 run 3, **partial** | all (259 of 300) | 92.7% (CI 88.8%–95.3%), 13 outage errors scored wrong | 32.4% | 100.0% | 67.6% |
 <!-- v2-semisynth-claude-measured:end -->
 
-The file's own 3-run aggregate, with run 3 as it stands, is 94.9% held-out (runs 91.6%–96.9%). Without the 8 outage errors, run 3 got 131 of 135 held-out cases right; that figure is not used as a result. Read it with these limits:
+The file's own 3-run aggregate, with run 3 as it stands, is 94.9% held-out (runs 91.6%–96.9%). Without the 8 outage errors, run 3 got 131 of 135 held-out cases right; that figure is not used as a result.
+
+Run 3 was then rerun once in full (John approved, $3.248612), with the same cases, prompt, mirror, model and effort, from `backend/benchmarks/results/2026-12-08-semisynth-claude_v2-run3-rerun.json`. The partial run 3 above stays on record.
+
+<!-- v2-semisynth-rerun-measured:start -->
+| Run | Split (cases) | Root-cause accuracy (CI) | Auto-approved | Precision of auto-approved | Escalated |
+|---|---|---|---|---|---|
+| claude_v2 run 3, clean rerun | held-out (160) | 96.3% (CI 92.1%–98.3%) | 30.0% | 100.0% | 70.0% |
+| claude_v2 run 3, clean rerun | all (300) | 97.0% (CI 94.4%–98.4%) | 32.7% | 100.0% | 67.3% |
+<!-- v2-semisynth-rerun-measured:end -->
+
+So the three complete runs scored 155, 154 and 154 of 160 held-out cases (96.9%, 96.3%, 96.3%). Read it with these limits:
 
 - **Clean held-out, unlike the 130-case fair-evidence result.** No prompt or harness change was made after seeing any semi-synthetic result.
-- **Against the free engines:** on the same 160 held-out cases, both complete Claude runs are above the offline rules (79.4%, CI 72.5%–84.9%); the intervals do not overlap.
+- **Against the free engines:** on the same 160 held-out cases, all three complete Claude runs are above the offline rules (79.4%, CI 72.5%–84.9%); the intervals do not overlap.
 - **Where it misses (runs 1–3, excluding outage errors, 23 case-runs):** 14 GitHub REST errors that should go to a human were named `wrong_endpoint`, and 9 pasted signature or timestamp errors were sent to a human instead of named. None of them was auto-approved.
-- **The gate held.** 271 auto-approvals over the three runs, all correct; it still escalates about 70% of cases.
-- **Cost:** $10.800155 metered, an upper bound: the meter books each failed connection attempt at its worst-case estimate ($1.63 on the error rows). The token counts give about $9.08.
+- **The gate held.** 271 auto-approvals over the three original runs and 98 in the rerun, all correct; it still escalates about 70% of cases.
+- **Cost:** $10.800155 for the three original runs, metered, an upper bound: the meter books each failed connection attempt at its worst-case estimate ($1.63 on the error rows). The token counts give about $9.08.
 
 ### Gateway ack latency
 
@@ -224,7 +235,6 @@ The file's own 3-run aggregate, with run 3 as it stands, is 94.9% held-out (runs
 - `webhook_deliveries.langfuse_trace_id` is never written; it stays empty even when Langfuse tracing is on.
 - The SSE trace needs an `Authorization: Bearer` header. A browser `EventSource` cannot send one, so a browser client has to use fetch streaming. Tokens are kept out of URLs on purpose.
 - Compose needs `JWT_SECRET` (32+ characters) and `FERNET_KEY` in `.env`, which John sets himself; without them the API and the worker refuse to start.
-- The v2 CI job (`.github/workflows/ci.yml`) has not run on GitHub yet, because nothing has been pushed.
 - Langfuse is optional and off by default; its Compose profile has never been started.
 - One provider enum (`stripe`, `github`). Benchmark cases from v1's demo API or with no delivery are mirrored under a documented fallback provider (`github`).
 - No v2 UI; the API is the product surface for now.

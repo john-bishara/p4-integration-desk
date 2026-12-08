@@ -268,3 +268,13 @@ Format as above, shortened.
 - **Free engines on the same held-out 160:** offline 79.4% (CI 72.5–84.9%), lookup 76.9%, baseline 53.1%.
 - **Cost:** $10.800155 metered (upper bound; $1.63 of it is worst-case bookings on the error rows); about $9.08 from
   token counts. A clean run 3 would cost about $3.25 and needs John's typed OK.
+- **Clean rerun of run 3 (John typed "Yes please"):** `backend/benchmarks/results/2026-12-08-semisynth-claude_v2-run3-rerun.json`,
+  same cases, payloads, prompt, mirror, model and effort (checked by a docs test); 300 cases, 253 calls, 0 errors,
+  $3.248612. Held-out 154/160 (96.3%), all 300: 97.0%; 48 held-out and 98 total auto-approvals, none wrong. The
+  three complete runs are 155, 154 and 154 of 160 held-out. The partial run 3 stays in the first file.
+- **Auto-approve rate (dev rows only, both datasets):** escalation is mostly over-abstention, not correct caution.
+  On semi-synthetic dev (3 runs, non-error), 252 of 391 case-runs escalated; 221 of them named a cause at medium
+  (0.7, under the 0.80 gate) and 216 of those were correct. On the 130-case fair-evidence dev rows, 115 of 115 such
+  escalations were correct. Raising the approval rate means either a lower gate or a prompt that grants `high`
+  more often; both trade the zero-wrong-approval record for volume, need new held-out cases (the current held-out
+  rows have been read) and a paid run, and are John's decision. Nothing was changed.

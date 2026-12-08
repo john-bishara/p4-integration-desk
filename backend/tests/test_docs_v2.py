@@ -217,3 +217,27 @@ def test_semisynth_claude_partial_run_is_disclosed() -> None:
         for run in runs[:2]:
             assert f"{round(run['accuracy'] * 100, 1)}%" in block
         assert runs[2]["cases"] < runs[0]["cases"]
+
+
+SS_RERUN_START = "<!-- v2-semisynth-rerun-measured:start -->"
+SS_RERUN_END = "<!-- v2-semisynth-rerun-measured:end -->"
+SS_RERUN_RESULTS = "2026-12-08-semisynth-claude_v2-run3-rerun.json"
+
+
+def test_semisynth_rerun_block_matches_a_complete_identical_run() -> None:
+    """The clean run-3 rerun is cited only if it finished and used the same cases, prompt and mirror."""
+    text = _readme()
+    assert f"`backend/benchmarks/results/{SS_RERUN_RESULTS}`" in text
+    rerun = json.loads((RESULTS_DIR / SS_RERUN_RESULTS).read_text(encoding="utf-8"))
+    first = json.loads((RESULTS_DIR / SS_CLAUDE_RESULTS).read_text(encoding="utf-8"))
+    assert (
+        rerun["complete"] is True
+        and rerun["aborted_at_cap"] is False
+        and not _superseded(RESULTS_DIR / SS_RERUN_RESULTS)
+    )
+    for key in ("cases_sha256", "payloads_sha256", "prompt_sha256", "mirror", "dataset_name"):
+        assert rerun[key] == first[key], key
+    assert rerun["cost"]["model"] == first["cost"]["model"] and rerun["cost"]["effort"] == first["cost"]["effort"]
+    assert rerun["metrics"]["claude_v2"]["heldout"]["runs"][0]["errors"] == 0
+    _check_block(_block(text, SS_RERUN_START, SS_RERUN_END), rerun, SS_RERUN_RESULTS)
+    assert SS_CLAUDE_START in text  # the partial run stays on record
