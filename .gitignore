@@ -10,3 +10,7 @@ docs/media/raw/
 _site/
 CLAUDE.md
 .claude/
+
+backend/.venv/
+backend/.cache/
+backend/.seed-credentials.local.json

@@ -39,3 +39,44 @@ jobs:
       - uses: actions/checkout@v4
       - name: compose file is valid and the image builds
         run: docker compose config -q && docker compose build
+
+  v2:
+    # v2 backend: lint, types, tests against service containers, and a 20-case offline benchmark smoke ($0, no secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: p4
+          POSTGRES_PASSWORD: p4
+          POSTGRES_DB: p4
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U p4" --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      P4_TEST_PG_URL: postgresql+asyncpg://p4:p4@127.0.0.1:5432/p4
+      P4_TEST_PG_URL_PSYCOPG: postgresql://p4:p4@127.0.0.1:5432/p4
+      P4_TEST_REDIS_URL: redis://127.0.0.1:6379/0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the frozen-benchmark test compares against tag v1.0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0 (no floating v10 tag exists)
+        with:
+          python-version: "3.12"
+          working-directory: backend
+      - name: lint, types, tests
+        run: cd backend && uv sync && uv run ruff check src tests benchmarks && uv run mypy src && uv run pytest -q
+      - name: benchmark smoke (offline engine, fake embedder, first 20 cases)
+        env:
+          DATABASE_URL: postgresql+asyncpg://p4:p4@127.0.0.1:5432/p4
+        run: |
+          cd backend
+          uv run alembic upgrade head
+          uv run python -m benchmarks.run_benchmark --engines offline --runs 1 --embedder fake --limit 20 --database-url "$DATABASE_URL" --out "$RUNNER_TEMP/bench-smoke.json"
