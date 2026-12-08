@@ -180,3 +180,32 @@ Format as above, shortened.
   kept, carries a top-level `superseded` field and is never cited; the docs test refuses superseded files.
   v1 engines never call the inspector: a free 20-case, 4-engine check after the fix matched the 7 Dec rows 80/80.
 - **Cost if wrong:** none for the v1 engines; run 1's money is spent on a number that is not used.
+- **Measured (8 Dec, after the fix):** 3 clean runs, `backend/benchmarks/results/2026-12-08-claude_v2-3runs.json`,
+  $3.757476, 348 calls, 0 errors. Accuracy 47.2% on all 130 (runs 46.9–47.7%), 55.6% on the 69 held-out
+  (runs 55.1–56.5%, CI 43.9–66.7%). Auto-approve 8.7% held-out, precision 100%.
+- **Reading:** claude_v2 abstains. In each run it answered `needs_human` on about 86 of 130 cases (19 are labelled
+  that); 67–68 of its 68–69 wrong answers are that abstention, and when it named a cause it was right 43 of 44
+  (run 3: 44 of 45). v1's Claude (91.8% held-out, different prompt, no RAG, its own tools) is not comparable to this
+  as a v2 regression test. The abstentions are the model's own answers (run 1: all 86 came back from Claude as
+  `needs_human`; the R16 evidence rule converted none). Nothing was tuned after seeing the numbers.
+- **Cause (per-case evidence, run 1, no extra spend):** an input gap in the benchmark harness. The v1 engines
+  (offline, claude_v1_replay) read v1's own delivery store with v1 tools; claude_v2 sees only the one mirrored v2 row,
+  and the mirror rule (fixed before any result) copies no v1 response body, job error or delivery history. The four
+  labels whose evidence lives there are where claude_v2 fails:
+
+  | label (cases) | claude_v2 correct / abstained | offline correct | v1 replay correct |
+  |---|---|---|---|
+  | handler_timeout (11) | 0 / 11 | 5 | 8 |
+  | duplicate_delivery (11) | 1 / 10 | 6 | 11 |
+  | handler_error (11) | 2 / 9 | 6 | 9 |
+  | payload_schema_changed (11) | 2 / 9 | 7 | 9 |
+  | the other 7 labels (86) | 56 / 47 (18 of them correctly `needs_human`) | 70 | 83 |
+
+  39 of its 68 wrong answers are abstentions on those 44 receiver-side cases. Webhook-backed cases show the same:
+  27 of 33 abstained (offline got all 47 webhook cases right, reading v1's store). Not a scoring or format
+  mismatch: 116 of 116 calls returned a valid `submit_diagnosis`, and when the model named a cause it was right 43
+  of 44. So the number measures claude_v2 on thinner evidence than the engines it is compared with; it is not a
+  like-for-like comparison, and a fair one needs the mirror (or v2's own store) to carry job and history facts,
+  which would be a new, separately labelled run. The remaining 29 abstentions on other labels were not analysed.
+
+

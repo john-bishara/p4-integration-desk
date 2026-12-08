@@ -132,7 +132,22 @@ Intervals for the gate and retrieval rates, computed from the counts in the same
 
 v1's README reports, on the same 69 held-out cases (3 Dec 2026): Claude 91.8% (mean of 3 live runs; $9.91 was the cost of all 4 of v1's live runs, including a no-triage ablation run), which the table above reproduces as v1 parity via replay (no new paid run); and offline rules 76.8%. The v2 graph reproduces both, case for case, because it runs the same engines.
 
-**Claude v2: not yet measured.** The v2 Claude classifier puts the retrieved runbook chunks in the prompt, so v1's recordings cannot be replayed for it and it needs a live run. Estimate, not a measurement: v1 cost $0.019 per incident, so 130 cases × 3 runs ≈ 390 × $0.019 ≈ $7.40 (about $2.50 per run). That is above the $2-per-run stop in V2-RULES, so it waits on John's OK.
+### Claude v2 (live, 8 Dec 2026)
+
+`claude-sonnet-5-5` (effort `low`) as the classifier inside the v2 graph, with the retrieved runbook excerpts in its prompt. Every figure in the block below comes from `backend/benchmarks/results/2026-12-08-claude_v2-3runs.json`: 3 runs × 130 cases, 348 paid calls, 0 errors, $3.757476 (the 14 cases with a failed signature are answered by the rules without a call, as in production).
+
+<!-- v2-claude-measured:start -->
+| Engine | Split (cases) | Root-cause accuracy (CI) | Auto-approved | Precision of auto-approved | Escalated |
+|---|---|---|---|---|---|
+| claude_v2 | held-out (69) | 55.6% (runs 55.1%–56.5%; CI 43.9%–66.7%) | 8.7% | 100.0% | 91.3% |
+| claude_v2 | all (130) | 47.2% (runs 46.9%–47.7%; CI 38.8%–55.7%) | 8.0% | 100.0% | 92.0% |
+<!-- v2-claude-measured:end -->
+
+**This is a poor result, and it is reported as measured.** On the same 69 held-out cases, claude_v2 is below the offline rules (76.8%) and level with the baseline (55.1%). v1's Claude scored 91.8% on them, v1 parity via replay (no new paid run).
+
+Why, from the per-case rows (DESIGN §16): claude_v2 answered `needs_human` on about 86 of 130 cases, and when it named a cause it was right 43 of 44 times (run 1; 44 of 45 in run 3). The abstentions come from the harness, not from a format or scoring problem. The v1 engines read v1's own delivery store with v1 tools; claude_v2 sees only the one mirrored v2 row, which (by a rule fixed before any result) carries no job errors, response body or delivery history. On the 44 cases whose cause lives there (handler timeout, handler error, duplicate delivery, payload schema change) it got 5 right. So the comparison is not like for like. A fair one needs those facts in the v2 row, which would be a new, separately labelled paid run. The prompt was not changed after seeing these numbers.
+
+What does hold: in every run, every auto-approved claude_v2 answer was correct (8, 13 and 10 approvals, of 130), so the gate let no wrong answer through. That is a small sample, not proof that it never errs.
 
 ### Gateway ack latency
 
@@ -140,7 +155,7 @@ v1's README reports, on the same 69 held-out cases (3 Dec 2026): Claude 91.8% (m
 
 ## Limitations
 
-- The benchmark is synthetic, written for this project, and measures v1's engines through the v2 graph; it is not a measurement of a v2 Claude classifier (see above).
+- The benchmark is synthetic, written for this project. The offline, lookup, baseline and replay rows measure v1's engines through the v2 graph. The claude_v2 row is a live v2 measurement, but on thinner evidence than the v1 engines get (see above).
 - The break-it channels are simulated. No real Stripe or GitHub traffic has reached v2.
 - No login throttle: `POST /api/v1/auth/token` has no attempt limit.
 - Posts with an invalid signature are stored (for diagnosis) and triaged without a rate limit. They never trigger a probe of a URL from their payload and never reach Claude (the rules classify them, and the verdict says so), but a flood of junk posts still grows the table and costs CPU: one retrieval embedding and one `provider_inspector` child process start per post.

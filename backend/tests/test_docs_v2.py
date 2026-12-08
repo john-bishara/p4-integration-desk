@@ -111,8 +111,26 @@ def test_replay_figures_carry_parity_label() -> None:
                 assert PARITY in line, f"{path.name}: {line!r}"
 
 
-def test_claude_v2_marked_not_measured() -> None:
-    assert "Claude v2: not yet measured" in _readme()
+CLAUDE_START, CLAUDE_END = "<!-- v2-claude-measured:start -->", "<!-- v2-claude-measured:end -->"
+CLAUDE_RESULTS = "2026-12-08-claude_v2-3runs.json"
+
+
+def test_claude_v2_block_matches_its_own_results_file() -> None:
+    """The live claude_v2 figures sit in their own block, checked against the file the section cites."""
+    text = _readme()
+    assert text.count(CLAUDE_START) == 1 and text.count(CLAUDE_END) == 1, "exactly one v2-claude-measured block"
+    section = text.split("### Claude v2", 1)[1].split(CLAUDE_START, 1)[0]
+    assert f"`backend/benchmarks/results/{CLAUDE_RESULTS}`" in section
+    path = RESULTS_DIR / CLAUDE_RESULTS
+    assert not _superseded(path) and _complete(path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    allowed = _rates(data["metrics"], set())
+    block = text.split(CLAUDE_START, 1)[1].split(CLAUDE_END, 1)[0]
+    found = [float(m) for m in PCT.findall(block)]
+    assert found, "the claude_v2 block quotes no percentages"
+    missing = sorted({v for v in found if round(v, 1) not in allowed})
+    assert not missing, f"percentages not in {CLAUDE_RESULTS} metrics: {missing}"
+    assert "reported as measured" in text  # the poor result is stated, not hidden
 
 
 def test_incomplete_results_are_never_a_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
