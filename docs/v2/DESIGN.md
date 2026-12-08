@@ -350,3 +350,18 @@ Format as above, shortened.
   from a 503 the provider retries into a 202 that waits up to two minutes for the reconciler, for no measured
   gain. `synchronous_commit` stays on. Cost of the cache: a deleted workspace's secret can verify posts for up to
   30 s (their insert then fails on the foreign key and returns 500).
+- **Reconciler and job ownership (DECISIONS #60):** three windows closed in `worker/arq_worker.py`, each
+  reproduced by a test that failed first. (A, B) arq refuses `enqueue_job` while `arq:job:{id}` or the finished
+  job's `arq:result:{id}` (kept 3600 s) exists; `_enqueue` now deletes the result when neither the job key nor the
+  in-progress key exists and enqueues again, for `queued` and stuck `triaging` rows alike; a live job is never
+  touched and still leads to the old "mark `failed`" for a stuck row. (B) the job-start block (load, healthy check,
+  claim, lock check) turns `SQLAlchemyError`/`OSError`/`RedisError` into `Retry` while tries remain. (C) the claim
+  is `UPDATE ... SET status='triaging', updated_at=now() WHERE status IN (queued, triaging, failed) RETURNING
+  updated_at`; before committing it, the job checks `decision:{id}` and rolls back if held (`decide()` takes the
+  lock before its own compare-and-set, and the claim's row lock blocks that compare-and-set until the job commits or
+  rolls back, so the check cannot miss a decision), then retries after `DECISION_LOCK_TTL_S + 5` s or, on its last
+  try, returns `decision_in_progress`. The job's closing write (its status, or `failed`) is a compare-and-set on
+  `status='triaging' AND updated_at = token`, so any write since the claim wins: the graph's own status, a decision
+  moving the row. `set_delivery_trace_id` now keeps `updated_at` explicitly (the column's `onupdate` used to bump it,
+  against its docstring), so a trace-id write does not void the token. The lock name and TTL moved to
+  `core/locks.py`, shared by the API and the worker; the 60 s TTL is unchanged.

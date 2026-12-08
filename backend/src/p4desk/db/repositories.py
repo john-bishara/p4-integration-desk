@@ -88,7 +88,9 @@ async def set_delivery_status_if(
 
 async def set_delivery_trace_id(s: AsyncSession, delivery_id: uuid.UUID, trace_id: str) -> None:
     """Record the Langfuse trace of the delivery's latest triage run (status and updated_at are left alone)."""
-    await s.execute(update(WebhookDelivery).where(WebhookDelivery.id == delivery_id).values(langfuse_trace_id=trace_id))
+    stmt = update(WebhookDelivery).where(WebhookDelivery.id == delivery_id)
+    # updated_at kept explicitly (the column's onupdate would bump it): it is the worker's claim token (DECISIONS #60)
+    await s.execute(stmt.values(langfuse_trace_id=trace_id, updated_at=WebhookDelivery.updated_at))
 
 
 async def get_delivery(s: AsyncSession, delivery_id: uuid.UUID) -> WebhookDelivery | None:

@@ -6,13 +6,22 @@ from typing import Any
 import pytest
 from arq import Retry, create_pool
 from arq.connections import ArqRedis, RedisSettings
+from arq.constants import result_key_prefix
 from arq.worker import Worker
 from cryptography.fernet import Fernet
 from sqlalchemy import update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from p4desk.core.locks import decision_lock_key
 from p4desk.db.models import DeliveryStatus, Provider, WebhookDelivery
-from p4desk.db.repositories import create_workspace, get_delivery, insert_delivery, set_delivery_status
+from p4desk.db.repositories import (
+    create_workspace,
+    get_delivery,
+    insert_delivery,
+    set_delivery_status,
+    set_delivery_status_if,
+)
 from p4desk.db.session import make_engine, make_sessionmaker
 from p4desk.worker import arq_worker
 from p4desk.worker.arq_worker import WorkerSettings, reconcile_queued, triage_delivery
@@ -231,6 +240,9 @@ async def test_reconciler_does_not_overwrite_a_row_that_left_triaging(sm: Any, d
                 await s.commit()
             return None
 
+        async def exists(self, *keys: str) -> int:
+            return 1  # the leftover job is still there
+
     assert await reconcile_queued({"sessionmaker": sm, "redis": RacingRedis()}) == 0
     assert await _status(db_session, did) is DeliveryStatus.resolved
 
@@ -275,3 +287,172 @@ async def test_job_does_not_restart_a_row_that_got_further(sm: Any, db_session: 
     out = await triage_delivery({"sessionmaker": sm, "run_triage": runner, "job_try": 1}, str(did))
     assert out == "awaiting_approval" and runner.calls == []
     assert await _status(db_session, did) is DeliveryStatus.awaiting_approval
+
+
+# ---------- formerly disclosed failure windows (DECISIONS #60) ----------
+
+
+async def test_window_a_stuck_row_with_only_a_stale_arq_result_is_reenqueued_not_failed(
+    pool: ArqRedis, sm: Any, db_session: AsyncSession
+) -> None:
+    """API died mid-decision: the row sits in `triaging`, and the original job's result (kept 3600 s) used to make
+    arq refuse the re-enqueue, so the reconciler marked a decidable incident `failed`."""
+    did = await _delivery(db_session)
+    await pool.enqueue_job("triage_delivery", str(did), _job_id=str(did))
+    await _worker(pool, sm, Runner(result=DeliveryStatus.awaiting_approval)).main()  # leaves arq:result:{did}
+    assert await pool.exists(result_key_prefix + str(did))
+    await _age(db_session, did, DeliveryStatus.triaging, 400)  # a decision moved it, then the API died
+    ctx = {"sessionmaker": sm, "redis": pool}
+    assert await reconcile_queued(ctx) == 1
+    assert [j.job_id for j in await pool.queued_jobs()] == [str(did)]
+    assert await _status(db_session, did) is DeliveryStatus.triaging
+    runner = Runner(result=DeliveryStatus.awaiting_approval)
+    await _worker(pool, sm, runner).main()
+    assert runner.calls == [did] and await _status(db_session, did) is DeliveryStatus.awaiting_approval
+
+
+async def test_window_b_db_error_at_job_start_is_retried(
+    sm: Any, db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    did = await _delivery(db_session)
+    real = arq_worker.get_delivery
+    calls = {"n": 0}
+
+    async def flaky(s: AsyncSession, delivery_id: uuid.UUID) -> Any:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise OperationalError("SELECT", {}, ConnectionResetError("db restarting"))
+        return await real(s, delivery_id)
+
+    monkeypatch.setattr(arq_worker, "get_delivery", flaky)
+    runner = Runner()
+    ctx = {"sessionmaker": sm, "run_triage": runner, "job_try": 1}
+    with pytest.raises(Retry):
+        await triage_delivery(ctx, str(did))
+    assert await triage_delivery({**ctx, "job_try": 2}, str(did)) == "escalated"
+    assert runner.calls == [did]
+
+
+async def test_window_b_queued_row_whose_job_died_at_start_is_reenqueued(
+    pool: ArqRedis, sm: Any, db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every try failed before the row moved: it stays `queued` with a kept result; the reconciler must not wait
+    for that result to expire (~1 h)."""
+    did = await _delivery(db_session)
+
+    async def down(s: AsyncSession, delivery_id: uuid.UUID) -> Any:
+        raise OperationalError("SELECT", {}, ConnectionResetError("db down"))
+
+    monkeypatch.setattr(arq_worker, "get_delivery", down)
+    await pool.enqueue_job("triage_delivery", str(did), _job_id=str(did))
+    await _worker(pool, sm, Runner()).main()
+    assert await pool.exists(result_key_prefix + str(did))
+    monkeypatch.undo()
+    await _age_created(db_session, did, 120)
+    assert await _status(db_session, did) is DeliveryStatus.queued
+    assert await reconcile_queued({"sessionmaker": sm, "redis": pool}) == 1
+    runner = Runner()
+    await _worker(pool, sm, runner).main()
+    assert runner.calls == [did] and await _status(db_session, did) is DeliveryStatus.escalated
+
+
+async def test_reconciler_never_touches_a_job_that_still_exists(
+    pool: ArqRedis, sm: Any, db_session: AsyncSession
+) -> None:
+    did = await _delivery(db_session, age_s=120)
+    await pool.enqueue_job("triage_delivery", str(did), _job_id=str(did))
+    assert await reconcile_queued({"sessionmaker": sm, "redis": pool}) == 0
+    assert len(await pool.queued_jobs()) == 1
+
+
+class MarksAwaiting:
+    """Like TriageRunner.run_triage on a thread waiting at the interrupt: `_mark_awaiting` writes the status
+    unconditionally. `then` runs after that write (to simulate a decision starting in between)."""
+
+    def __init__(self, sm: Any, then: Any = None) -> None:
+        self.sm, self.then, self.calls = sm, then, 0
+
+    async def __call__(self, delivery_id: uuid.UUID, correlation_id: str | None = None) -> DeliveryStatus:
+        self.calls += 1
+        async with self.sm() as s:
+            await set_delivery_status(s, delivery_id, DeliveryStatus.awaiting_approval)
+            await s.commit()
+        if self.then is not None:
+            await self.then(delivery_id)
+        return DeliveryStatus.awaiting_approval
+
+
+async def test_window_c_job_landing_during_a_decision_leaves_the_row_alone(
+    pool: ArqRedis, sm: Any, db_session: AsyncSession
+) -> None:
+    did = await _delivery(db_session)
+    await _age(db_session, did, DeliveryStatus.triaging, 1)  # decide(): lock taken, awaiting_approval -> triaging
+    await pool.set(decision_lock_key(did), "token", ex=60)
+    runner = MarksAwaiting(sm)
+    ctx = {"sessionmaker": sm, "run_triage": runner, "job_try": 1, "redis": pool}
+    with pytest.raises(Retry):  # backs off past the lock instead of running
+        await triage_delivery(ctx, str(did))
+    assert runner.calls == 0
+    assert await _status(db_session, did) is DeliveryStatus.triaging  # never flipped back to awaiting_approval
+    assert await triage_delivery({**ctx, "job_try": arq_worker.MAX_TRIES}, str(did)) == "decision_in_progress"
+    assert runner.calls == 0
+
+
+async def test_window_c_trailing_write_never_regresses_a_row_a_decision_just_took(
+    pool: ArqRedis, sm: Any, db_session: AsyncSession
+) -> None:
+    did = await _delivery(db_session)
+
+    async def decision_starts(delivery_id: uuid.UUID) -> None:
+        await pool.set(decision_lock_key(delivery_id), "token", ex=60)
+        async with sm() as s:
+            await set_delivery_status_if(s, delivery_id, DeliveryStatus.triaging, [DeliveryStatus.awaiting_approval])
+            await s.commit()
+
+    ctx = {"sessionmaker": sm, "run_triage": MarksAwaiting(sm, then=decision_starts), "job_try": 1, "redis": pool}
+    await triage_delivery(ctx, str(did))
+    assert await _status(db_session, did) is DeliveryStatus.triaging  # the decision owns it
+
+
+async def test_window_c_failure_write_never_regresses_a_row_a_decision_took(
+    pool: ArqRedis, sm: Any, db_session: AsyncSession
+) -> None:
+    did = await _delivery(db_session)
+
+    async def decided_then_crashed(delivery_id: uuid.UUID, correlation_id: str | None = None) -> DeliveryStatus:
+        async with sm() as s:
+            await set_delivery_status(s, delivery_id, DeliveryStatus.awaiting_approval)
+            await s.commit()
+        async with sm() as s:  # a decision moves it on while this (last) try is failing
+            await set_delivery_status_if(s, delivery_id, DeliveryStatus.triaging, [DeliveryStatus.awaiting_approval])
+            await s.commit()
+        raise RuntimeError("graph blew up")
+
+    ctx = {"sessionmaker": sm, "run_triage": decided_then_crashed, "job_try": arq_worker.MAX_TRIES, "redis": pool}
+    with pytest.raises(RuntimeError):
+        await triage_delivery(ctx, str(did))
+    assert await _status(db_session, did) is DeliveryStatus.triaging  # not `failed`
+
+
+async def _age_created(s: AsyncSession, did: uuid.UUID, age_s: int) -> None:
+    await s.execute(
+        update(WebhookDelivery)
+        .where(WebhookDelivery.id == did)
+        .values(created_at=datetime.now(UTC) - timedelta(seconds=age_s))
+    )
+    await s.commit()
+
+
+async def test_trace_id_write_keeps_updated_at(sm: Any, db_session: AsyncSession) -> None:
+    """updated_at is the job's claim token; a Langfuse trace-id write must not void it."""
+    from p4desk.db.repositories import set_delivery_trace_id
+
+    did = await _delivery(db_session)
+    await _age(db_session, did, DeliveryStatus.triaging, 30)
+    before = (await get_delivery(db_session, did)).updated_at  # type: ignore[union-attr]
+    async with sm() as s:
+        await set_delivery_trace_id(s, did, "trace-1")
+        await s.commit()
+    db_session.expire_all()
+    d = await get_delivery(db_session, did)
+    assert d is not None and d.langfuse_trace_id == "trace-1" and d.updated_at == before

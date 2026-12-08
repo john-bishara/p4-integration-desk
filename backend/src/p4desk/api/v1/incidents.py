@@ -22,6 +22,7 @@ from sqlalchemy import func, select, update
 from p4desk.agent import events
 from p4desk.agent.runner import NotAwaitingApproval
 from p4desk.api.deps import CurrentUser, get_current_user, get_runner, require_roles
+from p4desk.core import locks
 from p4desk.core.enums import Role
 from p4desk.core.masking import mask_secrets
 from p4desk.db.models import DeliveryStatus, IncidentResolution, WebhookDelivery
@@ -29,7 +30,7 @@ from p4desk.db.models import DeliveryStatus, IncidentResolution, WebhookDelivery
 router = APIRouter(prefix="/api/v1/incidents")
 log = structlog.get_logger(__name__)
 
-DECISION_LOCK_TTL_S = 60
+DECISION_LOCK_TTL_S = locks.DECISION_LOCK_TTL_S
 SSE_RETRY_MS = 3000
 SSE_HEARTBEAT_S = 15.0
 SSE_MAX_S = 300.0
@@ -271,7 +272,7 @@ async def decide(
     if d.status is not DeliveryStatus.awaiting_approval:
         raise HTTPException(409, "not_awaiting_approval")
     redis = request.app.state.redis
-    lock_key, token = f"decision:{d.id}", uuid.uuid4().hex
+    lock_key, token = locks.decision_lock_key(d.id), uuid.uuid4().hex
     if not await redis.set(lock_key, token, nx=True, ex=DECISION_LOCK_TTL_S):
         raise HTTPException(409, "decision_in_progress")
     try:
