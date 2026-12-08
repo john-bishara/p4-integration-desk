@@ -163,3 +163,17 @@ Format as above, shortened.
   - M-4: a late leftover or reconciler job during a decision can flip the row back to `awaiting_approval`; only the 60 s decision lock covers that window.
   - M-6: GitHub signatures carry no timestamp, so the 300 s replay window is Stripe-only.
   - M-7: `webhook_deliveries.langfuse_trace_id` is never written.
+
+## 16. Live claude_v2 engine (8 Dec 2026, after John's "Ok spend")
+- **Ruling:** request shape for `claude-sonnet-5-5`: `tool_choice` auto with a `strict` `submit_diagnosis` tool (forced
+  tool choice is a 400 on this model), no `thinking` (adaptive), no sampling params, `output_config.effort` **low**,
+  fixed before the first paid call and not tuned afterwards. The server-side `fallbacks` parameter stays off.
+- **Why:** classification over a short structured prompt; fallbacks would switch model and price mid-run and hide
+  refusals, which are recorded as error rows instead.
+- **Cost if wrong:** a lower-effort accuracy than the model can reach; changing effort is a new, separately labelled run.
+- **Ruling:** the benchmark wires `claude_v2` like production (`UnsignedUsesRules`, `InProcessDiagnostics` over the
+  mirrored row only), with a usage-priced hard cap (`--max-cost-usd`, default 0) checked before every attempt.
+- **Disclosure:** all cases of one benchmark run share one workspace, so the inspector's `last_valid_delivery_at`
+  shows the previous benchmark case's timestamp (seconds earlier), not a fact about the case. Only `claude_v2` sees it.
+- **Cost if wrong:** order-dependent context in the prompt; a per-case workspace would fix it but would make run 1
+  non-comparable, so it is left for the controller to rule on before runs 2 and 3.

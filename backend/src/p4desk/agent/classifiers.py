@@ -152,7 +152,7 @@ class UnsignedUsesRules:
 
 # Claude Sonnet 5.5 request rules: no `thinking` (omitted = adaptive; "disabled" is a 400), no sampling params,
 # no forced tool_choice (any/tool are 400s), no assistant prefill. Effort is fixed per deployment, not per call.
-DEFAULT_EFFORT = "low"  # classification over a short, structured prompt; see DESIGN.md / claude-v2 report
+DEFAULT_EFFORT = "low"  # classification over a short, structured prompt; ruling in docs/v2/DESIGN.md §16
 SUBMIT_TOOL: dict[str, Any] = {
     "name": "submit_diagnosis",
     "description": "Submit the final diagnosis for this webhook delivery.",
