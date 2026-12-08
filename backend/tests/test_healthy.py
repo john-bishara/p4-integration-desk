@@ -42,6 +42,11 @@ SIGNALS: list[tuple[str, dict[str, Any]]] = [
     ("simulated_status_unparseable", {"payload": {"id": "e", "simulated_response_status": "boom"}}),
     ("payload_error", {"payload": {"id": "e", "error": {"code": "resource_missing"}}}),
     ("payload_error", {"payload": {"id": "e", "message": "Resource not accessible by integration"}}),
+    ("payload_errors", {"payload": {"id": "e", "errors": [{"message": "Bad credentials"}]}}),
+    ("payload_detail", {"payload": {"id": "e", "detail": "Internal Server Error"}}),
+    ("payload_error_description", {"payload": {"id": "e", "error_description": "invalid_grant"}}),
+    ("payload_status_error", {"payload": {"id": "e", "status": 500, "detail": "Internal Server Error"}}),
+    ("payload_status_error", {"payload": {"id": "e", "status_code": 404}}),
     ("retry_after", {"headers": {"Retry-After": "30"}}),
     ("rate_limit_exhausted", {"headers": {"x-ratelimit-remaining": "0"}}),
     ("missing_oauth_scope", {"headers": {"x-accepted-oauth-scopes": "repo", "x-oauth-scopes": "read:org"}}),
@@ -55,6 +60,10 @@ def test_healthy_delivery_has_no_signal() -> None:
     # a business "failure" event delivered correctly is not an integration failure
     assert failure_signals(**{**HEALTHY, "payload": {"id": "e", "type": "invoice.payment_failed"}}) == []
     assert failure_signals(**{**HEALTHY, "signature_reason": None}) == []
+    # empty or non-failure values of the newer signals stay healthy (a resource's own string status, a 2xx code)
+    quiet = {"id": "e", "errors": [], "detail": "", "status": "succeeded", "status_code": 200}
+    assert failure_signals(**{**HEALTHY, "payload": quiet}) == []
+    assert failure_signals(**{**HEALTHY, "payload": {"id": "e", "status": True}}) == []  # a bool is not a status
 
 
 @pytest.mark.parametrize(("signal", "override"), SIGNALS)
