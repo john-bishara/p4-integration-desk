@@ -358,7 +358,59 @@ Format as above, shortened.
   is not in the perf test, which uses a stub queue); moving it into a background task would turn a dead queue
   from a 503 the provider retries into a 202 that waits up to two minutes for the reconciler, for no measured
   gain. `synchronous_commit` stays on. Cost of the cache: a deleted workspace's secret can verify posts for up to
-  30 s (their insert then fails on the foreign key and returns 500).
+  30 s (their insert then fails on the foreign key and returns 500). (The durable write the 202 waits for is
+  revisited in the next bullet, DECISIONS #69.)
+- **Webhook outbox (DECISIONS #69):** the guarantee kept is unchanged: once the gateway answers 2xx, the delivery
+  survives a crash of the API process and of Postgres or its host. What moved is which fsync the 202 waits for.
+  - *Options measured on this host (8 Dec 2026)*. The perf test posts sequentially (one request at a time), so
+    group commit, in the app or via Postgres `commit_delay`, cannot lower its latency: there is never a second
+    commit to share an fsync with. Redis as the buffer (`appendonly yes`, `appendfsync always`, throwaway
+    container): `SET` p50 204 ms, p95 837 ms. Raw fsync cost per 1 KB record, 200 writes each: Windows C: (SATA
+    SSD) append+fsync p50 3.6 ms / p95 13.7 ms, SQLite WAL `synchronous=FULL` insert p50 3.6 / p95 18.9 ms;
+    Windows E: (a 7,200 rpm HDD, WD10EZEX) 27.3 / 49.9 ms and 24.7 / 42.0 ms; inside a Linux container on a
+    Docker named volume 76.5 / 245 ms and 75.0 / 185 ms. Docker Desktop's WSL data (Postgres' volume included)
+    is on that E: HDD, which is why Postgres' commit fsync is ~26-29 ms here. So the only cheaper durable medium on
+    this host is the C: SSD, reachable only from a process running on Windows.
+  - *Design* (`api/outbox.py`, opt-in with `WEBHOOK_OUTBOX_DIR`; unset = the old path). After verify and the
+    Redis dedup, the gateway writes the full row (client-chosen delivery id, sanitised headers, payload,
+    correlation id) to a SQLite file in WAL mode with `synchronous=FULL`, unique on (workspace, external id) like
+    the table. One writer thread owns the connection, so the event loop never blocks on the fsync, and commits
+    every put queued meanwhile in one transaction (group commit for concurrent requests). Only then does the
+    gateway insert into Postgres, with `SET LOCAL synchronous_commit = off` in that one transaction (never per
+    session or globally: `SET LOCAL` ends with the transaction, and a test checks the pooled connection is back
+    to `on`). The row therefore exists at the 202, so the worker, `ON CONFLICT ... RETURNING` duplicate
+    detection, the enqueue before the 202 and its 503 compensation (which now also deletes the entry) all
+    behave as before. After the response, the existing `processing_ms` update, a synchronous commit, is the
+    confirmation: if it updated the row (rowcount 1), Postgres flushed WAL past it, so the earlier asynchronous
+    insert is on disk and the entry is deleted. Rowcount 0 (Postgres lost the row) or an error leaves the entry.
+    `replay` runs at start-up (everything) and every 15 s (entries older than 30 s, which covers a Postgres
+    crash while the API keeps running): insert under the same id with `ON CONFLICT DO NOTHING`, then
+    `SELECT pg_current_xact_id()` so the replay's own commit writes a commit record and waits for the flush
+    (an `ON CONFLICT DO NOTHING` that inserts nothing writes no WAL), re-enqueue under the same `_job_id` if
+    the row is still `queued` with the entry's id, then delete the entry. A replay that fails (Postgres down)
+    keeps the entry. Deletes are not fsync'd: a lost delete is replayed as a no-op. If the outbox write fails the
+    gateway answers 503 `outbox_unavailable` and releases the dedup key; an unusable directory stops start-up.
+  - *Dedup*. A pending entry also holds the id: a resend that finds the Redis key but no row, or no key at all
+    (Redis flushed) while the entry is pending, hits the outbox's unique key and is answered `duplicate`. Tests:
+    kill after ack (entry pending, row lost) is replayed exactly once with the same id and enqueued once; a
+    second drain is a no-op; replay of a row that already reached Postgres (and was claimed by a worker) neither
+    duplicates nor resets it; Postgres down keeps the entry; dedup across outbox and database; start-up replays
+    a dead process's file; outbox off keeps the synchronous path.
+  - *Costs, stated*. The API host's disk is now in the durability path: the directory must be on persistent
+    storage local to the API (a named volume in Compose, never tmpfs or the container's own filesystem); an entry
+    on a replica that is destroyed with its disk before replay is lost, and one on a replica that stops and
+    never restarts waits for it. Payloads now also sit briefly at rest on the API's disk (normally for one
+    commit's time; while Postgres is down, until it returns). A row is visible to the worker before Postgres has
+    flushed it: if Postgres then crashes, the worker's job finds it missing or fails, replay re-inserts it as
+    `queued` and the reconciler re-enqueues it (a re-run like the existing reconciler paths, so its tool calls
+    can happen twice). Across two API processes with separate outbox files, the pending-entry dedup only covers
+    each file; the Redis key and the table's unique constraint still cover the rest, except in the rare case
+    where Postgres lost an async row while another process accepted the same event: replay then logs
+    `outbox_replay_superseded` and the first 202's delivery id never materialises (the event is still triaged
+    once, under the other id). It helps only where the outbox disk's fsync is cheaper than the database commit
+    (this dev host; an API far from its database); on a Linux host whose Postgres has a fast local disk it adds an
+    fsync and saves about one, so it stays opt-in and is not enabled in `docker-compose.yml`.
+  - *Measured*: README-v2 "Gateway ack latency" (interleaved runs, Windows and Compose).
 - **Reconciler and job ownership (DECISIONS #60):** three windows closed in `worker/arq_worker.py`, each
   reproduced by a test that failed first. (A, B) arq refuses `enqueue_job` while `arq:job:{id}` or the finished
   job's `arq:result:{id}` (kept 3600 s) exists; `_enqueue` now deletes the result when neither the job key nor the
