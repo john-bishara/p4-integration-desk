@@ -7,7 +7,10 @@ Row ownership (DECISIONS #60):
 - The claim checks the `decision:{id}` lock before it commits. `decide()` takes the lock before it moves the row,
   so a job that would claim a row being decided sees the lock and rolls back (row untouched), then retries later.
 - A database or Redis error while starting a job is an arq retry, not a dead job.
-- The reconciler clears a finished job's kept arq result (never a live job's) so it can re-enqueue.
+- The reconciler clears a finished job's kept arq result (never a live job's) so it can re-enqueue, but only a
+  result that records a success or a transient start error, and at most RECONCILE_MAX_REENQUEUES times per
+  delivery per 24 h. A failed result (e.g. arq's `max N retries exceeded` after each try killed the worker) marks
+  the row `failed` instead, so a poison delivery cannot loop (DECISIONS #64).
 """
 
 import asyncio
@@ -19,6 +22,7 @@ import structlog
 from arq import Retry, cron
 from arq.connections import RedisSettings
 from arq.constants import in_progress_key_prefix, job_key_prefix, result_key_prefix
+from arq.jobs import Job
 from redis.exceptions import RedisError
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import SQLAlchemyError
@@ -45,6 +49,8 @@ STUCK_TRIAGING_S = JOB_TIMEOUT_S + 60
 STARTABLE = (DeliveryStatus.queued, DeliveryStatus.triaging, DeliveryStatus.failed)
 DECISION_BACKOFF_S: float = DECISION_LOCK_TTL_S + 5
 START_ERRORS = (SQLAlchemyError, OSError, RedisError)  # transient infrastructure while starting a job
+RECONCILE_MAX_REENQUEUES = 3  # reconciler re-enqueues that clear a kept result, per delivery ...
+RECONCILE_COUNT_TTL_S = 86400  # ... per this window (a Redis counter, reconcile:{delivery_id})
 
 
 class _DecisionInProgress(Exception):
@@ -162,27 +168,76 @@ async def _publish_healthy(ctx: dict[str, Any], delivery_id: str) -> None:
         log.warning("healthy_event_publish_failed", delivery_id=delivery_id, error_type=type(exc).__name__)
 
 
-async def _enqueue(redis: Any, did: str) -> bool:
-    """Enqueue under the delivery id. arq refuses while a job OR a finished job's kept result (3600 s) exists under
-    that id; a kept result with no job and no in-progress marker is stale, so it is cleared and the enqueue retried.
-    A live job is never touched."""
+def reconcile_count_key(did: str) -> str:
+    return f"reconcile:{did}"
+
+
+async def _kept_result_clearable(redis: Any, did: str) -> tuple[bool, str]:
+    """May a finished job's kept result be cleared for a re-enqueue? (allowed, reason)
+
+    Only a success (the job ended, e.g. at `awaiting_approval`, and the API then died mid-decision) or a transient
+    start error (START_ERRORS re-raised on the last try, the row never moved). Anything else, including arq's
+    `max N retries exceeded` after every try killed the worker process, is a poison delivery: re-enqueueing it
+    would crash workers again every few minutes, for good."""
+    try:
+        info = await Job(did, redis).result_info()
+    except Exception as exc:  # unreadable result: never re-run blind
+        return False, f"unreadable_result:{type(exc).__name__}"
+    if info is None:
+        return True, "result_gone"
+    if info.success:
+        return True, "success"
+    if isinstance(info.result, START_ERRORS):
+        return True, f"start_error:{type(info.result).__name__}"
+    return False, f"job_failed:{type(info.result).__name__}"
+
+
+async def _enqueue(redis: Any, did: str) -> str:
+    """Enqueue under the delivery id: "enqueued", "live" (a job or in-progress marker exists: never touched) or
+    "refused" (the caller marks the row `failed`).
+
+    arq refuses while a job OR a finished job's kept result (3600 s) exists under that id. A kept result with no
+    job and no in-progress marker is cleared and the enqueue retried only if `_kept_result_clearable` allows it,
+    and at most RECONCILE_MAX_REENQUEUES times per delivery per RECONCILE_COUNT_TTL_S (a Redis counter)."""
     if await redis.enqueue_job("triage_delivery", did, _job_id=did) is not None:
-        return True
+        return "enqueued"
     if await redis.exists(job_key_prefix + did, in_progress_key_prefix + did):
-        return False
+        return "live"
+    allowed, reason = await _kept_result_clearable(redis, did)
+    if not allowed:
+        log.error("reconcile_refused_failed_job", delivery_id=did, reason=reason)
+        return "refused"
+    key = reconcile_count_key(did)
+    count = int(await redis.incr(key))
+    if count == 1:
+        await redis.expire(key, RECONCILE_COUNT_TTL_S)
+    if count > RECONCILE_MAX_REENQUEUES:
+        log.error("reconcile_refused_cap", delivery_id=did, reenqueues=count - 1, reason=reason)
+        return "refused"
     await redis.delete(result_key_prefix + did)
-    log.info("stale_job_result_cleared", delivery_id=did)
-    return await redis.enqueue_job("triage_delivery", did, _job_id=did) is not None
+    log.info("stale_job_result_cleared", delivery_id=did, reason=reason, reenqueue=count)
+    return "enqueued" if await redis.enqueue_job("triage_delivery", did, _job_id=did) is not None else "live"
+
+
+async def _mark_failed(sm: async_sessionmaker[AsyncSession], did: str, expected: DeliveryStatus) -> bool:
+    """-> failed, only if the row still has the status the reconciler selected it with."""
+    async with sm() as s:
+        changed = await set_delivery_status_if(s, uuid.UUID(did), DeliveryStatus.failed, [expected])
+        await s.commit()
+    return changed
 
 
 async def reconcile_queued(ctx: dict[str, Any]) -> int:
     """Rescue stuck deliveries; returns how many jobs were enqueued.
 
     - `queued` for > 60 s: re-enqueue (same _job_id, so an existing job makes it a no-op; a finished job's kept
-      result is cleared first, see `_enqueue`).
-    - `triaging` with no status change for > job_timeout + 60 s (worker killed, tries exhausted, Redis flushed, API
-      died mid-decision): re-enqueue the same way; if a job still exists under that id, mark the row `failed`
-      (only if it is still `triaging`, so a concurrent status change is never overwritten).
+      result is cleared first only if it records a success or a transient start error, see `_enqueue`). If the
+      kept result records any other failure, or the per-delivery cap is reached, mark the row `failed`.
+    - `triaging` with no status change for > job_timeout + 60 s (worker killed, Redis flushed, API died
+      mid-decision): re-enqueue the same way; if a job still exists under that id, or the kept result is a
+      failure (tries exhausted: a poison delivery), or the cap is reached, mark the row `failed`.
+    Both `failed` writes apply only if the row still has the status it was selected with, so a concurrent status
+    change is never overwritten.
 
     Note: a killed worker's leftover arq job may later re-run and overwrite `failed` with its real outcome.
     That is acceptable and self-correcting: the graph resumes from its last checkpoint for the same thread.
@@ -202,16 +257,15 @@ async def reconcile_queued(ctx: dict[str, Any]) -> int:
         stuck_ids = [str(i) for i in (await s.execute(stuck)).scalars()]
     enqueued = 0
     for did in queued_ids:
-        if await _enqueue(ctx["redis"], did):
+        outcome = await _enqueue(ctx["redis"], did)
+        if outcome == "enqueued":
             enqueued += 1
+        elif outcome == "refused" and await _mark_failed(sm, did, DeliveryStatus.queued):
+            log.error("queued_marked_failed", delivery_id=did)
     for did in stuck_ids:
-        if await _enqueue(ctx["redis"], did):
+        if await _enqueue(ctx["redis"], did) == "enqueued":
             enqueued += 1
-            continue
-        async with sm() as s:
-            changed = await set_delivery_status_if(s, uuid.UUID(did), DeliveryStatus.failed, [DeliveryStatus.triaging])
-            await s.commit()
-        if changed:
+        elif await _mark_failed(sm, did, DeliveryStatus.triaging):
             log.error("stuck_triaging_marked_failed", delivery_id=did)
     if enqueued:
         log.info("reconciled", count=enqueued)

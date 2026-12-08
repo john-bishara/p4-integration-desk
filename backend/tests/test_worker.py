@@ -456,3 +456,67 @@ async def test_trace_id_write_keeps_updated_at(sm: Any, db_session: AsyncSession
     db_session.expire_all()
     d = await get_delivery(db_session, did)
     assert d is not None and d.langfuse_trace_id == "trace-1" and d.updated_at == before
+
+
+# ---------- poison deliveries never loop through the reconciler (final review finding 1) ----------
+
+
+async def _kept_failure(pool: ArqRedis, did: uuid.UUID, exc: BaseException, job_try: int = 5) -> None:
+    """The result arq keeps after a job's last try failed, e.g. `max 4 retries exceeded` after each try killed
+    the worker process (OOM, segfault), which never reaches triage_delivery's own `failed` write."""
+    from arq.jobs import serialize_result
+
+    raw = serialize_result(
+        "triage_delivery", (str(did),), {}, job_try, 0, False, exc, 0, 0, "ref", "arq:queue", str(did)
+    )
+    assert raw is not None
+    await pool.set(result_key_prefix + str(did), raw, ex=3600)
+
+
+async def test_poisoned_stuck_triaging_row_is_marked_failed_not_reenqueued(
+    pool: ArqRedis, sm: Any, db_session: AsyncSession
+) -> None:
+    from arq.worker import JobExecutionFailed
+
+    did = await _delivery(db_session)
+    await _kept_failure(pool, did, JobExecutionFailed("max 4 retries exceeded"))
+    await _age(db_session, did, DeliveryStatus.triaging, 400)
+    ctx = {"sessionmaker": sm, "redis": pool}
+    assert await reconcile_queued(ctx) == 0
+    assert await pool.queued_jobs() == []
+    assert await _status(db_session, did) is DeliveryStatus.failed
+
+
+async def test_queued_row_whose_job_died_with_a_non_transient_error_is_marked_failed(
+    pool: ArqRedis, sm: Any, db_session: AsyncSession
+) -> None:
+    did = await _delivery(db_session, age_s=120)
+    await _kept_failure(pool, did, RuntimeError("crashed at start"), job_try=1)
+    assert await reconcile_queued({"sessionmaker": sm, "redis": pool}) == 0
+    assert await pool.queued_jobs() == []
+    assert await _status(db_session, did) is DeliveryStatus.failed
+
+
+async def test_reconciler_reenqueues_a_delivery_at_most_three_times_a_day(
+    pool: ArqRedis, sm: Any, db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A queued row whose every job dies at start (a transient error class that never clears) is re-enqueued by
+    the reconciler at most RECONCILE_MAX_REENQUEUES times per 24 h, then marked `failed`."""
+
+    async def down(s: AsyncSession, delivery_id: uuid.UUID) -> Any:
+        raise OperationalError("SELECT", {}, ConnectionResetError("db down"))
+
+    did = await _delivery(db_session, age_s=120)
+    ctx = {"sessionmaker": sm, "redis": pool}
+    await pool.enqueue_job("triage_delivery", str(did), _job_id=str(did))
+    for cycle in range(arq_worker.RECONCILE_MAX_REENQUEUES + 1):
+        monkeypatch.setattr(arq_worker, "get_delivery", down)
+        await _worker(pool, sm, Runner()).main()  # every try dies at start; the row stays queued
+        monkeypatch.undo()
+        monkeypatch.setattr(arq_worker, "RETRY_BACKOFF_S", 0.05)
+        assert await pool.exists(result_key_prefix + str(did))
+        expected = 1 if cycle < arq_worker.RECONCILE_MAX_REENQUEUES else 0
+        assert await reconcile_queued(ctx) == expected, cycle
+    assert await pool.queued_jobs() == []
+    assert await _status(db_session, did) is DeliveryStatus.failed
+    assert 0 < await pool.ttl(arq_worker.reconcile_count_key(str(did))) <= 86400
