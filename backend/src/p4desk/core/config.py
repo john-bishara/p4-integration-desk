@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     # Invalid-signature webhook posts per (workspace, provider); valid posts are never limited.
     webhook_invalid_sig_limit: int = 60
     webhook_invalid_sig_window_s: int = 60
+    # Operational knobs; read through `core.ops_settings` (process environment first, live; then this, incl. .env).
+    healthy_short_circuit: bool = True
+    webhook_secret_cache_ttl_s: float = 30.0
+    mcp_call_deadline_s: float = 30.0
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
     langfuse_host: str | None = None
