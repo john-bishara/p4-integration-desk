@@ -17,6 +17,17 @@ vectors must never silently replace an app database's real embeddings.
 `claude_v1_replay` replays v1's recorded cassettes from evals/cassettes (never a live call; a missing cassette is
 an error row). It is v1 parity, not a v2 measurement. Results go to backend/benchmarks/results/ only; nothing is
 ever written under evals/results/.
+
+`claude_v2` is the only engine that can spend money: the production `ClaudeClassifier` on `anthropic_model`
+(claude-sonnet-5-5), wrapped like production in `UnsignedUsesRules`, with `InProcessDiagnostics` over the mirrored
+v2 delivery row (the same row every engine's case produces; no case text, label or v1 store reaches it). It needs
+`--live` and a `--max-cost-usd` cap (default 0). The key is read from the repo .env only when --live is given and
+is passed straight to the client, never to the environment or the output. Every call is metered
+(`benchmarks.cost_meter`); the run stops before a call that could exceed the cap and writes the partial result
+with `aborted_at_cap: true`. Its rows are written after every case, so a crash keeps what was paid for.
+
+    uv run python -m benchmarks.run_benchmark --engines claude_v2 --runs 1 --embedder fastembed --live \
+        --max-cost-usd 3.50 --database-url postgresql+asyncpg://.../p4bench
 """
 
 from __future__ import annotations
@@ -36,13 +47,19 @@ from pathlib import Path
 from typing import Any
 
 from benchmarks import v1_adapter
+from benchmarks.cost_meter import PRICES_PER_MTOK, CostCapReached, MeteredClient
 from benchmarks.v1_adapter import REPO_ROOT, V1Diagnostics, V1EngineClassifier, build_case, close_case, mirror_delivery
 
 BACKEND = Path(__file__).resolve().parents[1]
 RESULTS = BACKEND / "benchmarks" / "results"
 FORBIDDEN_OUT = (REPO_ROOT / "evals" / "results").resolve()
-ENGINES = ["baseline", "lookup", "offline", "claude_v1_replay"]
-LABELS = {"claude_v1_replay": "v1 parity (replayed v1 recordings, not a v2 measurement)"}
+ENGINES = ["baseline", "lookup", "offline", "claude_v1_replay", "claude_v2"]
+LABELS = {
+    "claude_v1_replay": "v1 parity (replayed v1 recordings, not a v2 measurement)",
+    "claude_v2": "live Claude via the v2 production classifier (paid; unsigned deliveries answered by the rules)",
+}
+LIVE_ENGINES = {"claude_v2"}
+ENV_FILE = REPO_ROOT / ".env"
 SPLITS = ("all", "dev", "heldout")
 RATE_KEYS = ("accuracy", "auto_approve_rate", "auto_approved_precision", "escalation_rate", "rag_hit_at_3")
 
@@ -177,8 +194,32 @@ class NullRedis:
         return _NullPipeline()
 
 
+class _RecordingClassifier:
+    """Keeps the raw verdict the wrapped classifier returned (before R16 grounding) for the row."""
+
+    def __init__(self, inner: Any) -> None:
+        self._inner = inner
+        self.raw: dict[str, Any] | None = None
+
+    async def classify(self, state: Any) -> dict[str, Any]:
+        self.raw = await self._inner.classify(state)
+        return self.raw
+
+
+def _refuse_dns(host: str, port: int) -> Any:
+    raise OSError("benchmark: no network probes")  # mirrored rows carry no endpoint_url; belt and braces
+
+
 async def run_one(
-    case: dict[str, Any], engine: str, run: int, *, sm: Any, embedder: Any, workspace_id: uuid.UUID, tag: str
+    case: dict[str, Any],
+    engine: str,
+    run: int,
+    *,
+    sm: Any,
+    embedder: Any,
+    workspace_id: uuid.UUID,
+    tag: str,
+    live: Any = None,
 ) -> dict[str, Any]:
     from langgraph.checkpoint.memory import InMemorySaver
 
@@ -203,9 +244,20 @@ async def run_one(
             )
             assert d is not None, "benchmark delivery ids are unique per (tag, engine, run, case)"
             await s.commit()
-        classifier = V1EngineClassifier(engine, app, incident, case_text, run)
+        classifier: Any
+        if engine == "claude_v2":
+            from p4desk.agent.classifiers import UnsignedUsesRules
+            from p4desk.agent.mcp_client import InProcessDiagnostics
+
+            calls_before = len(live.meter.records)
+            claude = live.make_classifier()
+            classifier = _RecordingClassifier(UnsignedUsesRules(claude))
+            diagnostics: Any = InProcessDiagnostics(sm, resolver=_refuse_dns)
+        else:
+            classifier = V1EngineClassifier(engine, app, incident, case_text, run)
+            diagnostics = V1Diagnostics()
         deps = GraphDeps(
-            sessionmaker=sm, embedder=embedder, diagnostics=V1Diagnostics(), classifier=classifier, redis=NullRedis()
+            sessionmaker=sm, embedder=embedder, diagnostics=diagnostics, classifier=classifier, redis=NullRedis()
         )
         graph = build_graph(deps, InMemorySaver())
         config = {"configurable": {"thread_id": str(d.id)}}
@@ -216,10 +268,25 @@ async def run_one(
     finally:
         close_case(app)
     verdict = values["verdict"]
-    diag = classifier.diagnosis
-    error = diag.error if diag is not None else "classifier did not run"
     label = case["label"]
     citations = values.get("citations") or []
+    if engine == "claude_v2":
+        calls = live.meter.records[calls_before:]
+        outcome = claude.last_outcome  # None: UnsignedUsesRules answered, no call made
+        error = None if outcome in (None, "ok") else outcome
+        raw = classifier.raw or {}
+        return {
+            **_row_common(case, engine, run, verdict, values, citations, mirror, latency_ms, error),
+            "engine_predicted": raw.get("root_cause"),
+            "engine_confidence": raw.get("confidence"),
+            "llm_called": bool(calls),
+            "llm_outcome": outcome,
+            "llm_calls": calls,
+            "cost_usd": round(sum(c["cost_usd"] for c in calls), 6),
+            "v1_latency_ms": None,
+        }
+    diag = classifier.diagnosis
+    error = diag.error if diag is not None else "classifier did not run"
     return {
         "case": case["id"],
         "split": case["split"],
@@ -242,6 +309,90 @@ async def run_one(
     }
 
 
+def _row_common(
+    case: dict[str, Any],
+    engine: str,
+    run: int,
+    verdict: dict[str, Any],
+    values: dict[str, Any],
+    citations: list[dict[str, Any]],
+    mirror: dict[str, Any],
+    latency_ms: float,
+    error: str | None,
+) -> dict[str, Any]:
+    label = case["label"]
+    return {
+        "case": case["id"],
+        "split": case["split"],
+        "lang": case["lang"],
+        "category": case["category"],
+        "label": label,
+        "engine": engine,
+        "run": run,
+        "predicted": verdict["root_cause"],
+        "correct": verdict["root_cause"] == label and not error,
+        "confidence": values.get("confidence"),
+        "route": values.get("route"),
+        "rag_hit_at_3": None if label == "needs_human" else any(c.get("cause") == label for c in citations[:3]),
+        "citation_causes": [c.get("cause") for c in citations[:3]],
+        "mirror_kind": mirror["mirror_kind"],
+        "latency_ms": latency_ms,
+        "error": error,
+    }
+
+
+def _crash_row(
+    case: dict[str, Any], engine: str, run: int, exc: BaseException, calls: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """A paid run never loses its rows to one bad case: the case becomes an error row (never correct)."""
+    return {
+        "case": case["id"], "split": case["split"], "lang": case["lang"], "category": case["category"],
+        "label": case["label"], "engine": engine, "run": run, "predicted": None, "correct": False,
+        "confidence": None, "route": "escalate", "rag_hit_at_3": None, "citation_causes": [], "mirror_kind": None,
+        "latency_ms": 0.0, "error": f"crash:{type(exc).__name__}", "engine_predicted": None,
+        "engine_confidence": None, "llm_called": bool(calls), "llm_outcome": None, "llm_calls": calls,
+        "cost_usd": round(sum(c["cost_usd"] for c in calls), 6), "v1_latency_ms": None,
+    }  # fmt: skip
+
+
+class LiveClaude:
+    """Everything the claude_v2 engine shares across cases: one metered client, one fixed request shape."""
+
+    def __init__(self, client: Any, cap_usd: float, model: str) -> None:
+        from p4desk.agent.classifiers import DEFAULT_EFFORT
+
+        self.meter = MeteredClient(client, cap_usd)
+        self.model = model
+        self.effort = DEFAULT_EFFORT
+        self.max_tokens = 2048  # ClaudeClassifier's default, as in production (runner.default_deps)
+
+    def make_classifier(self) -> Any:
+        from p4desk.agent.classifiers import ClaudeClassifier
+
+        return ClaudeClassifier(self.meter, self.model, max_tokens=self.max_tokens, effort=self.effort)
+
+    def report(self) -> dict[str, Any]:
+        return {
+            "model": self.model,
+            "effort": self.effort,
+            "max_tokens": self.max_tokens,
+            "prices_usd_per_mtok": PRICES_PER_MTOK,
+            "cap_usd": self.meter.cap_usd,
+            "max_call_estimate_usd": round(self.meter.max_estimate_seen, 6),
+            **self.meter.totals(),
+        }
+
+
+def read_api_key(env_file: Path = ENV_FILE) -> str:
+    """ANTHROPIC_API_KEY from the repo .env (only called with --live). Never printed, logged or exported."""
+    from dotenv import dotenv_values
+
+    key = (dotenv_values(env_file).get("ANTHROPIC_API_KEY") or "").strip()
+    if not key:
+        raise SystemExit(f"--live: ANTHROPIC_API_KEY is not set in {env_file}")
+    return key
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--engines", default="baseline,lookup,offline")
@@ -251,12 +402,21 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--split", choices=["all", "dev", "heldout"], default="all")
     p.add_argument("--out", default=None, help="default: backend/benchmarks/results/<date>-<engines>.json")
     p.add_argument("--database-url", default=None, help="migrated Postgres (default: DATABASE_URL or settings)")
+    p.add_argument("--live", action="store_true", help="allow paid calls (claude_v2 only); reads the key from .env")
+    p.add_argument("--max-cost-usd", type=float, default=0.0, help="hard spend cap for live engines (default 0)")
     args = p.parse_args(argv)
     engines = [e.strip() for e in args.engines.split(",") if e.strip()]
     unknown = [e for e in engines if e not in ENGINES]
     if unknown or not engines:
         p.error(f"unknown engines {unknown}; choose from {ENGINES}")
     args.engine_list = engines
+    live = [e for e in engines if e in LIVE_ENGINES]
+    if live and not args.live:
+        p.error(f"{live} make paid API calls: pass --live (and a --max-cost-usd cap)")
+    if live and args.max_cost_usd <= 0:
+        p.error("--max-cost-usd must be > 0 for a live engine (default 0 spends nothing)")
+    if args.live and not live:
+        p.error("--live only applies to claude_v2")
     if args.runs < 1:
         p.error("--runs must be >= 1")
     if args.embedder == "fake" and args.database_url is None and not is_scratch_database(default_database_url()):
@@ -286,7 +446,14 @@ def default_database_url() -> str:
     return os.environ.get("DATABASE_URL") or str(Settings.model_fields["database_url"].default)
 
 
-async def main_async(argv: list[str] | None = None) -> int:
+def _write_report(out: Path, report: dict[str, Any]) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(out.suffix + ".tmp")
+    tmp.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(out)
+
+
+async def main_async(argv: list[str] | None = None, anthropic_client: Any = None) -> int:
     from cryptography.fernet import Fernet
 
     from p4desk.db.repositories import create_workspace
@@ -306,6 +473,48 @@ async def main_async(argv: list[str] | None = None) -> int:
     started = time.perf_counter()
     tag = uuid.uuid4().hex[:12]
     rows: list[dict[str, Any]] = []
+    live: LiveClaude | None = None
+    if args.live:
+        from p4desk.core.config import Settings
+
+        model = str(Settings.model_fields["anthropic_model"].default)  # the project's model; .env cannot change it
+        if anthropic_client is None:
+            import anthropic
+
+            from p4desk.agent.runner import LIVE_CLIENT_TIMEOUT_S
+
+            anthropic_client = anthropic.AsyncAnthropic(
+                api_key=read_api_key(), max_retries=0, timeout=LIVE_CLIENT_TIMEOUT_S
+            )  # tenacity owns the retries, as in production
+        live = LiveClaude(anthropic_client, args.max_cost_usd, model)
+    out = Path(args.out)
+    aborted = False
+    chunks = 0
+
+    def report_now(final: bool) -> dict[str, Any]:
+        r: dict[str, Any] = {
+            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "what": "v1's frozen benchmark cases run through the v2 triage graph (DESIGN §8); stops at the gate",
+            "engines": args.engine_list,
+            "labels": {e: LABELS[e] for e in args.engine_list if e in LABELS},
+            "runs": args.runs,
+            "embedder": args.embedder,
+            "limit": args.limit,
+            "split_filter": args.split,
+            "dataset": {s: sum(1 for c in cases if s == "all" or c["split"] == s) for s in SPLITS},
+            "runbook_chunks": chunks,
+            "confidence_threshold": 0.80,
+            "mirror_rule": (v1_adapter.__doc__ or "").strip(),
+            "wall_clock_s": round(time.perf_counter() - started, 1),
+        }
+        if live is not None:
+            r["complete"] = final and not aborted
+            r["aborted_at_cap"] = aborted
+            r["cost"] = live.report()
+        r["metrics"] = build_metrics(rows, args.engine_list, args.runs)
+        r["rows"] = rows
+        return r
+
     try:
         async with sm() as s:
             chunks = await ingest_dir(s, embedder, BACKEND / "runbooks")
@@ -316,6 +525,30 @@ async def main_async(argv: list[str] | None = None) -> int:
         for eng in args.engine_list:
             for run in range(1, args.runs + 1):
                 for case in cases:
+                    if aborted:
+                        break
+                    if eng in LIVE_ENGINES:
+                        assert live is not None
+                        before = len(live.meter.records)
+                        try:
+                            rows.append(
+                                await run_one(
+                                    case, eng, run, sm=sm, embedder=embedder, workspace_id=workspace_id, tag=tag,
+                                    live=live,
+                                )
+                            )  # fmt: skip
+                        except CostCapReached as exc:
+                            aborted = True
+                            print(f"cost cap reached before {case['id']}: {exc}", flush=True)
+                        except Exception as exc:  # paid rows are never lost to one bad case
+                            rows.append(_crash_row(case, eng, run, exc, live.meter.records[before:]))
+                        _write_report(out, report_now(final=False))  # durable after every paid case
+                        print(
+                            f"... {case['id']} {len(rows)}/{total} ${live.meter.spent_usd:.4f} "
+                            f"({time.perf_counter() - started:.0f} s)",
+                            flush=True,
+                        )
+                        continue
                     rows.append(
                         await run_one(case, eng, run, sm=sm, embedder=embedder, workspace_id=workspace_id, tag=tag)
                     )
@@ -323,34 +556,23 @@ async def main_async(argv: list[str] | None = None) -> int:
                         print(f"... {len(rows)}/{total} ({time.perf_counter() - started:.0f} s)", flush=True)
     finally:
         await engine.dispose()
-    wall = round(time.perf_counter() - started, 1)
-    report: dict[str, Any] = {
-        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "what": "v1's frozen benchmark cases run through the v2 triage graph (DESIGN §8); stops at the gate",
-        "engines": args.engine_list,
-        "labels": {e: LABELS[e] for e in args.engine_list if e in LABELS},
-        "runs": args.runs,
-        "embedder": args.embedder,
-        "limit": args.limit,
-        "split_filter": args.split,
-        "dataset": {s: sum(1 for c in cases if s == "all" or c["split"] == s) for s in SPLITS},
-        "runbook_chunks": chunks,
-        "confidence_threshold": 0.80,
-        "mirror_rule": (v1_adapter.__doc__ or "").strip(),
-        "wall_clock_s": wall,
-        "metrics": build_metrics(rows, args.engine_list, args.runs),
-        "rows": rows,
-    }
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    report = report_now(final=True)
+    _write_report(out, report)
     print(markdown_table(report))
-    print(f"\n{len(rows)} graph runs in {wall} s; wrote {out}")
+    if live is not None:
+        c = report["cost"]
+        print(
+            f"\ncost: ${c['total_usd']:.4f} over {c['calls']} calls (in {c['input_tokens']}, out {c['output_tokens']}, "
+            f"cache write {c['cache_creation_input_tokens']}, cache read {c['cache_read_input_tokens']}); "
+            f"aborted_at_cap={aborted}"
+        )
+    print(f"\n{len(rows)} graph runs in {report['wall_clock_s']} s; wrote {out}")
     return 0
 
 
 def main() -> int:
-    # R19: no paid calls. The key is removed before anything can read it; v1 replays cassettes only.
+    # R19: no paid calls by default. The key is removed from the environment before anything can read it; v1
+    # replays cassettes only. claude_v2 with --live reads the key from .env itself and hands it to its client only.
     for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
         os.environ.pop(key, None)
     import structlog

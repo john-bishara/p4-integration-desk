@@ -139,7 +139,7 @@ async def test_claude_classifier_replay() -> None:
     assert (v["root_cause"], v["confidence"]) == ("rate_limited", "high")
     assert v["evidence"] and v["customer_reply"]
     call = client.calls[0]
-    assert call["tool_choice"] == {"type": "tool", "name": "submit_diagnosis"}
+    assert call["tool_choice"] == {"type": "auto"}
     assert call["tools"][0]["input_schema"]["properties"]["root_cause"]["enum"] == CAUSE_NAMES
     user = call["messages"][0]["content"]
     assert "<untrusted_data>" in user and "<x>" not in user

@@ -1,8 +1,9 @@
 """Classifiers turn facts + diagnostics (+ runbook citations as context) into a verdict.
 
 - `RulesClassifier`: deterministic rules; never invents a cause outside `CAUSE_NAMES`.
-- `ClaudeClassifier`: one forced `submit_diagnosis` tool call; facts, diagnostics and citations go into the
-  prompt inside <untrusted_data>. Tests drive it with `ReplayClient` over hand-made fake fixtures only.
+- `ClaudeClassifier`: one `submit_diagnosis` tool call (strict schema, `tool_choice` auto: Sonnet 5.5 rejects forced
+  tool choice); facts, diagnostics and citations go into the prompt inside <untrusted_data>. Tests drive it with
+  `ReplayClient` over hand-made fake fixtures only.
 """
 
 from __future__ import annotations
@@ -110,7 +111,8 @@ class RulesClassifier:
             return _verdict("auth_missing_or_expired", "medium", [("delivery", "upstream status is 401")])
 
         if probe.get("cert_expired"):
-            when = str(probe.get("cert_not_after") or "an unknown date")[:10]
+            not_after = probe.get("cert_not_after")
+            when = str(not_after)[:10] if not_after else "an unknown date"  # slice only a real date
             return _verdict(
                 "needs_human",
                 "high",
@@ -148,9 +150,13 @@ class UnsignedUsesRules:
 
 # ---------- Claude ----------
 
+# Claude Sonnet 5.5 request rules: no `thinking` (omitted = adaptive; "disabled" is a 400), no sampling params,
+# no forced tool_choice (any/tool are 400s), no assistant prefill. Effort is fixed per deployment, not per call.
+DEFAULT_EFFORT = "low"  # classification over a short, structured prompt; see DESIGN.md / claude-v2 report
 SUBMIT_TOOL: dict[str, Any] = {
     "name": "submit_diagnosis",
     "description": "Submit the final diagnosis for this webhook delivery.",
+    "strict": True,  # tool_choice is auto, so strict keeps any call schema-valid
     "input_schema": {
         "type": "object",
         "additionalProperties": False,
@@ -195,21 +201,38 @@ def user_message(state: TriageState) -> str:
 
 
 class ClaudeClassifier:
-    def __init__(self, client: Any, model: str, *, wait: wait_base | None = None, max_tokens: int = 2048) -> None:
+    """`last_outcome` says how the last classify() ended: ok, refusal, max_tokens, no_submit_diagnosis or
+    api_error:<Type> (the verdict alone cannot tell them apart: all but ok are needs_human/low)."""
+
+    def __init__(
+        self,
+        client: Any,
+        model: str,
+        *,
+        wait: wait_base | None = None,
+        max_tokens: int = 2048,
+        effort: str = DEFAULT_EFFORT,
+    ) -> None:
         self._client = client
         self._model = model
         self._wait = wait if wait is not None else wait_exponential(multiplier=1, max=20)
         self._max_tokens = max_tokens
+        self._effort = effort
+        self.last_outcome: str | None = None
 
-    async def classify(self, state: TriageState) -> dict[str, Any]:
-        kwargs = {
+    def request(self, state: TriageState) -> dict[str, Any]:
+        return {
             "model": self._model,
             "max_tokens": self._max_tokens,
             "system": load_prompt(),
             "tools": [SUBMIT_TOOL],
-            "tool_choice": {"type": "tool", "name": "submit_diagnosis"},
+            "tool_choice": {"type": "auto"},
+            "output_config": {"effort": self._effort},
             "messages": [{"role": "user", "content": user_message(state)}],
         }
+
+    async def classify(self, state: TriageState) -> dict[str, Any]:
+        kwargs = self.request(state)
         retrying = AsyncRetrying(
             stop=stop_after_attempt(3),
             wait=self._wait,
@@ -219,11 +242,18 @@ class ClaudeClassifier:
         try:
             response: Any = await retrying(self._client.messages.create, **kwargs)
         except anthropic.APIError as exc:
+            self.last_outcome = f"api_error:{type(exc).__name__}"
             return _verdict("needs_human", "low", [], note=f"Claude API call failed ({type(exc).__name__}).")
+        stop = getattr(response, "stop_reason", None)
+        if stop == "refusal":  # checked before content: a declined request carries no usable answer
+            self.last_outcome = "refusal"
+            return _verdict("needs_human", "low", [], note="Claude declined to answer (refusal); a human must triage.")
         for block in getattr(response, "content", None) or []:
             if getattr(block, "type", None) == "tool_use" and getattr(block, "name", None) == "submit_diagnosis":
+                self.last_outcome = "ok"
                 return normalise_verdict(dict(block.input))
-        return _verdict("needs_human", "low", [], note="Model returned no submit_diagnosis call.")
+        self.last_outcome = "max_tokens" if stop == "max_tokens" else "no_submit_diagnosis"
+        return _verdict("needs_human", "low", [], note=f"Model returned no submit_diagnosis call (stop: {stop}).")
 
 
 class _Messages:

@@ -6,6 +6,7 @@ calls the same core functions directly, for tests and the benchmark. Both satisf
 
 from __future__ import annotations
 
+import asyncio
 import json
 import sys
 from typing import Any, Literal, Protocol
@@ -76,10 +77,13 @@ class DiagnosticsClient:
     async def call(self, server: ServerName, tool: str, args: dict[str, Any]) -> dict[str, Any]:
         _check(server, tool)  # an unknown tool is a programming error: raised by both clients
         try:
-            async with stdio_client(self._params(server)) as (read, write), ClientSession(read, write) as session:
-                await session.initialize()
-                result = await session.call_tool(tool, args, read_timeout_seconds=self._timeout_s)
-                return unwrap_result(result)
+            # The whole stdio session is bounded (spawn, initialize, call, teardown): a child that hangs at
+            # startup must become a tool_error, not burn the worker's whole triage timeout.
+            async with asyncio.timeout(self._timeout_s):
+                async with stdio_client(self._params(server)) as (read, write), ClientSession(read, write) as session:
+                    await session.initialize()
+                    result = await session.call_tool(tool, args, read_timeout_seconds=self._timeout_s)
+                    return unwrap_result(result)
         except Exception as exc:  # spawn/transport/protocol failure: same shape as InProcessDiagnostics
             return tool_error(type(exc).__name__)
 
