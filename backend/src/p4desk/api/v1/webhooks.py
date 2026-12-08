@@ -315,13 +315,14 @@ async def receive_webhook(
             except Exception as exc:
                 log.error("outbox_write_failed", error_type=type(exc).__name__)
                 return reply(503, {"error": "outbox_unavailable"})
-            if not stored:  # the same (workspace, id) is already accepted and pending in the outbox
-                done = True
-                return reply(202, {"status": "duplicate"})
-            staged = entry.id
-            # The outbox entry is the durable copy, so this one transaction need not wait for Postgres' WAL fsync.
-            # SET LOCAL ends with the transaction; the pooled connection is back to synchronous commits afterwards.
-            await session.execute(text("SET LOCAL synchronous_commit = off"))
+            if stored:
+                staged = entry.id
+                # The outbox entry is the durable copy, so this one transaction need not wait for Postgres' WAL
+                # fsync. SET LOCAL ends with the transaction; the pooled connection is back to synchronous commits.
+                await session.execute(text("SET LOCAL synchronous_commit = off"))
+            # else: the same (workspace, id) is pending in the outbox, possibly for a request still in flight that
+            # may yet fail and discard it, so it is no ground for a 202. Fall back to the old path: a synchronous
+            # insert, which waits on that request's row and answers `duplicate` only if a row really exists.
         try:
             delivery_id = await insert_delivery_id(
                 session,

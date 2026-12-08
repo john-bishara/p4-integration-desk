@@ -385,13 +385,18 @@ Format as above, shortened.
     insert is on disk and the entry is deleted. Rowcount 0 (Postgres lost the row) or an error leaves the entry.
     `replay` runs at start-up (everything) and every 15 s (entries older than 30 s, which covers a Postgres
     crash while the API keeps running): insert under the same id with `ON CONFLICT DO NOTHING`, then
-    `SELECT pg_current_xact_id()` so the replay's own commit writes a commit record and waits for the flush
-    (an `ON CONFLICT DO NOTHING` that inserts nothing writes no WAL), re-enqueue under the same `_job_id` if
+    a no-op `UPDATE` of the row (`updated_at` kept) so the replay's synchronous commit has written WAL and so
+    waits for the flush. A transaction that writes nothing (an `ON CONFLICT DO NOTHING` that hit, or one that
+    only takes an xid with `pg_current_xact_id()`) commits without a flush: measured here, about 1.4 ms against
+    42 ms for a one-row update; a test checks the replay leaves a new row version. Then re-enqueue under the same `_job_id` if
     the row is still `queued` with the entry's id, then delete the entry. A replay that fails (Postgres down)
     keeps the entry. Deletes are not fsync'd: a lost delete is replayed as a no-op. If the outbox write fails the
     gateway answers 503 `outbox_unavailable` and releases the dedup key; an unusable directory stops start-up.
-  - *Dedup*. A pending entry also holds the id: a resend that finds the Redis key but no row, or no key at all
-    (Redis flushed) while the entry is pending, hits the outbox's unique key and is answered `duplicate`. Tests:
+  - *Dedup*. A put that hits a pending entry for the same (workspace, id) is NOT answered from it: that entry may
+    belong to a request still in flight that can yet fail and discard it (a test holds request A between its
+    put and its insert, sends B, then fails A). Such a request takes the old path instead, a synchronous insert,
+    which waits on A's row and answers `duplicate` only if a row exists, else stores B's own row; replay then
+    finds the (workspace, id) taken under another id, logs `outbox_replay_superseded` and adds nothing. Tests:
     kill after ack (entry pending, row lost) is replayed exactly once with the same id and enqueued once; a
     second drain is a no-op; replay of a row that already reached Postgres (and was claimed by a worker) neither
     duplicates nor resets it; Postgres down keeps the entry; dedup across outbox and database; start-up replays

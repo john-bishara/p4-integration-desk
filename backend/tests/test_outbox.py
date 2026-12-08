@@ -236,9 +236,16 @@ async def test_replay_of_a_row_that_did_reach_postgres_is_idempotent(
         WebhookDelivery.__table__.update().values(status=DeliveryStatus.triaging)  # a worker already claimed it
     )
     await oenv.session.commit()
+    xmin_q = text("SELECT xmin::text FROM webhook_deliveries")
+    before = (await oenv.session.execute(xmin_q)).scalar_one()
+    await oenv.session.commit()
     arq = FakeArq()
-    for _ in range(2):  # a duplicate drain is harmless too
-        await ob.replay(_box(oenv), oenv.app.state.sessionmaker, arq, older_than_s=0)
+    await ob.replay(_box(oenv), oenv.app.state.sessionmaker, arq, older_than_s=0)
+    # The replay must WRITE the row (new version) so its synchronous commit waits for the WAL flush; a transaction
+    # that only takes an xid (pg_current_xact_id) commits without flushing (measured: ~1 ms vs ~40 ms here).
+    assert (await oenv.session.execute(xmin_q)).scalar_one() != before
+    await oenv.session.commit()
+    await ob.replay(_box(oenv), oenv.app.state.sessionmaker, arq, older_than_s=0)  # a duplicate drain is harmless
     oenv.session.expire_all()
     rows = (await oenv.session.execute(select(WebhookDelivery))).scalars().all()
     assert [(x.id, x.status) for x in rows] == [(did, DeliveryStatus.triaging)]  # not reset, not duplicated
@@ -260,7 +267,8 @@ async def test_replay_keeps_the_entry_while_postgres_is_down(oenv: Env, monkeypa
 
 
 async def test_dedup_holds_across_outbox_and_database(oenv: Env) -> None:
-    """Accepted (in the outbox) but not yet in Postgres: a resend is a duplicate, and the drain adds one row."""
+    """Accepted (in the outbox) but not in Postgres: a resend is NOT answered from the entry (it may still be
+    discarded by a request that fails), it is stored synchronously; the drain then adds nothing: one row, one job."""
     box = _box(oenv)
     e = _entry(oenv.ws_id, "evt_dd", payload={"id": "evt_dd"})
     assert await box.put(e)
@@ -268,16 +276,61 @@ async def test_dedup_holds_across_outbox_and_database(oenv: Env) -> None:
     raw, h = _stripe({"id": "evt_dd"})
     url = f"/api/v1/webhooks/stripe/{oenv.ws_id}"
     r = await oenv.client.post(url, content=raw, headers=h)
+    assert r.status_code == 202 and r.json()["status"] == "queued"
+    did = r.json()["delivery_id"]
+    assert await _count(oenv.session) == 1 and len(oenv.arq.calls) == 1
+    replay_arq = FakeArq()
+    await ob.replay(box, oenv.app.state.sessionmaker, replay_arq, older_than_s=0)  # superseded: nothing added
+    rows = (await oenv.session.execute(select(WebhookDelivery))).scalars().all()
+    assert [str(x.id) for x in rows] == [did] and replay_arq.calls == []
+    assert await box.pending() == []
+    r = await oenv.client.post(url, content=raw, headers=h)  # and the database dedups the next resend
     assert r.status_code == 202 and r.json() == {"status": "duplicate"}
-    await oenv.redis.flushdb()  # even with the dedup key gone, the pending entry holds the id
-    r = await oenv.client.post(url, content=raw, headers=h)
-    assert r.status_code == 202 and r.json() == {"status": "duplicate"}
-    assert await _count(oenv.session) == 0 and oenv.arq.calls == []
-    await ob.replay(box, oenv.app.state.sessionmaker, FakeArq(), older_than_s=0)
     assert await _count(oenv.session) == 1
-    r = await oenv.client.post(url, content=raw, headers=h)  # and once drained, the database dedups it
-    assert r.status_code == 202 and r.json() == {"status": "duplicate"}
-    assert await _count(oenv.session) == 1
+
+
+async def test_concurrent_duplicate_is_not_acked_on_an_entry_that_is_then_discarded(
+    oenv: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A stages its entry, B (same event) arrives, then A's insert fails: B's 202 must still stand for a row."""
+    from p4desk.api.v1 import webhooks as w
+
+    real = w.insert_delivery_id
+    a_staged, release_a = asyncio.Event(), asyncio.Event()
+    calls = {"n": 0}
+
+    async def insert(*a: Any, **k: Any) -> Any:
+        calls["n"] += 1
+        if calls["n"] == 1:  # request A: hold, then fail
+            a_staged.set()
+            await release_a.wait()
+            raise RuntimeError("insert failed")
+        return await real(*a, **k)
+
+    monkeypatch.setattr(w, "insert_delivery_id", insert)
+    raw, h = _stripe({"id": "evt_race"})
+    url = f"/api/v1/webhooks/stripe/{oenv.ws_id}"
+
+    async def post_a() -> int:
+        try:
+            return (await oenv.client.post(url, content=raw, headers=h)).status_code
+        except RuntimeError:
+            return 500
+
+    task_a = asyncio.create_task(post_a())
+    await a_staged.wait()
+    task_b = asyncio.create_task(oenv.client.post(url, content=raw, headers=h))
+    for _ in range(100):  # let B run as far as it can while A is held
+        if task_b.done():
+            break
+        await asyncio.sleep(0.01)
+    release_a.set()
+    status_a, rb = await task_a, await task_b
+    assert status_a >= 500
+    assert rb.status_code == 202
+    if rb.json()["status"] == "duplicate":
+        pytest.fail("B was acked as a duplicate of A, whose entry was then discarded")
+    assert await _count(oenv.session) == 1  # B's 2xx stands for a stored row
 
 
 async def test_startup_replays_what_a_crashed_process_left(

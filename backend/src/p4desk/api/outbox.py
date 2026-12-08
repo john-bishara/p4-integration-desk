@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any
 
 import structlog
-from sqlalchemy import func, select
+from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -266,8 +266,9 @@ async def replay(
     older_than_s: float,
 ) -> int:
     """Re-insert pending entries into Postgres (idempotent: same id, `ON CONFLICT DO NOTHING`), wait for that
-    commit to be flushed, re-enqueue a row that is still `queued` under the entry's own id, then discard the entry.
-    An entry whose insert fails (Postgres down) stays for the next round. Returns how many rows it inserted."""
+    commit (made to write WAL) to be flushed, re-enqueue a row that is still `queued` under the entry's own id,
+    then discard the entry. An entry whose insert fails (Postgres down) stays for the next round. Returns how many
+    rows it inserted."""
     inserted = 0
     for e in await outbox.pending(older_than_s):
         try:
@@ -298,10 +299,13 @@ async def replay(
                         )
                     )
                 ).one()
-                # Force a transaction id so this COMMIT writes a commit record and, with synchronous_commit on
-                # (the default), returns only once the WAL is flushed up to it: the row, whether inserted now or
-                # by the gateway's asynchronous commit earlier, is then on Postgres' disk.
-                await s.execute(select(func.pg_current_xact_id()))
+                # Write the row (a no-op update still writes a new version to the WAL) so this synchronous COMMIT
+                # waits for the WAL flush past it: the row, whether inserted now or by the gateway's asynchronous
+                # commit earlier, is then on Postgres' disk. A transaction that writes nothing (ON CONFLICT DO
+                # NOTHING that hit, or only taking an xid) commits WITHOUT a flush (measured: ~1 ms vs ~40 ms).
+                # updated_at kept explicitly: it is the worker's claim token (DECISIONS #60).
+                touch = update(WebhookDelivery).where(WebhookDelivery.id == row.id)
+                await s.execute(touch.values(updated_at=WebhookDelivery.updated_at))
                 await s.commit()
         except Exception as exc:
             log.warning("outbox_replay_failed", delivery_id=str(e.id), error_type=type(exc).__name__)
