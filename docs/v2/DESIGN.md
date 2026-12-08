@@ -162,7 +162,7 @@ Format as above, shortened.
   - M-3: a DB error at job start, before the retry handling, leaves the row `queued` for about an hour.
   - M-4: a late leftover or reconciler job during a decision can flip the row back to `awaiting_approval`; only the 60 s decision lock covers that window.
   - M-6: GitHub signatures carry no timestamp, so the 300 s replay window is Stripe-only.
-  - M-7: `webhook_deliveries.langfuse_trace_id` is never written.
+  - M-7 (fixed 8 Dec 2026, DECISIONS #55): `webhook_deliveries.langfuse_trace_id` is now written from the top-level `triage` span when tracing is on.
 
 ## 16. Live claude_v2 engine (8 Dec 2026, after John's "Ok spend")
 - **Ruling:** request shape for `claude-sonnet-5-5`: `tool_choice` auto with a `strict` `submit_diagnosis` tool (forced
