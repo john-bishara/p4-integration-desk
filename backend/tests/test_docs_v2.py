@@ -31,11 +31,23 @@ def _latest_results() -> dict[str, Any]:
         path = RESULTS_DIR / cited[0]
         assert path.is_file(), f"README cites a results file that does not exist: {cited[0]}"
     else:
-        files = sorted(RESULTS_DIR.glob("*.json"))
+        files = [f for f in sorted(RESULTS_DIR.glob("*.json")) if not _superseded(f)]
         assert files, "no benchmark results JSON"
         path = files[-1]
+    assert not _superseded(path), f"{path.name} is marked superseded and must not be cited"
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     return data
+
+
+def _superseded(path: Path) -> bool:
+    return bool(json.loads(path.read_text(encoding="utf-8")).get("superseded"))
+
+
+def test_superseded_results_are_never_a_source() -> None:
+    run1 = RESULTS_DIR / "2026-12-08-claude_v2-run1.json"
+    assert _superseded(run1)  # shared-workspace leak (DESIGN §16)
+    assert run1.name not in _readme()
+    assert not _superseded(RESULTS_DIR / CITED.findall(_readme())[0])
 
 
 def _rates(node: Any, out: set[float]) -> set[float]:

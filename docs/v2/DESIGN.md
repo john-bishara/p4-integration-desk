@@ -173,7 +173,10 @@ Format as above, shortened.
 - **Cost if wrong:** a lower-effort accuracy than the model can reach; changing effort is a new, separately labelled run.
 - **Ruling:** the benchmark wires `claude_v2` like production (`UnsignedUsesRules`, `InProcessDiagnostics` over the
   mirrored row only), with a usage-priced hard cap (`--max-cost-usd`, default 0) checked before every attempt.
-- **Disclosure:** all cases of one benchmark run share one workspace, so the inspector's `last_valid_delivery_at`
-  shows the previous benchmark case's timestamp (seconds earlier), not a fact about the case. Only `claude_v2` sees it.
-- **Cost if wrong:** order-dependent context in the prompt; a per-case workspace would fix it but would make run 1
-  non-comparable, so it is left for the controller to rule on before runs 2 and 3.
+- **Ruling (controller, 8 Dec):** each benchmark case gets its own workspace (fixed in `2a9caff`). Before that, all
+  cases of one run shared one workspace, so the inspector's `last_valid_delivery_at` showed the previous benchmark
+  case's delivery time: order-dependent input, not a fact about the case, and seen only by `claude_v2`.
+- **Superseded:** `backend/benchmarks/results/2026-12-08-claude_v2-run1.json` ($1.270026) ran with that leak. It is
+  kept, carries a top-level `superseded` field and is never cited; the docs test refuses superseded files.
+  v1 engines never call the inspector: a free 20-case, 4-engine check after the fix matched the 7 Dec rows 80/80.
+- **Cost if wrong:** none for the v1 engines; run 1's money is spent on a number that is not used.
