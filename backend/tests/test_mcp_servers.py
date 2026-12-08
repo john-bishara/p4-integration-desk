@@ -326,8 +326,11 @@ async def test_in_process_diagnostics_dispatches() -> None:
 async def test_stdio_smoke_net_probe_blocked() -> None:
     started = time.monotonic()
     client = DiagnosticsClient(python=sys.executable)
-    assert "probe_endpoint" in await client.list_tools("net_probe")
-    out = await client.call("net_probe", "probe_endpoint", {"url": "http://127.0.0.1/"})
+    try:
+        assert "probe_endpoint" in await client.list_tools("net_probe")
+        out = await client.call("net_probe", "probe_endpoint", {"url": "http://127.0.0.1/"})
+    finally:
+        await client.aclose()
     assert out["blocked"] is True
     assert time.monotonic() - started < 30
 
@@ -344,8 +347,11 @@ async def test_stdio_provider_inspector_against_db(
     did = await _delivery(db_session, ws, headers={"retry-after": "30"}, http_status=202)
     await db_session.commit()
     client = DiagnosticsClient()
-    assert "inspect_delivery" in await client.list_tools("provider_inspector")
-    out = await client.call("provider_inspector", "inspect_delivery", {"delivery_id": str(did)})
+    try:
+        assert "inspect_delivery" in await client.list_tools("provider_inspector")
+        out = await client.call("provider_inspector", "inspect_delivery", {"delivery_id": str(did)})
+    finally:
+        await client.aclose()
     get_settings.cache_clear()
     assert out["rate_limit"]["retry_after"] == "30" and out["provider"] == "github"
 

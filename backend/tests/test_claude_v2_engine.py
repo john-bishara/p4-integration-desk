@@ -97,7 +97,10 @@ async def test_mcp_child_that_hangs_at_startup_becomes_tool_error() -> None:
     hang = StdioServerParameters(command=sys.executable, args=["-c", "import time; time.sleep(60)"])
     client._params = lambda server: hang  # type: ignore[method-assign]
     started = time.perf_counter()
-    out = await client.call("net_probe", "probe_endpoint", {"url": "https://example.invalid"})
+    try:
+        out = await client.call("net_probe", "probe_endpoint", {"url": "https://example.invalid"})
+    finally:
+        await client.aclose()
     elapsed = time.perf_counter() - started
     assert out == {"error": "tool_error", "error_type": "TimeoutError"}
     assert elapsed < 15, elapsed

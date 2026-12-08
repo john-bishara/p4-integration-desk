@@ -228,11 +228,17 @@ async def on_startup(ctx: dict[str, Any]) -> None:
     ctx["engine"] = engine
     ctx["sessionmaker"] = make_sessionmaker(engine)
     deps = default_deps(settings, sessionmaker=ctx["sessionmaker"], redis=ctx["redis"])
+    ctx["diagnostics"] = deps.diagnostics  # long-lived MCP children, opened on first use, closed in on_shutdown
     ctx["run_triage"] = TriageRunner(deps, settings.checkpoint_database_url).run_triage
 
 
 async def on_shutdown(ctx: dict[str, Any]) -> None:
-    await ctx["engine"].dispose()
+    from p4desk.agent.mcp_client import aclose_diagnostics
+
+    try:
+        await aclose_diagnostics(ctx.get("diagnostics"))
+    finally:
+        await ctx["engine"].dispose()
 
 
 class WorkerSettings:

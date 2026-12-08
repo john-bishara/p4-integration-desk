@@ -1,8 +1,15 @@
 """Time real stdio MCP diagnostic tool calls, exactly as the worker makes them (`DiagnosticsClient.call`).
 
-Each timed call is one child Python process: spawn, MCP initialize, one tool call, teardown. For comparison the
-same call is also timed in-process (`InProcessDiagnostics`, what tests and the benchmark use), so the difference
-is the stdio/process overhead.
+`DiagnosticsClient` keeps one long-lived child process + MCP session per server (DECISIONS #61), so two figures
+are reported per server:
+
+- first_call: a fresh client's first call (spawn the child, import, MCP initialize, one tool call), one fresh
+  client per sample, each closed (untimed) afterwards. This is what every call cost before DECISIONS #61, and
+  what a worker pays once per server after it starts or after a child dies.
+- subsequent: the same client's later calls on its open session (after --warmup calls), the steady state.
+
+For comparison the same call is also timed in-process (`InProcessDiagnostics`, what tests and the benchmark use),
+so the difference is the stdio/process overhead.
 
 - provider_inspector: reads one delivery row this script inserts (and deletes afterwards) in the database given
   by --database-url (default: env DATABASE_URL). Use a test database.
@@ -27,6 +34,7 @@ import statistics
 import sys
 import time
 import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
@@ -76,6 +84,22 @@ async def _time(diag: Diagnostics, server: Any, tool: str, args: dict[str, Any],
     return out
 
 
+async def _time_first_calls(
+    make: Callable[[], DiagnosticsClient], server: Any, tool: str, args: dict[str, Any], n: int
+) -> list[float]:
+    out: list[float] = []
+    for _ in range(n):
+        client = make()
+        try:
+            t = time.perf_counter()
+            result = await client.call(server, tool, args)
+            out.append((time.perf_counter() - t) * 1000)
+        finally:
+            await client.aclose()  # untimed: the child's exit is not part of a call
+        _check(server, result)
+    return out
+
+
 async def main(database_url: str, n: int, warmup: int) -> dict[str, Any]:
     engine = make_engine(database_url)
     sm = make_sessionmaker(engine)
@@ -97,15 +121,25 @@ async def main(database_url: str, n: int, warmup: int) -> dict[str, Any]:
         ws_id, did = ws.id, str(d.id)
     results: dict[str, Any] = {}
     try:
-        stdio = DiagnosticsClient(python=sys.executable, database_url=database_url)
+
+        def make() -> DiagnosticsClient:
+            return DiagnosticsClient(python=sys.executable, database_url=database_url)
+
         inproc = InProcessDiagnostics(sm)
         calls = [
             ("provider_inspector", "inspect_delivery", {"delivery_id": did}),
             ("net_probe", "probe_endpoint", {"url": PROBE_URL}),
         ]
         for server, tool, args in calls:
+            first = await _time_first_calls(make, server, tool, args, n)
+            stdio = make()
+            try:
+                subsequent = await _time(stdio, server, tool, args, n, max(warmup, 1))  # >= 1: the open is untimed
+            finally:
+                await stdio.aclose()
             results[server] = {
-                "stdio": _stats(await _time(stdio, server, tool, args, n, warmup)),
+                "stdio_first_call": _stats(first),
+                "stdio_subsequent": _stats(subsequent),
                 "in_process": _stats(await _time(inproc, server, tool, args, n, warmup)),
             }
     finally:
@@ -119,6 +153,7 @@ async def main(database_url: str, n: int, warmup: int) -> dict[str, Any]:
         "host": f"{platform.system()} {platform.release()} {platform.machine()}, Python {platform.python_version()}",
         "event_loop": type(asyncio.get_running_loop()).__name__,
         "warmup_calls_per_server": warmup,
+        "mode": "persistent session: first call (fresh client each) vs subsequent calls (one open session)",
         "servers": results,
     }
 

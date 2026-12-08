@@ -179,8 +179,9 @@ LIVE_CLIENT_TIMEOUT_S = 60.0  # x3 tenacity attempts stays under the worker's TR
 def default_deps(settings: Settings, sessionmaker: Any = None, redis: Any = None) -> GraphDeps:
     """Production wiring (worker and API).
 
-    - Diagnostics: real MCP over stdio, one child process per tool call (`DiagnosticsClient`). The probe child
-      gets mcp's allow-listed environment only; the inspector child gets only DATABASE_URL.
+    - Diagnostics: real MCP over stdio, one long-lived child process per server, opened on first use and closed
+      by the owner's shutdown hook (`DiagnosticsClient`, DECISIONS #61). The probe child gets mcp's allow-listed
+      environment only; the inspector child gets only DATABASE_URL.
       `InProcessDiagnostics` is for tests and the benchmark.
     - Classifier: Claude only when llm_mode == "live" and a key is configured (env or .env), and never for a
       delivery whose signature failed (`UnsignedUsesRules`); "replay" has no v2 cassettes yet (DESIGN §9), so it
