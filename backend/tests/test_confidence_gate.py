@@ -174,7 +174,10 @@ def test_gate_signals_stay_out_of_the_claude_prompt() -> None:
 # ---------- graph wiring ----------
 
 
-def _claude(cause: str, level: str) -> ClaudeClassifier:
+def _claude(cause: str, level: str, fact: str | None = None) -> ClaudeClassifier:
+    verdict = _verdict(cause, level, ("delivery",))
+    if fact is not None:
+        verdict["evidence"] = [{"tool": "delivery", "fact": fact}]
     response = {
         "stop_reason": "tool_use",
         "content": [
@@ -182,7 +185,7 @@ def _claude(cause: str, level: str) -> ClaudeClassifier:
                 "type": "tool_use",
                 "id": "toolu_fake_gate",
                 "name": "submit_diagnosis",
-                "input": {**_verdict(cause, level, ("delivery",)), CLASSIFIED_BY: "spoofed"},
+                "input": {**verdict, CLASSIFIED_BY: "spoofed"},
             }
         ],
     }
@@ -194,8 +197,10 @@ def _state(facts: dict[str, Any]) -> dict[str, Any]:
 
 
 async def test_claude_stamp_reaches_state_not_verdict() -> None:
+    # The evidence quotes a value the model was shown; unquoted evidence would be dropped (L-13).
     out = await nodes.classify(
-        _state({"provider": "github", "signature_valid": True}), classifier=_claude("rate_limited", "medium")
+        _state({"provider": "github", "signature_valid": True}),
+        classifier=_claude("rate_limited", "medium", fact="provider is github"),
     )  # type: ignore[arg-type]
     assert out["classified_by"] == CLAUDE  # set in code; the model's own key was overwritten
     assert set(out["verdict"]) == {"root_cause", "confidence", "evidence", "customer_reply", "escalation_note"}
@@ -324,7 +329,8 @@ async def test_extract_feeds_the_hardened_rule(
 ) -> None:
     did = await _github_row(db_session, headers, payload, status)
     out = await nodes.extract({"delivery_id": did}, session=db_session)  # type: ignore[typeddict-item]
-    assert set(out) == {"facts", "gate_signals"}
+    assert set(out) == {"facts", "gate_signals", "workspace_id"}  # workspace_id: spend ledger only (M-1)
+    assert "workspace_id" not in out["facts"]
     state = {**out, "delivery_id": did, "verdict": _verdict("wrong_endpoint", "medium"), "classified_by": CLAUDE}
     gated = await nodes.gate_node(state, threshold=T, llm_threshold=LLM_T)  # type: ignore[arg-type]
     assert gated["route"] == route

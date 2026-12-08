@@ -21,7 +21,7 @@ from langgraph.types import Command
 from p4desk.agent.graph import GraphDeps, build_graph
 from p4desk.agent.nodes import resolution_fields
 from p4desk.core import tracing
-from p4desk.core.config import Settings, get_settings
+from p4desk.core.config import Settings, csv_set, get_settings, is_dev_or_test
 from p4desk.core.logging import bind_correlation_id
 from p4desk.db.models import DeliveryStatus
 from p4desk.db.repositories import set_delivery_status, set_delivery_status_if, set_delivery_trace_id
@@ -176,16 +176,32 @@ def configure(runner: TriageRunner | None) -> None:
 LIVE_CLIENT_TIMEOUT_S = 60.0  # x3 tenacity attempts stays under the worker's TRIAGE_TIMEOUT_S (240 s)
 
 
+def inspector_database_url(settings: Settings) -> str | None:
+    """The URL the provider-inspector child gets (L-6). None: the inspector stays off (production without
+    INSPECTOR_DATABASE_URL), so it never runs with the read-write role."""
+    if settings.inspector_database_url:
+        return settings.inspector_database_url
+    if is_dev_or_test(settings):
+        log.warning("inspector_uses_app_database_url", app_env=settings.app_env)
+        return settings.database_url
+    log.error("inspector_database_url_missing", hint="set INSPECTOR_DATABASE_URL to a read-only role")
+    return None
+
+
 def default_deps(settings: Settings, sessionmaker: Any = None, redis: Any = None) -> GraphDeps:
     """Production wiring (worker and API).
 
     - Diagnostics: real MCP over stdio, one long-lived child process per server, opened on first use and closed
       by the owner's shutdown hook (`DiagnosticsClient`, DECISIONS #61). The probe child gets mcp's allow-listed
-      environment only; the inspector child gets only DATABASE_URL.
+      environment plus NET_PROBE_ALLOWED_PORTS; the inspector child gets only DATABASE_URL (see below).
       `InProcessDiagnostics` is for tests and the benchmark.
     - Classifier: Claude only when llm_mode == "live" and a key is configured (env or .env), and never for a
       delivery whose signature failed (`UnsignedUsesRules`); "replay" has no v2 cassettes yet (DESIGN §9), so it
-      falls back to the rules classifier, never a live call.
+      falls back to the rules classifier, never a live call. Live Claude runs behind `CostGuard` (M-1): a daily
+      spend cap in Postgres (global and per workspace) and a call limit per (workspace, provider); over either, or
+      if they cannot be checked, the delivery goes to a human without a Claude call.
+    - Inspector child: connects with INSPECTOR_DATABASE_URL (a read-only role, L-6). Without it, APP_ENV=test/dev
+      fall back to DATABASE_URL with a warning; production leaves the inspector off (its calls are tool_errors).
     """
     from redis.asyncio import Redis
 
@@ -195,24 +211,41 @@ def default_deps(settings: Settings, sessionmaker: Any = None, redis: Any = None
     from p4desk.rag.embedder import make_embedder
 
     sm = sessionmaker or make_sessionmaker(make_engine(settings.database_url))
+    redis = redis if redis is not None else Redis.from_url(settings.redis_url)
+    inspector_url = inspector_database_url(settings)
     classifier: Classifier = RulesClassifier()
     if settings.llm_mode == "live" and settings.anthropic_api_key:
         import anthropic
 
+        from p4desk.agent.spend import CostGuard, MeteredClient, SpendLedger
+
         client = anthropic.AsyncAnthropic(
             api_key=settings.anthropic_api_key, max_retries=0, timeout=LIVE_CLIENT_TIMEOUT_S
         )  # tenacity owns the retries
-        classifier = ClaudeClassifier(client, settings.anthropic_model)
+        ledger = SpendLedger(sm, settings.llm_daily_cap_usd, settings.llm_workspace_daily_cap_usd)
+        classifier = CostGuard(
+            ClaudeClassifier(MeteredClient(client), settings.anthropic_model),
+            ledger,
+            redis,
+            rate_limit=settings.llm_rate_limit,
+            rate_window_s=settings.llm_rate_window_s,
+        )
     elif settings.llm_mode != "off":
         log.warning("claude_classifier_unavailable", llm_mode=settings.llm_mode, using="rules")
     return GraphDeps(
         sessionmaker=sm,
         embedder=make_embedder(settings),
-        diagnostics=DiagnosticsClient(python=sys.executable, database_url=settings.database_url),
+        diagnostics=DiagnosticsClient(
+            python=sys.executable,
+            database_url=inspector_url,
+            inspector_enabled=inspector_url is not None,
+            net_probe_allowed_ports=settings.net_probe_allowed_ports,
+        ),
         classifier=UnsignedUsesRules(classifier),  # every mode, so every unsigned incident carries the same note
-        redis=redis if redis is not None else Redis.from_url(settings.redis_url),
+        redis=redis,
         threshold=settings.confidence_threshold,
         llm_threshold=settings.llm_confidence_threshold,
+        reply_url_domains=tuple(csv_set(settings.reply_url_allowed_domains)),
     )
 
 

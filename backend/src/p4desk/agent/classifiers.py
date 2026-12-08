@@ -39,6 +39,7 @@ class Classifier(Protocol):
 
 
 CLASSIFIED_BY = "classified_by"
+MAX_ATTEMPTS = 3  # ClaudeClassifier: one call plus up to two retries of a transient failure
 
 
 def _verdict(cause: str, level: str, evidence: list[tuple[str, str]], note: str = "") -> dict[str, Any]:
@@ -241,7 +242,7 @@ class ClaudeClassifier:
     async def classify(self, state: TriageState) -> dict[str, Any]:
         kwargs = self.request(state)
         retrying = AsyncRetrying(
-            stop=stop_after_attempt(3),
+            stop=stop_after_attempt(MAX_ATTEMPTS),
             wait=self._wait,
             retry=retry_if_exception_type(RETRYABLE),
             reraise=True,

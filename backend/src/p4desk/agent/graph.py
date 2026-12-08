@@ -21,6 +21,7 @@ from langgraph.graph import END, START, StateGraph
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from p4desk.agent import events, nodes
+from p4desk.agent.causes import DEFAULT_REPLY_URL_DOMAINS
 from p4desk.agent.classifiers import Classifier
 from p4desk.agent.mcp_client import Diagnostics
 from p4desk.agent.state import TriageState
@@ -41,6 +42,7 @@ class GraphDeps:
     redis: Any
     threshold: float = 0.80  # every classifier except the production LLM one (DESIGN §19)
     llm_threshold: float = 0.70  # verdicts stamped by ClaudeClassifier; calibrated on dev rows (DECISIONS #56)
+    reply_url_domains: tuple[str, ...] = DEFAULT_REPLY_URL_DOMAINS  # draft-reply link allowlist (L-13)
 
 
 def _instrument(name: str, fn: NodeFn, redis: Any) -> NodeFn:
@@ -80,7 +82,9 @@ def build_graph(deps: GraphDeps, checkpointer: Any) -> Any:
         "extract": _with_session(deps, nodes.extract),
         "retrieve": _with_session(deps, nodes.retrieve, embedder=deps.embedder),
         "diagnose_tools": functools.partial(nodes.diagnose_tools, diagnostics=deps.diagnostics),
-        "classify": functools.partial(nodes.classify, classifier=deps.classifier),
+        "classify": functools.partial(
+            nodes.classify, classifier=deps.classifier, reply_url_domains=deps.reply_url_domains
+        ),
         "gate_node": functools.partial(nodes.gate_node, threshold=deps.threshold, llm_threshold=deps.llm_threshold),
         "await_approval": nodes.await_approval,
         "escalate": nodes.escalate,

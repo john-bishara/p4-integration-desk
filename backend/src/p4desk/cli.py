@@ -1,4 +1,5 @@
-"""Operator CLI. `python -m p4desk.cli seed [--reset] [--credentials-file PATH] [--runbooks DIR]`
+"""Operator CLI. `python -m p4desk.cli seed [--reset] [--credentials-file PATH] [--runbooks DIR]`,
+`python -m p4desk.cli set-password EMAIL` and `python -m p4desk.cli ensure-inspector-role`.
 
 `seed` creates the demo workspace (random webhook secrets) with an admin, an engineer and a viewer, and ingests
 the runbooks. Generated secrets and passwords go only to a git-ignored JSON file; the CLI prints its path, never
@@ -12,6 +13,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import secrets
 import sys
 import uuid
@@ -26,7 +28,7 @@ from p4desk.core.config import Settings, get_settings
 from p4desk.core.enums import Role
 from p4desk.core.security import hash_password
 from p4desk.db.models import IncidentResolution, User, WebhookDelivery, Workspace
-from p4desk.db.repositories import create_user, create_workspace
+from p4desk.db.repositories import create_user, create_workspace, set_password
 from p4desk.db.session import make_engine, make_sessionmaker
 from p4desk.rag.doc_ingestor import ingest_dir
 from p4desk.rag.embedder import make_embedder
@@ -126,6 +128,81 @@ async def seed(
         await engine.dispose()
 
 
+MIN_PASSWORD_CHARS = 12
+
+
+async def change_password(settings: Settings, email: str, password: str) -> bool:
+    """Set a user's password and revoke every token issued to them (L-5). False if the e-mail is unknown."""
+    if len(password) < MIN_PASSWORD_CHARS:
+        raise SystemExit(f"refusing: the password must have at least {MIN_PASSWORD_CHARS} characters")
+    engine = make_engine(settings.database_url)
+    try:
+        async with make_sessionmaker(engine)() as s:
+            row = (await s.execute(select(User.id).where(User.email == email.strip().lower()))).first()
+            if row is None:
+                return False
+            await set_password(s, row[0], hash_password(password))
+            await s.commit()
+        return True
+    finally:
+        await engine.dispose()
+
+
+_ROLE_NAME = re.compile(r"[a-z_][a-z0-9_]{0,62}")
+# Parameters reach the DO block through transaction-local settings: DDL cannot take bind parameters, and format()
+# with %I / %L quotes the role name and the password inside Postgres.
+_ENSURE_ROLE = """
+DO $body$
+DECLARE
+    r text := current_setting('p4desk.inspector_role');
+    pw text := current_setting('p4desk.inspector_password');
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+        EXECUTE format('CREATE ROLE %I LOGIN PASSWORD %L', r, pw);
+    ELSE
+        EXECUTE format('ALTER ROLE %I WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD %L', r, pw);
+    END IF;
+    EXECUTE format('ALTER ROLE %I SET default_transaction_read_only = on', r);
+    EXECUTE format('GRANT CONNECT ON DATABASE %I TO %I', current_database(), r);
+    EXECUTE format('GRANT USAGE ON SCHEMA public TO %I', r);
+    EXECUTE format('REVOKE ALL ON ALL TABLES IN SCHEMA public FROM %I', r);
+    EXECUTE format('GRANT SELECT ON TABLE webhook_deliveries TO %I', r);
+END
+$body$;
+"""
+
+
+async def ensure_inspector_role(settings: Settings) -> str:
+    """Create or update the provider inspector's read-only role from INSPECTOR_DATABASE_URL (L-6): LOGIN with the
+    URL's password, read-only by default, SELECT on webhook_deliveries and nothing else. Runs as the migration
+    user (Compose's `migrate` step), after `alembic upgrade head`. Returns the role name."""
+    if not settings.inspector_database_url:
+        raise SystemExit("INSPECTOR_DATABASE_URL is not set")
+    from sqlalchemy import text
+    from sqlalchemy.engine import make_url
+
+    url = make_url(settings.inspector_database_url)
+    role, password = url.username or "", url.password or ""
+    if not _ROLE_NAME.fullmatch(role) or not password:
+        raise SystemExit("INSPECTOR_DATABASE_URL needs a lower-case role name and a password")
+    if role == make_url(settings.database_url).username:
+        raise SystemExit("INSPECTOR_DATABASE_URL must use its own role, not the application's")
+    engine = make_engine(settings.database_url)
+    try:
+        async with engine.begin() as conn:
+            await conn.execute(
+                text(
+                    "SELECT set_config('p4desk.inspector_role', :r, true), "
+                    "set_config('p4desk.inspector_password', :p, true)"
+                ),
+                {"r": role, "p": password},
+            )
+            await conn.execute(text(_ENSURE_ROLE))
+    finally:
+        await engine.dispose()
+    return role
+
+
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m p4desk.cli")
     sub = p.add_subparsers(dest="command", required=True)
@@ -133,6 +210,9 @@ def _parser() -> argparse.ArgumentParser:
     sp.add_argument("--reset", action="store_true", help="delete and recreate the demo workspace")
     sp.add_argument("--credentials-file", type=Path, default=DEFAULT_CREDENTIALS)
     sp.add_argument("--runbooks", type=Path, default=DEFAULT_RUNBOOKS)
+    pw = sub.add_parser("set-password", help="set a user's password (read from P4_NEW_PASSWORD or a prompt)")
+    pw.add_argument("email")
+    sub.add_parser("ensure-inspector-role", help="create/update the read-only role named by INSPECTOR_DATABASE_URL")
     return p
 
 
@@ -141,6 +221,16 @@ async def run(argv: Sequence[str] | None = None, settings: Settings | None = Non
     cfg = settings or get_settings()
     if args.command == "seed":
         await seed(cfg, credentials_path=args.credentials_file, runbooks_dir=args.runbooks, reset=args.reset)
+    elif args.command == "set-password":
+        import getpass
+
+        new = os.environ.get("P4_NEW_PASSWORD") or getpass.getpass("new password: ")
+        if not await change_password(cfg, args.email, new):
+            print("no such user")
+            return 1
+        print("password changed; the user's earlier tokens no longer work")
+    elif args.command == "ensure-inspector-role":
+        print(f"inspector role ready: {await ensure_inspector_role(cfg)}")
     return 0
 
 

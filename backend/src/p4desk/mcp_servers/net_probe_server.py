@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import ipaddress
+import os
 import ssl
 import threading
 from collections.abc import Awaitable, Callable
@@ -32,6 +33,26 @@ _RESULT_KEYS = ("tls_ok", "cert_not_after", "cert_expired", "tls_error", "status
 
 DNS_THREADS = 8
 Resolver = Callable[[str, int], list[str]]
+
+# Ports a probe may connect to (security review I-2): without a limit a signed sender could use the worker as a
+# HEAD/TLS relay to any host:port. The parent passes NET_PROBE_ALLOWED_PORTS (Settings.net_probe_allowed_ports)
+# to this child explicitly; "*" allows every port.
+ALLOWED_PORTS_ENV = "NET_PROBE_ALLOWED_PORTS"
+DEFAULT_ALLOWED_PORTS = frozenset({80, 443, 8080, 8443})
+
+
+def allowed_ports(raw: str | None = None) -> frozenset[int] | None:
+    """The configured port allowlist; None = any port ("*"). Unset or unparseable = the default four."""
+    value = os.environ.get(ALLOWED_PORTS_ENV) if raw is None else raw
+    if value is None or not value.strip():
+        return DEFAULT_ALLOWED_PORTS
+    if value.strip() == "*":
+        return None
+    try:
+        ports = frozenset(int(p) for p in value.split(",") if p.strip())
+    except ValueError:
+        return DEFAULT_ALLOWED_PORTS
+    return ports if ports and all(0 < p < 65536 for p in ports) else DEFAULT_ALLOWED_PORTS
 
 
 class DnsPool:
@@ -248,6 +269,9 @@ async def probe(url: str, resolver: Resolver = default_resolver, connector: Conn
         return _err(url, "invalid_url")
     if not host:
         return _err(url, "missing_host")
+    ports = allowed_ports()
+    if ports is not None and port not in ports:  # checked before any DNS lookup or connect
+        return _scrub({"url": url, "blocked": True, "reason": f"port {port} is not an allowed probe port"})
     try:
         literal: ipaddress.IPv4Address | ipaddress.IPv6Address | None = ipaddress.ip_address(host)
     except ValueError:

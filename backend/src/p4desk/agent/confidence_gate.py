@@ -5,12 +5,15 @@ or an ambiguous GitHub API 404 → escalate.
   judged against `llm_threshold` (default 0.70, i.e. `medium` approves); every other verdict (rules, unsigned
   deliveries answered by the rules, benchmark-only v1 engines, anything unstamped) against `threshold` (0.80).
   The stamp is set in code by the classifier, never read from model output.
+- Draft-reply flags (L-13, DECISIONS #74), for every classifier: a reply flagged by `causes.check_reply` (a URL
+  outside the allowed provider domains, or over the length cap) always escalates.
 - GitHub API 404 rule (DECISIONS #57, hardened in #66), for every classifier: GitHub's REST API answers 404,
   not 403, when the token cannot see a resource, so a 404 from a GitHub API call cannot tell a wrong URL from
   missing access or a private resource. A `wrong_endpoint` verdict resting only on such a record (or on one whose
   status is unknown or whose body is GitHub's 404 shape) is never auto-approved.
 """
 
+from collections.abc import Sequence
 from typing import Any, Literal, NamedTuple
 
 CONFIDENCE_MAP: dict[str, float] = {"high": 0.9, "medium": 0.7, "low": 0.4}
@@ -22,6 +25,11 @@ GITHUB_404_NOTE = (
     "Not auto-approved: a GitHub REST API call answered 404. GitHub returns 404 (not 403) when the token cannot "
     "see a resource, so this alone cannot tell a wrong URL from missing access or a private/renamed resource. "
     "Check the token's access to the resource before telling the customer the endpoint is wrong."
+)
+
+REPLY_FLAG_NOTE = (
+    "Not put up for approval: the draft reply failed a check (a link outside the allowed provider domains, or "
+    "longer than the cap). Read it as untrusted text before sending anything."
 )
 
 Route = Literal["escalate", "approve"]
@@ -75,10 +83,17 @@ def github_api_404_ambiguous(
 
 
 def gate_decision(
-    verdict: dict[str, Any], threshold: float, *, facts: dict[str, Any], signals: dict[str, Any] | None = None
+    verdict: dict[str, Any],
+    threshold: float,
+    *,
+    facts: dict[str, Any],
+    signals: dict[str, Any] | None = None,
+    reply_flags: Sequence[str] = (),
 ) -> GateDecision:
     if verdict.get("root_cause") == "needs_human":
         return GateDecision("escalate", None)
+    if reply_flags:  # L-13: a draft with a foreign URL or over the length cap is never put up for approval
+        return GateDecision("escalate", f"{REPLY_FLAG_NOTE} Flags: {', '.join(reply_flags)}.")
     if github_api_404_ambiguous(verdict, facts, signals):
         return GateDecision("escalate", GITHUB_404_NOTE)
     if to_score(str(verdict.get("confidence"))) >= threshold:

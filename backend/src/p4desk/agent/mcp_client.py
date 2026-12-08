@@ -150,6 +150,9 @@ class DiagnosticsClient:
         database_url: str | None = None,
         timeout_s: float = 20.0,
         deadline_s: float | None = None,
+        *,
+        inspector_enabled: bool = True,
+        net_probe_allowed_ports: str | None = None,
     ) -> None:
         if deadline_s is None:
             from p4desk.core import ops_settings
@@ -157,6 +160,8 @@ class DiagnosticsClient:
             deadline_s = ops_settings.mcp_call_deadline_s()
         self._python = python
         self._database_url = database_url
+        self._inspector_enabled = inspector_enabled
+        self._net_probe_ports = net_probe_allowed_ports
         self._timeout_s = timeout_s
         self._deadline_s: float | None = deadline_s if deadline_s > 0 else None  # 0: no overall deadline
         self._current: dict[str, _StdioSession] = {}
@@ -164,11 +169,14 @@ class DiagnosticsClient:
         self._closed = False
 
     def _params(self, server: ServerName) -> StdioServerParameters:
+        """The child env is mcp's allow-list plus exactly the values passed here (never the app's .env)."""
         env = None
-        if server == "provider_inspector":  # the child env is allow-listed: forward the DB URL explicitly
+        if server == "provider_inspector":
             from p4desk.core.config import get_settings
 
             env = {"DATABASE_URL": self._database_url or get_settings().database_url}
+        elif self._net_probe_ports is not None:
+            env = {net_probe_server.ALLOWED_PORTS_ENV: self._net_probe_ports}
         return StdioServerParameters(command=self._python, args=["-m", MODULES[server]], env=env)
 
     def _holder(self, server: ServerName) -> _StdioSession:
@@ -240,6 +248,8 @@ class DiagnosticsClient:
 
     async def call(self, server: ServerName, tool: str, args: dict[str, Any]) -> dict[str, Any]:
         _check(server, tool)  # an unknown tool is a programming error: raised by both clients
+        if server == "provider_inspector" and not self._inspector_enabled:
+            return tool_error("InspectorNotConfigured")  # no read-only URL in production (L-6): never the RW role
 
         async def run(session: ClientSession, budget: float) -> CallToolResult:
             result = await session.call_tool(tool, args, read_timeout_seconds=budget)

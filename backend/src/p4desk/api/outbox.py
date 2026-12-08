@@ -4,7 +4,8 @@ One SQLite file in WAL mode with `synchronous=FULL`, so a committed `put` has be
 writer thread owns the connection (the event loop never blocks on the fsync) and commits every `put` queued while
 the previous commit ran in ONE transaction, so concurrent requests share one fsync (group commit). The entry holds
 the whole row the gateway inserts, under the id the 202 announces, and is unique on (workspace, external id) while
-pending, like the `webhook_deliveries` constraint.
+pending. That is stricter than the `webhook_deliveries` key, which also has the provider (I-7): two providers' events
+with one id only make the second `put` find a pending entry, and that request takes the synchronous insert instead.
 
 Lifecycle: the gateway `put`s (fsync), inserts the row into Postgres with `synchronous_commit` off for that one
 transaction, enqueues, answers. After the response, a synchronous commit that updates the row proves the async
@@ -37,6 +38,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from p4desk.db.models import DeliveryStatus, Provider, WebhookDelivery
+from p4desk.db.repositories import DELIVERY_CONFLICT_KEY
 
 log = structlog.get_logger(__name__)
 
@@ -287,7 +289,7 @@ async def replay(
                         http_status=e.http_status,
                         processing_ms=None,
                     )
-                    .on_conflict_do_nothing(index_elements=["workspace_id", "external_delivery_id"])
+                    .on_conflict_do_nothing(index_elements=DELIVERY_CONFLICT_KEY)
                     .returning(WebhookDelivery.id)
                 )
                 new_id = (await s.execute(stmt)).scalar_one_or_none()
@@ -295,6 +297,7 @@ async def replay(
                     await s.execute(
                         select(WebhookDelivery.id, WebhookDelivery.status).where(
                             WebhookDelivery.workspace_id == e.workspace_id,
+                            WebhookDelivery.provider == Provider(e.provider),
                             WebhookDelivery.external_delivery_id == e.external_delivery_id,
                         )
                     )

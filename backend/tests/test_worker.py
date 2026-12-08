@@ -223,7 +223,7 @@ def test_worker_settings_smoke() -> None:
     assert WorkerSettings.max_tries == 4
     assert WorkerSettings.job_timeout == 300
     assert WorkerSettings.functions == [triage_delivery]
-    assert [c.coroutine for c in WorkerSettings.cron_jobs] == [reconcile_queued]
+    assert [c.coroutine for c in WorkerSettings.cron_jobs] == [reconcile_queued, arq_worker.purge_unsigned_deliveries]
     assert arq_worker.TRIAGE_TIMEOUT_S < WorkerSettings.job_timeout
 
 

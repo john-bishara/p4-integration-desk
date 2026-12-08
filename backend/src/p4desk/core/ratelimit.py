@@ -16,6 +16,12 @@ def email_key(email: str) -> str:
     return "throttle:login:email:" + hashlib.sha256(email.encode("utf-8")).hexdigest()[:32]
 
 
+def email_ip_key(email: str, ip: str) -> str:
+    """Counter key for one (normalised e-mail, client IP) pair (L-4). Hashed like `email_key`."""
+    digest = hashlib.sha256(f"{email}\n{ip}".encode()).hexdigest()[:32]
+    return "throttle:login:pair:" + digest
+
+
 def ip_key(ip: str) -> str:
     return f"throttle:login:ip:{ip}"
 

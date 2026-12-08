@@ -15,9 +15,15 @@ from typing import Any
 from langgraph.types import interrupt
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from p4desk.agent.causes import ground_evidence, normalise_verdict
+from p4desk.agent.causes import (
+    DEFAULT_REPLY_URL_DOMAINS,
+    check_reply,
+    ground_evidence,
+    normalise_verdict,
+    verify_evidence,
+)
 from p4desk.agent.classifiers import CLASSIFIED_BY, Classifier
-from p4desk.agent.confidence_gate import gate_decision, threshold_for, to_score
+from p4desk.agent.confidence_gate import LLM_CLASSIFIERS, gate_decision, threshold_for, to_score
 from p4desk.agent.mcp_client import Diagnostics
 from p4desk.agent.state import TriageState
 from p4desk.core.masking import mask_secrets
@@ -111,7 +117,11 @@ async def extract(state: TriageState, *, session: AsyncSession) -> dict[str, Any
             facts["endpoint_url"] = masked
         else:  # a URL carrying a secret is not probed; the masked form would be useless anyway
             facts["endpoint_url_skipped"] = "contained_secret"
-    return {"facts": facts, "gate_signals": gate_signals(d.provider.value, d.headers, payload)}
+    return {
+        "facts": facts,
+        "gate_signals": gate_signals(d.provider.value, d.headers, payload),
+        "workspace_id": str(d.workspace_id),  # for the spend ledger only; not in `facts`, so not in the prompt
+    }
 
 
 def build_query(facts: dict[str, Any]) -> str:
@@ -177,13 +187,24 @@ async def diagnose_tools(state: TriageState, *, diagnostics: Diagnostics) -> dic
     return {"diagnostics": out}
 
 
-async def classify(state: TriageState, *, classifier: Classifier) -> dict[str, Any]:
+async def classify(
+    state: TriageState,
+    *,
+    classifier: Classifier,
+    reply_url_domains: tuple[str, ...] = DEFAULT_REPLY_URL_DOMAINS,
+) -> dict[str, Any]:
     raw = await classifier.classify(state)
     stamp = raw.get(CLASSIFIED_BY)  # read, not popped: a wrapper may keep the raw dict for its own report
     verdict = normalise_verdict(raw)  # the verdict keeps its five keys; the stamp lives in the state
+    diagnostics = state.get("diagnostics") or {}
+    verdict = ground_evidence(verdict, diagnostics)
+    if stamp in LLM_CLASSIFIERS:  # L-13: model-written evidence must quote a value the model was shown
+        verdict = verify_evidence(verdict, {"facts": state.get("facts") or {}, "diagnostics": diagnostics})
+    verdict, flags = check_reply(verdict, reply_url_domains)
     return {
-        "verdict": ground_evidence(verdict, state.get("diagnostics") or {}),
+        "verdict": verdict,
         "classified_by": stamp if isinstance(stamp, str) else None,
+        "reply_flags": flags,
     }
 
 
@@ -192,7 +213,13 @@ async def gate_node(state: TriageState, *, threshold: float, llm_threshold: floa
     verdict = state["verdict"]
     bar = threshold_for(state.get("classified_by"), threshold, llm_threshold)
     # gate_signals missing (a state checkpointed before they existed) -> {}: the strict reading of the 404 rule
-    decision = gate_decision(verdict, bar, facts=state.get("facts") or {}, signals=state.get("gate_signals") or {})
+    decision = gate_decision(
+        verdict,
+        bar,
+        facts=state.get("facts") or {},
+        signals=state.get("gate_signals") or {},
+        reply_flags=state.get("reply_flags") or (),
+    )
     update: dict[str, Any] = {"confidence": to_score(str(verdict.get("confidence"))), "route": decision.route}
     if decision.note:
         note = f"{decision.note} {verdict.get('escalation_note') or ''}".strip()

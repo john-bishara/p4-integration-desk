@@ -5,7 +5,15 @@ import jwt
 import pytest
 
 from p4desk.core.enums import Role
-from p4desk.core.security import AuthError, PermissionDenied, decode_token, issue_token, require_role
+from p4desk.core.security import (
+    DEFAULT_AUDIENCE,
+    DEFAULT_ISSUER,
+    AuthError,
+    PermissionDenied,
+    decode_token,
+    issue_token,
+    require_role,
+)
 
 SECRET = "s3cret-s3cret-s3cret-s3cret-0123"
 
@@ -45,7 +53,15 @@ def _raw(payload: dict, alg: str = "HS256", key: str = SECRET) -> str:
 
 def _payload(**over: object) -> dict:
     now = int(time.time())
-    base = {"sub": str(uuid.uuid4()), "role": "admin", "iat": now, "exp": now + 60}
+    base = {
+        "sub": str(uuid.uuid4()),
+        "role": "admin",
+        "iat": now,
+        "exp": now + 60,
+        "iss": DEFAULT_ISSUER,
+        "aud": DEFAULT_AUDIENCE,
+        "ver": 0,
+    }
     base.update(over)
     return {k: v for k, v in base.items() if v is not None}
 
@@ -71,3 +87,25 @@ def test_issue_token_guards() -> None:
         issue_token(uuid.uuid4(), Role.admin, "short", 60)
     with pytest.raises(ValueError):
         issue_token(uuid.uuid4(), Role.admin, SECRET, 0)
+
+
+def test_well_formed_payload_decodes() -> None:
+    """The helper payload is valid, so the rejections above test only what they change."""
+    claims = decode_token(_raw(_payload(ver=3)), SECRET)
+    assert claims.role is Role.admin and claims.version == 3
+
+
+def test_issuer_audience_and_version_are_required_and_checked() -> None:
+    for missing in ("iss", "aud", "ver"):
+        with pytest.raises(AuthError):
+            decode_token(_raw(_payload(**{missing: None})), SECRET)
+    with pytest.raises(AuthError):
+        decode_token(_raw(_payload(iss="someone-else")), SECRET)
+    with pytest.raises(AuthError):
+        decode_token(_raw(_payload(aud="another-api")), SECRET)
+    with pytest.raises(AuthError):
+        decode_token(_raw(_payload(ver="1")), SECRET)
+    tok = issue_token(uuid.uuid4(), Role.viewer, SECRET, 60, version=7, issuer="i", audience="a")
+    assert decode_token(tok, SECRET, issuer="i", audience="a").version == 7
+    with pytest.raises(AuthError):
+        decode_token(tok, SECRET)  # default issuer/audience differ

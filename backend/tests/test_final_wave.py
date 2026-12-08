@@ -52,7 +52,8 @@ def test_default_deps_uses_stdio_mcp_client() -> None:
     params = deps.diagnostics._params("provider_inspector")
     assert params.args == ["-m", "p4desk.mcp_servers.provider_inspector_server"]
     assert params.env == {"DATABASE_URL": "postgresql+asyncpg://u:p@db.example:5432/prod"}
-    assert deps.diagnostics._params("net_probe").env is None  # mcp's allow-listed env only: no app secrets
+    # mcp's allow-listed env plus the probe's port allowlist only (I-2): no app secrets
+    assert deps.diagnostics._params("net_probe").env == {"NET_PROBE_ALLOWED_PORTS": "80,443,8080,8443"}
 
 
 # ---------- I-4: unsigned deliveries get no probe and no Claude call ----------

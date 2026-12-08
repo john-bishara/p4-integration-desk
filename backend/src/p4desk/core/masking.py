@@ -42,3 +42,33 @@ def mask_secrets(text: str) -> str:
 def untrusted(text: str) -> str:
     """Masked, with '<' neutralised so data cannot close an <untrusted_data> wrapper."""
     return mask_secrets(text).replace("<", "\\u003c")
+
+
+# ---- header names (L-7) ----
+# Header names are split into words, so "author" stays visible while "x-api-key", "proxy-authorization",
+# "x-auth-token" and "set-cookie" are redacted at storage time. Own words, same idea as v1's is_sensitive_name.
+_NAME_WORD = re.compile(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])")
+_SENSITIVE_WORDS = frozenset(
+    {"key", "apikey", "token", "secret", "password", "passwd", "pass", "auth", "authorization", "cookie", "session",
+     "sessionid", "sid", "credential", "credentials", "cvc", "cvv", "signature", "jwt", "bearer"}
+)  # fmt: skip
+_SENSITIVE_ENDINGS = ("token", "secret", "password", "passwd", "apikey", "accesskey", "secretkey", "privatekey",
+                      "sessionid", "sessid", "cookie")  # fmt: skip
+# Diagnostic headers whose names contain a sensitive word but whose values are evidence, not credentials: the
+# provider inspector's allow-listed OAuth scope headers (an insufficient_scope diagnosis needs them).
+KEEP_HEADER_NAMES = frozenset({"x-oauth-scopes", "x-accepted-oauth-scopes"})
+
+
+def is_sensitive_header_name(name: str) -> bool:
+    low = str(name).strip().lower()
+    if low in KEEP_HEADER_NAMES:
+        return False
+    words = [w.lower() for w in _NAME_WORD.findall(str(name))]
+    if words[-2:] == ["idempotency", "key"]:  # a retry id, not a credential
+        return False
+    words = [w.rstrip("0123456789") for w in words]
+    words += [w[:-1] for w in words if len(w) > 3 and w.endswith("s")]
+    return any(
+        w in _SENSITIVE_WORDS or w.endswith(_SENSITIVE_ENDINGS) or (w.startswith("auth") and not w.startswith("author"))
+        for w in words
+    )

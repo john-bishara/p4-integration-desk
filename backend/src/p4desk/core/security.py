@@ -137,23 +137,64 @@ class TokenClaims:
     role: Role
     iat: int
     exp: int
+    version: int = 0  # the user's token_version when issued (L-5)
 
 
-def issue_token(user_id: uuid.UUID, role: Role, secret: str, ttl_s: int, now: int | None = None) -> str:
+# Defaults of Settings.jwt_issuer / jwt_audience; every token carries and is checked for both (L-5).
+DEFAULT_ISSUER = "p4desk"
+DEFAULT_AUDIENCE = "p4desk-api"
+
+
+def issue_token(
+    user_id: uuid.UUID,
+    role: Role,
+    secret: str,
+    ttl_s: int,
+    now: int | None = None,
+    *,
+    version: int = 0,
+    issuer: str = DEFAULT_ISSUER,
+    audience: str = DEFAULT_AUDIENCE,
+) -> str:
     if len(secret) < 32:
         raise ValueError("secret must be at least 32 characters")
     if ttl_s <= 0:
         raise ValueError("ttl_s must be positive")
     iat = int(time.time()) if now is None else now
-    payload = {"sub": str(user_id), "role": role.value, "iat": iat, "exp": iat + ttl_s}
+    payload = {
+        "sub": str(user_id),
+        "role": role.value,
+        "iat": iat,
+        "exp": iat + ttl_s,
+        "iss": issuer,
+        "aud": audience,
+        "ver": int(version),
+    }
     return jwt.encode(payload, secret, algorithm="HS256")
 
 
-def decode_token(token: str, secret: str) -> TokenClaims:
+def decode_token(
+    token: str, secret: str, *, issuer: str = DEFAULT_ISSUER, audience: str = DEFAULT_AUDIENCE
+) -> TokenClaims:
+    """HS256 only; `sub`, `role`, `iat`, `exp`, `iss`, `aud` and `ver` required; issuer and audience must match."""
     try:
-        data = jwt.decode(token, secret, algorithms=["HS256"], options={"require": ["sub", "role", "iat", "exp"]})
+        data = jwt.decode(
+            token,
+            secret,
+            algorithms=["HS256"],
+            issuer=issuer,
+            audience=audience,
+            options={"require": ["sub", "role", "iat", "exp", "iss", "aud", "ver"]},
+        )
+        ver = data["ver"]
+        if isinstance(ver, bool) or not isinstance(ver, int):
+            raise ValueError("ver must be an integer")
         return TokenClaims(
-            user_id=uuid.UUID(data["sub"]), role=Role(data["role"]), iat=int(data["iat"]), exp=int(data["exp"])
+            user_id=uuid.UUID(data["sub"]),
+            role=Role(data["role"]),
+            iat=int(data["iat"]),
+            exp=int(data["exp"]),
+            version=ver,
         )
     except (jwt.InvalidTokenError, ValueError, TypeError) as exc:
         raise AuthError(str(exc)) from exc
@@ -178,7 +219,11 @@ _BLOCKED_V4 = [
         "192.168.0.0/16", "198.18.0.0/15", "255.255.255.255/32",
     )
 ]  # fmt: skip
-_BLOCKED_V6 = [ipaddress.ip_network(n) for n in ("::1/128", "fc00::/7", "fe80::/10", "::/128")]
+# 2001:db8::/32 (documentation) and 2001:10::/28 (ORCHID) are non-routable; listed explicitly (security review I-2)
+# because `is_private`/`is_reserved` coverage of them differs between Python versions.
+_BLOCKED_V6 = [
+    ipaddress.ip_network(n) for n in ("::1/128", "fc00::/7", "fe80::/10", "::/128", "2001:db8::/32", "2001:10::/28")
+]
 _NAT64 = [ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("64:ff9b:1::/48")]
 _V4_COMPAT = ipaddress.ip_network("::/96")
 

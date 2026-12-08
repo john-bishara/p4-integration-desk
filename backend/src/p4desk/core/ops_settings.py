@@ -10,6 +10,8 @@ the file). An unparseable environment value falls back to the default.
   memory. 0 disables the cache. A signature that fails against a cached secret is re-checked against a fresh
   read, so a NEW secret works on its first post; but a cached secret that still verifies is not re-read, so after
   a rotation the OLD secret keeps verifying for up to this TTL in every process that had cached it.
+- `GITHUB_BODY_DEDUPE` (default on): the gateway answers `duplicate` to a correctly signed GitHub body it accepted in
+  the last 24 h under another `X-GitHub-Delivery` (L-2 / M-1). Set to 0 only for a harness that reuses bodies.
 - `MCP_CALL_DEADLINE_S` (default 30): one overall deadline per diagnostic tool call in `DiagnosticsClient`,
   covering the wait for another caller's start-up, the start-up, the call and its single retry (DECISIONS #63).
 """
@@ -42,6 +44,13 @@ def healthy_short_circuit() -> bool:
     raw = _env("HEALTHY_SHORT_CIRCUIT")
     if raw is None:
         return bool(get_settings().healthy_short_circuit)
+    return raw.lower() not in _FALSE
+
+
+def github_body_dedupe() -> bool:
+    raw = _env("GITHUB_BODY_DEDUPE")
+    if raw is None:
+        return bool(get_settings().github_body_dedupe)
     return raw.lower() not in _FALSE
 
 
