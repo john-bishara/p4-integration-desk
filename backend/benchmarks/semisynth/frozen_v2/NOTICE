@@ -1,0 +1,61 @@
+p4-semisynth-v2: provenance and third-party notices
+====================================================
+
+cases.jsonl and payloads.json in this folder are DERIVED from the MIT-licensed works below by
+backend/benchmarks/semisynth/generate_v2.py (seed 20261209; run as `generate.py --version v2`). They are a frozen,
+self-contained extract so the benchmark (and CI) can run without the downloads. Every case is SEMI-SYNTHETIC: a real
+payload or a real error format plus exactly one injected fault; the label is the injection recipe. Customer messages
+and pasted error texts are composed by us (English only), with wording written new for v2. No case is a real
+incident.
+
+p4-semisynth-v2 is a pure held-out set (every case has split "heldout"). It shares no source unit with
+p4-semisynth-v1 (backend/benchmarks/semisynth/frozen): no GitHub event type, Stripe resource or event type, GitHub
+REST tag, pasted-text template or customer-message template of v1 is used, in a target case or as background
+traffic. It has no payload_schema_changed case: v1's payload contract only covers event types v1 already used.
+
+What was taken from each source
+-------------------------------
+1. octokit/webhooks, https://github.com/octokit/webhooks (commit aa80c24a3f55354465b8b1438d33dd5602956d0d)
+   payload-examples/api.github.com/<event>/<file>.json for the event types whose examples all exceed v1's 16 kB cap
+   (deployment_review, pull_request, pull_request_review, pull_request_review_comment, pull_request_review_thread,
+   registry_package, workflow_run): example GitHub webhook payloads up to 40 kB, at most 6 per event type, stored
+   verbatim in payloads.json under "octokit:<event>/<file>".
+   Copyright (c) 2018 Gregor Martynus. MIT License (text below).
+
+2. stripe/openapi, https://github.com/stripe/openapi (spec3.json version 2026-09-30.endive)
+   fixtures3.json "resources.<name>": Stripe object fixtures, stored verbatim in payloads.json under
+   "stripe-fixture:<name>" and wrapped in an event envelope by the builder. Only event types whose prefix has no
+   fixture of the same name are used, each paired with the fixture of the object it carries (application,
+   bank_account, card, discount, dispute, fee_refund, issuing.authorization, issuing.card, issuing.cardholder,
+   issuing.dispute, issuing.personalization_design, issuing.token, issuing.transaction, scheduled_query_run,
+   source_transaction, subscription, tax_id). spec3.json: the webhook event types (enabled_events enum) and a
+   fixed list of GET paths for those resources (used in composed error texts).
+   Copyright (c) 2011- Stripe, Inc. (https://stripe.com). MIT License (text below).
+
+3. github/rest-api-description, https://github.com/github/rest-api-description (api.github.com.json,
+   info.version 1.1.4): REST operation methods and paths of the tags v1 never used (agents, codes-of-conduct,
+   credentials, emojis, git, gitignore, hosted-compute, markdown, meta, private-registries, rate-limit; parameters
+   filled with made-up names), documented 404/409 statuses, the basic-error body shape and each operation's
+   externalDocs URL. 401, 403/429 rate-limit and 5xx answers are applied API-wide, as GitHub documents them, not
+   per operation. Error message texts and header values are composed; header names are GitHub's documented names.
+   Copyright (c) 2020 GitHub. MIT License (text below).
+
+The MIT License
+---------------
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

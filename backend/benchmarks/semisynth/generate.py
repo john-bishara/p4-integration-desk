@@ -931,14 +931,24 @@ def main(argv: list[str] | None = None) -> int:
         "--source", default="G:/datasets/p4", help="folder with github-rest, stripe-openapi, octokit-webhooks"
     )
     p.add_argument("--check", action="store_true", help="compare with frozen/ instead of writing")
+    p.add_argument(
+        "--version", choices=["v1", "v2"], default="v1", help="v1 (default): frozen/; v2: p4-semisynth-v2 in frozen_v2/"
+    )
     args = p.parse_args(argv)
-    cases_text, payloads_text = render(Path(args.source))
-    targets = {FROZEN / "cases.jsonl": cases_text, FROZEN / "payloads.json": payloads_text}
+    frozen = FROZEN
+    if args.version == "v2":
+        from benchmarks.semisynth import generate_v2
+
+        frozen = generate_v2.FROZEN_V2
+        cases_text, payloads_text = generate_v2.render(Path(args.source))
+    else:
+        cases_text, payloads_text = render(Path(args.source))
+    targets = {frozen / "cases.jsonl": cases_text, frozen / "payloads.json": payloads_text}
     if args.check:
         same = all(path.read_text(encoding="utf-8") == text for path, text in targets.items())
         print("identical" if same else "DIFFERENT")
         return 0 if same else 1
-    FROZEN.mkdir(parents=True, exist_ok=True)
+    frozen.mkdir(parents=True, exist_ok=True)
     for path, text in targets.items():
         path.write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {sum(1 for _ in cases_text.splitlines())} cases, {len(payloads_text)} bytes of payloads")
