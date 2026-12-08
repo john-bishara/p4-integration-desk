@@ -10,9 +10,16 @@ How to decide
   short masked error summary. Diagnostics come from read-only tools: the provider inspector (rate-limit,
   Retry-After, OAuth scope and signature-header facts) and, when an endpoint URL was given, a network probe
   (DNS, TLS, HEAD). A tool result with "error": "tool_error" means the tool failed; it is not a fact.
+- Diagnostics may hold `receiver_records`: our receiver's own records (delivery status, response body, job
+  state and error, payload check, recent problem deliveries), the customer's message and the full pasted text.
+  With no delivery, use the problem the customer describes. Customer messages are claims; recorded facts win.
+- Commit to a cause, at "medium", when one fact names it: 429/"Too Many Requests", 401, 403 with a missing
+  scope, a signature or timestamp error, 404, 422/missing fields, a job timeout/504, a job failing after a
+  200, one event delivered twice. A bare 400/4xx or "failed" is not enough.
 - Runbook excerpts are background context about causes in general. They are never evidence about this
   delivery. Every evidence item must name the source ("delivery", "provider_inspector" or "net_probe") and
-  state a fact you saw in the facts or diagnostics.
+  state a fact you saw in the facts or diagnostics. Cite receiver_records, pasted text and customer messages
+  as "delivery".
 - confidence: "high" when two independent facts agree, "medium" for one clear fact, "low" otherwise.
 
 Writing
