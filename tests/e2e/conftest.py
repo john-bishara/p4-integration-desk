@@ -138,10 +138,17 @@ def browser():
         b.close()
 
 
-@pytest.fixture(scope="session")
+def _artifact_dir() -> Path | None:
+    value = os.environ.get("E2E_ARTIFACTS")
+    return Path(value) if value else None
+
+
+@pytest.fixture
 def new_context(browser, base_url, request):
-    """Factory for isolated browser contexts (own cookies) that can only reach the app."""
+    """Factory for isolated browser contexts (own cookies) that can only reach the app. With E2E_ARTIFACTS
+    set, each one is traced, and a failing test leaves its traces and screenshots there."""
     made = []
+    out = _artifact_dir()
 
     def make(**kwargs):
         ctx = browser.new_context(base_url=base_url, reduced_motion="reduce", **kwargs)
@@ -153,37 +160,28 @@ def new_context(browser, base_url, request):
             else:
                 route.abort()
         ctx.route("**/*", only_the_app)
+        if out:
+            ctx.tracing.start(screenshots=True, snapshots=True, sources=False)
         made.append(ctx)
         return ctx
 
     yield make
-    for ctx in made:
+    failed = getattr(request.node, "rep_call", None) is not None and request.node.rep_call.failed
+    name = request.node.name.replace("/", "_")
+    for n, ctx in enumerate(made):
+        if out and failed:
+            out.mkdir(parents=True, exist_ok=True)
+            for i, pg in enumerate(ctx.pages):
+                pg.screenshot(path=str(out / f"{name}-ctx{n}-page{i}.png"), full_page=True)
+            ctx.tracing.stop(path=str(out / f"{name}-ctx{n}-trace.zip"))
+        elif out:
+            ctx.tracing.stop()
         ctx.close()
 
 
-def _artifact_dir() -> Path | None:
-    value = os.environ.get("E2E_ARTIFACTS")
-    return Path(value) if value else None
-
-
 @pytest.fixture
-def context(new_context, request):
-    ctx = new_context(viewport={"width": 1280, "height": 900})
-    out = _artifact_dir()
-    if out:
-        ctx.tracing.start(screenshots=True, snapshots=True, sources=False)
-    yield ctx
-    failed = getattr(request.node, "rep_call", None) is not None and request.node.rep_call.failed
-    if out:
-        if failed:
-            out.mkdir(parents=True, exist_ok=True)
-            name = request.node.name.replace("/", "_")
-            for i, pg in enumerate(ctx.pages):
-                pg.screenshot(path=str(out / f"{name}-page{i}.png"), full_page=True)
-            ctx.tracing.stop(path=str(out / f"{name}-trace.zip"))
-        else:
-            ctx.tracing.stop()
-    ctx.close()
+def context(new_context):
+    return new_context(viewport={"width": 1280, "height": 900})
 
 
 @pytest.fixture
