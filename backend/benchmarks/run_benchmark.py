@@ -475,10 +475,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def prompt_sha256() -> str:
-    """sha256 of the production prompt file (backend/prompts/diagnose_v2.md) as it is on disk for this run."""
-    from p4desk.agent.classifiers import PROMPT_PATH
+    """sha256 (UTF-8) of the system prompt text sent to the model: backend/prompts/diagnose_v2.md as read by
+    `load_prompt` (text mode, so it does not change when git rewrites the file's line endings)."""
+    from p4desk.agent.classifiers import load_prompt
 
-    return hashlib.sha256(PROMPT_PATH.read_bytes()).hexdigest()
+    return hashlib.sha256(load_prompt().encode("utf-8")).hexdigest()
 
 
 def is_scratch_database(url: str) -> bool:

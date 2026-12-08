@@ -180,11 +180,10 @@ async def test_mirror_v2_request_has_records_and_no_fault_or_token_names(
 ) -> None:
     from benchmarks import v1_adapter
 
-    from p4desk.agent.classifiers import PROMPT_PATH
-
     fake, report = await _run(monkeypatch, _migrated, tmp_path / "v2.json", "v2")
     assert report["mirror"] == "v2" and report["mirror_rule"] == v1_adapter.mirror_rule("v2")
-    assert report["prompt_sha256"] == hashlib.sha256(PROMPT_PATH.read_bytes()).hexdigest()
+    for kw in fake.calls:  # the recorded sha is that of the system text the model actually gets
+        assert report["prompt_sha256"] == hashlib.sha256(kw["system"].encode("utf-8")).hexdigest()
     assert len(fake.calls) >= 6
     for kw in fake.calls:
         whole = kw["system"] + json.dumps(kw["tools"]) + kw["messages"][0]["content"]
