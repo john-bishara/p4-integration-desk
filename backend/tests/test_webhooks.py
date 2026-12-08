@@ -274,7 +274,7 @@ async def test_enqueue_failure_rolls_back_and_retry_succeeds(env: Env) -> None:
 async def test_insert_failure_releases_key_and_retry_succeeds(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
     from p4desk.api.v1 import webhooks as w
 
-    real = w.insert_delivery
+    real = w.insert_delivery_id
     calls = {"n": 0}
 
     async def boom(*a: Any, **k: Any) -> Any:
@@ -283,7 +283,7 @@ async def test_insert_failure_releases_key_and_retry_succeeds(env: Env, monkeypa
             raise RuntimeError("db down")
         return await real(*a, **k)
 
-    monkeypatch.setattr(w, "insert_delivery", boom)
+    monkeypatch.setattr(w, "insert_delivery_id", boom)
     raw, h = _stripe({"id": "evt_I"})
     url = f"/api/v1/webhooks/stripe/{env.ws_id}"
     with pytest.raises(RuntimeError):
@@ -408,3 +408,75 @@ async def test_invalid_signature_with_redis_down_fails_closed(env: Env, monkeypa
     assert r.status_code == 503 and r.json() == {"error": "rate_limit_unavailable"}
     assert await _count(env.session) == 0 and env.arq.calls == []
     await dead.aclose()
+
+
+# ---------- decrypted-secret cache (ack latency, DECISIONS #59) ----------
+
+
+def _count_secret_reads(monkeypatch: pytest.MonkeyPatch) -> list[int]:
+    from p4desk.api.v1 import webhooks as w
+
+    real = w.get_workspace_secret
+    reads: list[int] = []
+
+    async def counted(*a: Any, **k: Any) -> Any:
+        reads.append(1)
+        return await real(*a, **k)
+
+    monkeypatch.setattr(w, "get_workspace_secret", counted)
+    return reads
+
+
+async def test_secret_is_cached_between_posts(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    reads = _count_secret_reads(monkeypatch)
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    for i in range(3):
+        raw, h = _stripe({"id": f"evt_c{i}"})
+        assert (await env.client.post(url, content=raw, headers=h)).status_code == 202
+    assert len(reads) == 1
+
+
+async def test_rotated_secret_takes_effect_at_once(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    from p4desk.db.models import Workspace
+
+    reads = _count_secret_reads(monkeypatch)
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    raw, h = _stripe({"id": "evt_r1"})
+    assert (await env.client.post(url, content=raw, headers=h)).status_code == 202  # caches the old secret
+    enc = Fernet(env.app.state.settings.fernet_key).encrypt(b"whsec_rotated").decode()
+    ws = await env.session.get(Workspace, env.ws_id)
+    assert ws is not None
+    ws.webhook_secrets_enc = {"stripe": enc}
+    await env.session.commit()
+    raw, h = _stripe({"id": "evt_r2"}, secret="whsec_rotated")
+    r = await env.client.post(url, content=raw, headers=h)
+    assert r.status_code == 202 and r.json()["status"] == "queued"  # re-read after the cached secret failed
+    raw, h = _stripe({"id": "evt_r3"}, secret=STRIPE_SECRET)  # the old secret no longer verifies
+    assert (await env.client.post(url, content=raw, headers=h)).status_code == 401
+    assert len(reads) == 3  # first post, the re-read for evt_r2, the re-read for evt_r3 (cache had the new one)
+
+
+async def test_wrong_secret_still_rejected_with_cache(env: Env) -> None:
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    raw, h = _stripe({"id": "evt_w1"})
+    assert (await env.client.post(url, content=raw, headers=h)).status_code == 202
+    raw, h = _stripe({"id": "evt_w2"}, secret="whsec_wrong")
+    r = await env.client.post(url, content=raw, headers=h)
+    assert r.status_code == 401 and r.json()["error"] == "signature_mismatch"
+
+
+async def test_secret_cache_can_be_switched_off_and_misses_are_not_cached(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    reads = _count_secret_reads(monkeypatch)
+    unknown = f"/api/v1/webhooks/stripe/{uuid.uuid4()}"
+    for _ in range(2):
+        raw, h = _stripe({"id": "evt_u"})
+        assert (await env.client.post(unknown, content=raw, headers=h)).status_code == 404
+    assert len(reads) == 2
+    monkeypatch.setenv("WEBHOOK_SECRET_CACHE_TTL_S", "0")
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+    for i in range(2):
+        raw, h = _stripe({"id": f"evt_off{i}"})
+        assert (await env.client.post(url, content=raw, headers=h)).status_code == 202
+    assert len(reads) == 4

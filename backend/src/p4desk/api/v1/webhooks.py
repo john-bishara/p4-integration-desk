@@ -25,12 +25,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette.background import BackgroundTask
 
 from p4desk.api.deps import get_arq, get_redis, get_session, get_settings_dep
-from p4desk.core import ratelimit
+from p4desk.core import ops_settings, ratelimit
 from p4desk.core.config import Settings
 from p4desk.core.logging import bind_correlation_id
 from p4desk.core.security import VerifyResult, verify_github, verify_stripe
 from p4desk.db.models import Provider, WebhookDelivery
-from p4desk.db.repositories import get_workspace_secret, insert_delivery
+from p4desk.db.repositories import get_workspace_secret, insert_delivery_id
 
 router = APIRouter(prefix="/api/v1/webhooks")
 log = structlog.get_logger(__name__)
@@ -44,6 +44,39 @@ _SECRET_HEADERS = {"authorization", "cookie"}
 
 class _TooLarge(Exception):
     pass
+
+
+SECRET_CACHE_MAX = 4096
+_Cache = dict[tuple[uuid.UUID, Provider], tuple[str, float]]
+
+
+async def _workspace_secret(
+    request: Request, session: AsyncSession, ws_id: uuid.UUID, prov: Provider, fernet_key: str, *, fresh: bool = False
+) -> tuple[str | None, bool]:
+    """(secret, from_cache). Decrypted secrets are kept per app for `WEBHOOK_SECRET_CACHE_TTL_S` (default 30 s,
+    0 = off) to save a DB round trip and a Fernet decrypt per post. Misses (unknown workspace or provider) are
+    never cached. `fresh=True` bypasses the cache and refreshes it (used when a cached secret fails to verify, so
+    a rotated secret takes effect at once). Raises InvalidToken/ValueError like `get_workspace_secret`."""
+    ttl = ops_settings.webhook_secret_cache_ttl_s()
+    cache: _Cache | None = getattr(request.app.state, "webhook_secret_cache", None)
+    if cache is None:
+        cache = {}
+        request.app.state.webhook_secret_cache = cache
+    key = (ws_id, prov)
+    now = time.monotonic()
+    if ttl > 0 and not fresh:
+        hit = cache.get(key)
+        if hit is not None and hit[1] > now:
+            return hit[0], True
+    secret = await get_workspace_secret(session, ws_id, prov, fernet_key)
+    if secret is None or ttl <= 0:
+        cache.pop(key, None)
+        return secret, False
+    if len(cache) >= SECRET_CACHE_MAX:
+        for k in [k for k, (_, exp) in cache.items() if exp <= now] or list(cache)[: SECRET_CACHE_MAX // 2]:
+            cache.pop(k, None)
+    cache[key] = (secret, now + ttl)
+    return secret, False
 
 
 async def _read_body(request: Request) -> bytes:
@@ -165,21 +198,24 @@ async def receive_webhook(
     except _TooLarge:
         return reply(413, {"error": "payload_too_large"})
 
+    def verify(secret: str) -> VerifyResult:
+        if prov is Provider.stripe:
+            return verify_stripe(
+                body, request.headers.get("stripe-signature"), secret, int(time.time()), settings.hmac_tolerance_s
+            )
+        return verify_github(body, request.headers.get("x-hub-signature-256"), secret)
+
     try:
-        secret = await get_workspace_secret(session, ws_id, prov, settings.fernet_key)
+        secret, cached = await _workspace_secret(request, session, ws_id, prov, settings.fernet_key)
+        result = verify(secret) if secret is not None else None
+        if result is not None and not result.ok and cached:  # maybe rotated since it was cached: re-read once
+            secret, _ = await _workspace_secret(request, session, ws_id, prov, settings.fernet_key, fresh=True)
+            result = verify(secret) if secret is not None else None
     except (InvalidToken, ValueError):
         log.error("secret_decrypt_failed", workspace_id=str(ws_id))
         return reply(500, {"error": "server_misconfigured"})
-    if secret is None:
+    if result is None:
         return reply(404, {"error": "not_found"})
-
-    result: VerifyResult
-    if prov is Provider.stripe:
-        result = verify_stripe(
-            body, request.headers.get("stripe-signature"), secret, int(time.time()), settings.hmac_tolerance_s
-        )
-    else:
-        result = verify_github(body, request.headers.get("x-hub-signature-256"), secret)
 
     if not result.ok:  # valid posts never reach this counter
         window = settings.webhook_invalid_sig_window_s
@@ -229,7 +265,7 @@ async def receive_webhook(
             headers["x-p4-claimed-delivery-id"] = ext
 
         try:
-            delivery = await insert_delivery(
+            delivery_id = await insert_delivery_id(
                 session,
                 workspace_id=ws_id,
                 provider=prov,
@@ -245,11 +281,11 @@ async def receive_webhook(
         except Exception:
             await _guarded(session.rollback(), "rollback")
             raise
-        if delivery is None:
+        if delivery_id is None:
             done = True
             return reply(202, {"status": "duplicate"})
 
-        did = str(delivery.id)
+        did = str(delivery_id)
         try:
             await arq.enqueue_job("triage_delivery", did, cid, _job_id=did)  # worker logs under the same cid
         except Exception as exc:
@@ -257,7 +293,7 @@ async def receive_webhook(
             if owns_key:  # release the key first, then undo the row; each step guarded on its own
                 owns_key = False
                 await _guarded(redis.delete(key), "dedup_release")
-            await _guarded(_delete_row(session, delivery.id), "row_cleanup")
+            await _guarded(_delete_row(session, delivery_id), "row_cleanup")
             return reply(503, {"error": "queue_unavailable"})
         done = True
     finally:
@@ -266,7 +302,7 @@ async def receive_webhook(
 
     # receipt -> just before the response; persisted by a background task after the ack is sent
     processing_ms = int(round((time.perf_counter() - started) * 1000))
-    bg = BackgroundTask(_record_processing_ms, request.app.state.sessionmaker, delivery.id, processing_ms)
+    bg = BackgroundTask(_record_processing_ms, request.app.state.sessionmaker, delivery_id, processing_ms)
     log.info("webhook_accepted", delivery_id=did, provider=prov.value, signature_valid=result.ok)
     if result.ok:
         return reply(202, {"status": "queued", "delivery_id": did}, bg)

@@ -339,3 +339,14 @@ Format as above, shortened.
   Kill switch: env `HEALTHY_SHORT_CIRCUIT=0` (`core/ops_settings.py`, outside `Settings` on purpose).
   The benchmark (`run_benchmark.py`) builds `GraphDeps` and calls `graph.ainvoke` directly and never imports
   `p4desk.worker`, so measured results cannot change.
+- **Ack latency (DECISIONS #59):** a per-step profile of the gateway (60 signed posts, stub queue) put the durable
+  `COMMIT` at about 26 ms of a 34 ms p50; `pg_test_fsync` in the Docker container measures about 29 ms per
+  `fdatasync`. Cut without touching durability: (1) the decrypted secret is cached on `app.state` per
+  (workspace, provider) for `WEBHOOK_SECRET_CACHE_TTL_S` (default 30 s, 0 = off); misses are never cached, and a
+  signature that fails against a cached secret is re-verified once against a fresh read, so a rotated secret
+  works on its first post; (2) `insert_delivery_id` returns the id from `INSERT ... RETURNING` without reloading
+  the row. Kept: the enqueue stays before the 202 (a real arq enqueue is about 2.5 ms p50 against local Redis and
+  is not in the perf test, which uses a stub queue); moving it into a background task would turn a dead queue
+  from a 503 the provider retries into a 202 that waits up to two minutes for the reconciler, for no measured
+  gain. `synchronous_commit` stays on. Cost of the cache: a deleted workspace's secret can verify posts for up to
+  30 s (their insert then fails on the foreign key and returns 500).

@@ -54,6 +54,20 @@ async def insert_delivery(s: AsyncSession, **fields: Any) -> WebhookDelivery | N
     return await s.get(WebhookDelivery, new_id, populate_existing=True)
 
 
+async def insert_delivery_id(s: AsyncSession, **fields: Any) -> uuid.UUID | None:
+    """Like `insert_delivery` but returns only the new id (no reload: one round trip fewer on the ack path).
+    None on a (workspace_id, external_delivery_id) conflict."""
+    fields.setdefault("id", uuid.uuid4())
+    stmt = (
+        pg_insert(WebhookDelivery)
+        .values(**fields)
+        .on_conflict_do_nothing(index_elements=["workspace_id", "external_delivery_id"])
+        .returning(WebhookDelivery.id)
+    )
+    new_id: uuid.UUID | None = (await s.execute(stmt)).scalar_one_or_none()
+    return new_id
+
+
 async def set_delivery_status(s: AsyncSession, delivery_id: uuid.UUID, status: DeliveryStatus) -> None:
     stmt = update(WebhookDelivery).where(WebhookDelivery.id == delivery_id)
     await s.execute(stmt.values(status=status, updated_at=func.now()))
