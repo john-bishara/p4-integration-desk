@@ -220,7 +220,7 @@ Format as above, shortened.
 
   So the headline number mixes a harness limit with a real model/prompt weakness on pasted-text incidents. A
   like-for-like comparison needs the mirror (or v2's own store) to carry job and history facts, which changes a
-  rule fixed before results and would be a new, separately labelled paid run (John's decision).
+  rule fixed before results and would be a new, separately labelled paid run that needs the owner's approval.
 - **Cap record:** the 3-run file predates the I-1 fix (`cfa41f2`), so its `cost.cap_usd` (6.005734) is the cap in
   force at the end of run 3, not the request. The run was started with `--max-cost-usd 6.20 --max-cost-usd-per-run
   3.50` (commit e889c32 message, SPEND.md).
