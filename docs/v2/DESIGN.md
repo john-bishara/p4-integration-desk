@@ -402,7 +402,8 @@ Format as above, shortened.
     duplicates nor resets it; Postgres down keeps the entry; dedup across outbox and database; start-up replays
     a dead process's file; outbox off keeps the synchronous path.
   - *Costs, stated*. The API host's disk is now in the durability path: the directory must be on persistent
-    storage local to the API (a named volume in Compose, never tmpfs or the container's own filesystem); an entry
+    storage local to the API (the `outbox` named volume in Compose, never tmpfs or the container's own filesystem;
+    one API process per directory, enforced by an OS lock at start-up; DECISIONS #81); an entry
     on a replica that is destroyed with its disk before replay is lost, and one on a replica that stops and
     never restarts waits for it. Payloads now also sit briefly at rest on the API's disk (normally for one
     commit's time; while Postgres is down, until it returns). A row is visible to the worker before Postgres has

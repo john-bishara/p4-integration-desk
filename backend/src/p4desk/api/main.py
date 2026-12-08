@@ -90,7 +90,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.outbox = None
         replay_task: asyncio.Task[None] | None = None
         if cfg.webhook_outbox_dir:  # DECISIONS #69; an unusable directory stops start-up (no silent fallback)
-            box = webhook_outbox.Outbox(Path(cfg.webhook_outbox_dir) / webhook_outbox.OUTBOX_FILE)
+            box = webhook_outbox.Outbox(
+                Path(cfg.webhook_outbox_dir) / webhook_outbox.OUTBOX_FILE,
+                max_attempts=cfg.webhook_outbox_max_attempts,
+            )
             await box.open()
             app.state.outbox = box
             replay_task = asyncio.create_task(webhook_outbox.replay_forever(box, app.state), name="outbox-replay")

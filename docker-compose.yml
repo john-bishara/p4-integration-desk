@@ -96,11 +96,17 @@ services:
       WEBHOOK_INVALID_SIG_LIMIT:
       WEBHOOK_INVALID_SIG_WINDOW_S:
       WEBHOOK_SECRET_CACHE_TTL_S:
-      WEBHOOK_OUTBOX_DIR:
+      # Opt-in outbox (DECISIONS #69, #81): any non-empty WEBHOOK_OUTBOX_DIR in .env turns it on, and under Compose
+      # the directory is always the `outbox` named volume below, never the container's own filesystem.
+      WEBHOOK_OUTBOX_DIR: ${WEBHOOK_OUTBOX_DIR:+/var/lib/p4desk/outbox}
+      WEBHOOK_OUTBOX_MAX_ATTEMPTS:
       UNSIGNED_BODY_MAX_BYTES:
       GITHUB_BODY_DEDUPE:
       SSE_MAX_STREAMS_PER_USER:
       FORWARDED_ALLOW_IPS:
+    volumes:
+      - fastembed-cache:/models
+      - outbox:/var/lib/p4desk/outbox  # unused while the outbox is off; one API process per volume (a lock enforces it)
     command: ["uvicorn", "p4desk.api.main:app", "--host", "0.0.0.0", "--port", "8080"]
     ports:
       - "127.0.0.1:8080:8080"
@@ -247,6 +253,7 @@ services:
 volumes:
   pgdata:
   fastembed-cache:
+  outbox:
   langfuse-pg:
   langfuse-ch-data:
   langfuse-ch-logs:

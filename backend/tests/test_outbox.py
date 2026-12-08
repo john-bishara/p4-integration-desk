@@ -7,6 +7,8 @@ periodically.
 """
 
 import asyncio
+import sqlite3
+import sys
 import time
 import uuid
 from collections.abc import AsyncIterator
@@ -54,14 +56,14 @@ async def test_entry_survives_a_crash_and_round_trips(tmp_path: Path) -> None:
     await box.open()
     e = _entry(uuid.uuid4())
     assert await box.put(e) is True
-    # "crash": a second process opens the same file without the first ever closing or discarding
+    # "crash": the process goes without discarding (its directory lock goes with it); the next one finds the entry
+    await box.close()
     box2 = ob.Outbox(path)
     await box2.open()
     try:
         assert await box2.pending() == [e]
     finally:
         await box2.close()
-        await box.close()
 
 
 async def test_same_workspace_and_external_id_is_refused_while_pending(tmp_path: Path) -> None:
@@ -99,6 +101,83 @@ async def test_open_fails_loudly_on_an_unusable_path(tmp_path: Path) -> None:
     blocker.write_text("x")
     with pytest.raises(Exception):  # noqa: B017 - any OS/SQLite error: the API must refuse to start
         await ob.Outbox(blocker / "sub" / "o.sqlite3").open()
+
+
+async def test_a_second_process_on_the_same_directory_refuses_to_start(tmp_path: Path) -> None:
+    """Branch review L-8: the start-up drain replays every entry, so two API processes sharing one outbox directory
+    would replay each other's in-flight entries. The directory is locked (an OS lock, gone with its process)."""
+    first = ob.Outbox(tmp_path / ob.OUTBOX_FILE)
+    await first.open()
+    try:
+        with pytest.raises(ob.OutboxLocked, match="one WEBHOOK_OUTBOX_DIR per API process"):
+            await ob.Outbox(tmp_path / ob.OUTBOX_FILE).open()
+    finally:
+        await first.close()
+    again = ob.Outbox(tmp_path / ob.OUTBOX_FILE)  # released on close (and when a process dies)
+    await again.open()
+    await again.close()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX file modes")
+async def test_outbox_file_is_private(tmp_path: Path) -> None:
+    box = ob.Outbox(tmp_path / ob.OUTBOX_FILE)
+    await box.open()
+    try:
+        assert await box.put(_entry(uuid.uuid4()))
+        for path in tmp_path.iterdir():
+            if path.name.startswith(ob.OUTBOX_FILE):
+                assert path.stat().st_mode & 0o077 == 0, path.name
+    finally:
+        await box.close()
+
+
+async def test_outbox_overwrites_what_it_deletes(tmp_path: Path) -> None:
+    box = ob.Outbox(tmp_path / ob.OUTBOX_FILE)
+    await box.open()
+    try:
+        assert await box.secure_delete() is True
+    finally:
+        await box.close()
+
+
+async def test_an_old_outbox_file_gets_the_new_columns(tmp_path: Path) -> None:
+    path = tmp_path / ob.OUTBOX_FILE
+    conn = sqlite3.connect(path)
+    conn.execute(
+        "CREATE TABLE outbox (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, external_delivery_id TEXT NOT NULL,"
+        " created_at REAL NOT NULL, body TEXT NOT NULL, UNIQUE (workspace_id, external_delivery_id))"
+    )
+    conn.commit()
+    conn.close()
+    box = ob.Outbox(path)
+    await box.open()
+    try:
+        e = _entry(uuid.uuid4())
+        assert await box.put(e) and await box.pending() == [e]
+    finally:
+        await box.close()
+
+
+async def test_an_undecodable_entry_is_dead_lettered_not_blocking_the_rest(tmp_path: Path) -> None:
+    box = ob.Outbox(tmp_path / ob.OUTBOX_FILE)
+    await box.open()
+    good = _entry(uuid.uuid4(), "evt_good")
+    try:
+        assert await box.put(good)
+        assert await box.put(_entry(uuid.uuid4(), "evt_bad"))
+    finally:
+        await box.close()
+    conn = sqlite3.connect(tmp_path / ob.OUTBOX_FILE)
+    conn.execute("UPDATE outbox SET body = 'not json' WHERE external_delivery_id = 'evt_bad'")
+    conn.commit()
+    conn.close()
+    box = ob.Outbox(tmp_path / ob.OUTBOX_FILE)
+    await box.open()
+    try:
+        assert await box.pending() == [good]
+        assert [d["external_delivery_id"] for d in await box.dead_letters()] == ["evt_bad"]
+    finally:
+        await box.close()
 
 
 # ---------- the gateway with the outbox on ----------
@@ -264,6 +343,51 @@ async def test_replay_keeps_the_entry_while_postgres_is_down(oenv: Env, monkeypa
 
     assert await ob.replay(box, DeadSessions(), FakeArq(), older_than_s=0) == 0  # type: ignore[arg-type]
     assert [x.id for x in await box.pending()] == [e.id]
+
+
+async def test_postgres_outage_never_dead_letters_an_entry(oenv: Env, tmp_path: Path) -> None:
+    """Connection failures are not the entry's fault: however long Postgres is down, the entry stays pending."""
+    box = ob.Outbox(tmp_path / "other" / ob.OUTBOX_FILE, max_attempts=2)
+    await box.open()
+    try:
+        e = _entry(oenv.ws_id, "evt_outage")
+        assert await box.put(e)
+
+        class DeadSessions:
+            def __call__(self) -> Any:
+                raise ConnectionRefusedError("postgres down")
+
+        for _ in range(5):
+            await ob.replay(box, DeadSessions(), FakeArq(), older_than_s=0)  # type: ignore[arg-type]
+        assert [x.id for x in await box.pending()] == [e.id] and await box.dead_letters() == []
+    finally:
+        await box.close()
+
+
+async def test_poison_entry_is_dead_lettered_after_n_failed_replays(oenv: Env, tmp_path: Path) -> None:
+    """Branch review L-7: an entry whose replay can never succeed (here its workspace is gone: a foreign-key
+    violation) is not retried forever. After `max_attempts` failed replays it moves to the dead-letter table with an
+    ERROR log; it is never deleted silently, and the other entries go on."""
+    box = ob.Outbox(tmp_path / "other" / ob.OUTBOX_FILE, max_attempts=3)
+    await box.open()
+    try:
+        poison = _entry(uuid.uuid4(), "evt_poison")  # no such workspace
+        good = _entry(oenv.ws_id, "evt_fine")
+        assert await box.put(poison) and await box.put(good)
+        sm = oenv.app.state.sessionmaker
+        assert await ob.replay(box, sm, FakeArq(), older_than_s=0) == 1  # good one in; poison: attempt 1
+        for _ in range(2):
+            await ob.replay(box, sm, FakeArq(), older_than_s=0)
+        assert await box.pending() == []
+        dead = await box.dead_letters()
+        assert [(d["id"], d["attempts"]) for d in dead] == [(str(poison.id), 3)]
+        assert dead[0]["last_error"] == "IntegrityError"  # the type only: the message can quote payload values
+    finally:
+        await box.close()
+
+
+def test_max_attempts_setting_has_a_ten_minute_default() -> None:
+    assert Settings().webhook_outbox_max_attempts * ob.REPLAY_INTERVAL_S == 600
 
 
 async def test_dedup_holds_across_outbox_and_database(oenv: Env) -> None:

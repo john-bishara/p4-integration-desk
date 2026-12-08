@@ -13,17 +13,28 @@ commit is on Postgres' disk too, and the entry is `discard`ed. Anything still pe
 between) is re-inserted by `replay`, at start-up and periodically, with `ON CONFLICT DO NOTHING` under the same id,
 so a drain that runs twice, or races the gateway's own insert, still leaves one row.
 
-The file must live on a persistent disk local to the API process (a named volume in Compose): an entry on a disk
-that is lost with the container is lost with it.
+The file must live on a persistent disk local to the API process (the `outbox` named volume in Compose): an entry on
+a disk that is lost with the container is lost with it. One directory per API process: `open` takes an OS lock on
+`webhook-outbox.lock` (released when the process ends, however it ends), so a second process on the same directory
+(`uvicorn --workers N`, two replicas on one volume) refuses to start instead of replaying the first one's in-flight
+entries (branch review L-8).
+
+At rest (branch review L-7): the file is created 0600 (POSIX), `secure_delete` overwrites deleted entries in the main
+file (copies can stay in the WAL until it is checkpointed). An entry whose replay fails for a reason of its own (a
+constraint or data error, or a body that no longer decodes; never a connection failure) is retried at most
+`max_attempts` times (`WEBHOOK_OUTBOX_MAX_ATTEMPTS`, 40, about 10 minutes) and then moved to the `outbox_dead` table
+with an ERROR log, for a person to look at; it is never deleted silently.
 """
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import os
 import queue
 import sqlite3
+import sys
 import threading
 import time
 import uuid
@@ -35,6 +46,7 @@ from typing import Any
 import structlog
 from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from p4desk.db.models import DeliveryStatus, Provider, WebhookDelivery
@@ -43,7 +55,9 @@ from p4desk.db.repositories import DELIVERY_CONFLICT_KEY
 log = structlog.get_logger(__name__)
 
 OUTBOX_FILE = "webhook-outbox.sqlite3"
+LOCK_FILE = "webhook-outbox.lock"
 MAX_BATCH = 256
+DEFAULT_MAX_ATTEMPTS = 40  # failed replays of one entry before it is dead-lettered (x REPLAY_INTERVAL_S = 10 min)
 REPLAY_INTERVAL_S = 15.0  # how often a running API re-drains entries...
 REPLAY_MIN_AGE_S = 30.0  # ...older than this (a normal entry is discarded within a commit's time of its 202)
 
@@ -57,6 +71,52 @@ CREATE TABLE IF NOT EXISTS outbox (
     UNIQUE (workspace_id, external_delivery_id)
 )
 """
+_DEAD_SCHEMA = """
+CREATE TABLE IF NOT EXISTS outbox_dead (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL,
+    external_delivery_id TEXT NOT NULL,
+    created_at REAL NOT NULL,
+    body TEXT NOT NULL,
+    attempts INTEGER NOT NULL,
+    last_error TEXT,
+    dead_at REAL NOT NULL
+)
+"""
+_MOVE_TO_DEAD = (
+    "INSERT OR REPLACE INTO outbox_dead (id, workspace_id, external_delivery_id, created_at, body, attempts,"
+    " last_error, dead_at) SELECT id, workspace_id, external_delivery_id, created_at, body, attempts, ?, ?"
+    " FROM outbox WHERE id = ?"
+)
+
+
+class OutboxLocked(RuntimeError):
+    """Another process holds this outbox directory."""
+
+
+def _lock(fd: int) -> None:
+    """Exclusive, non-blocking OS lock on an open file; it goes with the process. Raises OSError if held."""
+    if sys.platform == "win32":
+        import msvcrt
+
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl
+
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)  # per open file: a second open() conflicts, even in-process
+
+
+def _private(path: Path) -> None:
+    """0600 where the OS has POSIX modes (on Windows only the read-only bit exists; left as is)."""
+    if sys.platform != "win32" and path.exists():
+        os.chmod(path, 0o600)
+
+
+def entry_specific(exc: BaseException) -> bool:
+    """A replay failure caused by the entry itself (it will fail again), not by the connection to Postgres."""
+    if isinstance(exc, (IntegrityError, DataError)):
+        return True
+    return isinstance(exc, (ValueError, TypeError, KeyError)) and not isinstance(exc, OSError)
 
 
 @dataclass(frozen=True)
@@ -125,13 +185,36 @@ def _resolve(fut: asyncio.Future[Any], result: Any = None, exc: BaseException | 
 
 
 class Outbox:
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, max_attempts: int = DEFAULT_MAX_ATTEMPTS) -> None:
         self.path = path
+        self.max_attempts = max(1, max_attempts)
         self._q: queue.SimpleQueue[_Op | None] = queue.SimpleQueue()
         self._thread: threading.Thread | None = None
+        self._lock_fd: int | None = None
+
+    def _take_lock(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(self.path.parent / LOCK_FILE, os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            _lock(fd)
+        except OSError:
+            os.close(fd)
+            raise OutboxLocked(
+                f"another process holds the webhook outbox in {self.path.parent}; "
+                "use one WEBHOOK_OUTBOX_DIR per API process (no --workers, no shared volume between replicas)"
+            ) from None
+        self._lock_fd = fd
+
+    def _release_lock(self) -> None:
+        if self._lock_fd is not None:
+            with contextlib.suppress(OSError):
+                os.close(self._lock_fd)  # closing the file releases flock and msvcrt locks
+            self._lock_fd = None
 
     async def open(self) -> None:
-        """Create the file and start the writer thread. Raises if the file cannot be opened in WAL mode."""
+        """Lock the directory, create the file and start the writer thread. Raises OutboxLocked if another process
+        holds the directory, and any OS/SQLite error if the file cannot be opened in WAL mode."""
+        self._take_lock()
         loop = asyncio.get_running_loop()
         ready: asyncio.Future[None] = loop.create_future()
         self._thread = threading.Thread(target=self._run, args=(loop, ready), name="webhook-outbox", daemon=True)
@@ -141,6 +224,7 @@ class Outbox:
         except BaseException:
             self._thread.join(timeout=5)
             self._thread = None
+            self._release_lock()
             raise
 
     async def close(self) -> None:
@@ -149,6 +233,7 @@ class Outbox:
         self._q.put(None)
         await asyncio.to_thread(self._thread.join, 10)
         self._thread = None
+        self._release_lock()
 
     async def _submit(self, kind: str, arg: Any) -> Any:
         if self._thread is None:
@@ -169,13 +254,30 @@ class Outbox:
         await self._submit("discard", entry_id)
 
     async def pending(self, older_than_s: float = 0.0) -> list[OutboxEntry]:
+        """Entries at least this old. One whose body no longer decodes is dead-lettered on the spot."""
         entries: list[OutboxEntry] = await self._submit("pending", older_than_s)
         return entries
+
+    async def failed(self, entry_id: uuid.UUID, error: str) -> bool:
+        """Count one failed replay of the entry; at `max_attempts` move it to `outbox_dead`. True if it moved."""
+        moved: bool = await self._submit("failed", (str(entry_id), error[:200]))
+        return moved
+
+    async def dead_letters(self) -> list[dict[str, Any]]:
+        rows: list[dict[str, Any]] = await self._submit("dead", None)
+        return rows
+
+    async def secure_delete(self) -> bool:
+        on: bool = await self._submit("secure_delete", None)
+        return on
 
     # ---- writer thread ----
 
     def _connect(self) -> sqlite3.Connection:
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        if not self.path.exists():  # created private; SQLite gives the -wal/-shm files the same mode
+            os.close(os.open(self.path, os.O_RDWR | os.O_CREAT, 0o600))
+        _private(self.path)
         conn = sqlite3.connect(self.path, isolation_level=None, check_same_thread=False, timeout=10)
         mode = conn.execute("PRAGMA journal_mode=WAL").fetchone()[0]
         if str(mode).lower() != "wal":
@@ -183,7 +285,16 @@ class Outbox:
             raise OSError(f"outbox journal_mode is {mode}, not wal")
         conn.execute("PRAGMA synchronous=FULL")
         conn.execute("PRAGMA busy_timeout=10000")
+        conn.execute("PRAGMA secure_delete=ON")
         conn.execute(_SCHEMA)
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(outbox)")}
+        if "attempts" not in columns:  # a file from before the dead-letter table
+            conn.execute("ALTER TABLE outbox ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0")
+        if "last_error" not in columns:
+            conn.execute("ALTER TABLE outbox ADD COLUMN last_error TEXT")
+        conn.execute(_DEAD_SCHEMA)
+        for suffix in ("-wal", "-shm"):
+            _private(self.path.with_name(self.path.name + suffix))
         if hasattr(os, "O_DIRECTORY"):  # POSIX: make the new file's directory entries durable too
             dfd = os.open(self.path.parent, os.O_RDONLY | os.O_DIRECTORY)
             try:
@@ -238,8 +349,7 @@ class Outbox:
         for op, result, exc in results:
             op.loop.call_soon_threadsafe(_resolve, op.fut, result, exc)
 
-    @staticmethod
-    def _apply(conn: sqlite3.Connection, op: _Op) -> Any:
+    def _apply(self, conn: sqlite3.Connection, op: _Op) -> Any:
         if op.kind == "put":
             cur = conn.execute(
                 "INSERT OR IGNORE INTO outbox (id, workspace_id, external_delivery_id, created_at, body)"
@@ -256,7 +366,33 @@ class Outbox:
                 " WHERE created_at <= ? ORDER BY created_at",
                 (time.time() - float(op.arg),),
             ).fetchall()
-            return [OutboxEntry._from_row(r) for r in rows]
+            entries = []
+            for r in rows:  # one at a time: an entry that cannot be read never blocks the others
+                try:
+                    entries.append(OutboxEntry._from_row(r))
+                except Exception as exc:
+                    conn.execute(_MOVE_TO_DEAD, (f"undecodable: {type(exc).__name__}", time.time(), r[0]))
+                    conn.execute("DELETE FROM outbox WHERE id = ?", (r[0],))
+                    log.error("outbox_entry_dead_lettered", delivery_id=r[0], reason="undecodable")
+            return entries
+        if op.kind == "failed":
+            entry_id, error = op.arg
+            conn.execute("UPDATE outbox SET attempts = attempts + 1, last_error = ? WHERE id = ?", (error, entry_id))
+            row = conn.execute("SELECT attempts FROM outbox WHERE id = ?", (entry_id,)).fetchone()
+            if row is None or row[0] < self.max_attempts:
+                return False
+            conn.execute(_MOVE_TO_DEAD, (error, time.time(), entry_id))
+            conn.execute("DELETE FROM outbox WHERE id = ?", (entry_id,))
+            return True
+        if op.kind == "dead":
+            cur = conn.execute(
+                "SELECT id, workspace_id, external_delivery_id, created_at, attempts, last_error, dead_at"
+                " FROM outbox_dead ORDER BY dead_at"
+            )
+            names = [d[0] for d in cur.description]
+            return [dict(zip(names, r, strict=True)) for r in cur.fetchall()]
+        if op.kind == "secure_delete":
+            return conn.execute("PRAGMA secure_delete").fetchone()[0] == 1
         raise ValueError(op.kind)
 
 
@@ -311,7 +447,19 @@ async def replay(
                 await s.execute(touch.values(updated_at=WebhookDelivery.updated_at))
                 await s.commit()
         except Exception as exc:
-            log.warning("outbox_replay_failed", delivery_id=str(e.id), error_type=type(exc).__name__)
+            if not entry_specific(exc):  # Postgres unreachable: the entry waits, however long that takes
+                log.warning("outbox_replay_failed", delivery_id=str(e.id), error_type=type(exc).__name__)
+                continue
+            if await outbox.failed(e.id, type(exc).__name__):  # the type only: a message can quote payload values
+                log.error(
+                    "outbox_entry_dead_lettered",
+                    delivery_id=str(e.id),
+                    error_type=type(exc).__name__,
+                    attempts=outbox.max_attempts,
+                    hint="the entry is kept in the outbox_dead table of the outbox file",
+                )
+            else:
+                log.warning("outbox_replay_failed", delivery_id=str(e.id), error_type=type(exc).__name__)
             continue
         if new_id is not None:
             inserted += 1

@@ -983,6 +983,20 @@ def test_compose_passes_per_service_env_and_requires_its_secrets() -> None:
         assert "STRIPE_WEBHOOK_SECRET" not in services[app].get("environment", {})  # v1 keys stay out
 
 
+def test_compose_puts_the_opt_in_outbox_on_a_named_volume() -> None:
+    """Branch review M-B: with the outbox on, its entries must outlive the container (`down`/`up`, a rebuild). Any
+    non-empty WEBHOOK_OUTBOX_DIR maps to the mount point of the `outbox` named volume; unset stays off."""
+    import yaml
+
+    compose = yaml.safe_load((REPO / "docker-compose.yml").read_text(encoding="utf-8"))
+    api = compose["services"]["api"]
+    assert "outbox:/var/lib/p4desk/outbox" in api["volumes"] and "fastembed-cache:/models" in api["volumes"]
+    assert "outbox" in compose["volumes"]
+    assert api["environment"]["WEBHOOK_OUTBOX_DIR"] == "${WEBHOOK_OUTBOX_DIR:+/var/lib/p4desk/outbox}"
+    assert "--workers" not in api["command"]  # one API process per outbox directory (the lock refuses a second)
+    assert "/var/lib/p4desk/outbox" in (REPO / "backend/Dockerfile").read_text(encoding="utf-8")
+
+
 def test_images_are_pinned_by_digest_and_the_api_image_has_a_healthcheck() -> None:
     import yaml
 
