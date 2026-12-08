@@ -289,3 +289,33 @@ async def test_claude_v2_refusal_is_an_error_row(_migrated: str, tmp_path: Path)
 
 def test_asyncio_timeout_available() -> None:
     assert hasattr(asyncio, "timeout")
+
+
+async def test_each_case_has_its_own_workspace_so_cases_cannot_see_each_other(_migrated: str, tmp_path: Path) -> None:
+    """Controller ruling: one workspace per case. With a shared workspace the inspector's last_valid_delivery_at
+    showed the previous benchmark case's delivery (order-dependent input that is not a fact about the case)."""
+    from benchmarks import run_benchmark
+
+    fake = FakeAnthropic({"input_tokens": 10, "output_tokens": 1})
+    await run_benchmark.main_async(
+        ["--engines", "claude_v2", "--runs", "1", "--embedder", "fake", "--limit", "10", "--live",
+         "--max-cost-usd", "1.0", "--database-url", _migrated, "--out", str(tmp_path / "w.json")],
+        anthropic_client=fake,
+    )  # fmt: skip
+    assert len(fake.calls) >= 2  # at least two signed cases reached the model
+    for kw in fake.calls:
+        diag = kw["messages"][0]["content"].split("Diagnostics:", 1)[1].split("</untrusted_data>", 1)[0]
+        inspector = json.loads(diag.split("<untrusted_data>", 1)[1])["provider_inspector"]
+        assert inspector["last_valid_delivery_at"] is None, inspector
+
+
+def test_per_run_cap_limits_each_run(tmp_path: Path) -> None:
+    from benchmarks import run_benchmark
+
+    args = run_benchmark.parse_args(
+        ["--engines", "claude_v2", "--live", "--max-cost-usd", "6.2", "--max-cost-usd-per-run", "3.5"]
+    )
+    assert args.max_cost_usd_per_run == 3.5
+    assert run_benchmark.run_cap(total_cap=6.2, per_run=3.5, spent=0.0) == pytest.approx(3.5)
+    assert run_benchmark.run_cap(total_cap=6.2, per_run=3.5, spent=4.0) == pytest.approx(6.2)
+    assert run_benchmark.run_cap(total_cap=6.2, per_run=None, spent=1.0) == pytest.approx(6.2)

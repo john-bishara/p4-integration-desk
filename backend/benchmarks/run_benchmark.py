@@ -217,23 +217,27 @@ async def run_one(
     *,
     sm: Any,
     embedder: Any,
-    workspace_id: uuid.UUID,
     tag: str,
     live: Any = None,
 ) -> dict[str, Any]:
+    from cryptography.fernet import Fernet
     from langgraph.checkpoint.memory import InMemorySaver
 
     from p4desk.agent.graph import GraphDeps, build_graph
     from p4desk.db.models import Provider
-    from p4desk.db.repositories import insert_delivery
+    from p4desk.db.repositories import create_workspace, insert_delivery
 
     app, incident, case_text = await build_case(case)
     try:
         mirror = mirror_delivery(app, incident)
         async with sm() as s:
+            # One workspace per case: the provider inspector looks at earlier deliveries of the same workspace
+            # (last_valid_delivery_at), so a shared workspace would leak other cases' deliveries into this one.
+            ws_name = f"benchmark-{tag}-{engine}-{run}-{case['id']}"
+            ws = await create_workspace(s, ws_name, {}, Fernet.generate_key().decode())
             d = await insert_delivery(
                 s,
-                workspace_id=workspace_id,
+                workspace_id=ws.id,
                 provider=Provider(mirror["provider"]),
                 external_delivery_id=f"bench:{tag}:{engine}:{run}:{case['id']}",
                 signature_valid=mirror["signature_valid"],
@@ -383,6 +387,11 @@ class LiveClaude:
         }
 
 
+def run_cap(total_cap: float, per_run: float | None, spent: float) -> float:
+    """The meter's cap while one run is going: the invocation cap, tightened to spent-at-run-start + per-run cap."""
+    return total_cap if per_run is None else min(total_cap, spent + per_run)
+
+
 def read_api_key(env_file: Path = ENV_FILE) -> str:
     """ANTHROPIC_API_KEY from the repo .env (only called with --live). Never printed, logged or exported."""
     from dotenv import dotenv_values
@@ -404,6 +413,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--database-url", default=None, help="migrated Postgres (default: DATABASE_URL or settings)")
     p.add_argument("--live", action="store_true", help="allow paid calls (claude_v2 only); reads the key from .env")
     p.add_argument("--max-cost-usd", type=float, default=0.0, help="hard spend cap for live engines (default 0)")
+    p.add_argument("--max-cost-usd-per-run", type=float, default=None, help="optional extra cap on each run")
     args = p.parse_args(argv)
     engines = [e.strip() for e in args.engines.split(",") if e.strip()]
     unknown = [e for e in engines if e not in ENGINES]
@@ -454,9 +464,6 @@ def _write_report(out: Path, report: dict[str, Any]) -> None:
 
 
 async def main_async(argv: list[str] | None = None, anthropic_client: Any = None) -> int:
-    from cryptography.fernet import Fernet
-
-    from p4desk.db.repositories import create_workspace
     from p4desk.db.session import make_engine, make_sessionmaker
     from p4desk.rag.doc_ingestor import ingest_dir
     from p4desk.rag.embedder import FakeEmbedder, FastEmbedder
@@ -518,12 +525,12 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
     try:
         async with sm() as s:
             chunks = await ingest_dir(s, embedder, BACKEND / "runbooks")
-            ws = await create_workspace(s, f"benchmark-{tag}", {}, Fernet.generate_key().decode())
-            workspace_id = ws.id
             await s.commit()
         total = len(args.engine_list) * args.runs * len(cases)
         for eng in args.engine_list:
             for run in range(1, args.runs + 1):
+                if live is not None and eng in LIVE_ENGINES:
+                    live.meter.cap_usd = run_cap(args.max_cost_usd, args.max_cost_usd_per_run, live.meter.spent_usd)
                 for case in cases:
                     if aborted:
                         break
@@ -533,7 +540,7 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
                         try:
                             rows.append(
                                 await run_one(
-                                    case, eng, run, sm=sm, embedder=embedder, workspace_id=workspace_id, tag=tag,
+                                    case, eng, run, sm=sm, embedder=embedder, tag=tag,
                                     live=live,
                                 )
                             )  # fmt: skip
@@ -549,9 +556,7 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
                             flush=True,
                         )
                         continue
-                    rows.append(
-                        await run_one(case, eng, run, sm=sm, embedder=embedder, workspace_id=workspace_id, tag=tag)
-                    )
+                    rows.append(await run_one(case, eng, run, sm=sm, embedder=embedder, tag=tag))
                     if len(rows) % 50 == 0:
                         print(f"... {len(rows)}/{total} ({time.perf_counter() - started:.0f} s)", flush=True)
     finally:
