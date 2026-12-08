@@ -1,4 +1,10 @@
-"""Webhook gateway: verify -> Redis SETNX dedup -> store -> enqueue -> 202."""
+"""Webhook gateway: verify -> Redis SETNX dedup -> store -> enqueue -> 202.
+
+Posts whose signature fails are still stored and triaged (for diagnosis), but only up to
+`webhook_invalid_sig_limit` per `webhook_invalid_sig_window_s` per (workspace, provider): past that they get 429
+`rate_limited` with Retry-After and are neither stored nor enqueued. Valid posts never touch that counter. If Redis
+cannot be reached for the count, an invalid post gets 503 `rate_limit_unavailable` (fail closed).
+"""
 
 import json
 import math
@@ -13,11 +19,13 @@ from cryptography.fernet import InvalidToken
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
+from redis.exceptions import RedisError
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette.background import BackgroundTask
 
 from p4desk.api.deps import get_arq, get_redis, get_session, get_settings_dep
+from p4desk.core import ratelimit
 from p4desk.core.config import Settings
 from p4desk.core.logging import bind_correlation_id
 from p4desk.core.security import VerifyResult, verify_github, verify_stripe
@@ -139,8 +147,10 @@ async def receive_webhook(
     if arq is None:
         return JSONResponse({"error": "queue_unavailable"}, status_code=503, headers={"X-Correlation-Id": cid})
 
-    def reply(status: int, body: dict[str, Any], bg: BackgroundTask | None = None) -> JSONResponse:
-        return JSONResponse(body, status_code=status, headers={"X-Correlation-Id": cid}, background=bg)
+    def reply(
+        status: int, body: dict[str, Any], bg: BackgroundTask | None = None, extra: dict[str, str] | None = None
+    ) -> JSONResponse:
+        return JSONResponse(body, status_code=status, headers={"X-Correlation-Id": cid, **(extra or {})}, background=bg)
 
     try:
         prov = Provider(provider)
@@ -170,6 +180,17 @@ async def receive_webhook(
         )
     else:
         result = verify_github(body, request.headers.get("x-hub-signature-256"), secret)
+
+    if not result.ok:  # valid posts never reach this counter
+        window = settings.webhook_invalid_sig_window_s
+        try:
+            n, wait = await ratelimit.hit(redis, f"ratelimit:badsig:{ws_id}:{prov.value}", window)
+        except (RedisError, OSError) as exc:
+            log.error("badsig_rate_limit_unavailable", error_type=type(exc).__name__)
+            return reply(503, {"error": "rate_limit_unavailable"})
+        if n > settings.webhook_invalid_sig_limit:
+            log.warning("badsig_rate_limited", workspace_id=str(ws_id), provider=prov.value)
+            return reply(429, {"error": "rate_limited"}, extra={"Retry-After": str(wait)})
 
     try:
         payload = json.loads(body, parse_constant=_reject_constant, parse_float=_parse_float)

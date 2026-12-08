@@ -55,18 +55,35 @@ class Env:
     redis: Redis
 
 
-@pytest.fixture
-async def env(pg_url: str, redis_url: str, db_session: AsyncSession) -> AsyncIterator[Env]:
+async def _make_env(pg_url: str, redis_url: str, db_session: AsyncSession, **overrides: Any) -> AsyncIterator[Env]:
     key = Fernet.generate_key().decode()
     ws = await create_workspace(db_session, "acme", {"stripe": STRIPE_SECRET, "github": GH_SECRET}, key)
     await db_session.commit()
-    app = create_app(Settings(database_url=pg_url, redis_url=redis_url, fernet_key=key))
+    app = create_app(Settings(database_url=pg_url, redis_url=redis_url, fernet_key=key, **overrides))
     async with app.router.lifespan_context(app):
         fake = FakeArq()
         app.state.arq = fake
         await app.state.redis.flushdb()
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
             yield Env(app, c, ws.id, fake, db_session, app.state.redis)
+
+
+@pytest.fixture
+async def env(pg_url: str, redis_url: str, db_session: AsyncSession) -> AsyncIterator[Env]:
+    async for e in _make_env(pg_url, redis_url, db_session):
+        yield e
+
+
+BAD_SIG_LIMIT = 3
+
+
+@pytest.fixture
+async def limited(pg_url: str, redis_url: str, db_session: AsyncSession) -> AsyncIterator[Env]:
+    """Invalid-signature limit lowered to 3 per 60 s."""
+    async for e in _make_env(
+        pg_url, redis_url, db_session, webhook_invalid_sig_limit=BAD_SIG_LIMIT, webhook_invalid_sig_window_s=60
+    ):
+        yield e
 
 
 async def _count(s: AsyncSession) -> int:
@@ -338,3 +355,56 @@ async def test_bad_correlation_id_replaced_and_client_p4_headers_dropped(env: En
     assert r.headers["x-correlation-id"] != "bad id!\t" and len(r.headers["x-correlation-id"]) == 32
     row = (await env.session.execute(select(WebhookDelivery))).scalar_one()
     assert "x-p4-claimed-delivery-id" not in row.headers
+
+
+# ---------- invalid-signature rate limit ----------
+
+
+async def _bad_post(env: Env, n: int, provider: str = "stripe") -> httpx.Response:
+    if provider == "stripe":
+        raw, h = _stripe({"id": f"evt_bad_{n}"}, secret="wrong")
+    else:
+        raw = json.dumps({"action": "opened"}).encode()
+        h = {"X-Hub-Signature-256": sign_github(raw, "wrong"), "X-GitHub-Delivery": f"gh-bad-{n}"}
+    return await env.client.post(f"/api/v1/webhooks/{provider}/{env.ws_id}", content=raw, headers=h)
+
+
+async def test_invalid_signatures_under_the_limit_are_stored_and_enqueued(limited: Env) -> None:
+    for i in range(BAD_SIG_LIMIT):
+        r = await _bad_post(limited, i)
+        assert r.status_code == 401 and r.json()["error"] == "signature_mismatch"
+    assert await _count(limited.session) == BAD_SIG_LIMIT
+    assert len(limited.arq.calls) == BAD_SIG_LIMIT
+
+
+async def test_invalid_signatures_over_the_limit_are_429_and_not_stored(limited: Env) -> None:
+    for i in range(BAD_SIG_LIMIT):
+        await _bad_post(limited, i)
+    r = await _bad_post(limited, 99)
+    assert r.status_code == 429 and r.json() == {"error": "rate_limited"}
+    assert 0 < int(r.headers["retry-after"]) <= 60
+    assert r.headers["x-correlation-id"]
+    assert await _count(limited.session) == BAD_SIG_LIMIT
+    assert len(limited.arq.calls) == BAD_SIG_LIMIT
+    # the counter is per (workspace, provider): GitHub posts to the same workspace are not limited yet
+    assert (await _bad_post(limited, 0, provider="github")).status_code == 401
+
+
+async def test_valid_signatures_are_never_limited(limited: Env) -> None:
+    for i in range(BAD_SIG_LIMIT + 2):
+        await _bad_post(limited, i)
+    url = f"/api/v1/webhooks/stripe/{limited.ws_id}"
+    for i in range(BAD_SIG_LIMIT + 2):
+        raw, h = _stripe({"id": f"evt_good_{i}"})
+        r = await limited.client.post(url, content=raw, headers=h)
+        assert r.status_code == 202 and r.json()["status"] == "queued"
+    assert len(limited.arq.calls) == 2 * BAD_SIG_LIMIT + 2
+
+
+async def test_invalid_signature_with_redis_down_fails_closed(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    dead = Redis.from_url("redis://127.0.0.1:1/0", socket_connect_timeout=1)
+    monkeypatch.setattr(env.app.state, "redis", dead)
+    r = await _bad_post(env, 0)
+    assert r.status_code == 503 and r.json() == {"error": "rate_limit_unavailable"}
+    assert await _count(env.session) == 0 and env.arq.calls == []
+    await dead.aclose()
