@@ -1,0 +1,61 @@
+# gitleaks configuration: the default rules, plus allowlists for the known false positives in this repo.
+# Every entry is as narrow as it can be (exact values, or a path AND a pattern), so a real secret in the same
+# file still fails the scan. Checked with gitleaks v8.30.1 over the full git history (`gitleaks git`).
+title = "p4-integration-desk"
+
+[extend]
+useDefault = true
+
+# Recorded Claude runs: each cassette's top-level "key" is the sha256 of prompts + tools + case (desk/llm.py
+# cassette_key), not a credential.
+[[allowlists]]
+description = "cassette keys are sha256 hashes"
+condition = "AND"
+paths = ['''^evals/cassettes/.+\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"key": "[0-9a-f]{64}",?\s*$''']
+
+# The demo API stores a token fingerprint (desk/demo_api.py fingerprint(): "tok_" + 12 hex of an HMAC), never the
+# token; recorded runs and the showcase quote it.
+[[allowlists]]
+description = "demo API token fingerprints"
+regexTarget = "match"
+regexes = ['''key_fp=tok_[0-9a-f]{12}''']
+
+# Upstream example payloads (MIT), frozen for the v2 benchmark. They contain the provider docs' sample
+# client_secret values and the AWS documentation example key id AKIAIWNJYAX4CSVEH53A; none is a live credential.
+[[allowlists]]
+description = "frozen upstream example payloads"
+paths = ['''^backend/benchmarks/semisynth/frozen/payloads\.json$''']
+
+# Fake Stripe keys that the masking tests feed in on purpose (they must be masked before display or prompts).
+[[allowlists]]
+description = "fake Stripe keys in tests"
+condition = "AND"
+paths = ['''^(tests|backend/tests)/test_[a-z_]+\.py$''']
+regexTarget = "secret"
+regexes = ['''^sk_live_abcdef1234567890$''', '''^sk_live_abcdef123456$''', '''^sk_test_51Habc123XYZ$''']
+
+# Fake tokens and secrets in the masking and redaction tests (same reason).
+[[allowlists]]
+description = "fake credentials in the masking and redaction tests"
+condition = "AND"
+paths = ['''^tests/test_(masking|redact)\.py$''']
+regexTarget = "secret"
+regexes = ['''^(AT_live_9f8e7d6c5b4a|CS_q1w2e3r4t5y6|abcdef123456|atok_9f8e7d6c5b|rtok_1a2b3c4d|pi_3Abc_secret_XyZ123|abcd1234efgh)$''']
+
+# A test value for the seed CLI's password-from-environment path.
+[[allowlists]]
+description = "seed CLI test password"
+condition = "AND"
+paths = ['''^backend/tests/test_seed_cli\.py$''']
+regexTarget = "secret"
+regexes = ['''^from-the-env-123$''']
+
+# Code and comments that merely look like `key = value` to the generic rule.
+[[allowlists]]
+description = "generic-api-key false positives in code"
+condition = "AND"
+paths = ['''^backend/benchmarks/run_benchmark\.py$''', '''^backend/src/p4desk/rag/embedder\.py$''']
+regexTarget = "match"
+regexes = ['''RATE_KEYS, "p50_latency_ms"''', '''tokens into buckets, L2-normalised\.''']
