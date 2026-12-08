@@ -116,8 +116,9 @@ class Db:
 
     PRUNE_EVERY = 500  # check retention once per this many stored deliveries
 
-    def __init__(self, path: str, max_deliveries: int | None = None):
+    def __init__(self, path: str, max_deliveries: int | None = None, body_dedupe: bool = True):
         self.max_deliveries = max_deliveries
+        self.body_dedupe = body_dedupe  # off only where a store is built on purpose (the semisynth benchmark builder)
         if path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(path, check_same_thread=False)
@@ -210,7 +211,7 @@ class Db:
         guarded = provider in BODY_GUARDED_PROVIDERS
         with self.lock:
             try:
-                twin = guarded and self.conn.execute(
+                twin = guarded and self.body_dedupe and self.conn.execute(
                     "SELECT 1 FROM events WHERE provider=? AND body_sha256=? AND event_id != ? LIMIT 1",
                     (provider, body_sha, event_id)).fetchone()
                 if twin:

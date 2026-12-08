@@ -82,6 +82,7 @@ class Settings:
     incidents_per_ip_per_minute: int = 10  # incident creation per visitor address (claude engine, or exposed)
     max_unsigned_body_bytes: int = 8192  # unsigned / bad-signature / unknown-path bodies are stored cut to this
     max_deliveries: int = 20_000         # retention: older deliveries nothing refers to are pruned past this
+    github_body_dedupe: bool = True      # a signed GitHub body already queued under another delivery id is a duplicate
 
 
 def load_settings(env_file: Path | None = ROOT / ".env") -> Settings:
@@ -122,6 +123,7 @@ def load_settings(env_file: Path | None = ROOT / ".env") -> Settings:
     s.claude_max_concurrent = max(1, int(e("CLAUDE_MAX_CONCURRENT", str(s.claude_max_concurrent))))
     s.incidents_per_ip_per_minute = int(e("INCIDENTS_PER_IP_PER_MINUTE", str(s.incidents_per_ip_per_minute)))
     s.max_deliveries = int(e("DESK_MAX_DELIVERIES", str(s.max_deliveries)))
+    s.github_body_dedupe = _flag("GITHUB_BODY_DEDUPE", "1")
     return s
 
 

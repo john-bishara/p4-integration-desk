@@ -407,6 +407,16 @@ def test_same_github_body_under_a_new_delivery_id_is_a_duplicate(client, app):
     assert app.state.db.one("SELECT COUNT(*) n FROM events WHERE provider='github'")["n"] == 1
 
 
+def test_body_dedupe_can_be_switched_off_for_built_stores(tmp_path):
+    """GITHUB_BODY_DEDUPE=0 (the semisynth benchmark builder): the same body under two ids gives two jobs."""
+    db = Db(str(tmp_path / "b.db"), body_dedupe=False)
+    assert db.enqueue("github", "d-1", "issues", '{"a": 1}') == "queued"
+    assert db.enqueue("github", "d-2", "issues", '{"a": 1}') == "queued"
+    on = Db(str(tmp_path / "c.db"))
+    assert on.enqueue("github", "d-1", "issues", '{"a": 1}') == "queued"
+    assert on.enqueue("github", "d-2", "issues", '{"a": 1}') == "duplicate"
+
+
 def test_requeue_keeps_the_original_payload(app):
     db = app.state.db
     assert db.enqueue("github", "d-9", "issues", '{"a": 1}') == "queued"
