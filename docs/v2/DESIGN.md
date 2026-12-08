@@ -321,3 +321,21 @@ Format as above, shortened.
 - **Benchmark:** `run_benchmark` builds `GraphDeps` without thresholds, so it uses the dataclass defaults (0.80 /
   0.70) and its `route` column follows the new gate. Its results header still records `confidence_threshold: 0.80`
   only.
+
+## 20. Operations fixes (8 Dec 2026; DECISIONS #58 onward)
+- **Healthy-delivery short-circuit (DECISIONS #58):** `triage_delivery` loads the row and, only while it is
+  `queued`, runs `worker/healthy.py:delivery_failure_signals`. No signal means a compare-and-set `queued ->
+  healthy`, two trace events (`healthy_check`, then `finalize` with `status=healthy` so an SSE viewer stops) and
+  return; the graph never runs, so no embedding, no MCP child process and no Claude call. The signals reuse the
+  graph's own helpers read-only (`nodes.as_status`, `nodes.error_summary`) and mirror what `extract`, the provider
+  inspector and the rules classifier act on: invalid signature or a reason other than `ok` (Stripe's timestamp
+  window is part of verification), upstream/simulated status >= 400, a `simulated_response_status` that is not a
+  status, payload `error`/`message`, `Retry-After`, `x-ratelimit-remaining: 0`, an accepted OAuth scope that the
+  token lacks, a payload `endpoint_url` (only the probe can check it), a non-object payload. A test pins that all
+  four break-it scenarios still go to triage and that what is called healthy is exactly what the rules escalate as
+  `needs_human`/low. Rows already past `queued` (arq retry, reconciler) keep going through triage.
+  `delivery_status` gains `healthy` (Alembic 0004; downgrade maps it to `escalated`). `GET /incidents` excludes
+  `healthy` unless `status=healthy` or `include_healthy=true`; the detail and SSE routes treat it as terminal.
+  Kill switch: env `HEALTHY_SHORT_CIRCUIT=0` (`core/ops_settings.py`, outside `Settings` on purpose).
+  The benchmark (`run_benchmark.py`) builds `GraphDeps` and calls `graph.ainvoke` directly and never imports
+  `p4desk.worker`, so measured results cannot change.

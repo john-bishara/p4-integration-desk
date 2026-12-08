@@ -34,7 +34,7 @@ SSE_RETRY_MS = 3000
 SSE_HEARTBEAT_S = 15.0
 SSE_MAX_S = 300.0
 PUBSUB_CLOSE_TIMEOUT_S = 5.0
-TERMINAL = (DeliveryStatus.resolved, DeliveryStatus.escalated, DeliveryStatus.failed)
+TERMINAL = (DeliveryStatus.resolved, DeliveryStatus.escalated, DeliveryStatus.failed, DeliveryStatus.healthy)
 
 Viewer = Annotated[CurrentUser, Depends(get_current_user)]
 Writer = Annotated[CurrentUser, Depends(require_roles(Role.admin, Role.engineer))]
@@ -128,7 +128,10 @@ async def list_incidents(
     user: Viewer,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     status: DeliveryStatus | None = None,
+    include_healthy: bool = False,
 ) -> JSONResponse:
+    """Newest first. Healthy deliveries (signed, no failure signal, never triaged) are not incidents, so the inbox
+    leaves them out unless asked: `status=healthy` lists only them, `include_healthy=true` lists everything."""
     q = (
         select(WebhookDelivery, IncidentResolution)
         .outerjoin(IncidentResolution, IncidentResolution.delivery_id == WebhookDelivery.id)
@@ -138,6 +141,8 @@ async def list_incidents(
     )
     if status is not None:
         q = q.where(WebhookDelivery.status == status)
+    elif not include_healthy:
+        q = q.where(WebhookDelivery.status != DeliveryStatus.healthy)
     async with request.app.state.sessionmaker() as s:
         rows = (await s.execute(q)).all()
     items = [

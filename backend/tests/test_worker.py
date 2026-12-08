@@ -60,7 +60,7 @@ async def _delivery(s: AsyncSession, age_s: int = 0) -> uuid.UUID:
         external_delivery_id=f"evt_{uuid.uuid4().hex}",
         signature_valid=True,
         headers={},
-        payload={"id": "x"},
+        payload={"id": "x", "simulated_response_status": 500},  # a failure signal: healthy rows skip triage
     )
     assert d is not None
     if age_s:

@@ -36,6 +36,7 @@ class DeliveryStatus(StrEnum):
     escalated = "escalated"
     resolved = "resolved"
     failed = "failed"
+    healthy = "healthy"  # signed, no failure signal: never triaged (worker short-circuit, migration 0004)
 
 
 def _enum(e: type[StrEnum], name: str) -> pg.ENUM:

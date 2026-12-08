@@ -11,11 +11,14 @@ from arq.connections import RedisSettings
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from p4desk.agent import events
+from p4desk.core import ops_settings
 from p4desk.core.config import enforce_config, get_settings
 from p4desk.core.logging import bind_correlation_id, configure_logging
 from p4desk.db.models import DeliveryStatus, WebhookDelivery
 from p4desk.db.repositories import get_delivery, set_delivery_status_if
 from p4desk.db.session import make_engine, make_sessionmaker
+from p4desk.worker.healthy import delivery_failure_signals
 
 log = structlog.get_logger(__name__)
 
@@ -39,6 +42,16 @@ async def triage_delivery(ctx: dict[str, Any], delivery_id: str, correlation_id:
         if d is None:
             log.warning("triage_delivery_missing", delivery_id=delivery_id)
             return "missing"
+        if (
+            d.status is DeliveryStatus.queued
+            and ops_settings.healthy_short_circuit()
+            and not delivery_failure_signals(d)
+            and await set_delivery_status_if(s, did, DeliveryStatus.healthy, [DeliveryStatus.queued])
+        ):
+            await s.commit()
+            await _publish_healthy(ctx, delivery_id)
+            log.info("delivery_healthy", delivery_id=delivery_id)
+            return DeliveryStatus.healthy.value
         if not await set_delivery_status_if(s, did, DeliveryStatus.triaging, STARTABLE):
             # awaiting_approval / escalated / resolved: someone already got further; never move it backwards
             log.info("triage_skipped", delivery_id=delivery_id, status=d.status.value)
@@ -61,6 +74,24 @@ async def triage_delivery(ctx: dict[str, Any], delivery_id: str, correlation_id:
         await set_delivery_status_if(s, did, status, [DeliveryStatus.triaging])
         await s.commit()
     return status.value
+
+
+async def _publish_healthy(ctx: dict[str, Any], delivery_id: str) -> None:
+    """The incident trace of a short-circuited delivery: why it skipped triage, then the usual `finalize`
+    event so an SSE viewer stops. Best effort: the status is already committed."""
+    redis = ctx.get("redis")
+    if redis is None:
+        return
+    now = datetime.now(UTC).isoformat()
+    try:
+        await events.publish(
+            redis,
+            delivery_id,
+            {"node": "healthy_check", "ts": now, "summary": "signed, no failure signal: not triaged (no LLM/tools)"},
+        )
+        await events.publish(redis, delivery_id, {"node": "finalize", "ts": now, "summary": "status=healthy"})
+    except Exception as exc:
+        log.warning("healthy_event_publish_failed", delivery_id=delivery_id, error_type=type(exc).__name__)
 
 
 async def reconcile_queued(ctx: dict[str, Any]) -> int:

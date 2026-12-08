@@ -240,7 +240,8 @@ async def test_worker_hands_the_job_correlation_id_to_the_runner(pg_url: str, db
     from p4desk.db.session import make_engine, make_sessionmaker
     from p4desk.worker.arq_worker import triage_delivery
 
-    did = await make_delivery(db_session)
+    failing = {"id": "x", "simulated_response_status": 500}  # a failure signal: healthy rows skip triage
+    did = await make_delivery(db_session, payload=failing)
     seen: list[tuple[uuid.UUID, str | None]] = []
 
     async def run(delivery_id: uuid.UUID, correlation_id: str | None = None) -> DeliveryStatus:
@@ -251,7 +252,8 @@ async def test_worker_hands_the_job_correlation_id_to_the_runner(pg_url: str, db
     try:
         ctx = {"sessionmaker": make_sessionmaker(engine), "run_triage": run, "job_try": 1}
         assert await triage_delivery(ctx, str(did), "abc-123") == "escalated"
-        assert await triage_delivery(ctx, str(await make_delivery(db_session))) == "escalated"  # old 1-arg job
+        old_job = str(await make_delivery(db_session, payload=failing))
+        assert await triage_delivery(ctx, old_job) == "escalated"  # old 1-arg job
     finally:
         await engine.dispose()
     assert seen[0] == (did, "abc-123") and seen[1][1] is None
