@@ -34,6 +34,18 @@ Safety and privacy:
 
 The server version of the page (`/try` in the desk) can also run live Claude on a paste. It is off by default, behind a daily spend cap (see DECISIONS #34).
 
+## Screenshots
+
+The desk running locally on seeded demo traffic (offline engine, no API key). Every row is one HTTP exchange; the status code tag and the coloured rail next to it say how it went.
+
+| Deliveries | Incident with evidence |
+|---|---|
+| [![Delivery log: one row per webhook or API call, status code first](docs/media/screens/deliveries-desktop.png)](docs/media/screens/deliveries-desktop.png) | [![Incident: the named cause, confidence, evidence, draft reply and tool trail](docs/media/screens/incident-desktop.png)](docs/media/screens/incident-desktop.png) |
+| **Failed delivery** | **Try it** |
+| [![A failed delivery: headers and masked body](docs/media/screens/delivery-desktop.png)](docs/media/screens/delivery-desktop.png) | [![Try it: a pasted Stripe error diagnosed by the offline engine](docs/media/screens/try-desktop.png)](docs/media/screens/try-desktop.png) |
+
+All pages, desktop and phone: [docs/media/screens/](docs/media/screens/README.md). They are made by `scripts/screenshots.py`.
+
 ## The problem
 
 A SaaS customer reports a broken integration. The support engineer has to read the delivery log, work out the cause and reply to the customer. The usual causes are a wrong signing secret, an expired token, a missing scope, a rate limit, a changed payload, a slow or crashing handler, or a wrong URL. Then comes an escalation note that engineering can act on. Done by hand this takes 20–60 minutes, and the evidence is rarely written down.
