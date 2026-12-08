@@ -357,6 +357,9 @@ aside > .panel > h2, aside > .panel > h3 { margin-top: 0; }
   .tc > div { border-right: 0; margin-right: 0; padding-right: 22px; }
   .head.split > form { width: 100%; }
   .samples a { display: inline-flex; min-height: 40px; align-items: center; }
+  /* 40px tap areas for small links without making the cards taller */
+  .log td a:not(.code), .crumb a, .links a { display: inline-block; padding: 10px 0; margin: -10px 0; }
+  .log td.lead a.code { min-height: 40px; display: inline-flex; align-items: center; padding: 0 9px; }
   .row > button, .row > .button { flex: 1 1 auto; }
   .verdict { padding: 18px 18px 16px 24px; }
   .code.big { font-size: var(--fs-l); }
