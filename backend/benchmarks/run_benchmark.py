@@ -28,12 +28,18 @@ with `aborted_at_cap: true`. Its rows are written after every case, so a crash k
 
     uv run python -m benchmarks.run_benchmark --engines claude_v2 --runs 1 --embedder fastembed --live \
         --max-cost-usd 3.50 --database-url postgresql+asyncpg://.../p4bench
+
+`--mirror v2` (claude_v2 only; default `v1` is the behaviour above) adds the fair-evidence path: the classifier
+also sees `receiver_records`, the outputs of v1's own read-only tools for the incident plus the customer message
+and full pasted text (mirror rule v2 in `v1_adapter`). Every results file records `mirror`, the rule text in
+force (`mirror_rule`) and `prompt_sha256` of backend/prompts/diagnose_v2.md.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import logging
 import math
@@ -46,9 +52,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from benchmarks import v1_adapter
 from benchmarks.cost_meter import PRICES_PER_MTOK, CostCapReached, MeteredClient
-from benchmarks.v1_adapter import REPO_ROOT, V1Diagnostics, V1EngineClassifier, build_case, close_case, mirror_delivery
+from benchmarks.v1_adapter import (
+    REPO_ROOT,
+    V1Diagnostics,
+    V1EngineClassifier,
+    WithReceiverRecords,
+    build_case,
+    close_case,
+    mirror_delivery,
+    mirror_rule,
+    receiver_records,
+)
 
 BACKEND = Path(__file__).resolve().parents[1]
 RESULTS = BACKEND / "benchmarks" / "results"
@@ -61,6 +76,7 @@ LABELS = {
 LIVE_ENGINES = {"claude_v2"}
 ENV_FILE = REPO_ROOT / ".env"
 SPLITS = ("all", "dev", "heldout")
+MIRRORS = ("v1", "v2")  # v1: one mirrored v2 row (the default, as measured on 8 Dec); v2: plus receiver_records
 RATE_KEYS = ("accuracy", "auto_approve_rate", "auto_approved_precision", "escalation_rate", "rag_hit_at_3")
 
 
@@ -219,6 +235,7 @@ async def run_one(
     embedder: Any,
     tag: str,
     live: Any = None,
+    mirror_mode: str = "v1",
 ) -> dict[str, Any]:
     from cryptography.fernet import Fernet
     from langgraph.checkpoint.memory import InMemorySaver
@@ -255,7 +272,10 @@ async def run_one(
 
             calls_before = len(live.meter.records)
             claude = live.make_classifier()
-            classifier = _RecordingClassifier(UnsignedUsesRules(claude))
+            inner: Any = claude
+            if mirror_mode == "v2":  # mirror rule v2: the classifier also sees v1's tool outputs for this incident
+                inner = WithReceiverRecords(claude, await receiver_records(app, incident))
+            classifier = _RecordingClassifier(UnsignedUsesRules(inner))
             diagnostics: Any = InProcessDiagnostics(sm, resolver=_refuse_dns)
         else:
             classifier = V1EngineClassifier(engine, app, incident, case_text, run)
@@ -418,6 +438,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--live", action="store_true", help="allow paid calls (claude_v2 only); reads the key from .env")
     p.add_argument("--max-cost-usd", type=float, default=0.0, help="hard spend cap for live engines (default 0)")
     p.add_argument("--max-cost-usd-per-run", type=float, default=None, help="optional extra cap on each run")
+    p.add_argument(
+        "--mirror",
+        choices=MIRRORS,
+        default="v1",
+        help="v1 (default): one mirrored v2 row; v2: claude_v2 also sees v1's tool outputs (receiver_records)",
+    )
     args = p.parse_args(argv)
     engines = [e.strip() for e in args.engines.split(",") if e.strip()]
     unknown = [e for e in engines if e not in ENGINES]
@@ -433,6 +459,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         p.error("--live only applies to claude_v2")
     if args.runs < 1:
         p.error("--runs must be >= 1")
+    if args.mirror != "v1" and "claude_v2" not in engines:
+        p.error("--mirror v2 only changes claude_v2 (v1 engines read v1's store with their own tools)")
     if args.embedder == "fake" and args.database_url is None and not is_scratch_database(default_database_url()):
         p.error(
             "--embedder fake re-ingests the runbooks with hash vectors: pass --database-url explicitly "
@@ -444,6 +472,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     if out == FORBIDDEN_OUT or FORBIDDEN_OUT in out.parents:
         p.error("never write under evals/results/ (v1's frozen results)")
     return args
+
+
+def prompt_sha256() -> str:
+    """sha256 of the production prompt file (backend/prompts/diagnose_v2.md) as it is on disk for this run."""
+    from p4desk.agent.classifiers import PROMPT_PATH
+
+    return hashlib.sha256(PROMPT_PATH.read_bytes()).hexdigest()
 
 
 def is_scratch_database(url: str) -> bool:
@@ -535,7 +570,9 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
             "dataset": {s: sum(1 for c in cases if s == "all" or c["split"] == s) for s in SPLITS},
             "runbook_chunks": chunks,
             "confidence_threshold": 0.80,
-            "mirror_rule": (v1_adapter.__doc__ or "").strip(),
+            "mirror": args.mirror,
+            "mirror_rule": mirror_rule(args.mirror),
+            "prompt_sha256": prompt_sha256(),
             "wall_clock_s": round(time.perf_counter() - started, 1),
         }
         if live is not None:
@@ -565,7 +602,7 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
                             rows.append(
                                 await run_one(
                                     case, eng, run, sm=sm, embedder=embedder, tag=tag,
-                                    live=live,
+                                    live=live, mirror_mode=args.mirror,
                                 )
                             )  # fmt: skip
                         except CostCapReached as exc:
