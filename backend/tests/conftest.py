@@ -83,20 +83,37 @@ def _migrated(pg_url: str) -> str:
     return pg_url
 
 
-@pytest.fixture
-async def db_session(_migrated: str) -> AsyncIterator[AsyncSession]:
+async def clean_tables(url: str) -> None:
+    """Empty the app tables in FK-safe order (DELETE: TRUNCATE took ~20 s per test on the dev host)."""
     from sqlalchemy import text
 
-    from p4desk.db.session import make_engine, make_sessionmaker
+    from p4desk.db.session import make_engine
 
-    engine = make_engine(_migrated)
-    async with make_sessionmaker(engine)() as session:
-        yield session
-        await session.rollback()
+    engine = make_engine(url)
     try:
         async with engine.begin() as conn:
-            # DELETE in FK-safe order: TRUNCATE took ~20 s per test on the dev host.
             for table in ("incident_resolutions", "webhook_deliveries", "users", "runbook_chunks", "workspaces"):
                 await conn.execute(text(f"DELETE FROM {table}"))
     finally:
         await engine.dispose()
+
+
+@pytest.fixture
+async def clean_db(_migrated: str) -> AsyncIterator[str]:
+    """For tests that run the benchmark against the test database: start and leave it empty."""
+    await clean_tables(_migrated)
+    yield _migrated
+    await clean_tables(_migrated)
+
+
+@pytest.fixture
+async def db_session(_migrated: str) -> AsyncIterator[AsyncSession]:
+    from p4desk.db.session import make_engine, make_sessionmaker
+
+    await clean_tables(_migrated)  # a test that wrote outside db_session must not leak rows into this one
+    engine = make_engine(_migrated)
+    async with make_sessionmaker(engine)() as session:
+        yield session
+        await session.rollback()
+    await engine.dispose()
+    await clean_tables(_migrated)

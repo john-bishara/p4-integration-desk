@@ -176,11 +176,11 @@ async def _run(monkeypatch: pytest.MonkeyPatch, migrated: str, out: Path, mirror
 
 
 async def test_mirror_v2_request_has_records_and_no_fault_or_token_names(
-    _migrated: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    clean_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from benchmarks import v1_adapter
 
-    fake, report = await _run(monkeypatch, _migrated, tmp_path / "v2.json", "v2")
+    fake, report = await _run(monkeypatch, clean_db, tmp_path / "v2.json", "v2")
     assert report["mirror"] == "v2" and report["mirror_rule"] == v1_adapter.mirror_rule("v2")
     for kw in fake.calls:  # the recorded sha is that of the system text the model actually gets
         assert report["prompt_sha256"] == hashlib.sha256(kw["system"].encode("utf-8")).hexdigest()
@@ -198,10 +198,10 @@ async def test_mirror_v2_request_has_records_and_no_fault_or_token_names(
     assert called and all(r["predicted"] == "handler_error" for r in called)  # R16 kept the "delivery" citation
 
 
-async def test_mirror_v1_request_is_unchanged(_migrated: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_mirror_v1_request_is_unchanged(clean_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from benchmarks import v1_adapter
 
-    fake, report = await _run(monkeypatch, _migrated, tmp_path / "v1.json", "v1")
+    fake, report = await _run(monkeypatch, clean_db, tmp_path / "v1.json", "v1")
     assert report["mirror"] == "v1" and report["mirror_rule"] == v1_adapter.mirror_rule("v1")
     for kw in fake.calls:
         user = kw["messages"][0]["content"]

@@ -42,14 +42,14 @@ def test_text_sha256_ignores_line_endings(tmp_path: Path) -> None:
     assert text_sha256(tmp_path / "a") == text_sha256(tmp_path / "b")
 
 
-async def test_smoke_semisynth_offline(_migrated: str, tmp_path: Path) -> None:
+async def test_smoke_semisynth_offline(clean_db: str, tmp_path: Path) -> None:
     from benchmarks import run_benchmark
 
     out = tmp_path / "ss.json"
     code = await run_benchmark.main_async(
         [
             "--dataset", "semisynth", "--engines", "offline,lookup", "--runs", "1", "--embedder", "fake",
-            "--limit", "4", "--database-url", _migrated, "--out", str(out),
+            "--limit", "4", "--database-url", clean_db, "--out", str(out),
         ]
     )  # fmt: skip
     assert code == 0

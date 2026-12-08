@@ -222,14 +222,14 @@ def test_key_is_read_from_repo_env_only_when_live(tmp_path: Path) -> None:
 # ---------- benchmark engine end to end (fake client, test Postgres) ----------
 
 
-async def test_claude_v2_engine_end_to_end_with_fake_client(_migrated: str, tmp_path: Path, capsys: Any) -> None:
+async def test_claude_v2_engine_end_to_end_with_fake_client(clean_db: str, tmp_path: Path, capsys: Any) -> None:
     from benchmarks import run_benchmark
 
     fake = FakeAnthropic({"input_tokens": 3000, "output_tokens": 400, "cache_read_input_tokens": 0})
     out = tmp_path / "c.json"
     code = await run_benchmark.main_async(
         ["--engines", "claude_v2", "--runs", "1", "--embedder", "fake", "--limit", "6", "--live",
-         "--max-cost-usd", "1.0", "--database-url", _migrated, "--out", str(out)],
+         "--max-cost-usd", "1.0", "--database-url", clean_db, "--out", str(out)],
         anthropic_client=fake,
     )  # fmt: skip
     assert code == 0
@@ -256,14 +256,14 @@ async def test_claude_v2_engine_end_to_end_with_fake_client(_migrated: str, tmp_
     assert "sk-" not in capsys.readouterr().out
 
 
-async def test_claude_v2_aborts_at_cap_and_writes_partial(_migrated: str, tmp_path: Path) -> None:
+async def test_claude_v2_aborts_at_cap_and_writes_partial(clean_db: str, tmp_path: Path) -> None:
     from benchmarks import run_benchmark
 
     fake = FakeAnthropic({"input_tokens": 3000, "output_tokens": 400})
     out = tmp_path / "c.json"
     await run_benchmark.main_async(
         ["--engines", "claude_v2", "--runs", "1", "--embedder", "fake", "--limit", "12", "--live",
-         "--max-cost-usd", "0.03", "--database-url", _migrated, "--out", str(out)],
+         "--max-cost-usd", "0.03", "--database-url", clean_db, "--out", str(out)],
         anthropic_client=fake,
     )  # fmt: skip
     report = json.loads(out.read_text(encoding="utf-8"))
@@ -272,14 +272,14 @@ async def test_claude_v2_aborts_at_cap_and_writes_partial(_migrated: str, tmp_pa
     assert report["cost"]["total_usd"] <= 0.03
 
 
-async def test_claude_v2_refusal_is_an_error_row(_migrated: str, tmp_path: Path) -> None:
+async def test_claude_v2_refusal_is_an_error_row(clean_db: str, tmp_path: Path) -> None:
     from benchmarks import run_benchmark
 
     fake = FakeAnthropic({"input_tokens": 100, "output_tokens": 5}, stop_reason="refusal")
     out = tmp_path / "c.json"
     await run_benchmark.main_async(
         ["--engines", "claude_v2", "--runs", "1", "--embedder", "fake", "--limit", "6", "--live",
-         "--max-cost-usd", "1.0", "--database-url", _migrated, "--out", str(out)],
+         "--max-cost-usd", "1.0", "--database-url", clean_db, "--out", str(out)],
         anthropic_client=fake,
     )  # fmt: skip
     rows = json.loads(out.read_text(encoding="utf-8"))["rows"]
@@ -291,7 +291,7 @@ def test_asyncio_timeout_available() -> None:
     assert hasattr(asyncio, "timeout")
 
 
-async def test_each_case_has_its_own_workspace_so_cases_cannot_see_each_other(_migrated: str, tmp_path: Path) -> None:
+async def test_each_case_has_its_own_workspace_so_cases_cannot_see_each_other(clean_db: str, tmp_path: Path) -> None:
     """Controller ruling: one workspace per case. With a shared workspace the inspector's last_valid_delivery_at
     showed the previous benchmark case's delivery (order-dependent input that is not a fact about the case)."""
     from benchmarks import run_benchmark
@@ -299,7 +299,7 @@ async def test_each_case_has_its_own_workspace_so_cases_cannot_see_each_other(_m
     fake = FakeAnthropic({"input_tokens": 10, "output_tokens": 1})
     await run_benchmark.main_async(
         ["--engines", "claude_v2", "--runs", "1", "--embedder", "fake", "--limit", "10", "--live",
-         "--max-cost-usd", "1.0", "--database-url", _migrated, "--out", str(tmp_path / "w.json")],
+         "--max-cost-usd", "1.0", "--database-url", clean_db, "--out", str(tmp_path / "w.json")],
         anthropic_client=fake,
     )  # fmt: skip
     assert len(fake.calls) >= 2  # at least two signed cases reached the model
@@ -321,7 +321,7 @@ def test_per_run_cap_limits_each_run(tmp_path: Path) -> None:
     assert run_benchmark.run_cap(total_cap=6.2, per_run=None, spent=1.0) == pytest.approx(6.2)
 
 
-async def test_results_record_the_requested_caps(_migrated: str, tmp_path: Path) -> None:
+async def test_results_record_the_requested_caps(clean_db: str, tmp_path: Path) -> None:
     """cost.cap_usd is the meter's cap in force at write time (tightened per run); the caps the run was
     started with are recorded separately so a results file shows what was asked for."""
     from benchmarks import run_benchmark
@@ -330,7 +330,7 @@ async def test_results_record_the_requested_caps(_migrated: str, tmp_path: Path)
     out = tmp_path / "caps.json"
     await run_benchmark.main_async(
         ["--engines", "claude_v2", "--runs", "1", "--embedder", "fake", "--limit", "3", "--live",
-         "--max-cost-usd", "2.5", "--max-cost-usd-per-run", "1.5", "--database-url", _migrated, "--out", str(out)],
+         "--max-cost-usd", "2.5", "--max-cost-usd-per-run", "1.5", "--database-url", clean_db, "--out", str(out)],
         anthropic_client=fake,
     )  # fmt: skip
     cost = json.loads(out.read_text(encoding="utf-8"))["cost"]
@@ -340,7 +340,7 @@ async def test_results_record_the_requested_caps(_migrated: str, tmp_path: Path)
     out2 = tmp_path / "caps2.json"
     await run_benchmark.main_async(
         ["--engines", "claude_v2", "--runs", "1", "--embedder", "fake", "--limit", "3", "--live",
-         "--max-cost-usd", "2.5", "--database-url", _migrated, "--out", str(out2)],
+         "--max-cost-usd", "2.5", "--database-url", clean_db, "--out", str(out2)],
         anthropic_client=FakeAnthropic({"input_tokens": 10, "output_tokens": 1}),
     )  # fmt: skip
     cost2 = json.loads(out2.read_text(encoding="utf-8"))["cost"]
