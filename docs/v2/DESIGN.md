@@ -296,7 +296,9 @@ Format as above, shortened.
   404, and it carries no `x-github-event` header (GitHub sends one on every webhook delivery; a webhook that got a 404
   is the receiver's 404, where the rule does not apply). It reads delivery facts only: which tool a verdict cites
   is the classifier's choice, so citations never lift it. The gate escalates and prepends an escalation note
-  saying why.
+  saying why. Hardened after the measured run (DECISIONS #66, §20), stricter only: a webhook needs the event
+  header, a GitHub signature header and a `GitHub-Hookshot/` user agent; an unparseable simulated status or
+  GitHub's 404 error body also counts as a possible 404.
 - **How it was chosen (dev rows only):** `backend/benchmarks/gate_replay.py` re-applies a gate variant to the rows
   of a results file offline. It refuses `--split heldout` or `all` without `--post-hoc` and labels such output
   "POST HOC". Dev, case-runs pooled over runs (auto-approve rate / precision of auto-approved):
@@ -319,32 +321,39 @@ Format as above, shortened.
   a paid claude_v2 run (John's call). The calibration holds for this model (`claude-sonnet-5-5`), effort and
   `diagnose_v2.md` prompt; a change to any of them means re-checking dev rows before trusting `medium`.
 - **Benchmark:** `run_benchmark` builds `GraphDeps` without thresholds, so it uses the dataclass defaults (0.80 /
-  0.70) and its `route` column follows the new gate. Its results header still records `confidence_threshold: 0.80`
-  only.
+  0.70) and its `route` column follows the new gate. Since commit 6f39f5d its results header records
+  `llm_confidence_threshold` (0.70) next to `confidence_threshold` (0.80).
 
 ## 20. Operations fixes (8 Dec 2026; DECISIONS #58 onward)
 - **Healthy-delivery short-circuit (DECISIONS #58):** `triage_delivery` loads the row and, only while it is
-  `queued`, runs `worker/healthy.py:delivery_failure_signals`. No signal means a compare-and-set `queued ->
+  `queued`, runs `worker/healthy.py:delivery_failure_signals`, a list of known failure signals (a deny-list, not
+  proof of health). No known signal means a compare-and-set `queued ->
   healthy`, two trace events (`healthy_check`, then `finalize` with `status=healthy` so an SSE viewer stops) and
   return; the graph never runs, so no embedding, no MCP child process and no Claude call. The signals reuse the
   graph's own helpers read-only (`nodes.as_status`, `nodes.error_summary`) and mirror what `extract`, the provider
   inspector and the rules classifier act on: invalid signature or a reason other than `ok` (Stripe's timestamp
   window is part of verification), upstream/simulated status >= 400, a `simulated_response_status` that is not a
-  status, payload `error`/`message`, `Retry-After`, `x-ratelimit-remaining: 0`, an accepted OAuth scope that the
+  status, payload `error`/`message`, and (DECISIONS #67) a non-empty payload `errors`/`detail`/`error_description`
+  or a payload int `status`/`status_code` >= 400, `Retry-After`, `x-ratelimit-remaining: 0`, an accepted OAuth scope that the
   token lacks, a payload `endpoint_url` (only the probe can check it), a non-object payload. A test pins that all
   four break-it scenarios still go to triage and that what is called healthy is exactly what the rules escalate as
-  `needs_human`/low. Rows already past `queued` (arq retry, reconciler) keep going through triage.
+  `needs_human`/low. Claude reads the whole payload, so a failure shape not on the list is filed `healthy` where
+  Claude might have escalated it; that is the cost. Rows already past `queued` (arq retry, reconciler) keep going
+  through triage.
   `delivery_status` gains `healthy` (Alembic 0004; downgrade maps it to `escalated`). `GET /incidents` excludes
   `healthy` unless `status=healthy` or `include_healthy=true`; the detail and SSE routes treat it as terminal.
-  Kill switch: env `HEALTHY_SHORT_CIRCUIT=0` (`core/ops_settings.py`, outside `Settings` on purpose).
+  Kill switch: `HEALTHY_SHORT_CIRCUIT=0` (`core/ops_settings.py`: the process environment first, read live, else
+  `Settings`, so a repo-root `.env` works outside Compose too; DECISIONS #68).
   The benchmark (`run_benchmark.py`) builds `GraphDeps` and calls `graph.ainvoke` directly and never imports
   `p4desk.worker`, so measured results cannot change.
 - **Ack latency (DECISIONS #59):** a per-step profile of the gateway (60 signed posts, stub queue) put the durable
   `COMMIT` at about 26 ms of a 34 ms p50; `pg_test_fsync` in the Docker container measures about 29 ms per
   `fdatasync`. Cut without touching durability: (1) the decrypted secret is cached on `app.state` per
   (workspace, provider) for `WEBHOOK_SECRET_CACHE_TTL_S` (default 30 s, 0 = off); misses are never cached, and a
-  signature that fails against a cached secret is re-verified once against a fresh read, so a rotated secret
-  works on its first post; (2) `insert_delivery_id` returns the id from `INSERT ... RETURNING` without reloading
+  signature that fails against a cached secret is re-verified once against a fresh read, so a new secret works
+  on its first post, but a cached secret that still verifies is not re-read: after a rotation the OLD secret keeps
+  verifying for up to the TTL in each process that cached it (no rotation endpoint exists to invalidate on; set
+  the TTL to 0 to rotate with no window). Expired entries are swept on access, at most once a second; (2) `insert_delivery_id` returns the id from `INSERT ... RETURNING` without reloading
   the row. Kept: the enqueue stays before the 202 (a real arq enqueue is about 2.5 ms p50 against local Redis and
   is not in the perf test, which uses a stub queue); moving it into a background task would turn a dead queue
   from a 503 the provider retries into a 202 that waits up to two minutes for the reconciler, for no measured
@@ -364,21 +373,28 @@ Format as above, shortened.
   `status='triaging' AND updated_at = token`, so any write since the claim wins: the graph's own status, a decision
   moving the row. `set_delivery_trace_id` now keeps `updated_at` explicitly (the column's `onupdate` used to bump it,
   against its docstring), so a trace-id write does not void the token. The lock name and TTL moved to
-  `core/locks.py`, shared by the API and the worker; the 60 s TTL is unchanged.
-- **Diagnostic tool latency (measured, not changed):** `backend/scripts/measure_mcp_latency.py` times the
-  production path (`DiagnosticsClient.call`: one child process per call) against `InProcessDiagnostics`, refuses
+  `core/locks.py`, shared by the API and the worker; the 60 s TTL is unchanged. Later (DECISIONS #64): the kept
+  result is cleared only if it records a success or one of the transient start errors (`START_ERRORS`, which the
+  job re-raises on its last try); any other failure (arq's `max N retries exceeded` after each try killed the
+  worker process, or another exception) marks the row `failed`, `queued` and `triaging` alike, so a poison
+  delivery cannot loop. Re-enqueues that clear a result are capped at 3 per delivery per 24 h (Redis
+  `reconcile:{id}`); past that the row is marked `failed`. The gateway's late `processing_ms` write keeps
+  `updated_at` too (#68), so it cannot void a claim token.
+- **Diagnostic tool latency (historical: measured before #61, superseded by the next bullet):**
+  `backend/scripts/measure_mcp_latency.py` timed the then production path (`DiagnosticsClient.call`: one child
+  process per call) against `InProcessDiagnostics`, refuses
   to time a `tool_error`, inserts and removes its own delivery row, and probes a URL the SSRF guard refuses (no
   network). Two runs of 20 calls per server on the Windows dev host: stdio p50 1.76-1.89 s (`provider_inspector`)
   and 1.36-1.46 s (`net_probe`) against about 7 ms and under 0.1 ms in-process; the child's import of `mcp` is
-  most of it. The fix, one long-lived stdio session per server per worker, belongs in `agent/mcp_client.py`, which
-  this change did not touch.
+  most of it. That measurement led to the long-lived sessions below.
 - **Long-lived MCP sessions (DECISIONS #61):** `DiagnosticsClient` now keeps one stdio child + initialized
   `ClientSession` per server, opened on the server's first call. Both `stdio_client` and `ClientSession` are anyio
   task groups, which must be exited by the task that entered them, so each session has an owner task that opens
   it and parks; `stop()` cancels the owner's anyio scope (not `Task.cancel()`, which can defeat the SDK's shielded
   process shutdown: close stdin, 2 s grace, kill the tree). Calls run from the jobs' own tasks; the SDK's
   dispatcher correlates requests by id on both sides, so one session carries concurrent calls (a test shows a
-  fast call returning before a slow one), and only opening is serialised, by an `asyncio.Lock` per server. A
+  fast call returning before a slow one). (The first version serialised opening with an `asyncio.Lock` per server;
+  #63 replaced it, see the next bullet.) A
   spawn failure (`OSError`), a start-up or read timeout, or `MCPError` `CONNECTION_CLOSED`/`REQUEST_TIMEOUT`
   discards the session (only if it is still the current one, so concurrent failures cannot kill a replacement;
   stopped in the background) and retries the call once on a fresh child; a tool error or another protocol error
@@ -394,9 +410,42 @@ Format as above, shortened.
   (`provider_inspector`) and 2.72 / 1.95 s (`net_probe`); later calls p50 15.7 / 17.6 ms, p95 39.1 / 77.6 ms and
   1.8 / 2.2 ms, p95 2.4 / 2.4 ms. The benchmark uses `InProcessDiagnostics` (`run_benchmark.py`), so its results
   cannot change. Costs: the probe child now serves many deliveries in turn instead of one (it still holds no
-  secrets); with the retry, a stuck server can hold a delivery for up to 60 s (80 s if start-up also hangs; about 42 s
-  with a normal start-up) instead of 20 s, so two stuck servers plus a classifier using all its retries can pass
-  the 240 s `TRIAGE_TIMEOUT_S` (that job try fails and arq retries it).
+  secrets). The worst case this first version documented (60 s per server, 80 s if start-up also hangs) held for
+  one caller only: under concurrency each waiter on the open lock ran its own start-up, so it grew with the number
+  of concurrent deliveries (final review: 6-10 s for 5 callers at a 1 s timeout). Fixed by #63, next bullet.
+- **One deadline per MCP call, shared start-up (DECISIONS #63):** `DiagnosticsClient._attempt` runs the whole call
+  (waiting for a start-up, the start-up, the request, the single retry) under one `asyncio.timeout_at` deadline,
+  `MCP_CALL_DEADLINE_S` (default 30 s, `core/ops_settings.py`); each request's read timeout is clamped to the
+  time left. There is no open lock: `_holder()` publishes a new `_StdioSession` before any await, so callers that
+  arrive while it starts await the same `wait_ready()`; its start-up is bounded on the session itself (a watchdog
+  stops it after `timeout_s`, 20 s, and wakes the waiters with `TimeoutError` at once while the child is killed in
+  the background), so one caller's deadline never kills a start-up others share. On a retryable failure the
+  session is discarded and the retry opens (or joins) one fresh session. If the deadline expires mid-request, the
+  child is discarded (it is stuck); if it expires while waiting for a start-up, the start-up is left to its own
+  bound. Result: a stuck server holds any one delivery at most 30 s per server whatever the concurrency; two
+  stuck servers (the tools run one after the other, 60 s) plus a classifier that uses all three of its attempts
+  can still reach the 240 s `TRIAGE_TIMEOUT_S` (that job try fails and arq retries it). Tests use the fixture
+  server and a child that hangs at start-up: 5 concurrent calls end by the 2 s test deadline with one spawn, and
+  with a 1 s start-up timeout all 5 retry on one fresh child (two spawns) and end together.
+- **Bounded DNS in the probe child (DECISIONS #65):** `net_probe_server.probe` resolves on `DNS_POOL`, an
+  8-thread executor with its own in-flight count: a slot is held until the resolver thread actually returns (the
+  5 s `wait_for` abandons the await, not the thread), and with every slot taken `submit` refuses and the probe
+  answers `{"error": "dns_busy"}` at once, so stuck threads from blackholed hosts cannot turn every later probe
+  into a false `dns_timeout`. The rules classifier treats it like any probe error (no verdict from it).
+- **GitHub 404 rule hardened (DECISIONS #66):** `nodes.gate_signals` derives three booleans from the raw stored
+  headers and payload in `extract`: `github_webhook` (X-GitHub-Event AND `x-hub-signature-256`/`x-hub-signature`
+  AND a `GitHub-Hookshot/` user agent; key presence, since stored signature values are masked),
+  `status_unparseable` (`simulated_response_status` present but not an HTTP status) and `github_404_body`
+  (`message` "Not Found" or `status` "404", with `documentation_url`). They go to the state key `gate_signals`,
+  not `facts`, because `facts` is rendered into Claude's prompt; a test pins the prompt text. `gate_node` passes
+  them to `gate_decision`; a state without them (checkpointed earlier) gets `{}`, the strict reading. Callers that
+  pass no signals at all (`gate_replay.py`, which models the measured rule from result rows) keep the old reading.
+  A test checks over a grid of providers, statuses, header sets and payloads that the hardened rule never
+  approves what the old one escalated. Free engines unaffected: baseline, lookup and offline, 1 run each on
+  p4-semisynth-v2 (546 rows) and p4-semisynth-v1 (900 rows), give the same (case, engine, predicted, correct,
+  route) as run 1 of `2026-12-08-semisynth2-free.json` and `2026-12-08-semisynth-free.json`, 0 differences.
+- **Dependency:** `anyio`, imported directly by `agent/mcp_client.py`, is declared in `backend/pyproject.toml`
+  (`>=4.16.0,<5`, the resolved version), not left to arrive through `mcp`.
 
 ## 21. Calibrated gate measured on fresh held-out data (8 Dec 2026)
 - **Set:** p4-semisynth-v2, 182 held-out cases, sha256 `8abe1f20...`, no source unit shared with v1, 10 of 11 labels.
