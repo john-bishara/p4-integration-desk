@@ -242,6 +242,25 @@ async def test_ack_latency_p95_under_50ms(env: Env) -> None:
     assert p95 < 50
 
 
+@pytest.mark.perf
+async def test_ack_latency_under_concurrent_load_report(env: Env) -> None:
+    """Extra, informational (DECISIONS #69): 50 posts, 10 in flight at a time. Concurrent puts share one outbox
+    fsync (group commit). Prints the figures; asserts only correctness, not a latency target."""
+    url = f"/api/v1/webhooks/stripe/{env.ws_id}"
+
+    async def post(i: int) -> int:
+        raw, h = _stripe({"id": f"evt_conc_{i}", "type": "invoice.paid", "data": {"n": i}})
+        return (await env.client.post(url, content=raw, headers=h)).status_code
+
+    for start in range(0, 50, 10):
+        assert await asyncio.gather(*(post(i) for i in range(start, start + 10))) == [202] * 10
+    rows = (await env.session.execute(text("SELECT processing_ms FROM webhook_deliveries"))).all()
+    ms = sorted(float(r[0]) for r in rows if r[0] is not None)
+    assert len(rows) == 50 and len(ms) == 50
+    p95 = ms[math.ceil(0.95 * len(ms)) - 1]
+    print(f"ACK_LATENCY_CONCURRENT n=50 c=10 p50={statistics.median(ms)}ms p95={p95}ms max={ms[-1]}ms")
+
+
 async def test_forged_delivery_cannot_preclaim_event_id(env: Env) -> None:
     url = f"/api/v1/webhooks/stripe/{env.ws_id}"
     raw, bad = _stripe({"id": "evt_X"}, secret="wrong")

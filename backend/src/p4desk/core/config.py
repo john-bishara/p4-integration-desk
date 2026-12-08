@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     healthy_short_circuit: bool = True
     webhook_secret_cache_ttl_s: float = 30.0
     mcp_call_deadline_s: float = 30.0
+    # Webhook outbox (DECISIONS #69): a directory on a PERSISTENT local disk for the fsync'd SQLite file the 202
+    # waits for. Empty = off: the 202 waits for Postgres' own synchronous commit, as before. Read at start-up.
+    webhook_outbox_dir: str = ""
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
     langfuse_host: str | None = None

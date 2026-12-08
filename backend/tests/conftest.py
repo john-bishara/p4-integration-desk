@@ -57,6 +57,16 @@ def _test_app_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def _webhook_outbox(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The webhook outbox (DECISIONS #69) is on in tests, in a per-test temp directory (on this dev host that is the
+    C: SSD). `P4_TEST_OUTBOX=0` runs the whole suite on the old synchronous-commit path instead."""
+    if os.environ.get("P4_TEST_OUTBOX", "1") == "0":
+        monkeypatch.setenv("WEBHOOK_OUTBOX_DIR", "")
+    else:
+        monkeypatch.setenv("WEBHOOK_OUTBOX_DIR", str(tmp_path / "outbox"))
+
+
+@pytest.fixture(autouse=True)
 def _tracing_off(monkeypatch: pytest.MonkeyPatch) -> None:
     """Hermetic: Langfuse keys in a developer's .env must never build a real client in tests."""
     from p4desk.core import tracing

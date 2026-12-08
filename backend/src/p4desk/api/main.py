@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import structlog
 from arq import create_pool
@@ -12,6 +13,7 @@ from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
 from sqlalchemy import text
 
+from p4desk.api import outbox as webhook_outbox
 from p4desk.api.v1.auth import router as auth_router
 from p4desk.api.v1.demo_break_it import router as break_it_router
 from p4desk.api.v1.incidents import router as incidents_router
@@ -48,9 +50,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             log.error("arq_pool_unavailable", error_type=type(exc).__name__)
         app.state.arq = arq_pool
         app.state.runner = None  # built lazily by api.deps.get_runner from this app's settings
+        app.state.outbox = None
+        replay_task: asyncio.Task[None] | None = None
+        if cfg.webhook_outbox_dir:  # DECISIONS #69; an unusable directory stops start-up (no silent fallback)
+            box = webhook_outbox.Outbox(Path(cfg.webhook_outbox_dir) / webhook_outbox.OUTBOX_FILE)
+            await box.open()
+            app.state.outbox = box
+            replay_task = asyncio.create_task(webhook_outbox.replay_forever(box, app.state), name="outbox-replay")
         try:
             yield
         finally:
+            if replay_task is not None:
+                replay_task.cancel()
+                await asyncio.gather(replay_task, return_exceptions=True)
+            if app.state.outbox is not None:
+                await app.state.outbox.close()
             runner = getattr(app.state, "runner", None)  # resume never reaches the tools; close any child anyway
             if runner is not None:
                 from p4desk.agent.mcp_client import aclose_diagnostics
