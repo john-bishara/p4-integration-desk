@@ -13,10 +13,10 @@ ROOT = Path(__file__).resolve().parent.parent
 OFFLINE_DEMO_STRIPE_SECRET = "whsec_offline_demo_not_a_real_secret"
 OFFLINE_DEMO_GITHUB_SECRET = "offline-demo-not-a-real-secret"
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1", "[::1]"}
-# Host headers the app answers to (DNS-rebinding guard, desk/security.py). Loopback names, the test client, the
-# in-process client that replays and injects faults, and the hosted read-only demos (Hugging Face Spaces, Fly).
-DEFAULT_ALLOWED_HOSTS = ("localhost", "127.0.0.1", "[::1]", "testserver", "desk.internal", "*.hf.space",
-                         "p4-integration-desk-demo.fly.dev")
+# Host headers the app answers to (DNS-rebinding guard, desk/security.py): loopback names and the hosted read-only
+# demos (Hugging Face Spaces, Fly). The in-process clients' names (`testserver`, `desk.internal`) are not on it: the
+# guard admits them only from an in-process client (desk/security.py IN_PROCESS_HOSTS), never from a socket.
+DEFAULT_ALLOWED_HOSTS = ("localhost", "127.0.0.1", "[::1]", "*.hf.space", "p4-integration-desk-demo.fly.dev")
 MIN_REVIEWER_PASSWORD_CHARS = 12  # enforced at start-up on a writable server that is not bound to loopback
 
 

@@ -172,14 +172,14 @@ def test_host_name_parsing(header, name):
     assert host_name(header) == name
 
 
-@pytest.mark.parametrize("host", ["localhost:8000", "127.0.0.1:8000", "[::1]:8000", "testserver",
+@pytest.mark.parametrize("host", ["localhost:8000", "127.0.0.1:8000", "[::1]:8000",
                                   "john-integration-incident-desk.hf.space", "p4-integration-desk-demo.fly.dev"])
 def test_allowed_hosts(host):
     assert host_allowed(host, DEFAULT_ALLOWED_HOSTS)
 
 
 @pytest.mark.parametrize("host", ["evil.example", "127.0.0.1.evil.example", "hf.space.evil.example", "hf.space",
-                                  "", "::1", "localhost.evil.example:8000"])
+                                  "", "::1", "localhost.evil.example:8000", "testserver", "desk.internal"])
 def test_refused_hosts(host):
     assert not host_allowed(host, DEFAULT_ALLOWED_HOSTS)
 
@@ -189,6 +189,55 @@ def test_rebound_host_header_is_refused(client):
     r = client.post("/incidents", headers={"Host": "attacker.example"}, data={"engine": "claude"})
     assert r.status_code == 400
     assert client.get("/health", headers={"Host": "localhost:8000"}).status_code == 200
+
+
+def _asgi_status(app, host: str, server) -> int:
+    """Status of one GET /health sent straight to the ASGI app with the given Host header and scope["server"]."""
+    sent = []
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "GET", "scheme": "http",
+             "path": "/health", "raw_path": b"/health", "query_string": b"", "root_path": "",
+             "headers": [(b"host", host.encode())], "server": server, "client": ("192.0.2.7", 50123)}
+    run(app(scope, receive, send))
+    return next(m["status"] for m in sent if m["type"] == "http.response.start")
+
+
+def test_test_names_are_refused_from_a_socket_but_work_in_process(clean_env, tmp_path):
+    """L-5 (branch review): `testserver` and `desk.internal` are not in the production list. A request from a real
+    socket (uvicorn puts the local IP address in scope["server"]) naming them gets 400. The in-process clients
+    (TestClient, httpx.ASGITransport: the replay tool, fault injection, evals, the benchmark builder) put the URL's
+    host in scope["server"], which no socket client can set, so they keep working, under any ALLOWED_HOSTS."""
+    assert "testserver" not in DEFAULT_ALLOWED_HOSTS and "desk.internal" not in DEFAULT_ALLOWED_HOSTS
+    app = create_app(env_settings(clean_env, tmp_path))
+    for name in ("testserver", "desk.internal"):
+        assert _asgi_status(app, name, ("127.0.0.1", 8000)) == 400
+        assert _asgi_status(app, f"{name}:8000", ("127.0.0.1", 8000)) == 400
+        assert _asgi_status(app, name, (name, None)) == 200
+        assert _asgi_status(app, name, ("other.internal", None)) == 400  # the Host must name that in-process server
+    assert _asgi_status(app, "localhost:8000", ("127.0.0.1", 8000)) == 200
+    custom = create_app(env_settings(clean_env, tmp_path, ALLOWED_HOSTS="desk.example.com"))
+    assert _asgi_status(custom, "desk.internal", ("desk.internal", None)) == 200
+    assert _asgi_status(custom, "evil.example", ("evil.example", None)) == 400  # only the two in-process names
+
+
+def test_replay_tool_works_on_a_server_with_its_own_allowed_hosts(clean_env, tmp_path):
+    """desk/tools.py replays in process with Host desk.internal; a production server with ALLOWED_HOSTS set must
+    still accept it."""
+    from desk.tools import Toolbox
+    s = env_settings(clean_env, tmp_path, ALLOWED_HOSTS="desk.example.com")
+    s.stripe_secret, s.github_secret = STRIPE_SECRET, GITHUB_SECRET
+    app = create_app(s)
+    c = TestClient(app, base_url="http://desk.example.com")
+    r = post_stripe(c, stripe_event())
+    delivery_id = int(r.headers["X-Desk-Delivery-Id"])
+    out = run(Toolbox(app, actor="mcp").run_tool("replay_delivery", {"delivery_id": delivery_id}))
+    assert out.get("status_code") in (200, 202), out
 
 
 def test_allowed_hosts_from_env(clean_env, tmp_path):

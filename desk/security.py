@@ -14,6 +14,12 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' https://fonts.go
 PERMISSIONS_POLICY = ("accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), "
                       "payment=(), usb=(), interest-cohort=()")
 HSTS = "max-age=31536000"
+# Host names of the in-process clients: Starlette's TestClient and the httpx.ASGITransport clients that replay
+# deliveries (desk/tools.py), inject faults (desk/faults.py) and build eval and benchmark cases. They are admitted
+# only when scope["server"] names the same host. An in-process client puts its URL's host there; a server on a
+# socket (uvicorn) puts the local IP address there, which a remote client cannot change. So a rebound page that
+# sends `Host: testserver` still gets 400 (branch review L-5).
+IN_PROCESS_HOSTS = ("testserver", "desk.internal")
 
 
 def host_name(host_header: str) -> str:
@@ -37,6 +43,13 @@ def host_allowed(host_header: str, allowed: tuple | list) -> bool:
     return False
 
 
+def in_process(scope: Scope, host_header: str) -> bool:
+    """The request names an in-process client's host and comes from that in-process client (see IN_PROCESS_HOSTS)."""
+    name = host_name(host_header)
+    server = scope.get("server")
+    return name in IN_PROCESS_HOSTS and bool(server) and str(server[0]).lower() == name
+
+
 class HostAllowlist:
     """Answer 400 to a request whose Host header is not on the list. A page on an attacker's domain that
     re-binds its DNS name to 127.0.0.1 still sends its own name as Host, so it never reaches the desk."""
@@ -47,7 +60,7 @@ class HostAllowlist:
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] in ("http", "websocket"):
             host = Headers(scope=scope).get("host", "")
-            if not host_allowed(host, self.allowed):
+            if not (host_allowed(host, self.allowed) or in_process(scope, host)):
                 await PlainTextResponse("Invalid host header", status_code=400)(scope, receive, send)
                 return
         await self.app(scope, receive, send)
