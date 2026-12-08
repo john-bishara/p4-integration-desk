@@ -145,3 +145,25 @@ def test_incomplete_results_are_never_a_source(tmp_path: Path, monkeypatch: pyte
     monkeypatch.setattr(sys.modules[__name__], "_readme", lambda: "`backend/benchmarks/results/partial.json`")
     with pytest.raises(AssertionError, match="complete"):
         _latest_results()
+
+
+FAIR_START, FAIR_END = "<!-- v2-claude-fair-measured:start -->", "<!-- v2-claude-fair-measured:end -->"
+FAIR_RESULTS = "2026-12-08-claude_v2-mirror2-3runs.json"
+
+
+def test_claude_v2_fair_block_matches_its_own_results_file() -> None:
+    text = _readme()
+    assert text.count(FAIR_START) == 1 and text.count(FAIR_END) == 1
+    section = text.split("### Claude v2 with fair evidence", 1)[1].split(FAIR_START, 1)[0]
+    assert f"`backend/benchmarks/results/{FAIR_RESULTS}`" in section
+    path = RESULTS_DIR / FAIR_RESULTS
+    assert not _superseded(path) and _complete(path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data.get("mirror") == "v2"
+    allowed = _rates(data["metrics"], set())
+    block = text.split(FAIR_START, 1)[1].split(FAIR_END, 1)[0]
+    found = [float(m) for m in PCT.findall(block)]
+    assert found
+    missing = sorted({v for v in found if round(v, 1) not in allowed})
+    assert not missing, f"percentages not in {FAIR_RESULTS} metrics: {missing}"
+    assert "Post hoc" in text and "reported as measured" in text  # both results, with the caveat

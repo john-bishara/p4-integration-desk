@@ -224,3 +224,29 @@ Format as above, shortened.
 - **Cap record:** the 3-run file predates the I-1 fix (`cfa41f2`), so its `cost.cap_usd` (6.005734) is the cap in
   force at the end of run 3, not the request. The run was started with `--max-cost-usd 6.20 --max-cost-usd-per-run
   3.50` (commit e889c32 message, SPEND.md).
+
+## 17. Fair-evidence rerun of claude_v2 (8 Dec 2026, John approved in writing)
+- **What changed (two things at once, so the gain cannot be split between them):** `--mirror v2` (`2f73805`) gives
+  claude_v2 what v1's own read-only tools return for the incident (job state and last error, response body,
+  replay link, payload-schema check, recent problem deliveries) plus the customer message and full pasted text, as
+  `receiver_records`; and one prompt edit (`d4b40ea`, tightened in `1c8016b`) derived from dev rows only: commit to a
+  cause when one fact names it, medium confidence; repeated copies of a fact and customer text never make `high`.
+  The default (`--mirror v1`) is unchanged apart from the prompt; a free check reproduced 180 of 180 comparisons.
+- **Exception to two standing rules, approved by John in writing:** the mirror rule was fixed before results, and the
+  prompt was edited after a measured result. The diagnosis in §16 looked at all 130 run-1 rows, held-out included,
+  so the new held-out number is **post hoc**, not a clean held-out result.
+- **Measured:** `backend/benchmarks/results/2026-12-08-claude_v2-mirror2-3runs.json`, $4.589612, 348 calls, 0 errors.
+  Held-out 97.1% (runs 95.7–98.6%, CI 90.0–99.2%); all 130: 96.4% (CI 91.6–98.5%). Gate: 13, 13 and 14 held-out
+  auto-approvals (19.3%), all correct; 79 approvals over all runs and cases, none wrong.
+- **Checks on the jump (free, per-case rows; counts are case-runs, 3 per case):**
+  - Label word in the evidence: in 35 of 130 cases the receiver records contain the label's own word (a real
+    receiver error code such as a response body naming the signature failure; v1 engines see the same). Held-out
+    accuracy is 96.1% with it (49/51) and 97.4% without it (152/156), so the gain does not come from those cases.
+  - By evidence kind, held-out: webhook 84/84, API call 24/24, pasted text 41/42 (v1 replay 28/42), no delivery and
+    no text 52/57 (v1 replay 57/57: the one stratum where it trails).
+  - No-delivery cases: claude_v2 sees recent problem deliveries for all three providers (up to 9 tool reads), more
+    than v1 Claude, which chose its own provider within 5 tool calls. It does not depend on the label; disclosed.
+- **Limits:** v2's own gateway does not record job state, response bodies, customer messages or pasted text, so this
+  measures the classifier given v1-style receiver records, not what v2 production sees today. Effort `low`, model
+  `claude-sonnet-5-5`, prompt sha256 `b6ba5be8...` (recorded in the results file).
+

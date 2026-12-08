@@ -149,13 +149,32 @@ Why, from the per-case rows (DESIGN §16): claude_v2 answered `needs_human` on a
 
 What does hold: in every run, every auto-approved claude_v2 answer was correct (8, 13 and 10 approvals, of 130), so the gate let no wrong answer through. That is a small sample, not proof that it never errs.
 
+### Claude v2 with fair evidence (live, 8 Dec 2026)
+
+The run above starved the model of evidence, so it was run again with two changes: `--mirror v2` gives claude_v2 what v1's own read-only tools return for the incident (job state and error, response body, payload-schema check, recent problem deliveries, the customer message and the full pasted text), and one prompt edit written from dev cases only (commit to a cause when one fact names it; repeated facts and customer text never count toward `high`). Every figure in the block below comes from `backend/benchmarks/results/2026-12-08-claude_v2-mirror2-3runs.json`: 3 runs × 130 cases, 348 paid calls, 0 errors, $4.589612.
+
+<!-- v2-claude-fair-measured:start -->
+| Engine | Split (cases) | Root-cause accuracy (CI) | Auto-approved | Precision of auto-approved | Escalated |
+|---|---|---|---|---|---|
+| claude_v2, fair evidence | held-out (69) | 97.1% (runs 95.7%–98.6%; CI 90.0%–99.2%) | 19.3% | 100.0% | 80.7% |
+| claude_v2, fair evidence | all (130) | 96.4% (runs 95.4%–97.7%; CI 91.6%–98.5%) | 20.2% | 100.0% | 79.8% |
+<!-- v2-claude-fair-measured:end -->
+
+On the same 69 held-out cases that is above the offline rules (76.8%) and v1's Claude (91.8%, v1 parity via replay (no new paid run)). Read it with these limits:
+
+- **Post hoc.** The analysis that led to this rerun read all 130 cases of the first run, held-out included, and John approved an exception to two rules (the mirror was fixed before results; nothing is tuned toward a number). So this is not a clean held-out result. Both Claude v2 numbers stay in this README.
+- **Two changes at once.** Evidence and prompt changed together, so the gain cannot be split between them.
+- **Checked against shortcuts.** In 35 of 130 cases the evidence contains the label's own word (a real receiver error code, which v1's engines see too). Held-out accuracy is about the same with it (96.1%) and without it (97.4%). By evidence kind, the weakest is cases with no delivery and no pasted text, where it trails v1 replay (52 of 57 case-runs against 57 of 57); for those it also sees more than v1's Claude did (recent problem deliveries for all three providers). Details in DESIGN §17.
+- **Not v2 production.** v2's own gateway does not record job state, response bodies or pasted text, so this measures the classifier given v1-style receiver records.
+- **The gate held.** 79 auto-approvals over 3 runs, all correct; it still escalates about 80% of cases.
+
 ### Gateway ack latency
 
 `uv run python -m pytest -m perf -q`, run twice right after the benchmark run (7–8 Dec 2026) on a Windows dev machine with Postgres and Redis in local Docker containers on an idle host, 50 signed webhooks each: p50 37.0 ms and 35.0 ms, p95 56.0 ms and 51.0 ms. The test's own target, p95 under 50 ms, was **not met** on this host in either run. Nothing was tuned to make it pass.
 
 ## Limitations
 
-- The benchmark is synthetic, written for this project. The offline, lookup, baseline and replay rows measure v1's engines through the v2 graph. The claude_v2 row is a live v2 measurement, but on thinner evidence than the v1 engines get (see above).
+- The benchmark is synthetic, written for this project. The offline, lookup, baseline and replay rows measure v1's engines through the v2 graph. The first claude_v2 result is a live v2 measurement on thinner evidence than the v1 engines get; the fair-evidence result is post hoc (see above).
 - The break-it channels are simulated. No real Stripe or GitHub traffic has reached v2.
 - No login throttle: `POST /api/v1/auth/token` has no attempt limit.
 - Posts with an invalid signature are stored (for diagnosis) and triaged without a rate limit. They never trigger a probe of a URL from their payload and never reach Claude (the rules classify them, and the verdict says so), but a flood of junk posts still grows the table and costs CPU: one retrieval embedding and one `provider_inspector` child process start per post.
