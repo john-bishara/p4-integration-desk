@@ -33,6 +33,12 @@ with `aborted_at_cap: true`. Its rows are written after every case, so a crash k
 also sees `receiver_records`, the outputs of v1's own read-only tools for the incident plus the customer message
 and full pasted text (mirror rule v2 in `v1_adapter`). Every results file records `mirror`, the rule text in
 force (`mirror_rule`) and `prompt_sha256` of backend/prompts/diagnose_v2.md.
+
+`--dataset semisynth` (default `v1`: the frozen 130 cases above, unchanged) runs the frozen semi-synthetic set
+p4-semisynth-v1 instead (backend/benchmarks/semisynth: real MIT-licensed provider payloads and error formats plus
+one injected fault per case; built by `semisynth.builder` in the same throwaway v1 app). Same graph, engines,
+metrics, mirrors, cost meter and results format; claude_v1_replay has no recordings for it and is refused. Every
+results file records `dataset_name`, `cases_file` and `cases_sha256` (text-mode sha256 of the cases file).
 """
 
 from __future__ import annotations
@@ -76,13 +82,41 @@ LABELS = {
 LIVE_ENGINES = {"claude_v2"}
 ENV_FILE = REPO_ROOT / ".env"
 SPLITS = ("all", "dev", "heldout")
+WHAT = {
+    "v1": "v1's frozen benchmark cases run through the v2 triage graph (DESIGN §8); stops at the gate",
+    "semisynth": "semi-synthetic benchmark p4-semisynth-v1 (real provider material + one injected fault per case) "
+    "run through the v2 triage graph; stops at the gate",
+}
 MIRRORS = ("v1", "v2")  # v1: one mirrored v2 row (the default, as measured on 8 Dec); v2: plus receiver_records
+DATASETS = ("v1", "semisynth")  # v1: evals/cases.jsonl (default); semisynth: benchmarks/semisynth/frozen
 RATE_KEYS = ("accuracy", "auto_approve_rate", "auto_approved_precision", "escalation_rate", "rag_hit_at_3")
 
 
-def load_cases() -> list[dict[str, Any]]:
+def load_cases(dataset: str = "v1") -> list[dict[str, Any]]:
+    if dataset == "semisynth":
+        from benchmarks.semisynth.builder import load_cases as load_semisynth
+
+        return load_semisynth()
     lines = (REPO_ROOT / "evals" / "cases.jsonl").read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines if line.strip()]
+
+
+def dataset_info(dataset: str) -> dict[str, Any]:
+    """Name, cases file and its text-mode sha256 (CRLF checkouts hash the same) for the results file."""
+    from benchmarks.semisynth.builder import CASES_FILE, PAYLOADS_FILE, text_sha256
+
+    if dataset == "semisynth":
+        from benchmarks.semisynth.generate import DATASET
+
+        return {
+            "dataset_name": DATASET,
+            "cases_file": CASES_FILE.relative_to(REPO_ROOT).as_posix(),
+            "cases_sha256": text_sha256(CASES_FILE),
+            "payloads_sha256": text_sha256(PAYLOADS_FILE),
+            "provenance": "semi-synthetic: real provider payloads / error formats plus one injected fault per case",
+        }
+    cases_file = REPO_ROOT / "evals" / "cases.jsonl"
+    return {"dataset_name": "v1-frozen", "cases_file": "evals/cases.jsonl", "cases_sha256": text_sha256(cases_file)}
 
 
 # ---------- metrics ----------
@@ -236,6 +270,26 @@ async def run_one(
     tag: str,
     live: Any = None,
     mirror_mode: str = "v1",
+    dataset: str = "v1",
+) -> dict[str, Any]:
+    row = await _run_one(case, engine, run, sm=sm, embedder=embedder, tag=tag, live=live, mirror_mode=mirror_mode,
+                         dataset=dataset)  # fmt: skip
+    if dataset != "v1":
+        row.update({"recipe": case["recipe"], "framing": case["framing"], "source": case["source"]})
+    return row
+
+
+async def _run_one(
+    case: dict[str, Any],
+    engine: str,
+    run: int,
+    *,
+    sm: Any,
+    embedder: Any,
+    tag: str,
+    live: Any,
+    mirror_mode: str,
+    dataset: str,
 ) -> dict[str, Any]:
     from cryptography.fernet import Fernet
     from langgraph.checkpoint.memory import InMemorySaver
@@ -244,7 +298,12 @@ async def run_one(
     from p4desk.db.models import Provider
     from p4desk.db.repositories import create_workspace, insert_delivery
 
-    app, incident, case_text = await build_case(case)
+    if dataset == "semisynth":
+        from benchmarks.semisynth.builder import build_case as build_semisynth
+
+        app, incident, case_text = await build_semisynth(case)
+    else:
+        app, incident, case_text = await build_case(case)
     try:
         mirror = mirror_delivery(app, incident)
         async with sm() as s:
@@ -433,6 +492,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--embedder", choices=["fastembed", "fake"], default="fastembed")
     p.add_argument("--limit", type=int, default=None, help="first N cases (file order)")
     p.add_argument("--split", choices=["all", "dev", "heldout"], default="all")
+    p.add_argument("--dataset", choices=DATASETS, default="v1", help="v1 (default): evals/cases.jsonl; semisynth")
     p.add_argument("--out", default=None, help="default: backend/benchmarks/results/<date>-<engines>.json")
     p.add_argument("--database-url", default=None, help="migrated Postgres (default: DATABASE_URL or settings)")
     p.add_argument("--live", action="store_true", help="allow paid calls (claude_v2 only); reads the key from .env")
@@ -459,6 +519,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         p.error("--live only applies to claude_v2")
     if args.runs < 1:
         p.error("--runs must be >= 1")
+    if args.dataset != "v1" and "claude_v1_replay" in engines:
+        p.error("claude_v1_replay replays v1 recordings: there are none for --dataset semisynth")
     if args.mirror != "v1" and "claude_v2" not in engines:
         p.error("--mirror v2 only changes claude_v2 (v1 engines read v1's store with their own tools)")
     if args.embedder == "fake" and args.database_url is None and not is_scratch_database(default_database_url()):
@@ -467,7 +529,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "(or use a default DATABASE_URL whose database name contains 'test' or 'bench')"
         )
     if args.out is None:
-        args.out = str(RESULTS / f"{datetime.now(UTC):%Y-%m-%d}-{'-'.join(engines)}.json")
+        prefix = "" if args.dataset == "v1" else f"{args.dataset}-"
+        args.out = str(RESULTS / f"{datetime.now(UTC):%Y-%m-%d}-{prefix}{'-'.join(engines)}.json")
     out = Path(args.out).resolve()
     if out == FORBIDDEN_OUT or FORBIDDEN_OUT in out.parents:
         p.error("never write under evals/results/ (v1's frozen results)")
@@ -529,7 +592,7 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
     from p4desk.rag.embedder import FakeEmbedder, FastEmbedder
 
     args = parse_args(argv)
-    cases = load_cases()
+    cases = load_cases() if args.dataset == "v1" else load_cases(args.dataset)  # v1 call unchanged
     if args.split != "all":
         cases = [c for c in cases if c["split"] == args.split]
     if args.limit:
@@ -561,7 +624,8 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
     def report_now(final: bool) -> dict[str, Any]:
         r: dict[str, Any] = {
             "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-            "what": "v1's frozen benchmark cases run through the v2 triage graph (DESIGN §8); stops at the gate",
+            "what": WHAT[args.dataset],
+            **dataset_info(args.dataset),
             "engines": args.engine_list,
             "labels": {e: LABELS[e] for e in args.engine_list if e in LABELS},
             "runs": args.runs,
@@ -603,7 +667,7 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
                             rows.append(
                                 await run_one(
                                     case, eng, run, sm=sm, embedder=embedder, tag=tag,
-                                    live=live, mirror_mode=args.mirror,
+                                    live=live, mirror_mode=args.mirror, dataset=args.dataset,
                                 )
                             )  # fmt: skip
                         except CostCapReached as exc:
@@ -618,7 +682,7 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
                             flush=True,
                         )
                         continue
-                    rows.append(await run_one(case, eng, run, sm=sm, embedder=embedder, tag=tag))
+                    rows.append(await run_one(case, eng, run, sm=sm, embedder=embedder, tag=tag, dataset=args.dataset))
                     if len(rows) % 50 == 0:
                         print(f"... {len(rows)}/{total} ({time.perf_counter() - started:.0f} s)", flush=True)
     finally:
