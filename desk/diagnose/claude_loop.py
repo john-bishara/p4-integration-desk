@@ -91,6 +91,9 @@ class ClaudeEngine:
         try:
             response = await self.client.messages.create(**kwargs)
         except Exception as exc:  # audit failed calls too, then let diagnose() fall back to a human
+            if not isinstance(exc, CassetteMissing):  # it may still have been billed (a timeout after generation):
+                worst = worst_case_call_usd(kwargs["model"], kwargs)  # count its worst case, as v2 does (L-3)
+                self.usage["cost_usd"] = round(self.usage["cost_usd"] + worst, 6)
             self.db.audit("model", f"model_call:{purpose}", incident_id, {"model": kwargs["model"]},
                           {"error": f"{type(exc).__name__}: {mask_cut(str(exc), 200)}",
                            "ms": round((time.perf_counter() - started) * 1000)})

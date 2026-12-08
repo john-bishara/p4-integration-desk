@@ -163,7 +163,8 @@ def test_live_mode_cap_and_per_visitor_limit(settings, monkeypatch):
     first = demo.post("/try/live", data={"csrf": token, "text": "GET /orders -> 401 token_expired"})
     assert first.status_code == 200 and "Needs a human" in first.text
     budget = tryit.LiveBudget(demo.app.state.db, 1.5 * tryit.LIVE_RESERVE_USD)
-    assert budget.spent() == pytest.approx(0.0)  # the failed call cost nothing, so its reservation was released
+    # a call that raised may still have been billed: it counts at its worst case (branch review L-3), far under
+    assert 0 < budget.spent() < tryit.LIVE_RESERVE_USD  # the reservation, the rest of which was given back
     budget.reserve()                              # someone else used most of today's budget
     second = demo.post("/try/live", data={"csrf": token, "text": "401"})
     assert "live budget is used up" in second.text

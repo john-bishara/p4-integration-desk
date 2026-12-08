@@ -116,8 +116,10 @@ class Db:
 
     PRUNE_EVERY = 500  # check retention once per this many stored deliveries
 
-    def __init__(self, path: str, max_deliveries: int | None = None, body_dedupe: bool = True):
+    def __init__(self, path: str, max_deliveries: int | None = None, body_dedupe: bool = True,
+                 max_audit_rows: int | None = None):
         self.max_deliveries = max_deliveries
+        self.max_audit_rows = max_audit_rows
         self.body_dedupe = body_dedupe  # off only where a store is built on purpose (the semisynth benchmark builder)
         if path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -180,22 +182,28 @@ class Db:
         marks = ", ".join("?" for _ in row)
         cur = self.execute(f"INSERT INTO deliveries ({cols}) VALUES ({marks})", tuple(row.values()))  # nosec B608
         new_id = int(cur.lastrowid)
-        if self.max_deliveries and new_id % self.PRUNE_EVERY == 0:
-            self.prune_deliveries(self.max_deliveries)
+        if new_id % self.PRUNE_EVERY == 0:
+            if self.max_deliveries:
+                self.prune_deliveries(self.max_deliveries)
+            if self.max_audit_rows:
+                self.prune_audit(self.max_audit_rows)
         return new_id
 
     def prune_deliveries(self, keep: int) -> int:
         """Retention: delete deliveries older than the newest `keep`, except any an event, an incident or a
-        replay still points to, plus their 'received' audit rows. Returns how many deliveries went."""
+        replay still points to. Returns how many deliveries went. Their audit rows stay (branch review L-6): unsigned
+        traffic must not be able to erase the record of a forged signature; the audit table has its own cap."""
         cur = self.execute(
             "DELETE FROM deliveries WHERE id <= (SELECT MAX(id) FROM deliveries) - ? "
             "AND id NOT IN (SELECT delivery_id FROM events WHERE delivery_id IS NOT NULL) "
             "AND id NOT IN (SELECT delivery_id FROM incidents WHERE delivery_id IS NOT NULL) "
             "AND id NOT IN (SELECT replay_of FROM deliveries WHERE replay_of IS NOT NULL)", (keep,))
-        if cur.rowcount:
-            self.execute("DELETE FROM audit WHERE action IN ('webhook_received', 'api_call_received') "
-                         "AND input_id LIKE 'delivery:%' "
-                         "AND CAST(substr(input_id, 10) AS INTEGER) NOT IN (SELECT id FROM deliveries)")
+        return cur.rowcount
+
+    def prune_audit(self, keep: int) -> int:
+        """Retention of the audit table (DESK_MAX_AUDIT_ROWS, far above DESK_MAX_DELIVERIES): only the oldest rows
+        past the newest `keep` go. Returns how many went."""
+        cur = self.execute("DELETE FROM audit WHERE id <= (SELECT MAX(id) FROM audit) - ?", (keep,))
         return cur.rowcount
 
     def get_delivery(self, delivery_id: int) -> dict | None:

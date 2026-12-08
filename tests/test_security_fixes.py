@@ -372,6 +372,54 @@ def test_live_engine_runs_reserve_against_a_persisted_daily_cap(app, monkeypatch
     assert spend.LiveBudget(again, 3.0, reserve_usd=1.5, table="engine_spend").spent() == pytest.approx(spent + 1.5)
 
 
+def test_web_incidents_never_record_live(app, monkeypatch, tmp_path):
+    """Branch review L-2: DESK_CASSETTES=record is the evals CLI's recording path (its own --max-spend). A web
+    incident in record mode is refused, never an uncapped live run; a run already recorded still replays."""
+    import desk.diagnose.engines as engines
+    from desk.web import diagnose_job
+    made = []
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-real")
+    monkeypatch.setattr(engines, "make_client", lambda s: made.append(1) or FakeClient([TRIAGE, msg([submit(tool="pasted_text")])]))
+    app.state.settings.cassette_mode, app.state.settings.cassette_dir = "record", str(tmp_path / "cass")
+    app.state.db.execute("INSERT INTO incidents (id, created_at, pasted_text, status) VALUES (7, 'now', '400 sig', "
+                         "'diagnosing')")
+    run(diagnose_job(app, "claude", Incident(id=7, pasted_text="400 sig")))
+    saved = json.loads(app.state.db.one("SELECT diagnosis_json FROM incidents WHERE id=7")["diagnosis_json"])
+    assert made == [] and saved["error"] == "recording_refused" and saved["root_cause"] == "needs_human"
+    assert not list((tmp_path / "cass").rglob("*.json"))
+    # the evals CLI's call (no web flag) still records, once, and the web path then replays that recording
+    d = run(engines.run_engine("claude", Incident(id=8, pasted_text="400 sig"), app, case_text="case-8"))
+    assert made == [1] and d.root_cause == "signature_mismatch" and len(list((tmp_path / "cass").rglob("*.json"))) == 1
+    d = run(engines.run_engine("claude", Incident(id=8, pasted_text="400 sig"), app, case_text="case-8", web=True))
+    assert made == [1] and d.root_cause == "signature_mismatch"
+
+
+def test_failed_model_call_is_charged_its_worst_case(app):
+    """Branch review L-3: a call that raised after the SDK's retries may still have been billed (a timeout after
+    generation). It counts at its worst case, as v2 does, so the reservation is kept, not released."""
+    import anthropic
+    import httpx
+    request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+    engine = ClaudeEngine(app, FakeClient([TRIAGE, anthropic.APITimeoutError(request=request)]), spend_limit_usd=1.5)
+    d = run(engine.diagnose(Incident(id=1, pasted_text="400 sig")))
+    assert d.root_cause == "needs_human" and "APITimeoutError" in d.error
+    triage_cost = 100 * 2.0e-6 + 20 * 10.0e-6  # wrong order of magnitude would still be far below the worst case
+    assert engine.usage["cost_usd"] > 0.05 > triage_cost * 10
+    assert d.usage["cost_usd"] == engine.usage["cost_usd"]
+
+
+def test_a_missing_recording_is_not_charged(app, tmp_path):
+    from desk.llm import CassetteMissing
+
+    class Exhausted(FakeClient):
+        async def create(self, **kwargs):
+            raise CassetteMissing("cassette exhausted")
+    engine = ClaudeEngine(app, Exhausted([]))
+    with pytest.raises(CassetteMissing):  # run_engine turns it into needs_human
+        run(engine.diagnose(Incident(id=1, pasted_text="400 sig")))
+    assert engine.usage["cost_usd"] == 0
+
+
 def test_live_runs_are_limited_globally(app):
     app.state.claude_slots = spend.Slots(1)
     assert app.state.claude_slots.take()
@@ -472,7 +520,34 @@ def test_retention_prunes_old_unreferenced_deliveries(tmp_path):
     assert db.prune_deliveries(keep=10) == 19  # 30 - 10 newest - 1 kept for its incident
     left = {r["id"] for r in db.all("SELECT id FROM deliveries")}
     assert ids[1] in left and ids[0] not in left and len(left) == 11
-    assert db.one("SELECT COUNT(*) n FROM audit WHERE action='webhook_received'")["n"] == 0
+    # branch review L-6: the audit trail outlives the pruned delivery (forged-signature evidence is kept)
+    assert db.one("SELECT COUNT(*) n FROM audit WHERE action='webhook_received'")["n"] == 1
+
+
+def test_flooding_deliveries_does_not_erase_the_audit_of_a_forgery(tmp_path):
+    """L-6: unsigned posts that push a forged delivery past DESK_MAX_DELIVERIES remove the delivery, not its
+    audit row. The audit table has its own, much larger cap (DESK_MAX_AUDIT_ROWS, oldest rows first)."""
+    db = Db(str(tmp_path / "r.db"), max_deliveries=100)
+    forged = db.add_delivery(provider="stripe", kind="webhook", method="POST", path="/webhooks/stripe",
+                             headers_json="{}", body=b"", status_code=400, response_body="{}", latency_ms=1.0)
+    db.audit("system", "webhook_received", f"delivery:{forged}", {"provider": "stripe"}, {"status": 400})
+    for _ in range(999):
+        db.add_delivery(provider="unknown", kind="webhook", method="POST", path="/x", headers_json="{}", body=b"",
+                        status_code=404, response_body="{}", latency_ms=1.0)
+    assert db.get_delivery(forged) is None
+    assert db.one("SELECT 1 AS x FROM audit WHERE input_id = ?", (f"delivery:{forged}",))
+
+
+def test_audit_table_has_its_own_larger_cap(tmp_path):
+    db = Db(str(tmp_path / "r.db"), max_deliveries=100, max_audit_rows=700)
+    for i in range(1000):
+        db.audit("system", "webhook_received", f"delivery:{i}")
+        db.add_delivery(provider="unknown", kind="webhook", method="POST", path="/x", headers_json="{}", body=b"",
+                        status_code=404, response_body="{}", latency_ms=1.0)
+    assert db.one("SELECT COUNT(*) n FROM audit")["n"] <= 700 + Db.PRUNE_EVERY
+    newest = db.one("SELECT input_id FROM audit ORDER BY id DESC LIMIT 1")["input_id"]
+    assert newest == "delivery:999"
+    assert Settings().max_audit_rows >= 50 * Settings().max_deliveries
 
 
 def test_retention_runs_by_itself_every_500_deliveries(tmp_path):

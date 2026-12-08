@@ -171,7 +171,7 @@ async def diagnose_job(app: FastAPI, engine: str, incident: Incident, budget_s: 
     db = app.state.db
     diagnosis = None
     try:
-        diagnosis = await asyncio.wait_for(run_engine(engine, incident, app), budget_s)
+        diagnosis = await asyncio.wait_for(run_engine(engine, incident, app, web=True), budget_s)
     except Exception as exc:  # includes the time budget: fall back to a human
         error = f"{type(exc).__name__}: {mask_cut(str(exc), 200)}"
         db.audit("system", "diagnosis_failed", incident.id, {"engine": engine}, error)

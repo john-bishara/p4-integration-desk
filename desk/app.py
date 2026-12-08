@@ -41,7 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Integration incident desk", docs_url=None, redoc_url=None, lifespan=lifespan)
     app.state.settings = settings
     app.state.db = Db(settings.db_path, max_deliveries=settings.max_deliveries,
-                      body_dedupe=settings.github_body_dedupe)
+                      body_dedupe=settings.github_body_dedupe, max_audit_rows=settings.max_audit_rows)
     app.state.api_limiter = demo_api.RateLimiter()
     # live Claude spend controls, shared by every live engine run and the try page's live mode (M-5, L-14)
     app.state.claude_slots = spend.Slots(settings.claude_max_concurrent)

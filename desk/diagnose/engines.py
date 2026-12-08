@@ -21,7 +21,10 @@ def _recorded(path: Path, key: str) -> bool:
         return False
 
 
-async def run_engine(name: str, incident: Incident, app, case_text: str | None = None, run: int = 1) -> Diagnosis:
+async def run_engine(name: str, incident: Incident, app, case_text: str | None = None, run: int = 1,
+                     web: bool = False) -> Diagnosis:
+    """web=True: a desk incident. DESK_CASSETTES=record then only replays what is already recorded; it never makes
+    an uncapped live recording run (that is the evals CLI's path, with its own --max-spend; branch review L-2)."""
     if name == "baseline":
         return await baseline.diagnose(incident, app)
     if name == "lookup":
@@ -47,6 +50,9 @@ async def run_engine(name: str, incident: Incident, app, case_text: str | None =
     if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
         return needs_human("claude", ["an ANTHROPIC_API_KEY in .env (or use the offline engine)"],
                            error="no API key configured")
+    if settings.cassette_mode == "record" and web:
+        return needs_human("claude", ["a recorded run for this case, or DESK_CASSETTES=off for a capped live run"],
+                           error="recording_refused")
     if settings.cassette_mode == "record":  # the paid eval recording path (evals/run.py --live, own --max-spend)
         client = RecordingClient(make_client(settings))
         diagnosis = await ClaudeEngine(app, client, use_triage=triage, tools=ALL_TOOLS).diagnose(incident)
