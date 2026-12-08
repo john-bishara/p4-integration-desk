@@ -1,6 +1,8 @@
 # Hugging Face Space (Docker type) for the public "Try it" demo. Upload this file and README.md to the Space.
 # It builds from the public GitHub repo's tarball, so the Space needs no access token and holds no code of its own.
-FROM python:3.12-slim
+# python:3.12-slim, pinned by digest (L-17). Update: docker pull python:3.12-slim, then copy the digest from
+# docker image inspect --format '{{index .RepoDigests 0}}' python:3.12-slim
+FROM python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 # Spaces run the container as user id 1000
 RUN useradd --create-home --uid 1000 user
 # A commit SHA, not a branch (L-17): a push to the repo cannot change what the Space runs until this line is
