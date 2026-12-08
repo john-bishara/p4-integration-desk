@@ -225,8 +225,9 @@ async def test_missing_fernet_key_is_500_server_misconfigured(pg_url: str, redis
     assert r.status_code == 500 and r.json()["error"] == "server_misconfigured"
 
 
-@pytest.mark.perf
-async def test_ack_latency_p95_under_50ms(env: Env) -> None:
+async def _sequential_ack_latency(env: Env, label: str) -> float:
+    """50 signed Stripe posts one after another; returns the p95 of the stored `processing_ms` (receipt to just
+    before the 202) and prints p50/p95/max."""
     url = f"/api/v1/webhooks/stripe/{env.ws_id}"
     for i in range(50):
         raw, h = _stripe({"id": f"evt_lat_{i}", "type": "invoice.paid", "data": {"n": i}})
@@ -238,8 +239,37 @@ async def test_ack_latency_p95_under_50ms(env: Env) -> None:
     assert len(ms) == 50
     p50 = statistics.median(ms)
     p95 = ms[math.ceil(0.95 * len(ms)) - 1]
-    print(f"ACK_LATENCY n=50 p50={p50}ms p95={p95}ms max={ms[-1]}ms")
-    assert p95 < 50
+    print(f"{label} n=50 p50={p50}ms p95={p95}ms max={ms[-1]}ms")
+    return p95
+
+
+@pytest.mark.perf
+async def test_ack_latency_p95_under_50ms(env: Env) -> None:
+    """The shipped fix (DECISIONS #69): with the webhook outbox ON, on a local disk faster than Postgres' WAL disk,
+    p95 < 50 ms. The default (outbox off) path is measured by the next test, which does not meet 50 ms here."""
+    assert env.app.state.outbox is not None, "this test measures the outbox path (the suite turns it on)"
+    assert await _sequential_ack_latency(env, "ACK_LATENCY") < 50
+
+
+# Loose regression bound for the default path (README-v2 "Gateway ack latency"): the 14 recorded outbox-off runs
+# on this host had p95 193-2,843 ms (Windows, under heavy load from other projects; Postgres' WAL on a 7,200 rpm
+# HDD, about 26-29 ms per commit fsync). 5,000 ms is about 1.75x the worst of them: it does not flake at the load
+# measured, and still catches a regression of an order of magnitude over the typical 200-1,200 ms.
+OUTBOX_OFF_P95_BOUND_MS = 5000
+
+
+@pytest.mark.perf
+async def test_ack_latency_default_path_regression_bound(
+    pg_url: str, redis_url: str, db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Default configuration, outbox OFF (as in docker-compose.yml): the 202 waits for Postgres' synchronous
+    commit. This does NOT meet the 50 ms target on this host: the commit's WAL fsync lands on a 7,200 rpm HDD (the
+    Docker Desktop disk), 0 of 14 recorded runs met it. So it asserts only a loose regression bound
+    (OUTBOX_OFF_P95_BOUND_MS, justified above) and prints the figures."""
+    monkeypatch.setenv("WEBHOOK_OUTBOX_DIR", "")
+    async for env in _make_env(pg_url, redis_url, db_session):
+        assert env.app.state.outbox is None
+        assert await _sequential_ack_latency(env, "ACK_LATENCY_OUTBOX_OFF") < OUTBOX_OFF_P95_BOUND_MS
 
 
 @pytest.mark.perf
