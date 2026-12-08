@@ -50,6 +50,40 @@ def error_summary(payload: dict[str, Any]) -> str | None:
     return mask_secrets("; ".join(parts))[:ERROR_SUMMARY_MAX]
 
 
+GITHUB_SIGNATURE_HEADERS = ("x-hub-signature-256", "x-hub-signature")
+GITHUB_HOOKSHOT_UA = "github-hookshot/"
+
+
+def gate_signals(provider: str, headers: Any, payload: Any) -> dict[str, bool]:
+    """Gate-only inputs for the GitHub 404 rule (confidence_gate, DECISIONS #66), from the raw stored headers and
+    payload. Kept in their own state key, never in `facts`: the classifier's prompt must not change.
+
+    - github_webhook: X-GitHub-Event AND a GitHub signature header AND a GitHub-Hookshot user agent (key presence;
+      stored signature values are masked).
+    - status_unparseable: `simulated_response_status` is present but not an HTTP status (extract then falls back
+      to the ack status, so the upstream status is really unknown).
+    - github_404_body: GitHub's REST error body for 404 (`message` "Not Found" or `status` "404", together with
+      `documentation_url`).
+    """
+    h = {str(k).lower(): v for k, v in headers.items()} if isinstance(headers, dict) else {}
+    p = payload if isinstance(payload, dict) else {}
+    ua = h.get("user-agent")
+    webhook = (
+        provider == "github"
+        and h.get("x-github-event") not in (None, "")
+        and any(h.get(k) not in (None, "") for k in GITHUB_SIGNATURE_HEADERS)
+        and isinstance(ua, str)
+        and ua.lower().startswith(GITHUB_HOOKSHOT_UA)
+    )
+    not_found = isinstance(p.get("message"), str) and p["message"].strip().lower() == "not found"
+    body_404 = "documentation_url" in p and (not_found or str(p.get("status")).strip() == "404")
+    return {
+        "github_webhook": bool(webhook),
+        "status_unparseable": "simulated_response_status" in p and as_status(p["simulated_response_status"]) is None,
+        "github_404_body": bool(body_404),
+    }
+
+
 async def extract(state: TriageState, *, session: AsyncSession) -> dict[str, Any]:
     d = await get_delivery(session, uuid.UUID(state["delivery_id"]))
     if d is None:
@@ -77,7 +111,7 @@ async def extract(state: TriageState, *, session: AsyncSession) -> dict[str, Any
             facts["endpoint_url"] = masked
         else:  # a URL carrying a secret is not probed; the masked form would be useless anyway
             facts["endpoint_url_skipped"] = "contained_secret"
-    return {"facts": facts}
+    return {"facts": facts, "gate_signals": gate_signals(d.provider.value, d.headers, payload)}
 
 
 def build_query(facts: dict[str, Any]) -> str:
@@ -157,7 +191,8 @@ async def gate_node(state: TriageState, *, threshold: float, llm_threshold: floa
     """Approval bar per classifier, plus the GitHub API 404 rule (confidence_gate; DECISIONS #56-#57)."""
     verdict = state["verdict"]
     bar = threshold_for(state.get("classified_by"), threshold, llm_threshold)
-    decision = gate_decision(verdict, bar, facts=state.get("facts") or {})
+    # gate_signals missing (a state checkpointed before they existed) -> {}: the strict reading of the 404 rule
+    decision = gate_decision(verdict, bar, facts=state.get("facts") or {}, signals=state.get("gate_signals") or {})
     update: dict[str, Any] = {"confidence": to_score(str(verdict.get("confidence"))), "route": decision.route}
     if decision.note:
         note = f"{decision.note} {verdict.get('escalation_note') or ''}".strip()

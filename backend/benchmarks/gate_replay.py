@@ -18,6 +18,11 @@ row is provider github, and no API-call row carries `x-github-event`) and its st
 from the semi-synthetic case file named by the results' `dataset_name` (`expect.status`, by case id); v1-dataset
 rows (and any case id not found) have no status on record, so an `api_call` row there is assumed 404 (the rule
 fires: pessimistic for approvals) and counted as `assumed_404`.
+The proxy models the rule as measured (commit 6f39f5d: `x-github-event` alone marks a webhook; status 404 only):
+it calls the gate without `signals`, which keeps that reading. The later hardening (DECISIONS #66: webhook needs
+event + signature + Hookshot agent; unknown status and GitHub's 404 body also count) needs the raw headers and
+payload, which rows do not carry; it only escalates more, so these figures bound the hardened gate's approvals
+from above.
 A row counts as the LLM classifier's when `llm_outcome == "ok"` (unsigned deliveries answered by the rules have
 `llm_outcome` None and stay on 0.80). The `old` variant must reproduce every recorded route; mismatches are
 reported.

@@ -5,9 +5,10 @@ or an ambiguous GitHub API 404 → escalate.
   judged against `llm_threshold` (default 0.70, i.e. `medium` approves); every other verdict (rules, unsigned
   deliveries answered by the rules, benchmark-only v1 engines, anything unstamped) against `threshold` (0.80).
   The stamp is set in code by the classifier, never read from model output.
-- GitHub API 404 rule (DECISIONS #57), for every classifier: GitHub's REST API answers 404, not 403, when the
-  token cannot see a resource, so a 404 from a GitHub API call cannot tell a wrong URL from missing access or a
-  private resource. A `wrong_endpoint` verdict resting only on such a record is never auto-approved.
+- GitHub API 404 rule (DECISIONS #57, hardened in #66), for every classifier: GitHub's REST API answers 404,
+  not 403, when the token cannot see a resource, so a 404 from a GitHub API call cannot tell a wrong URL from
+  missing access or a private resource. A `wrong_endpoint` verdict resting only on such a record (or on one whose
+  status is unknown or whose body is GitHub's 404 shape) is never auto-approved.
 """
 
 from typing import Any, Literal, NamedTuple
@@ -40,27 +41,45 @@ def threshold_for(classified_by: str | None, threshold: float, llm_threshold: fl
     return llm_threshold if classified_by in LLM_CLASSIFIERS else threshold
 
 
-def github_api_404_ambiguous(verdict: dict[str, Any], facts: dict[str, Any]) -> bool:
-    """True when `wrong_endpoint` rests only on a GitHub API call that answered 404.
+def github_api_404_ambiguous(
+    verdict: dict[str, Any], facts: dict[str, Any], signals: dict[str, Any] | None = None
+) -> bool:
+    """True when `wrong_endpoint` rests on a GitHub API call that answered, or may have answered, 404.
 
-    - GitHub API call: provider github and no `x-github-event` header. GitHub sends `X-GitHub-Event` on every
-      webhook delivery; a webhook that got a 404 is the receiver's 404, where GitHub's no-access rule does not apply.
-    - Answered 404: the upstream status (ruling R2) is 404.
+    `signals` are the gate-only inputs `nodes.gate_signals` derives in `extract` (kept out of the classifier's
+    prompt). The graph always passes them (an empty dict if a checkpointed state predates them: strict).
+    - GitHub API call: provider github and NOT a GitHub webhook. With signals, a webhook needs all of
+      `X-GitHub-Event`, a GitHub signature header and a `GitHub-Hookshot/` user agent (an added event header alone
+      no longer counts); without signals (offline replays of older rows) the event header alone, as before.
+      A webhook that got a 404 is the receiver's 404, where GitHub's no-access rule does not apply.
+    - May have answered 404: the upstream status (ruling R2) is 404; or (signals) the payload's
+      `simulated_response_status` is present but not an HTTP status, so the real status is unknown; or the payload
+      has GitHub's error-body shape for 404 (`message` "Not Found" or `status` "404", with `documentation_url`).
     - Only supporting evidence: the rule reads delivery facts only. Which tool a verdict cites is the classifier's
       choice, so no citation (not even `net_probe`) lifts it.
+    The signals only ever make the rule fire more often (escalate more), never less.
     """
-    if verdict.get("root_cause") != "wrong_endpoint":
+    if verdict.get("root_cause") != "wrong_endpoint" or facts.get("provider") != "github":
         return False
-    if facts.get("provider") != "github" or facts.get("upstream_status") != 404:
+    if signals is None:
+        headers = facts.get("headers") or {}
+        webhook = not isinstance(headers, dict) or "x-github-event" in headers
+        return not webhook and facts.get("upstream_status") == 404
+    if signals.get("github_webhook") is True:
         return False
-    headers = facts.get("headers") or {}
-    return isinstance(headers, dict) and "x-github-event" not in headers
+    return (
+        facts.get("upstream_status") == 404
+        or signals.get("status_unparseable") is True
+        or signals.get("github_404_body") is True
+    )
 
 
-def gate_decision(verdict: dict[str, Any], threshold: float, *, facts: dict[str, Any]) -> GateDecision:
+def gate_decision(
+    verdict: dict[str, Any], threshold: float, *, facts: dict[str, Any], signals: dict[str, Any] | None = None
+) -> GateDecision:
     if verdict.get("root_cause") == "needs_human":
         return GateDecision("escalate", None)
-    if github_api_404_ambiguous(verdict, facts):
+    if github_api_404_ambiguous(verdict, facts, signals):
         return GateDecision("escalate", GITHUB_404_NOTE)
     if to_score(str(verdict.get("confidence"))) >= threshold:
         return GateDecision("approve", None)

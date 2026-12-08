@@ -92,6 +92,85 @@ def test_404_rule_is_narrow() -> None:
     assert gate(_verdict("wrong_endpoint", "high"), T) == "approve"  # no facts: the rule cannot fire
 
 
+# ---------- hardened GitHub 404 rule (final review finding 4): stricter only ----------
+
+HOOKSHOT = {
+    "x-github-event": "push",
+    "x-hub-signature-256": "<present>",
+    "user-agent": "GitHub-Hookshot/7c1a2e9",
+    "content-type": "application/json",
+}
+GH_404_BODY = {"message": "Not Found", "documentation_url": "https://docs.github.com/rest", "status": "404"}
+
+
+def _signals(headers: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
+    return nodes.gate_signals("github", headers, payload)
+
+
+def _gated(facts: dict[str, Any], signals: dict[str, Any], level: str = "medium") -> Any:
+    return gate_decision(_verdict("wrong_endpoint", level), LLM_T, facts=facts, signals=signals)
+
+
+def test_a_webhook_needs_event_signature_and_hookshot_agent() -> None:
+    assert _signals(HOOKSHOT, {})["github_webhook"] is True
+    for missing in ("x-github-event", "x-hub-signature-256", "user-agent"):
+        headers = {k: v for k, v in HOOKSHOT.items() if k != missing}
+        assert _signals(headers, {})["github_webhook"] is False, missing
+    assert _signals({**HOOKSHOT, "user-agent": "curl/8.0"}, {})["github_webhook"] is False
+    assert _signals({**HOOKSHOT, "X-GitHub-Event": "push"}, {})["github_webhook"] is True  # case-insensitive keys
+    legacy = {k: v for k, v in HOOKSHOT.items() if k != "x-hub-signature-256"}
+    assert _signals({**legacy, "x-hub-signature": "<present>"}, {})["github_webhook"] is True
+    assert nodes.gate_signals("stripe", HOOKSHOT, {})["github_webhook"] is False
+
+
+def test_an_added_event_header_no_longer_lifts_the_rule() -> None:
+    """A replayed signed API-call body plus a fresh X-GitHub-Event header is not a webhook any more."""
+    facts = {"provider": "github", "upstream_status": 404, "headers": {"x-github-event": "push"}}
+    spoofed = _signals({"x-github-event": "push", "user-agent": "octokit-rest.js/21.0.2"}, {})
+    assert _gated(facts, spoofed) == ("escalate", GITHUB_404_NOTE)
+    assert _gated(facts, _signals(HOOKSHOT, {})).route == "approve"  # a real webhook 404 is the receiver's 404
+
+
+@pytest.mark.parametrize("raw", ["404", 404.0, "Not Found", None, [404]])
+def test_an_unparseable_simulated_status_counts_as_possibly_404(raw: Any) -> None:
+    facts = {"provider": "github", "upstream_status": 202, "headers": {}}  # extract fell back to the 202 ack
+    assert _gated(facts, _signals({}, {"id": "x", "simulated_response_status": raw})).route == "escalate"
+    assert _gated(facts, _signals({}, {"id": "x"})).route == "approve"  # no status field: the ack stands
+
+
+def test_githubs_404_body_shape_counts_as_404() -> None:
+    facts = {"provider": "github", "upstream_status": 202, "headers": {}}
+    assert _gated(facts, _signals({}, GH_404_BODY)).route == "escalate"
+    assert _gated(facts, _signals({}, {"message": "Not Found", "documentation_url": "x"})).route == "escalate"
+    assert _gated(facts, _signals({}, {"message": "Not Found"})).route == "approve"  # no documentation_url
+    assert _gated(facts, _signals(HOOKSHOT, GH_404_BODY)).route == "approve"  # a webhook: the receiver's answer
+
+
+def test_hardening_only_escalates_more() -> None:
+    """Every input the old rule escalated is still escalated; nothing it escalated now approves."""
+    header_sets = [{}, {"x-github-event": "push"}, HOOKSHOT, {"user-agent": "GitHub-Hookshot/1"}]
+    payloads = [{}, GH_404_BODY, {"simulated_response_status": "404"}, {"simulated_response_status": 404}]
+    for provider in ("github", "stripe"):
+        for status in (None, 202, 404, 410):
+            for headers in header_sets:
+                for payload in payloads:
+                    facts = {"provider": provider, "upstream_status": status, "headers": headers}
+                    old = gate_decision(_verdict("wrong_endpoint", "medium"), LLM_T, facts=facts).route
+                    sig = nodes.gate_signals(provider, headers, payload)
+                    new = gate_decision(_verdict("wrong_endpoint", "medium"), LLM_T, facts=facts, signals=sig).route
+                    assert not (old == "escalate" and new == "approve"), (provider, status, headers, payload)
+
+
+def test_gate_signals_stay_out_of_the_claude_prompt() -> None:
+    """Changing what Claude reads would void the measured run; the gate's extra inputs live in their own key."""
+    from p4desk.agent.classifiers import user_message
+
+    state = {"delivery_id": "d", "facts": {"provider": "github"}, "diagnostics": {}, "citations": []}
+    with_signals = {**state, "gate_signals": _signals(HOOKSHOT, GH_404_BODY)}
+    assert user_message(with_signals) == user_message(state)  # type: ignore[arg-type]
+    assert "github_webhook" not in user_message(with_signals)  # type: ignore[arg-type]
+
+
 # ---------- graph wiring ----------
 
 
@@ -202,3 +281,58 @@ def test_gate_replay_post_hoc_is_labelled(tmp_path: Path) -> None:
     lines: list[str] = []
     gate_replay.main([str(_results(tmp_path)), "--split", "heldout", "--post-hoc"], out=lines.append)
     assert lines[0].startswith("POST HOC")
+
+
+# ---------- hardened rule through the graph: extract -> gate_node ----------
+
+
+async def _github_row(db_session: Any, headers: dict[str, Any], payload: dict[str, Any], status: int) -> str:
+    from cryptography.fernet import Fernet
+
+    from p4desk.db.models import Provider
+    from p4desk.db.repositories import create_workspace, insert_delivery
+
+    ws = await create_workspace(db_session, f"g{uuid.uuid4().hex[:6]}", {"github": "x"}, Fernet.generate_key().decode())
+    d = await insert_delivery(
+        db_session,
+        workspace_id=ws.id,
+        provider=Provider.github,
+        external_delivery_id=f"gh_{uuid.uuid4().hex}",
+        signature_valid=True,
+        signature_reason="ok",
+        headers=headers,
+        payload=payload,
+        http_status=status,
+    )
+    assert d is not None
+    await db_session.commit()
+    return str(d.id)
+
+
+@pytest.mark.parametrize(
+    ("headers", "payload", "status", "route"),
+    [
+        (HOOKSHOT, {"id": "h", "action": "opened"}, 404, "approve"),  # a real webhook the receiver answered 404
+        ({"x-github-event": "push"}, {"id": "h"}, 404, "escalate"),  # event header alone: not a webhook
+        ({}, {"id": "a", "simulated_response_status": "404"}, 202, "escalate"),  # status sent as text
+        ({}, {"id": "a", **GH_404_BODY}, 202, "escalate"),  # GitHub's 404 body, no status field
+        ({}, {"id": "a", "simulated_response_status": 410}, 202, "approve"),  # a known non-404 status
+    ],
+)
+async def test_extract_feeds_the_hardened_rule(
+    db_session: Any, headers: dict[str, Any], payload: dict[str, Any], status: int, route: str
+) -> None:
+    did = await _github_row(db_session, headers, payload, status)
+    out = await nodes.extract({"delivery_id": did}, session=db_session)  # type: ignore[typeddict-item]
+    assert set(out) == {"facts", "gate_signals"}
+    state = {**out, "delivery_id": did, "verdict": _verdict("wrong_endpoint", "medium"), "classified_by": CLAUDE}
+    gated = await nodes.gate_node(state, threshold=T, llm_threshold=LLM_T)  # type: ignore[arg-type]
+    assert gated["route"] == route
+
+
+async def test_gate_node_without_signals_is_strict() -> None:
+    """A state checkpointed before gate_signals existed: the event header alone does not make it a webhook."""
+    facts = {"provider": "github", "upstream_status": 404, "headers": {"x-github-event": "push"}}
+    state = {**_state(facts), "verdict": _verdict("wrong_endpoint", "medium"), "classified_by": CLAUDE}
+    gated = await nodes.gate_node(state, threshold=T, llm_threshold=LLM_T)  # type: ignore[arg-type]
+    assert gated["route"] == "escalate"

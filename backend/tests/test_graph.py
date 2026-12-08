@@ -435,3 +435,34 @@ async def test_interrupt_ends_node_span_cleanly(monkeypatch: pytest.MonkeyPatch)
     with pytest.raises(GraphInterrupt):
         await _instrument("await_approval", node, redis=None)({"delivery_id": "d", "correlation_id": "c"})  # type: ignore[arg-type,typeddict-item]
     assert exits == [None]
+
+
+@pytest.mark.parametrize(
+    ("headers", "route"),
+    [
+        ({"x-github-event": "push", "x-hub-signature-256": "<present>", "user-agent": "GitHub-Hookshot/1"}, "approve"),
+        ({"x-github-event": "push", "user-agent": "octokit-rest.js/21.0.2"}, "escalate"),  # added header only
+    ],
+)
+async def test_graph_carries_gate_signals_to_the_github_404_rule(
+    sm: async_sessionmaker[AsyncSession],
+    redis: Redis,
+    db_session: AsyncSession,
+    headers: dict[str, Any],
+    route: str,
+) -> None:
+    """The gate-only signals survive the graph's state (TriageState key) and decide the hardened 404 rule."""
+    did = await make_delivery(db_session, headers=headers, payload={"id": "x"}, http_status=404)
+    deps = GraphDeps(
+        sessionmaker=sm,
+        embedder=FakeEmbedder(),
+        diagnostics=InProcessDiagnostics(sm),
+        classifier=FixedClassifier("wrong_endpoint", "high"),
+        redis=redis,
+        threshold=0.8,
+    )
+    out = await build_graph(deps, InMemorySaver()).ainvoke(
+        {"delivery_id": str(did)}, {"configurable": {"thread_id": str(did)}}
+    )
+    assert out["route"] == route
+    assert "github_webhook" not in json.dumps(out["facts"])
