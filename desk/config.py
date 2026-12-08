@@ -8,6 +8,7 @@ import secrets
 from dataclasses import dataclass, field
 from pathlib import Path
 
+
 ROOT = Path(__file__).resolve().parent.parent
 OFFLINE_DEMO_STRIPE_SECRET = "whsec_offline_demo_not_a_real_secret"
 OFFLINE_DEMO_GITHUB_SECRET = "offline-demo-not-a-real-secret"
@@ -51,6 +52,7 @@ class Settings:
     stripe_secret: str = OFFLINE_DEMO_STRIPE_SECRET
     github_secret: str = OFFLINE_DEMO_GITHUB_SECRET
     reviewer_password: str = ""          # empty = login disabled (fail closed)
+    reviewer_password_hash: str = ""     # scrypt hash (desk/passwords.py); when set, the only thing checked
     session_secret: str = field(default_factory=lambda: secrets.token_hex(32))
     demo_faults: bool = False            # honour X-Desk-Demo-Fault (off unless set; start.py turns it on locally)
     read_only: bool = False              # hosted demo: block every write
@@ -97,6 +99,7 @@ def load_settings(env_file: Path | None = ROOT / ".env") -> Settings:
     s.stripe_secret = e("STRIPE_WEBHOOK_SECRET") or s.stripe_secret
     s.github_secret = e("GITHUB_WEBHOOK_SECRET") or s.github_secret
     s.reviewer_password = e("REVIEWER_PASSWORD", "")
+    s.reviewer_password_hash = (e("REVIEWER_PASSWORD_HASH", "") or "").strip()
     s.session_secret = e("SESSION_SECRET") or s.session_secret
     s.demo_faults = _flag("DEMO_FAULTS", "0")
     s.read_only = _flag("DEMO_READ_ONLY", "0")
@@ -144,8 +147,13 @@ def enforce_config(settings: Settings) -> None:
     if demo and not settings.allow_demo_secrets:
         problems.append(f"{' and '.join(demo)} use the public offline demo value, so anyone can sign webhooks for "
                         "this server. Set real secrets in .env, or ALLOW_DEMO_SECRETS=1 for a throwaway demo")
-    if settings.reviewer_password and len(settings.reviewer_password) < MIN_REVIEWER_PASSWORD_CHARS:
+    if (settings.reviewer_password and not settings.reviewer_password_hash
+            and len(settings.reviewer_password) < MIN_REVIEWER_PASSWORD_CHARS):
         problems.append(f"REVIEWER_PASSWORD is shorter than {MIN_REVIEWER_PASSWORD_CHARS} characters")
+    from desk.passwords import parse_hash  # lazy: the browser (Pyodide) bundle ships config.py without it
+
+    if settings.reviewer_password_hash and parse_hash(settings.reviewer_password_hash) is None:
+        problems.append("REVIEWER_PASSWORD_HASH is not a hash made by `python -m desk.passwords`")
     if problems:
         raise UnsafeConfig(f"Refusing to start a writable server on {settings.bind_host} (DEMO_READ_ONLY=0): "
                            + "; ".join(problems) + ".")

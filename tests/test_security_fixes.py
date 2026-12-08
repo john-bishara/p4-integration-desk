@@ -27,7 +27,8 @@ from tests.test_claude_loop import TRIAGE, FakeClient, msg, submit, tool_use
 
 ROOT = Path(__file__).resolve().parent.parent
 ENV_NAMES = ["DESK_HOST", "OPEN_ACTIONS", "PUBLIC_READS", "ALLOWED_HOSTS", "ALLOW_DEMO_SECRETS", "DEMO_READ_ONLY",
-             "STRIPE_WEBHOOK_SECRET", "GITHUB_WEBHOOK_SECRET", "REVIEWER_PASSWORD", "SESSION_HTTPS_ONLY",
+             "STRIPE_WEBHOOK_SECRET", "GITHUB_WEBHOOK_SECRET", "REVIEWER_PASSWORD", "REVIEWER_PASSWORD_HASH",
+             "SESSION_HTTPS_ONLY",
              "DESK_DB", "RATE_LIMIT_PER_MINUTE", "CLIENT_IP_HEADER", "DEMO_FAULTS", "DESK_ENGINE", "TRY_LIVE_CLAUDE",
              "SESSION_SECRET"]
 
@@ -252,6 +253,40 @@ def test_login_throttle_is_kept_in_the_database(settings):
     again = TestClient(create_app(settings))  # a restart: same database, new process state
     r = login(again)
     assert "Too many attempts" in r.text and "Log out" not in r.text
+
+
+# --- L-10: the reviewer password may be configured as a scrypt hash ----------------------------------------
+def test_reviewer_password_hash_logs_in_and_plaintext_is_not_needed(settings):
+    from desk.passwords import hash_password
+    settings.open_actions = False
+    settings.reviewer_password = ""
+    settings.reviewer_password_hash = hash_password("a long reviewer passphrase")
+    c = TestClient(create_app(settings))
+    assert "Log out" not in login(c, "pw-for-tests").text
+    assert "Log out" in login(c, "a long reviewer passphrase").text
+
+
+def test_hash_wins_over_plaintext_and_comparisons_are_constant_time_on_bytes():
+    from desk.passwords import check_reviewer_password, hash_password, parse_hash, verify_plain
+    h = hash_password("correct horse battery")
+    assert ":" in h and "$" not in h  # survives Compose's $ interpolation
+    assert parse_hash(h) is not None and parse_hash("scrypt:3:8:1:00:00") is None
+    assert check_reviewer_password("correct horse battery", "something else", h)
+    assert not check_reviewer_password("something else", "something else", h)  # the hash is the only check
+    assert check_reviewer_password("plain-for-dev", "plain-for-dev", "")  # loopback/dev: plaintext still works
+    assert not check_reviewer_password("", "", "")  # nothing configured: login off
+    assert verify_plain("ü-ß", "ü-ß") and not verify_plain("abc", "abcd")
+
+
+def test_malformed_reviewer_password_hash_is_refused_on_an_exposed_server(tmp_path):
+    s = Settings(db_path=str(tmp_path / "d.db"), bind_host="0.0.0.0", stripe_secret="a" * 20, github_secret="b" * 20,
+                 reviewer_password_hash="scrypt$16384$8$1$00$00")
+    with pytest.raises(UnsafeConfig, match="REVIEWER_PASSWORD_HASH"):
+        enforce_config(s)
+
+
+def test_reviewer_password_hash_reaches_the_compose_container():
+    assert "REVIEWER_PASSWORD_HASH: ${REVIEWER_PASSWORD_HASH:-}" in (ROOT / "compose.yaml").read_text(encoding="utf-8")
 
 
 # --- M-5 / L-14: spend cap, per-run limit, concurrency, per-IP incident limit ------------------------------

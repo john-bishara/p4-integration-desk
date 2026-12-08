@@ -40,6 +40,8 @@
 
 **`desk/tryit.py`** + `desk/try_routes.py`: the public "Try it" page. A paste goes to the offline rules engine on a throwaway in-memory database. Benchmark incidents come from `desk/showcase/heldout.json`, which `scripts/build_showcase.py` builds by replaying recorded run 1. An optional live Claude mode is off by default and sits behind a daily spend cap kept in the database. Size limits and per-visitor limits apply; nothing pasted is stored.
 
+**`desk/passwords.py`**: the reviewer password as a hash. `python -m desk.passwords` prompts for a password and prints an scrypt hash (`scrypt:<n>:<r>:<p>:<salt hex>:<hash hex>`) to put in `REVIEWER_PASSWORD_HASH`; the login checks it, or the plaintext `REVIEWER_PASSWORD` when no hash is set, in constant time.
+
 **`desk/security.py`**: two small ASGI middlewares. The Host allowlist (`ALLOWED_HOSTS`) answers 400 to any other Host header, which stops DNS rebinding against a desk on 127.0.0.1. The security headers (a strict Content-Security-Policy with no inline script, nosniff, Referrer-Policy, Permissions-Policy, and HSTS on HTTPS hosts) go on every response.
 
 **`desk/spend.py`**: spend control for live Claude runs: a daily cap kept in the database, a per-run limit the engine checks before every model call (worst case of the next call), and a limit on live runs at once.

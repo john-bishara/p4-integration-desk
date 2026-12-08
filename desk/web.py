@@ -27,6 +27,7 @@ from desk.diagnose.engines import ENGINES, run_engine
 from desk.diagnose.models import ROOT_CAUSES, Diagnosis, Incident, needs_human
 from desk.faults import FAULTS, inject, send_healthy
 from desk.masking import mask, mask_cut
+from desk.passwords import check_reviewer_password
 from desk.redact import redact_body
 
 HERE = Path(__file__).parent
@@ -408,8 +409,10 @@ def install(app: FastAPI) -> None:
         if not login_allowed(request):
             return go("/login", "Too many attempts. Wait five minutes, then try again.", request, error=True,
                       field="password")
-        configured = settings.reviewer_password
-        if configured and hmac.compare_digest(configured.encode(), password.encode()):
+        configured = settings.reviewer_password or settings.reviewer_password_hash
+        # L-10: the hash (scrypt, off the event loop) wins when set; plaintext is compared on bytes in constant time
+        if configured and await asyncio.to_thread(check_reviewer_password, password, settings.reviewer_password,
+                                                  settings.reviewer_password_hash):
             start_reviewer_session(request)
             db.audit("reviewer", "login", None, None, "ok")
             return go("/incidents", "Logged in as reviewer.", request)
