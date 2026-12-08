@@ -319,3 +319,83 @@ def test_per_run_cap_limits_each_run(tmp_path: Path) -> None:
     assert run_benchmark.run_cap(total_cap=6.2, per_run=3.5, spent=0.0) == pytest.approx(3.5)
     assert run_benchmark.run_cap(total_cap=6.2, per_run=3.5, spent=4.0) == pytest.approx(6.2)
     assert run_benchmark.run_cap(total_cap=6.2, per_run=None, spent=1.0) == pytest.approx(6.2)
+
+
+async def test_results_record_the_requested_caps(_migrated: str, tmp_path: Path) -> None:
+    """cost.cap_usd is the meter's cap in force at write time (tightened per run); the caps the run was
+    started with are recorded separately so a results file shows what was asked for."""
+    from benchmarks import run_benchmark
+
+    fake = FakeAnthropic({"input_tokens": 10, "output_tokens": 1})
+    out = tmp_path / "caps.json"
+    await run_benchmark.main_async(
+        ["--engines", "claude_v2", "--runs", "1", "--embedder", "fake", "--limit", "3", "--live",
+         "--max-cost-usd", "2.5", "--max-cost-usd-per-run", "1.5", "--database-url", _migrated, "--out", str(out)],
+        anthropic_client=fake,
+    )  # fmt: skip
+    cost = json.loads(out.read_text(encoding="utf-8"))["cost"]
+    assert cost["max_cost_usd"] == 2.5 and cost["max_cost_usd_per_run"] == 1.5
+    assert "cap_usd" in cost  # old key kept
+
+    out2 = tmp_path / "caps2.json"
+    await run_benchmark.main_async(
+        ["--engines", "claude_v2", "--runs", "1", "--embedder", "fake", "--limit", "3", "--live",
+         "--max-cost-usd", "2.5", "--database-url", _migrated, "--out", str(out2)],
+        anthropic_client=FakeAnthropic({"input_tokens": 10, "output_tokens": 1}),
+    )  # fmt: skip
+    cost2 = json.loads(out2.read_text(encoding="utf-8"))["cost"]
+    assert cost2["max_cost_usd"] == 2.5 and cost2["max_cost_usd_per_run"] is None
+
+
+def _fail_replace(monkeypatch: pytest.MonkeyPatch, failures: int) -> dict[str, int]:
+    import os
+
+    from benchmarks import run_benchmark
+
+    real = os.replace
+    state = {"calls": 0}
+
+    def flaky(src: Any, dst: Any) -> None:
+        state["calls"] += 1
+        if state["calls"] <= failures:
+            raise PermissionError(13, "file is open in another process")
+        real(src, dst)
+
+    monkeypatch.setattr(run_benchmark.os, "replace", flaky)
+    monkeypatch.setattr(run_benchmark, "REPLACE_BACKOFF_S", 0.0)
+    return state
+
+
+def test_write_report_retries_a_locked_replace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from benchmarks import run_benchmark
+
+    state = _fail_replace(monkeypatch, failures=2)
+    out = tmp_path / "r.json"
+    run_benchmark._write_report(out, {"a": 1})
+    assert json.loads(out.read_text(encoding="utf-8")) == {"a": 1}
+    assert state["calls"] == 3
+
+
+def test_write_report_gives_up_quietly_mid_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from benchmarks import run_benchmark
+
+    _fail_replace(monkeypatch, failures=10_000)
+    out = tmp_path / "r.json"
+    assert run_benchmark._write_report(out, {"a": 1}) is None  # no raise: a paid run must survive
+    assert not out.exists()
+    assert "warning" in capsys.readouterr().out.lower()
+
+
+def test_final_write_falls_back_to_a_sibling_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from benchmarks import run_benchmark
+
+    _fail_replace(monkeypatch, failures=10_000)
+    out = tmp_path / "r.json"
+    written = run_benchmark._write_report(out, {"a": 2}, final=True)
+    assert written is not None and written != out and written.parent == out.parent
+    assert json.loads(written.read_text(encoding="utf-8")) == {"a": 2}
+    assert str(written) in capsys.readouterr().out

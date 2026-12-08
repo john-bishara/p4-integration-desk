@@ -362,10 +362,12 @@ def _crash_row(
 class LiveClaude:
     """Everything the claude_v2 engine shares across cases: one metered client, one fixed request shape."""
 
-    def __init__(self, client: Any, cap_usd: float, model: str) -> None:
+    def __init__(self, client: Any, cap_usd: float, model: str, max_cost_per_run: float | None = None) -> None:
         from p4desk.agent.classifiers import DEFAULT_EFFORT
 
         self.meter = MeteredClient(client, cap_usd)
+        self.requested_max_cost_usd = cap_usd  # as passed on the command line; meter.cap_usd moves per run
+        self.requested_max_cost_usd_per_run = max_cost_per_run
         self.model = model
         self.effort = DEFAULT_EFFORT
         self.max_tokens = 2048  # ClaudeClassifier's default, as in production (runner.default_deps)
@@ -381,7 +383,9 @@ class LiveClaude:
             "effort": self.effort,
             "max_tokens": self.max_tokens,
             "prices_usd_per_mtok": PRICES_PER_MTOK,
-            "cap_usd": self.meter.cap_usd,
+            "cap_usd": self.meter.cap_usd,  # the cap in force when written (tightened per run), not the request
+            "max_cost_usd": self.requested_max_cost_usd,
+            "max_cost_usd_per_run": self.requested_max_cost_usd_per_run,
             "max_call_estimate_usd": round(self.meter.max_estimate_seen, 6),
             **self.meter.totals(),
         }
@@ -456,11 +460,31 @@ def default_database_url() -> str:
     return os.environ.get("DATABASE_URL") or str(Settings.model_fields["database_url"].default)
 
 
-def _write_report(out: Path, report: dict[str, Any]) -> None:
+REPLACE_ATTEMPTS = 5
+REPLACE_BACKOFF_S = 0.2  # doubles each attempt; Windows refuses os.replace while a reader holds the file open
+
+
+def _write_report(out: Path, report: dict[str, Any], final: bool = False) -> Path | None:
+    """Atomic write (tmp + os.replace) with retries. A mid-run failure only warns (a paid run must not die on a
+    locked file); a final failure writes a sibling fallback file and says where. Returns the path written."""
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(out.suffix + ".tmp")
     tmp.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(out)
+    last: OSError | None = None
+    for attempt in range(REPLACE_ATTEMPTS):
+        try:
+            os.replace(tmp, out)
+            return out
+        except OSError as exc:  # PermissionError on Windows when a reader has `out` open
+            last = exc
+            time.sleep(REPLACE_BACKOFF_S * 2**attempt)
+    print(f"warning: could not replace {out} after {REPLACE_ATTEMPTS} attempts: {last}", flush=True)
+    if not final:
+        return None
+    fallback = out.with_name(f"{out.stem}.{datetime.now(UTC):%H%M%S}.fallback{out.suffix}")
+    fallback.write_text(tmp.read_text(encoding="utf-8"), encoding="utf-8")
+    print(f"final report written to fallback path: {fallback}", flush=True)
+    return fallback
 
 
 async def main_async(argv: list[str] | None = None, anthropic_client: Any = None) -> int:
@@ -493,7 +517,7 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
             anthropic_client = anthropic.AsyncAnthropic(
                 api_key=read_api_key(), max_retries=0, timeout=LIVE_CLIENT_TIMEOUT_S
             )  # tenacity owns the retries, as in production
-        live = LiveClaude(anthropic_client, args.max_cost_usd, model)
+        live = LiveClaude(anthropic_client, args.max_cost_usd, model, args.max_cost_usd_per_run)
     out = Path(args.out)
     aborted = False
     chunks = 0
@@ -562,7 +586,7 @@ async def main_async(argv: list[str] | None = None, anthropic_client: Any = None
     finally:
         await engine.dispose()
     report = report_now(final=True)
-    _write_report(out, report)
+    _write_report(out, report, final=True)
     print(markdown_table(report))
     if live is not None:
         c = report["cost"]

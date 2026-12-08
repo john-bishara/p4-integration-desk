@@ -7,8 +7,11 @@ latest results file's `metrics` (rows are excluded, so a case-level number canno
 
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 README_V2 = REPO_ROOT / "docs" / "v2" / "README-v2.md"
@@ -35,12 +38,18 @@ def _latest_results() -> dict[str, Any]:
         assert files, "no benchmark results JSON"
         path = files[-1]
     assert not _superseded(path), f"{path.name} is marked superseded and must not be cited"
+    assert _complete(path), f"{path.name} has complete: false (aborted or mid-run) and must not be cited"
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     return data
 
 
 def _superseded(path: Path) -> bool:
     return bool(json.loads(path.read_text(encoding="utf-8")).get("superseded"))
+
+
+def _complete(path: Path) -> bool:
+    """Files without the key (v1-style offline runs) are complete; a paid run writes complete: false until done."""
+    return json.loads(path.read_text(encoding="utf-8")).get("complete", True) is True
 
 
 def test_superseded_results_are_never_a_source() -> None:
@@ -104,3 +113,17 @@ def test_replay_figures_carry_parity_label() -> None:
 
 def test_claude_v2_marked_not_measured() -> None:
     assert "Claude v2: not yet measured" in _readme()
+
+
+def test_incomplete_results_are_never_a_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A results file the README cites must be a finished run: `complete: false` (aborted or mid-run) is refused."""
+    cited = RESULTS_DIR / CITED.findall(_readme())[0]
+    assert json.loads(cited.read_text(encoding="utf-8")).get("complete", True) is True
+
+    fake_dir = tmp_path / "results"
+    fake_dir.mkdir()
+    (fake_dir / "partial.json").write_text(json.dumps({"complete": False, "metrics": {}}), encoding="utf-8")
+    monkeypatch.setattr(sys.modules[__name__], "RESULTS_DIR", fake_dir)
+    monkeypatch.setattr(sys.modules[__name__], "_readme", lambda: "`backend/benchmarks/results/partial.json`")
+    with pytest.raises(AssertionError, match="complete"):
+        _latest_results()
